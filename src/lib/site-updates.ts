@@ -9,6 +9,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "divorce-filing-fees-and-residency",
+    date: "2026-11-22",
+    title: "Divorce court filing fees and residency requirements added, each quoted from an official page",
+    body:
+      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and each state's overview page shows the same entries. Each entry is quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee is set locally, the entry says so. A state with no confirmed quote for an item is marked Not verified and shows no figure. The divorce cost page of a state whose filing fee is a single amount in its source now shows that fee line with its source and check date.",
+    commits: [],
+    files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-11-22"' }],
+  },
+  {
     id: "generated-statements-corrected",
     date: "2026-11-22",
     title: "Generated sentences that contradicted a page's own figures were corrected or deleted",

@@ -55,9 +55,9 @@
     "evidence": "The compare page gained a server-rendered overview of state estimate gaps built from the statistics aggregate (plan commit 27, feat(k8): enrich /compare); 3c04a81 had last changed the page body (breadcrumbs) on 2026-07-02."
   },
   "page:divorce-cost-by-state": {
-    "date": "2026-10-08",
+    "date": "2026-11-22",
     "basis": "content-changed",
-    "evidence": "3f5b224 last changed the divorce hub copy. ce82778 replaced the how-these-estimates-are-built paragraph (it said the figures were compiled from typical court filing fees and bar association resources that the divorce rows do not cite; it now says they are modeled from the four cited guides and surveys), the table note and the why-costs-vary FAQ answer; the table figures are unchanged."
+    "evidence": "Added a court filing fee column and a residency requirement column to the state table, each entry quoted from an official page with its source link and the date it was read (src/data/divorce-court-facts.json); states without a confirmed quote are marked Not verified. The intro, the method paragraph and the FAQ answer on where the figures come from were rewritten to describe both kinds of figure. The cost estimates are unchanged. Earlier basis: 3f5b224 last changed the divorce hub copy. ce82778 replaced the how-these-estimates-are-built paragraph (it said the figures were compiled from typical court filing fees and bar association resources that the divorce rows do not cite; it now says they are modeled from the four cited guides and surveys), the table note and the why-costs-vary FAQ answer; the table figures are unchanged."
   },
   "page:legal-cost-statistics": {
     "date": "2026-10-07",

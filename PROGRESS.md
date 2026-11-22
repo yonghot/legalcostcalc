@@ -1,5 +1,13 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-11-22 — 이혼 법원 접수비·거주요건 게재 (AppFarm 3 implement)
+
+- 추가: `src/data/divorce-court-facts.json`(주 코드별 filingFee·residency, 상태 verified|set-locally|not-verified, 출처 원문 그대로, 인용, URL, checkedOn 2026-11-22), 증거 기록 `docs/verification/divorce-court-facts-2026-11-22.json`(state·fact·url·quote·checkedOn), 레포지토리·서비스, /divorce-cost-by-state 표 2열(md 미만은 세로 적층), /[state] 허브 섹션(게재 사실 1건 이상인 주만), verified-fees.json 9개 주(CO DC IA ME MD OR UT VA WV; 단일 금액).
+- 게재 집계(데이터에서 계산): 접수비 24곳(금액 21 + 지역 설정 3), 거주요건 34곳.
+- 보류(confirmed였으나 Not verified 처리): 접수비 ID(열 정렬 미검증)·IN(인용에 지역 설정 문구 없음)·MN(카운티 페이지·구성요소)·SD(열 이름 없는 숫자)·WA(인용이 추가 수수료 $54만). 짧은 접수비 줄에서 제외: AZ DE CT FL GA HI KS MA MI MT WY(조건·추가금·일반 민사 수수료·상충 공식 페이지). FL 출처는 http를 https로 올림(같은 호스트·경로, 200 확인).
+- 날짜·로그: page:divorce-cost-by-state 2026-11-22, /updates 항목 추가(파일 마커 증거).
+- 테스트: tests/regressions/divorce-court-facts.test.ts(신규, 양성 대조 포함), filing-fee-verified(단일 금액 허용+대조), r3-static-prose(따옴표 출처 인용은 산문 검사에서 제외+대조), k39(대조용 항목을 커밋 증거가 있는 항목으로).
+
 ## 2026-11-22 — 배포 기록: K8/K29 복원 + K35-b (AppFarm 3 ship)
 
 - 라이브: ab4a3e1, dpl_CW4fa1qo167pNz17KLuGuB1xkTLN (11:32 KST Ready). 롤백 대상 dpl_bgMt7imJZCwPLzKbYdSsyTmTskDn(1742b65).

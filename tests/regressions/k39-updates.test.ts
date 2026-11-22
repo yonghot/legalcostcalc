@@ -61,7 +61,7 @@ describe("K39: update list", () => {
   });
 
   it("positive controls: backdated entry, unknown commit and missing marker fail", () => {
-    const real = SITE_UPDATES[0]!;
+    const real = SITE_UPDATES.find((u) => u.commits.length > 0)!;
     expect(evidenceProblems({ ...real, date: "2000-01-01" }).length).toBeGreaterThan(0);
     expect(evidenceProblems({ ...real, commits: ["0000000"] }).length).toBeGreaterThan(0);
     expect(evidenceProblems({ ...real, commits: [], files: [{ path: "src/data/verified-fees.json", marker: "no-such-marker-xyz" }] }).length).toBeGreaterThan(0);

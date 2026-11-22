@@ -1,0 +1,642 @@
+{
+  "AL": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "AK": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "A person serving in a military branch of the United States government who has been continuously stationed at a military base or installation in the state for at least 30 days is considered a resident",
+      "citation": "AS 25.24.090 and AS 25.24.900",
+      "sourceUrl": "https://www.akleg.gov/statutesPDF/Title-25.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "AZ": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Initial case filing fee - Filing for dissolution/legal separation petition 149.00",
+      "citation": "A.R.S. 12-284(A) Class C initial case filing fee",
+      "sourceUrl": "https://www.azleg.gov/ars/12/00284.htm",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "the domicile or military presence has been maintained for ninety days before filing the petition for dissolution of marriage.",
+      "citation": "A.R.S. 25-312(A)(1)",
+      "sourceUrl": "https://www.azleg.gov/ars/25/00312.htm",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "AR": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "CA": {
+    "filingFee": {
+      "status": "verified",
+      "text": "You’ll usually have to pay a filing fee of $435–$450.",
+      "citation": "California Courts Self-Help Guide, File divorce papers",
+      "sourceUrl": "https://selfhelp.courts.ca.gov/divorce/start-divorce/file",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months",
+      "citation": "Cal. Fam. Code 2320 (as summarized by the California Courts Self-Help Guide)",
+      "sourceUrl": "https://selfhelp.courts.ca.gov/divorce/start-divorce/forms",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "CO": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Divorce, Separation, Annulment (invalidity), or declaratory judgment | $260",
+      "citation": "Colorado Judicial Branch List of Fees, Family - Domestic Relations; C.R.S. 13-32-101",
+      "sourceUrl": "https://www.coloradojudicial.gov/self-help/list-fees",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "You or your spouse must have lived in Colorado for at least 91 days before you can file a divorce case in Colorado.",
+      "citation": "C.R.S. 14-10-106 (as stated on Colorado Judicial Branch self-help page)",
+      "sourceUrl": "https://www.coloradojudicial.gov/self-help/divorce-and-separation/divorce-or-legal-separation",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "CT": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Civil cause (including paternity actions) except as shown below | $360",
+      "citation": "Conn. Gen. Stat. 52-259; CT Judicial Branch Court Fees schedule (civil cause entry fee)",
+      "sourceUrl": "https://www.jud.ct.gov/external/super/courtfee.htm",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "One of the parties to the marriage has been a resident of this state for at least the twelve months next preceding the date of the filing of the complaint or next preceding the date of the decree",
+      "citation": "Conn. Gen. Stat. 46b-44(c)",
+      "sourceUrl": "https://www.cga.ct.gov/current/pub/chap_815j.htm",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "DE": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Civil Filing - Divorce* (subject to $10 Court Security Fee) 165.00",
+      "citation": "Family Court of Delaware Schedule of Assessed Costs, effective 7/20/26",
+      "sourceUrl": "https://courts.delaware.gov/forms/download.aspx?id=116568",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "where either petitioner or respondent, at the time the action was commenced, actually resided in this State, or was stationed in this State as a member of the armed services of the United States, continuously for 6 or more months immediately preceding the commencement of the action",
+      "citation": "13 Del. C. 1504(a)",
+      "sourceUrl": "https://delcode.delaware.gov/title13/c015/index.html",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "DC": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Filing complaint or petition $80.00",
+      "citation": "D.C. Superior Court Domestic Relations Rule, Initial Filing Fees (dccourts.gov Family Filing Fees)",
+      "sourceUrl": "https://www.dccourts.gov/superior-court/superior-court-divisions/family-court-operations-division/additional-family-court-resources/family-filing-fees",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "no action for divorce or legal separation shall be maintainable unless one of the parties to the marriage has been a bona fide resident of the District of Columbia for at least 6 months next preceding the commencement of the action.",
+      "citation": "D.C. Code 16-902",
+      "sourceUrl": "https://code.dccouncil.gov/us/dc/council/code/sections/16-902",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "FL": {
+    "filingFee": {
+      "status": "verified",
+      "text": "under chapter 39, chapter 61, chapter 741, chapter 742, chapter 747, chapter 752, or chapter 753 shall pay to the clerk of that court a filing fee of up to $295 in all cases in which there are not more than five defendants",
+      "citation": "Fla. Stat. § 28.241(1)(a)1.b.",
+      "sourceUrl": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0028/Sections/0028.241.html",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "one of the parties to the marriage must reside 6 months in the state before the filing of the petition.",
+      "citation": "Fla. Stat. § 61.021",
+      "sourceUrl": "https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0000-0099/0061/Sections/0061.021.html",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "GA": {
+    "filingFee": {
+      "status": "verified",
+      "text": "the total sum for all services rendered by the clerk of the superior court through entry of judgment in civil cases shall be $58.00.",
+      "citation": "O.C.G.A. § 15-6-77(e)(2) (2025 Supp.)",
+      "sourceUrl": "https://www.legis.ga.gov/api/document/docs/default-source/joint-features-document-library/t15-ch1-11a-(v13)-pdf.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "you must have lived in Georgia for at least the past six months. If not, your spouse must have lived in Georgia for at least the past six months.",
+      "citation": "Georgia Courts instructions for Complaint for Divorce Without Minor Children (O.C.G.A. Title 19 ch. 5)",
+      "sourceUrl": "https://assets.georgiacourts.gov/2/wp-content/uploads/2024/05/02013601/Instructions-for-complaint-for-divorce-without-minor-children.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "HI": {
+    "filingFee": {
+      "status": "verified",
+      "text": "DIVORCE: Initial Filing Fee $100.00; Surcharge + 65.00; Computer + 50.00; TOTAL W/O MINOR CHILDREN $ 215.00",
+      "citation": "Hawaii Judiciary Court Filing Fees (effective 6/17/22)",
+      "sourceUrl": "https://www.courts.state.hi.us/docs/courts_docs/Family_Court_Fees.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "physically present on O`ahu continuously for at least 3 months prior to the filing ... either you or your spouse must have been domiciled or physically present in the State of Hawai`i continuously for at least 6 months",
+      "citation": "Hawaii Judiciary uncontested divorce packet instructions (First Circuit)",
+      "sourceUrl": "https://www.courts.state.hi.us/docs/1FP/uncontestWOChildren_instr.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "ID": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "I am now and have been a resident of the state of Idaho for at least six (6) full weeks prior to the filing of this action.",
+      "citation": "Idaho Courts divorce packet, pleading form for a divorce with minor children",
+      "sourceUrl": "https://api.isc.idaho.gov/uploads/Family_Court_District_6/1784212866315-2.-F-Divorce-With-Minor-Children-Packet-Fillable.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "IL": {
+    "filingFee": {
+      "status": "set-locally",
+      "text": "the initial filing fees for a dissolution of marriage case in Illinois ranged from $165 in Knox County to $342 in Cook County.",
+      "citation": "Illinois Statutory Court Fee Task Force Report (2016), illinoiscourts.gov",
+      "sourceUrl": "https://www.illinoiscourts.gov/Resources/4b970035-98ba-4110-86fc-60e02b6a126b/2016_Statutory_Court_Fee_Task_Force_Report.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "You or your spouse must be a legal resident of Illinois (or stationed in Illinois while a member of the armed services) for at least 90 days prior to filing your case",
+      "citation": "17th Judicial Circuit divorce overview (750 ILCS 5/401(a))",
+      "sourceUrl": "https://17thcircuit.illinoiscourts.gov/public-info/self-representation/divorce-overview",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "IN": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "At least one spouse must have lived in Indiana for at least 6 months and in the county where you file for at least 3 months.",
+      "citation": "Indiana county government guide, To file for divorce in Indiana (Parke County)",
+      "sourceUrl": "https://www.in.gov/counties/parke/files/To-file-for-divorce-in-Indiana.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "IA": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Divorce - Dissolution of Marriage This fee includes the filing fee as well as the docketing of any dissolution decree $285",
+      "citation": "Iowa Judicial Branch Civil Court Fees; Iowa Code § 602.8105(1)(b)",
+      "sourceUrl": "https://www.iowacourts.gov/for-the-public/representing-yourself/civil-court-fees",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "state that the petitioner has been for the last year a resident of the state, specifying the county in which the petitioner has resided",
+      "citation": "Iowa Code § 598.5(1)(k)",
+      "sourceUrl": "https://www.legis.iowa.gov/docs/code/598.5.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "KS": {
+    "filingFee": {
+      "status": "verified",
+      "text": "no case shall be filed or docketed in the district court, whether original or appealed, without payment of a docket fee in the amount of $173 to the clerk of the district court.",
+      "citation": "K.S.A. 60-2001(a)",
+      "sourceUrl": "https://ksrevisor.gov/statutes/chapters/ch60/060_020_0001.html",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "The petitioner or respondent in an action for divorce must have been an actual resident of the state for 60 days immediately preceding the filing of the petition.",
+      "citation": "K.S.A. 23-2703(a)",
+      "sourceUrl": "https://www.ksrevisor.org/statutes/chapters/ch23/023_027_0003.html",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "KY": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "resided in this state, or was stationed in this state while a member of the armed services, and that the residence or military presence has been maintained for 180 days next preceding the filing of the petition",
+      "citation": "KRS 403.140(1)(a)",
+      "sourceUrl": "https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=1447",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "LA": {
+    "filingFee": {
+      "status": "set-locally",
+      "text": "The clerks of the several district courts may be entitled to demand and receive fees of office, which fees may be less than, but shall not exceed, the amounts set forth in this Section.",
+      "citation": "La. R.S. 13:841(A)",
+      "sourceUrl": "https://legis.la.gov/legis/LawPrint.aspx?d=78097",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "An action of divorce, if, at the time of filing, one or both of the spouses are domiciled in this state.",
+      "citation": "La. Code Civ. Proc. art. 10(A)(7) and (B)",
+      "sourceUrl": "https://legis.la.gov/legis/LawPrint.aspx?d=111104",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "ME": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Entry of a Family Matter Action $120.00",
+      "citation": "Maine Judicial Branch Court Fees Schedule, A.O. JB-05-26, item k (Entry of a Family Matter Action)",
+      "sourceUrl": "https://www.courts.maine.gov/adminorders/jb-05-26.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "The plaintiff has resided in good faith in this State for 6 months prior to the commencement of the action;",
+      "citation": "19-A M.R.S. 901(1)(A)",
+      "sourceUrl": "https://www.mainelegislature.org/legis/statutes/19-A/title19-Asec901.html",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "MD": {
+    "filingFee": {
+      "status": "verified",
+      "text": "DIVORCE $165",
+      "citation": "Maryland Judiciary, Summary of Charges, Costs and Fees of the Clerks of the Circuit Court (effective September 2, 2026); Schedule II A 1(A); CJ 7-202(e)",
+      "sourceUrl": "https://www.courts.state.md.us/sites/default/files/import/circuit/feesummaryschedule.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "If the grounds for the divorce occurred outside this State, a party may not apply for a divorce unless one of the parties has resided in this State for at least 6 months before the application is filed.",
+      "citation": "Md. Code, Family Law 7-101",
+      "sourceUrl": "https://mgaleg.maryland.gov/mgawebsite/Laws/StatuteText?article=gfl&section=7-101&enactments=false",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "MA": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Divorce filing fee $200 / Divorce filing surcharge $15 / Divorce summons charge $5",
+      "citation": "Mass.gov, Probate and Family Court: Get a fault divorce, Step 3 Fees",
+      "sourceUrl": "https://www.mass.gov/info-details/get-a-fault-divorce",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "You can file for divorce in Massachusetts if: You've lived in the state for 1 year or; The reason the marriage ended happened in Massachusetts and you've lived in the state as a couple",
+      "citation": "Mass.gov Probate and Family Court page",
+      "sourceUrl": "https://www.mass.gov/info-details/get-a-fault-divorce",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "MI": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Civil Filing Fee 600.2529(1)(a) Required $150 ... Electronic Filing System Fee for Civil Actions 600.1986(1)(a) Required $25",
+      "citation": "Michigan SCAO Circuit Court Fee and Assessments Table (Feb 2025); MCL 600.2529(1)(a), (1)(d)(i); MCL 600.1986(1)(a)",
+      "sourceUrl": "https://courts.michigan.gov/4a82dc/siteassets/court-administration/resources/cfee.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "plaintiff or defendant has resided in Michigan for 180 days immediately preceding the filing of the complaint.",
+      "citation": "MCL 552.9(1) as stated on Michigan Courts divorce checklist; MCL 552.9e, 552.9f",
+      "sourceUrl": "https://www.courts.michigan.gov/4ab2c2/siteassets/publications/benchbooks/qrms/family/domestic-relations/divorce-checklist.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "MN": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "one of the parties has been a domiciliary of this state for not less than 180 days immediately preceding commencement of the proceeding.",
+      "citation": "Minn. Stat. 518.07, subd. 1",
+      "sourceUrl": "https://www.revisor.mn.gov/statutes/cite/518.07",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "MS": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "MO": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "MT": {
+    "filingFee": {
+      "status": "verified",
+      "text": "for filing a petition for dissolution of marriage, $170;",
+      "citation": "MCA 25-1-201(1)(a)",
+      "sourceUrl": "https://leg.mt.gov/bills/mca/title_0250/chapter_0010/part_0020/section_0010/0250-0010-0020-0010.html",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "one of the parties, at the time the action was commenced, was domiciled in this state ... and that the domicile or military presence has been maintained for 90 days preceding the filing of the action;",
+      "citation": "MCA 40-4-104(1)(a)",
+      "sourceUrl": "https://mca.legmt.gov/bills/mca/title_0400/chapter_0040/part_0010/section_0040/0400-0040-0010-0040.html",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "NE": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "NV": {
+    "filingFee": {
+      "status": "set-locally",
+      "text": "The fee is different in every county.",
+      "citation": "Nevada Self-Help Center, Filing for Divorce",
+      "sourceUrl": "https://selfhelp.nvcourts.gov/self-help/divorce/filing-for-divorce-together",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "NH": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "NJ": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "NM": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "Either person in the marriage can file for divorce as long as one of the people has \"resided\" in New Mexico for at least 6 months before the divorce petition is filed",
+      "citation": "NMSA 40-4-5; NM Courts self-representation",
+      "sourceUrl": "https://selfrepresentation.nmcourts.gov/divorce/",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "NY": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "Either party has been a resident of the state for a continuous period of at least two years",
+      "citation": "N.Y. Dom. Rel. Law 230",
+      "sourceUrl": "https://www.nysenate.gov/legislation/laws/DOM/230",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "NC": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "ND": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "OH": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "OK": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "OR": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Dissolution of marriage, annulment, or separation | First appearance by plaintiff, defendant, other party | ORS 21.155(1) | $301",
+      "citation": "Oregon Judicial Department Circuit Court Fee Schedule eff. Jan 1, 2026; ORS 21.155(1)",
+      "sourceUrl": "https://courts.oregon.gov/Documents/2026_CircuitFeeSchedule_public_eff-2026-01-01.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "either you or your spouse/partner must have lived in Oregon for six months before filing",
+      "citation": "Oregon Judicial Department self-help FAQ (ORS 107.075)",
+      "sourceUrl": "https://www.courts.oregon.gov/programs/family/selfhelp/Pages/faqs.aspx",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "PA": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "at least one of the parties has been a bona fide resident in this Commonwealth for at least six months immediately previous to the commencement of the action.",
+      "citation": "23 Pa.C.S. 3104(b)",
+      "sourceUrl": "https://www.palegis.us/statutes/consolidated/view-statute?txtType=PDF&ttl=23&div=0&chapter=31&section=4&subsctn=0",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "RI": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "SC": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "the plaintiff must have resided in this State at least one year prior to the commencement of the action",
+      "citation": "S.C. Code 20-3-30",
+      "sourceUrl": "https://www.scstatehouse.gov/code/t20c003.php",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "SD": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "The plaintiff in an action for divorce or separate maintenance must, at the time the action is commenced, be a resident of this state",
+      "citation": "SDCL 25-4-30",
+      "sourceUrl": "https://sdlegislature.gov/api/Statutes/Statute/25-4-30",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "TN": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "TX": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "UT": {
+    "filingFee": {
+      "status": "verified",
+      "text": "$350 if the petition is filed for an action described in Title 81, Chapter 4, Dissolution of Marriage;",
+      "citation": "Utah Code 78A-2-301(1)(b)(iv) (eff. 5/6/2026)",
+      "sourceUrl": "https://le.utah.gov/xcode/Title78A/Chapter2/C78A-2-S301_2026050620260506.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "the individual or the individual's spouse is an actual and bona fide resident of the county where the petition is filed for at least 90 days before the day on which the petition is filed;",
+      "citation": "Utah Code 81-4-402(1)(a) (eff. 9/1/2024)",
+      "sourceUrl": "https://le.utah.gov/xcode/Title81/Chapter4/C81-4-S402_2024090120240501.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "VT": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "VA": {
+    "filingFee": {
+      "status": "verified",
+      "text": "In all divorce and separate maintenance proceedings, and all civil actions that do not include one or more claims for the award of monetary damages, the clerk's fee chargeable to the plaintiff shall be $60",
+      "citation": "Va. Code 17.1-275 (clerk fees, divorce proceedings)",
+      "sourceUrl": "https://law.lis.virginia.gov/vacode/title17.1/chapter2/section17.1-275/",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "No suit for annulling a marriage or for divorce shall be maintainable, unless one of the parties was at the time of the filing of the suit and had been for at least six months preceding the filing of the suit an actual bona fide resident and domiciliary of the Commonwealth",
+      "citation": "Va. Code 20-97",
+      "sourceUrl": "https://law.lis.virginia.gov/vacode/title20/chapter6/section20-97/",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "WA": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "a party who (1) is a resident of this state, or (2) is a member of the armed forces and is stationed in this state, or (3) is married or in a domestic partnership to a party who is a resident of this state",
+      "citation": "RCW 26.09.030",
+      "sourceUrl": "https://app.leg.wa.gov/RCW/default.aspx?cite=26.09.030",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "WV": {
+    "filingFee": {
+      "status": "verified",
+      "text": "Fee for filing Divorce Petition - $135.",
+      "citation": "WV Supreme Court of Appeals, Petitioner's Divorce Packet Instructions SCA-FC-100 (2026-02), Step 3",
+      "sourceUrl": "https://www.courtswv.gov/sites/default/pubfilesmnt/2026-02/SCA-FC-100.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "You or your spouse have lived in West Virginia for at least one year before the divorce is filed. OR You now live in West Virginia, and you and your spouse were married in West Virginia.",
+      "citation": "WV Courts divorce packet SCA-FC-100",
+      "sourceUrl": "https://www.courtswv.gov/sites/default/pubfilesmnt/2026-02/SCA-FC-100.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  },
+  "WI": {
+    "filingFee": {
+      "status": "not-verified"
+    },
+    "residency": {
+      "status": "not-verified"
+    }
+  },
+  "WY": {
+    "filingFee": {
+      "status": "verified",
+      "text": "an original filing fee of one hundred sixty dollars ($160.00), which shall be paid by the plaintiff.",
+      "citation": "Wyo. Stat. 5-3-206(a)(i)",
+      "sourceUrl": "https://wyoleg.gov/statutes/compress/title05.pdf",
+      "checkedOn": "2026-11-22"
+    },
+    "residency": {
+      "status": "verified",
+      "text": "No divorce shall be granted unless one of the parties has resided in this state for sixty (60) days immediately preceding the time of filing the complaint",
+      "citation": "Wyo. Stat. 20-2-107",
+      "sourceUrl": "https://wyoleg.gov/statutes/compress/title20.pdf",
+      "checkedOn": "2026-11-22"
+    }
+  }
+}

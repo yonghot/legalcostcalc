@@ -65,7 +65,11 @@ export function CategoryEditorial({
       const highPct = (parsed.high / moderate.costRange.median) * 100;
       const fmt = (value: number) => (value < 1 ? value.toFixed(1) : String(Math.round(value)));
       return [
-        `${label} runs ${formatCurrency(parsed.low)}–${formatCurrency(parsed.high)}, or ${
+        `${label} ${
+          parsed.low === parsed.high
+            ? `is ${formatCurrency(parsed.low)}`
+            : `runs ${formatCurrency(parsed.low)}–${formatCurrency(parsed.high)}`
+        }, or ${
           fmt(lowPct) === fmt(highPct) ? `${fmt(lowPct)}%` : `${fmt(lowPct)}%–${fmt(highPct)}%`
         } of the ${stateInfo.name} median.`,
       ];

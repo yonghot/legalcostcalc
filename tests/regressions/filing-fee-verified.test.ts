@@ -18,7 +18,11 @@ const text = (html: string) =>
 const page = async (state: string, category: string) =>
   text(await renderPage(StateCategoryPage, { state, slug: `${category}-cost` } as never));
 
-const SEED_COURT_FEE = /Court filing fee \(\$[\d,]+/;
+const FEE_RANGE = /^\$[\d,]+(-\$[\d,]+)?$/;
+const VERIFIED_DIVORCE = new Set(
+  verifiedFees.filter((e) => e.category === "divorce").map((e) => STATES.find((s) => s.code === e.state)!.slug),
+);
+const SEED_COURT_FEE =/Court filing fee \(\$[\d,]+/;
 const FEE_SHARE_SENTENCE = /\d+%\s*[–-]\s*\d+% of the [A-Za-z ]+ median/;
 
 describe("K4: verified-fees data file", () => {
@@ -28,7 +32,7 @@ describe("K4: verified-fees data file", () => {
       expect(entry.state).toMatch(/^[A-Z]{2}$/);
       expect(CATEGORIES.map((c) => c.slug)).toContain(entry.category);
       expect(entry.item).toBe("Court filing fee");
-      expect(entry.range).toMatch(/^\$[\d,]+-\$[\d,]+$/);
+      expect(entry.range).toMatch(FEE_RANGE);
       expect(entry.sourceUrl).toMatch(/^https:\/\//);
       expect(entry.fetchedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
@@ -67,11 +71,20 @@ describe("K4: service output keeps no unsourced per-state court filing fee", () 
   });
 });
 
+describe("K4: the fee pattern", () => {
+  it("accepts a plain amount or a range and rejects an open-ended or negative value (positive control)", () => {
+    expect("$260").toMatch(FEE_RANGE);
+    expect("$435-$450").toMatch(FEE_RANGE);
+    expect("up to $295").not.toMatch(FEE_RANGE);
+    expect("$-5").not.toMatch(FEE_RANGE);
+  });
+});
+
 describe("K4: rendered divorce pages", () => {
   it.each(STATES.map((s) => [s.name, s.slug] as const))("%s divorce page prints no seed filing-fee range", async (_n, slug) => {
     const html = await page(slug, "divorce");
     expect(html).not.toMatch(/\$100\s*[–-]\s*\$400/);
-    if (slug !== "california") expect(html).not.toMatch(/[Cc]ourt filing fee \(\$[\d,]+/);
+    if (!VERIFIED_DIVORCE.has(slug)) expect(html).not.toMatch(/[Cc]ourt filing fee \(\$[\d,]+/);
   });
 
   it.each(["florida", "texas"])("%s divorce page has no percentage-of-median fee sentence, itemised total or implied professional time", async (slug) => {

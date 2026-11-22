@@ -6,5 +6,77 @@
     "range": "$435-$450",
     "sourceUrl": "https://selfhelp.courts.ca.gov/divorce/start-divorce/file",
     "fetchedOn": "2026-10-07"
+  },
+  {
+    "state": "CO",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$260",
+    "sourceUrl": "https://www.coloradojudicial.gov/self-help/list-fees",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "DC",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$80",
+    "sourceUrl": "https://www.dccourts.gov/superior-court/superior-court-divisions/family-court-operations-division/additional-family-court-resources/family-filing-fees",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "IA",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$285",
+    "sourceUrl": "https://www.iowacourts.gov/for-the-public/representing-yourself/civil-court-fees",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "ME",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$120",
+    "sourceUrl": "https://www.courts.maine.gov/adminorders/jb-05-26.pdf",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "MD",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$165",
+    "sourceUrl": "https://www.courts.state.md.us/sites/default/files/import/circuit/feesummaryschedule.pdf",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "OR",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$301",
+    "sourceUrl": "https://courts.oregon.gov/Documents/2026_CircuitFeeSchedule_public_eff-2026-01-01.pdf",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "UT",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$350",
+    "sourceUrl": "https://le.utah.gov/xcode/Title78A/Chapter2/C78A-2-S301_2026050620260506.pdf",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "VA",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$60",
+    "sourceUrl": "https://law.lis.virginia.gov/vacode/title17.1/chapter2/section17.1-275/",
+    "fetchedOn": "2026-11-22"
+  },
+  {
+    "state": "WV",
+    "category": "divorce",
+    "item": "Court filing fee",
+    "range": "$135",
+    "sourceUrl": "https://www.courtswv.gov/sites/default/pubfilesmnt/2026-02/SCA-FC-100.pdf",
+    "fetchedOn": "2026-11-22"
   }
 ]

@@ -1,5 +1,13 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-11-22 — 배포 기록: K8/K29 복원 + K35-b (AppFarm 3 ship)
+
+- 라이브: ab4a3e1, dpl_CW4fa1qo167pNz17KLuGuB1xkTLN (11:32 KST Ready). 롤백 대상 dpl_bgMt7imJZCwPLzKbYdSsyTmTskDn(1742b65).
+- 동승 커밋: 997a628 K35-b(`middleware.ts` — Googlebot·Google-InspectionTool·GoogleOther·bingbot에 `search-crawl` 1줄, AdSense 크롤러는 `adsense-crawl`만, 매처 밖인 robots.txt·sitemap.xml은 기록 안 됨), 878f349(r3-convergence 369쪽 스윕을 분야별 8개로 분할), ab4a3e1(vitest `testTimeout`·`hookTimeout` 30초 — 전 페이지 스윕이 단독 4~5초라 부하 게이트마다 다른 테스트가 5초 기본값을 넘겼다. 단언은 그대로).
+- 게이트: eslint 0 · tsc 0 · vitest 1,971 통과(ab4a3e1) · build 0 · scan 0 · 글루 0 · head 순서 139/139(997a628, 이후 src 불변). fresh 리뷰 CRITICAL 0 · WARNING 0.
+- 라이브 확인: /georgia/real-estate-cost · /north-carolina/bankruptcy-cost · /illinois/bankruptcy-cost = `index, follow` + 로더, sitemap 137 URL에 포함. /alabama/divorce-cost · /texas/divorce-cost = noindex 그대로. 빌드 로그 IndexNow 28 added → 28/28 제출(HTTP 200).
+- K8-b(신규 계약): 28일 유기 유입 인스턴스 41쪽 중 keep 누락 0. 다음 색인 정책 변경 전에는 같은 표를 다시 받아 대조한다.
+
 ## 2026-11-22 — K8/K29 복원: 최근 28일 검색 유입이 있던 28쪽을 index로 되돌림 (AppFarm 3)
 
 - 원인: K8 keep 목록(39쪽)은 2026-07-08~10-05 90일 증거로 만들었다. 11/22 배포(8/31 빌드 → 1742b65)가 그 밖의 인스턴스를 noindex로 바꿨는데, 리더의 GA4 호스트×랜딩 표(2026-10-25~11-21, `.claude/work/AppFarm1/ga4-landing-2026-11-22.tsv`)를 대조하니 noindex가 된 쪽 중 28쪽이 그 28일에 유기 검색 세션을 받았다. 합계 36세션으로 legal 유기 69세션의 52%이고, 참여 세션도 36이다. 상위는 /georgia/real-estate-cost 3, /north-carolina/bankruptcy-cost 3, 파산 12쪽이다.

@@ -9,6 +9,7 @@ import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
 import { INDEXABLE_PAGES, getCostByComplexity } from "@/lib/page-index";
 import { buildMeta } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
+import { divorceFactCounts, getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 
 export const revalidate = 604800; // 7 days
 
@@ -18,10 +19,15 @@ export async function generateMetadata(): Promise<Metadata> {
     // informational title): the page IS the comparison tool.
     title: "Divorce Cost by State Calculator",
     description:
-      "Compare estimated divorce costs across all 50 states and DC — uncontested vs. contested, with a median estimate for each state. Free, sourced, and dated.",
+      "Estimated divorce costs for 50 states and DC, uncontested vs. contested, with court filing fees and residency requirements quoted from official pages where verified.",
     path: "/divorce-cost-by-state",
   });
 }
+
+const pickFacts = (code: string) => {
+  const { filingFee, residency } = getDivorceFacts(code);
+  return { filingFee, residency };
+};
 
 export default function DivorceCostByStatePage() {
   // K07 — real per-state simple/complex figures from the seed dataset,
@@ -37,7 +43,9 @@ export default function DivorceCostByStatePage() {
       href: p.path,
       uncontested: getCostByComplexity(p.state.code, "divorce", "simple"),
       contested: getCostByComplexity(p.state.code, "divorce", "complex"),
+      ...pickFacts(p.state.code),
     }));
+  const counts = divorceFactCounts();
 
   return (
     <div>
@@ -72,8 +80,10 @@ export default function DivorceCostByStatePage() {
             Columbia. Figures below show the median estimated total cost for an{" "}
             <strong className="font-semibold text-slate-800">uncontested</strong> divorce
             (both spouses agree on terms) versus a{" "}
-            <strong className="font-semibold text-slate-800">contested</strong> divorce
-            (disputed terms).
+            <strong className="font-semibold text-slate-800">contested</strong>{" "}
+            divorce (disputed terms). Each row also quotes the state&apos;s court filing fee and
+            residency requirement from an official page, with a link and the date it was
+            read.
           </p>
 
           <AuthorByline
@@ -90,7 +100,7 @@ export default function DivorceCostByStatePage() {
             How these estimates are built
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            Each state&apos;s figures below are estimates modeled from published national
+            Each state&apos;s cost estimates below are modeled from published national
             fee guides and rate surveys, not quotes from firms in that state. For divorce,
             the sources cited on every state page are the Nolo and LegalZoom guides to what
             a divorce costs, Clio&apos;s lawyer-rate comparison and the U.S. Bureau of Labor
@@ -103,6 +113,18 @@ export default function DivorceCostByStatePage() {
             reflects the &ldquo;complex&rdquo; tier — disputed terms. This is general
             cost information only, not legal advice — actual costs vary by attorney,
             court, and the specific facts of a case.
+          </p>
+          <p className="mt-3 text-sm leading-relaxed text-slate-600">
+            The court filing fee and residency requirement columns are not estimates. Each
+            entry is quoted from a state court, government or legislature page, with a link
+            to that page and the date it was read. A filing fee marked{" "}
+            <strong className="font-medium text-slate-800">Set locally</strong> is described
+            by its source as set by the county or parish. An entry marked{" "}
+            <strong className="font-medium text-slate-800">Not verified</strong> has no
+            figure. {counts.filingFee} of {rows.length} jurisdictions have a filing fee entry
+            ({counts.filingFeeStated} with an amount in the source and{" "}
+            {counts.filingFeeSetLocally} set locally) and {counts.residency} of {rows.length} have
+            a residency requirement entry.
           </p>
         </div>
       </section>
@@ -143,10 +165,12 @@ export default function DivorceCostByStatePage() {
                 Where do the state divorce figures come from?
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                The figures here are modeled from national guides and rate surveys, so they
+                The cost estimates are modeled from national guides and rate surveys, so they
                 show each state&apos;s modeled range and hourly rate rather than a count of
-                its local court fees. Open a state page for its range, hourly rate, and
-                sources.
+                its local court fees. The court filing fee and residency requirement columns
+                are quoted from each state&apos;s court, government or legislature page, with
+                the date it was read; a state marked Not verified has no figure in those
+                columns. Open a state page for its range, hourly rate, and sources.
               </p>
             </div>
             <div>

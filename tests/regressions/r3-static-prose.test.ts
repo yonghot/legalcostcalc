@@ -63,10 +63,14 @@ describe("convergence: category templates define things and make no claim the ro
 
 describe("convergence: the divorce hub names its sources and the tiers it tabulates and draws no conclusion from them", () => {
   const full = renderToStaticMarkup(createElement(DivorceCostByStatePage)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-  const text = full.slice(0, full.indexOf("This tool provides general cost estimates"));
+  const withQuotes = full.slice(0, full.indexOf("This tool provides general cost estimates"));
+  const text = withQuotes.replace(/“[^”]*”/g, " ");
 
   it("no typical, substantial or causal wording remains in the visible text or the intro", () => {
     expect(text).not.toMatch(UNDECIDABLE);
+    expect("it usually costs more ” and then").toMatch(UNDECIDABLE);
+    expect("a “quoted source usually says” and plain prose".replace(/“[^”]*”/g, " ")).not.toMatch(UNDECIDABLE);
+    expect("our prose usually says it").toMatch(UNDECIDABLE);
     expect(text).not.toMatch(/typical (?:total cost|attorney fee)|typically resolved|often expert witnesses|requiring discovery/i);
     expect(text).not.toMatch(/\(typical\)/);
     expect(text).toMatch(/Uncontested \(median\) Contested \(median\)/);

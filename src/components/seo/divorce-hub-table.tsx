@@ -4,6 +4,8 @@ import Link from "next/link";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 import { formatCurrency } from "@/lib/utils/format";
+import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
+import type { DivorceFact } from "@/lib/services/divorce-court-facts-service";
 
 export interface DivorceHubRow {
   key: string;
@@ -13,11 +15,17 @@ export interface DivorceHubRow {
   uncontested: number | null;
   /** Real "complex" (contested) complexity-tier median cost, or null if unavailable. */
   contested: number | null;
+  filingFee: DivorceFact;
+  residency: DivorceFact;
 }
 
 interface DivorceHubTableProps {
   rows: DivorceHubRow[];
 }
+
+const TH = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
+const TD = "block py-1.5 md:table-cell md:px-4 md:py-3 md:align-top";
+const LABEL = "mb-0.5 block font-sans text-xs font-semibold uppercase tracking-wide text-slate-500 md:hidden";
 
 function handleRowClick(linkUrl: string) {
   trackEvent("related_click", { link_module: "divorce_hub", link_url: linkUrl });
@@ -31,47 +39,55 @@ function handleRowClick(linkUrl: string) {
  */
 export function DivorceHubTable({ rows }: DivorceHubTableProps) {
   return (
-    <div className="overflow-x-auto rounded-lg border border-slate-200 bg-white">
-      <table className="min-w-full text-sm">
+    <div className="rounded-lg border border-slate-200 bg-white md:overflow-x-auto">
+      <table className="block w-full text-sm md:table md:min-w-full">
         <caption className="sr-only">
-          Estimated divorce cost by state — uncontested vs. contested
+          Estimated divorce cost by state, with each state&apos;s court filing fee and residency
+          requirement quoted from official pages
         </caption>
-        <thead>
+        <thead className="hidden md:table-header-group">
           <tr className="border-b border-slate-100 bg-slate-50">
-            <th
-              scope="col"
-              className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+            <th scope="col" className={TH}>
               State
             </th>
-            <th
-              scope="col"
-              className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+            <th scope="col" className={TH}>
               Uncontested (median)
             </th>
-            <th
-              scope="col"
-              className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500"
-            >
+            <th scope="col" className={TH}>
               Contested (median)
+            </th>
+            <th scope="col" className={TH}>
+              Court filing fee
+            </th>
+            <th scope="col" className={TH}>
+              Residency requirement
             </th>
             <th scope="col" className="px-4 py-3">
               <span className="sr-only">View details</span>
             </th>
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="block divide-y divide-slate-100 md:table-row-group">
           {rows.map((row) => (
-            <tr key={row.key} className="transition-colors hover:bg-slate-50">
-              <td className="px-4 py-3 font-medium text-slate-900">{row.stateName}</td>
-              <td className="px-4 py-3 font-mono text-slate-700">
+            <tr key={row.key} className="block px-4 py-3 transition-colors hover:bg-slate-50 md:table-row md:p-0">
+              <td className={`${TD} font-medium text-slate-900`}>{row.stateName}</td>
+              <td className={`${TD} font-mono text-slate-700`}>
+                <span className={LABEL}>Uncontested (median)</span>
                 {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
               </td>
-              <td className="px-4 py-3 font-mono text-slate-700">
+              <td className={`${TD} font-mono text-slate-700`}>
+                <span className={LABEL}>Contested (median)</span>
                 {row.contested != null ? formatCurrency(row.contested) : "—"}
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className={`${TD} md:max-w-64`}>
+                <span className={LABEL}>Court filing fee</span>
+                <DivorceFactCell fact={row.filingFee} />
+              </td>
+              <td className={`${TD} md:max-w-64`}>
+                <span className={LABEL}>Residency requirement</span>
+                <DivorceFactCell fact={row.residency} />
+              </td>
+              <td className={`${TD} md:text-right`}>
                 <Link
                   href={row.href}
                   onClick={() => handleRowClick(row.href)}

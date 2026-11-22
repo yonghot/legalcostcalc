@@ -10,6 +10,8 @@ import { buildMeta } from "@/lib/seo";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { lowerKeepAcronyms } from "@/lib/utils/format";
 import Link from "next/link";
+import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
+import { getDivorceFacts, hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
 import { GuideAndCompareLine } from "@/components/seo/guide-and-compare-line";
 
 interface PageProps {
@@ -110,6 +112,10 @@ export default async function StateHubPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      {hasPublishedDivorceFact(stateInfo.code) && (
+        <StateDivorceFacts stateName={stateInfo.name} facts={getDivorceFacts(stateInfo.code)} />
+      )}
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

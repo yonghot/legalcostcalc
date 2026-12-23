@@ -107,7 +107,7 @@ export function ContactForm() {
     "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50";
 
   return (
-    <form onSubmit={handleSubmit} noValidate className="space-y-5">
+    <form method="dialog" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Name */}
       <div>
         <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-slate-700">

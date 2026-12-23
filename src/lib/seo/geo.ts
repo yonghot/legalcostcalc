@@ -24,6 +24,8 @@ import {
   proseState,
   proseStates,
 } from "@/lib/utils/format";
+import { divorceTiming, durationNote } from "@/lib/constants/divorce-timing";
+import type { DivorceFactSource } from "@/lib/services/divorce-court-facts-service";
 import { findVerifiedFee, pageFeeLines, type VerifiedFee } from "@/lib/verified-fees";
 import { FEE_ONLY_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
@@ -85,6 +87,7 @@ export interface AnswerBlock {
   /** For a page without the cost-details section: what the fee lines and durations cover, and the source of a state-checked fee. */
   feeNote: string;
   scopeNote: string;
+  timingSources: readonly DivorceFactSource[];
   checkedFee: VerifiedFee | null;
 }
 
@@ -150,9 +153,16 @@ function buildAnswerParagraph(
           `rather than billing hourly.`
         : "";
 
-  const duration = moderate.typicalDuration
-    ? ` The duration assumed for a moderate-complexity case is ${moderate.typicalDuration} (a national assumption, the same in every state).`
-    : "";
+  const timing = divorceTiming(state.code, category.slug);
+  const durationScope =
+    category.slug === "divorce"
+      ? (timing?.answer ?? "a national assumption that leaves out state waiting periods")
+      : "a national assumption, the same in every state";
+  const duration = timing?.minimum
+    ? ` ${timing.answer}`
+    : moderate.typicalDuration
+      ? ` The duration assumed for a moderate-complexity case is ${moderate.typicalDuration} (${durationScope}).`
+      : "";
 
   const feesClause =
     fees.length > 0
@@ -303,7 +313,8 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
         ? CLOSING_FEE_NOTE
         : null,
     feeNote,
-    scopeNote: `${feeNote} Durations are a national assumption, the same in every state.`,
+    scopeNote: `${feeNote} ${durationNote(state.code, category.slug)}`,
+    timingSources: divorceTiming(state.code, category.slug)?.sources ?? [],
     checkedFee,
   };
 }

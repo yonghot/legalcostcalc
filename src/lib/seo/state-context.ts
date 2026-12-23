@@ -112,6 +112,8 @@ export interface TierFacts {
 /** How this state's cost sits relative to every other state. */
 export interface StateCostContext {
   stateName: string;
+  stateCode: string;
+  categorySlug: string;
   /** What this matter type's dollar figures cover: a total, the attorney's fee alone, or case expenses alone. */
   basis: FigureBasis;
   /** Reads before "lawyer" for this matter type. */
@@ -651,6 +653,8 @@ export function buildStateCostContext(
 
   return {
     stateName: stateInfo.name,
+    stateCode,
+    categorySlug,
     basis: figureBasis(categorySlug),
     lawyerLabel: CATEGORIES.find((category) => category.slug === categorySlug)!.lawyerLabel,
     rank,

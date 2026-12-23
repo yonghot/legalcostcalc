@@ -257,7 +257,7 @@ export function FeedbackWidget() {
             </div>
 
             {/* Form */}
-            <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-4">
+            <form method="dialog" onSubmit={handleSubmit} noValidate className="flex flex-col gap-4 p-4">
               {/* Type select */}
               <div>
                 <label

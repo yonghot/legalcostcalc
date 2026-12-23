@@ -106,7 +106,7 @@ export function EmailMyResults({ calcType, className }: EmailMyResultsProps) {
         We&apos;ll send you a link to this result. No promotional content — just the estimate.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+      <form method="dialog" onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <label htmlFor={inputId} className="sr-only">
           Email address
         </label>

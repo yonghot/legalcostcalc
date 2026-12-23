@@ -24,8 +24,10 @@ interface AnswerBlockProps {
  * initial HTML response (verifiable via curl with JS disabled).
  */
 export function AnswerBlock({ block, compact = false, standalone = false }: AnswerBlockProps) {
-  const { heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, feeNote, scopeNote, checkedFee } =
-    block;
+  const {
+    heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, feeNote, scopeNote,
+    timingSources, checkedFee,
+  } = block;
 
   return (
     <section className={compact ? "mb-6" : "border-b border-slate-100 bg-white py-10 sm:py-12"}>
@@ -106,6 +108,12 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
                   </>
                 )}
                 {scopeNote}
+                {timingSources.length > 0 && (
+                  <>
+                    {" "}
+                    <FactSourceLinks sources={timingSources} />.
+                  </>
+                )}
               </p>
             )}
           </div>

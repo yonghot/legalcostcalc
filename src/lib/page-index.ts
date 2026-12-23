@@ -37,6 +37,7 @@
  * individually present.
  */
 import costsSeed from "@/data/seed/costs.json";
+import { legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { StateInfo } from "@/lib/types/state";
@@ -335,7 +336,7 @@ function toTierFigures(row: SeedRow): SeedTierFigures {
     hourlyLow: row.hourly_rate_low ?? null,
     hourlyMedian: row.hourly_rate_median ?? null,
     hourlyHigh: row.hourly_rate_high ?? null,
-    duration: row.typical_duration ?? null,
+    duration: legalMinimumDuration(row.state_code, row.category) ? null : (row.typical_duration ?? null),
     sourceCount: row.sources?.length ?? 0,
   };
 }

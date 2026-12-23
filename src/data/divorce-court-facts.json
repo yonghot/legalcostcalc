@@ -52,12 +52,20 @@
   "CA": {
     "filingFee": {
       "status": "verified",
-      "summary": "$435–$450",
-      "text": "You’ll usually have to pay a filing fee of $435–$450.",
+      "summary": "$435–$450; joint petition from $870 for both spouses, from $435 for summary dissolution",
+      "text": "You’ll usually have to pay a filing fee of $435–$450. ... You must pay the filing fee of $870. ... Joint Petition for dissolution or legal separation (except for summary dissolution cases). This fee covers the appearance of both petitioners. ... $870* ... Joint Petition for summary dissolution of marriage or domestic partnership. ... $435* ... Fees marked with an asterisk will vary in the counties of Riverside, San Bernardino, and San Francisco because of a local surcharge for courthouse construction.",
       "sources": [
         {
           "citation": "California Courts Self-Help Guide, File divorce papers",
           "url": "https://selfhelp.courts.ca.gov/divorce/start-divorce/file"
+        },
+        {
+          "citation": "California Courts Self-Help Guide, File a joint petition",
+          "url": "https://selfhelp.courts.ca.gov/divorce/joint-petition"
+        },
+        {
+          "citation": "Judicial Council of California, Statewide Civil Fee Schedule, items 99 and 100",
+          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012026.pdf"
         }
       ],
       "checkedOn": "2026-12-23"
@@ -906,7 +914,7 @@
   "TN": {
     "filingFee": {
       "status": "verified",
-      "summary": "2026: $175, or $250 with minor children; 2027: $200 or $275; taxes and officer fees extra",
+      "summary": "2027: $200, or $275 with minor children; 2026: $175 or $250; taxes and officer fees extra",
       "text": "The filing fees and costs listed in this section do not include officer's fees ... These filing fees and costs also do not include state and local litigation taxes. ... The clerks of the circuit and chancery courts shall charge a standard filing fee as set forth below: ... As of January 1, 2026 | As of January 1, 2027 | As of January 1, 2028 ... Divorces involving minor children | $250 | $275 | $300 ... Divorces that do not involve minor children | $175 | $200 | $225",
       "sources": [
         {

@@ -16,6 +16,7 @@ import UpdatesPage from "@/app/updates/page";
 import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/route";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
+import { durationNote } from "@/lib/constants/divorce-timing";
 import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { STATES } from "@/lib/constants/states";
 import { INDEXED_PAGES, isIndexable } from "@/lib/index-policy";
@@ -453,7 +454,7 @@ describe("an embedded calculator carries the same caveats as the page", () => {
     const body = visible(await renderPage(EmbedPage, { state, slug: `${category}-cost` }));
     const where = STATES.find((s) => s.slug === state)!.name;
     expect(body).toContain(`typical nationwide ranges, not specific to ${where}`);
-    expect(body).toContain("Durations are a national assumption, the same in every state.");
+    expect(body).toContain(durationNote(STATES.find((s) => s.slug === state)!.code, category));
     expect(body.indexOf("Read the full disclaimer")).toBeGreaterThan(-1);
     expect(body.indexOf("Read the full disclaimer")).toBeLessThan(body.indexOf("What affects this cost"));
     expect(body.lastIndexOf(DISCLAIMER_TEXT.replace(/\s+/g, " "))).toBeGreaterThan(body.indexOf("What affects this cost"));

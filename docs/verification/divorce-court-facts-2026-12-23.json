@@ -22,6 +22,20 @@
  },
  {
   "state": "CA",
+  "fact": "filingFee",
+  "url": "https://selfhelp.courts.ca.gov/divorce/joint-petition",
+  "quote": "You must pay the filing fee of $870.",
+  "checkedOn": "2026-12-23"
+ },
+ {
+  "state": "CA",
+  "fact": "filingFee",
+  "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012026.pdf",
+  "quote": "Fees marked with an asterisk will vary in the counties of Riverside, San Bernardino, and San Francisco because of a local surcharge for courthouse construction. ... 99 Joint Petition for dissolution or legal separation (except for summary dissolution cases). This fee covers the appearance of both petitioners. Even if a party later revokes the joint petition, no additional first appearance fees are required from petitioner or respondent. | $870* ... 100 Joint Petition for summary dissolution of marriage or domestic partnership. | $435*",
+  "checkedOn": "2026-12-23"
+ },
+ {
+  "state": "CA",
   "fact": "residency",
   "url": "https://selfhelp.courts.ca.gov/divorce/start-divorce/forms",
   "quote": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months ... Same-sex couples If you: Got married in California, and Now live in a state that doesn’t allow same-sex divorce You can fill out divorce forms and file them in the California county where you got married. ... Domestic partners If your domestic partnership is registered in California, you don’t need to meet the usual residency rules to file for divorce here.",

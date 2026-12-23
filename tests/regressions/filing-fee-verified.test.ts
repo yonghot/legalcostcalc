@@ -50,9 +50,9 @@ describe("K4: verified court filing fees", () => {
     }
   });
 
-  it("carries California divorce at $435–$450 from the California Courts self-help guide", () => {
+  it("carries California divorce at $435–$450, $870 for a joint petition, from the California Courts self-help guide", () => {
     const ca = findVerifiedFee("CA", "divorce")!;
-    expect(ca.amount).toBe("$435–$450");
+    expect(ca.amount).toBe("$435–$450; joint petition from $870 for both spouses, from $435 for summary dissolution");
     expect(new URL(ca.sources[0]!.url).hostname).toBe("selfhelp.courts.ca.gov");
   });
 });
@@ -83,7 +83,7 @@ describe("K4: service output keeps no unsourced per-state court filing fee", () 
         expect(row.commonFees.join(" "), state.code).not.toContain("$100-$400");
       }
     }
-    expect(verifiedFeeLine(findVerifiedFee("CA", "divorce")!)).toBe("Court filing fee ($435–$450)");
+    expect(verifiedFeeLine(findVerifiedFee("CO", "divorce")!)).toBe("Court filing fee ($260)");
   });
 });
 
@@ -116,10 +116,10 @@ describe("K4: rendered divorce pages", () => {
 
   it("California divorce shows $435–$450 with its source and the check date", async () => {
     const html = await page("california", "divorce");
-    expect(html).toContain("Court filing fee ($435–$450)");
+    expect(html).toContain("Court filing fee ($435–$450; joint petition from $870 for both spouses");
     expect(html).toContain("California Courts Self-Help Guide, File divorce papers");
     expect(html).toMatch(/[Cc]hecked December 23, 2026/);
-    expect(html).toMatch(/Court filing fee runs \$435–\$450, or \d+%(?:–\d+%)? of the California median/);
+    expect(html).not.toMatch(FEE_SHARE_SENTENCE);
     expect(html).not.toMatch(/(\d+)%–\1%/);
     expect(html).not.toMatch(/itemised lines come to/);
   });

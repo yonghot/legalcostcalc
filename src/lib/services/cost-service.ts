@@ -7,6 +7,7 @@ import {
   findSeedCostsByStatesAndCategory,
 } from "@/lib/repositories/cost-seed-repository";
 import { STATE_MAP } from "@/lib/constants/states";
+import { legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { presentCommonFees } from "@/lib/verified-fees";
 import { Complexity, LegalCostData, LegalCostRow, CostComparisonResult } from "@/lib/types";
 
@@ -54,7 +55,8 @@ function mapRowToData(row: LegalCostRow): LegalCostData {
       high: row.hourly_rate_high ?? 0,
     },
     contingencyFee,
-    typicalDuration: row.typical_duration ?? "Varies",
+    typicalDuration:
+      legalMinimumDuration(row.state_code, row.category) ?? row.typical_duration ?? "Varies",
     commonFees,
     sources: row.sources ?? [],
     lastVerifiedAt: row.last_verified_at ?? row.updated_at,

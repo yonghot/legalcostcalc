@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { CostDisplay } from "@/components/shared/cost-display";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { LegalCostData } from "@/lib/types";
+import { durationCaveat } from "@/lib/constants/divorce-timing";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { formatCurrency, hostLabel, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
@@ -151,6 +152,11 @@ export const CostResult = memo(function CostResult({
               <p className="text-lg font-semibold text-slate-900">
                 {cost.typicalDuration}
               </p>
+              {durationCaveat(cost.stateCode, cost.category) && (
+                <p className="mt-1 text-xs text-slate-600">
+                  {durationCaveat(cost.stateCode, cost.category)}
+                </p>
+              )}
             </div>
 
             {/* Common Fees */}

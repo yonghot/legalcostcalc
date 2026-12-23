@@ -84,7 +84,7 @@ export function EmailCapture({ context, postalAddress, className }: EmailCapture
         Get this estimate plus the 2026 legal cost report sent to your inbox.
       </p>
 
-      <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+      <form method="dialog" onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
         <label htmlFor={inputId} className="sr-only">
           Email address
         </label>

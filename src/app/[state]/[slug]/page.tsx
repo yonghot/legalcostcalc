@@ -5,6 +5,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
+import { divorceTiming, durationNote } from "@/lib/constants/divorce-timing";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { aOrAn, fillState, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
@@ -17,6 +18,7 @@ import { SoftwareApplicationSchema } from "@/components/seo/software-application
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
 import { CostDetailsSection } from "@/components/seo/cost-details-section";
+import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { RelatedLinks } from "@/components/seo/related-links";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
@@ -25,6 +27,7 @@ import { isIndexable } from "@/lib/index-policy";
 import {
   costFamilyKey,
   dateLabel,
+  formatDate,
   familyYear,
   getFamilyDate,
   isOlderThanOneYear,
@@ -182,6 +185,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
     dateRecord: dateRecord ?? null,
   });
 
+  const timing = divorceTiming(stateInfo.code, categoryInfo.slug);
   const canonicalUrl = `${CANONICAL_ORIGIN}/${stateInfo.slug}/${categoryInfo.slug}-cost`;
   const chart = tierChart(stateInfo, categoryInfo);
 
@@ -315,7 +319,13 @@ export default async function StateCategoryPage({ params }: PageProps) {
           )}
           {costs.some((cost) => cost.typicalDuration) && (
             <p className="mt-2 text-xs text-slate-600">
-              Durations are a national assumption, the same in every state.
+              {durationNote(stateInfo.code, categoryInfo.slug)}
+              {timing && (
+                <>
+                  {` Read ${formatDate(timing.checkedOn, "day")}: `}
+                  <FactSourceLinks sources={timing.sources} />.
+                </>
+              )}
             </p>
           )}
           {chart && <ChartFigure chart={chart} className="mx-auto mt-8 max-w-4xl" />}

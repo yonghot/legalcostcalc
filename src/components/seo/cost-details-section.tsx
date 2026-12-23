@@ -4,6 +4,7 @@ import { formatDate } from "@/lib/content-dates";
 import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { figureBasis } from "@/lib/constants/matter-basis";
+import { durationCaveat, legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CostRange, LegalCostData } from "@/lib/types";
 
@@ -46,6 +47,13 @@ export function CostDetailsSection({
   const hasGenericFigure = commonFees.some((fee) => /[$%]/.test(fee) && !checkedFor(fee));
 
   const where = proseState(stateName);
+  const caveat = durationCaveat(stateCode ?? "", categorySlug ?? "");
+  const nationalScope = "For moderate complexity cases (a national assumption, the same in every state)";
+  const durationScope = legalMinimumDuration(stateCode ?? "", categorySlug ?? "")
+    ? caveat
+    : caveat
+      ? `${nationalScope}. ${caveat}`
+      : nationalScope;
   const hasHourly = (hourlyRate?.median ?? 0) > 0;
   const contingency = !hasHourly ? (moderate?.contingencyFee ?? null) : null;
 
@@ -132,7 +140,7 @@ export function CostDetailsSection({
                   {typicalDuration}
                 </p>
                 <p className="mt-0.5 text-sm text-slate-500">
-                  For moderate complexity cases (a national assumption, the same in every state)
+                  {durationScope}
                 </p>
               </div>
             )}

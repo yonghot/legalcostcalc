@@ -27,6 +27,7 @@
 
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { aOrAn, formatCurrency } from "@/lib/utils/format";
+import { divorceTiming, durationFaqCaveat } from "@/lib/constants/divorce-timing";
 import { durationBasis, ordinal, type StateCostContext } from "@/lib/seo/state-context";
 
 const usd = (value: number) => formatCurrency(Math.round(value));
@@ -130,7 +131,14 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
   }
 
   /* 3 — duration, expressed as money per month rather than repeated as a span. */
-  if (moderate.duration) {
+  const timing = divorceTiming(ctx.stateCode, ctx.categorySlug);
+  if (timing?.minimum) {
+    entries.push({
+      question: `How long does ${aOrAn(matterLabel)} ${matterLabel} take in ${stateName}?`,
+      answer: timing.faq,
+    });
+  } else if (moderate.duration) {
+    const caveat = durationFaqCaveat(ctx.stateCode, ctx.categorySlug);
     const perMonth =
       moderate.durationMonths && moderate.durationMonths > 0
         ? Math.round(moderate.median / moderate.durationMonths)
@@ -153,10 +161,10 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
             simple?.duration ? ` and ${simple.duration} for a simple one` : ""
           } — ${nationalNote}. At ${durationBasis(moderate)}, the ${usd(moderate.median)} ${median} is roughly ${usd(
             perMonth,
-          )} a month of elapsed time.${complexClause}`
+          )} a month of elapsed time.${complexClause}${caveat}`
         : `The estimate assumes ${moderate.duration} for a moderate-complexity matter${
             simple?.duration ? ` and ${simple.duration} for a simple one` : ""
-          } — ${nationalNote}.${complexClause}`,
+          } — ${nationalNote}.${complexClause}${caveat}`,
     });
   }
 

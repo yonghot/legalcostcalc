@@ -295,7 +295,7 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
       const row = rows.find((r) => r.includes(`>${esc(state.name)}<`))!;
       expect(row, state.name).toBeDefined();
       const cells = row.split("<td").slice(1);
-      expect(cells).toHaveLength(6);
+      expect(cells).toHaveLength(5);
       KINDS.forEach((kind, i) => {
         const cell = cells[3 + i]!;
         const f = DATA[state.code]![kind];
@@ -348,7 +348,7 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
     const html = plain(await renderPage(DivorceCostByStatePage)).replace(/&#x27;/g, "'");
     expect(html).toContain("cost estimates below are modeled from published national fee guides");
     expect(html).toContain("The court filing fee and residency requirement columns are not estimates");
-    expect(html).toMatch(/The cost estimates are modeled from national guides and rate surveys.*quoted from each state.s court, government or legislature page/);
+    expect(html).toMatch(/The cost estimates are medians modeled from national guides and rate surveys.*quoted from each state.s court, government or legislature page/);
     expect(html).toContain("a state marked Not verified has no figure in those columns");
     const prose = html.replace(/“[^”]*”/g, " ");
     expect(prose).not.toMatch(ADVICE);
@@ -434,8 +434,7 @@ describe("state divorce cost pages: the filing fee line comes from the same data
     const share = /Court filing fee (?:is|runs) \$[\d,]+(?:–\$[\d,]+)?, or [\d.]+%(?:–[\d.]+%)? of the ([A-Za-z. ]+) median/;
     const page = async (slug: string) => plain(await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never));
     expect(await page("colorado")).toMatch(/Court filing fee is \$260, or \d+(\.\d)?% of the Colorado median\./);
-    expect(await page("california")).toMatch(/Court filing fee runs \$435–\$450, or /);
-    for (const slug of ["florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama", "texas", "minnesota", "delaware"]) {
+    for (const slug of ["california", "florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama", "texas", "minnesota", "delaware"]) {
       expect(await page(slug), slug).not.toMatch(share);
     }
   });

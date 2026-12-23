@@ -10,6 +10,22 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "divorce-timing-rules",
+    date: "2026-12-23",
+    title: "California and South Carolina divorce pages now state the wait their law sets",
+    body:
+      "The California divorce page and calculator showed national month ranges starting at one month. California law sets a minimum of six months and one day, so that minimum is shown instead, with the change that lets a judge shorten it from January 1, 2027. The South Carolina page now says a no-fault divorce requires one year of living apart, which the national month ranges leave out. The other divorce pages say the ranges leave out any wait their state sets. The filing fee for a California joint petition was added, and the Tennessee entry now lists the 2027 fees first.",
+    commits: [],
+    files: [{ path: "src/lib/constants/divorce-timing.ts", marker: "At least 6 months and 1 day" }],
+    links: [
+      {
+        label: "Judicial Council of California, summary of 2026 court-related legislation",
+        url: "https://courts.ca.gov/system/files/file/2026-summary-court-related-legislation.pdf",
+      },
+      { label: "S.C. Code Title 20, Chapter 3", url: "https://www.scstatehouse.gov/code/t20c003.php" },
+    ],
+  },
+  {
     id: "all-states-counted",
     date: "2026-12-23",
     title: "Averages, midpoints and ranks now count all 50 states and DC for every matter type",

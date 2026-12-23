@@ -229,7 +229,10 @@ describe("R4-C07 and R4-W13/W14: universal and causal statements that no row dec
   it("the bankruptcy FAQ does not say 'in every state', and the DUI note does not say what the figures specifically cover", () => {
     const bankruptcy = CATEGORIES.find((c) => c.slug === "bankruptcy")!;
     const dui = CATEGORIES.find((c) => c.slug === "dui")!;
-    expect(JSON.stringify(bankruptcy.faqTemplates)).not.toMatch(/in every state/);
+    const federalFee = "The federal court filing fee is $338 for Chapter 7 and $313 for Chapter 13, the same in every state.";
+    const faq = JSON.stringify(bankruptcy.faqTemplates);
+    expect(faq).toContain(federalFee);
+    expect(faq.replace(federalFee, "")).not.toMatch(/in every state/);
     expect(JSON.stringify(dui.costFormationNotes)).not.toMatch(/specifically|lifetime cost of a conviction/);
   });
 });
@@ -274,7 +277,7 @@ describe("R4-W05: the duration is labelled as the national assumption it is", ()
   });
 
   it("the answer paragraph, the duration card and the tier cards say so", async () => {
-    const body = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" }));
+    const body = text(await renderPage(StateCategoryPage, { state: "california", slug: "dui-cost" }));
     expect(body).toMatch(/The duration assumed for a moderate-complexity case is .+ \(a national assumption, the same in every state\)/);
     expect(body).toContain("For moderate complexity cases (a national assumption, the same in every state)");
     expect(body).toContain("Durations are a national assumption, the same in every state.");

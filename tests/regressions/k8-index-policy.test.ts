@@ -179,7 +179,7 @@ async function inLayout(entry: (typeof PAGE_INDEX)[number]): Promise<string> {
 }
 
 describe("K8: rendered pages under the shipped policy", () => {
-  it.each(NOINDEXED_SAMPLE)("%s stays reachable, has no ad loader, and its hubs still link it", async (path) => {
+  it.each(NOINDEXED_SAMPLE)("%s stays reachable, has no ad loader, and no hub links it", async (path) => {
     const entry = PAGE_INDEX.find((p) => p.path === path)!;
     expect(entry.hasUniqueData, path).toBe(true);
     expect(KEPT.has(path), path).toBe(false);
@@ -188,9 +188,15 @@ describe("K8: rendered pages under the shipped policy", () => {
     expect(html).not.toContain(LOADER);
     expect(html).not.toContain("adsbygoogle.js");
     const stateHub = await renderPage(StateHubPage as never, { state: entry.state.slug } as never);
-    expect(stateHub).toContain(`href="${path}"`);
+    expect(stateHub).not.toContain(`href="${path}"`);
     const categoryHub = await renderPage(CategoryHubPage as never, { category: entry.category.slug } as never);
-    expect(categoryHub).toContain(`href="${path}"`);
+    expect(categoryHub).not.toContain(`href="${path}"`);
+  });
+
+  it.each(KEPT_SAMPLE)("%s is linked from its state page and its matter page", async (path) => {
+    const entry = PAGE_INDEX.find((p) => p.path === path)!;
+    expect(await renderPage(StateHubPage as never, { state: entry.state.slug } as never)).toContain(`href="${path}"`);
+    expect(await renderPage(CategoryHubPage as never, { category: entry.category.slug } as never)).toContain(`href="${path}"`);
   });
 
   it.each(KEPT_SAMPLE)("%s keeps exactly one ad loader", async (path) => {
@@ -287,18 +293,19 @@ describe("K8: sitemap, robots meta and hubs agree under an injected policy", () 
     }
   });
 
-  it("a noindexed page keeps rendering (no 404) and hubs still link every hasUniqueData page", async () => {
+  it("a noindexed page keeps rendering (no 404) and hubs link exactly the kept pages", async () => {
     const m = await loadWithPolicy({ keep: [A.path, B.path], noindex: [], exceptions: [] });
     const html = await renderPage(m.StateCategoryPage as never, slugParams(C) as never);
     expect(html).toContain("<h1");
 
     const stateHub = await renderPage(m.StatePage as never, { state: C.state.slug } as never);
+    const kept = new Set([A.path, B.path]);
     for (const p of unique.filter((u) => u.state.code === C.state.code)) {
-      expect(stateHub, p.path).toContain(`href="${p.path}"`);
+      expect(stateHub.includes(`href="${p.path}"`), p.path).toBe(kept.has(p.path));
     }
     const categoryHub = await renderPage(m.CategoryPage as never, { category: C.category.slug } as never);
     for (const p of unique.filter((u) => u.category.slug === C.category.slug)) {
-      expect(categoryHub, p.path).toContain(`href="${p.path}"`);
+      expect(categoryHub.includes(`href="${p.path}"`), p.path).toBe(kept.has(p.path));
     }
   });
 

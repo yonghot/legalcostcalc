@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { divorceTiming, legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { getCategoryTierFigures } from "@/lib/page-index";
 import { tempoSentence } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
@@ -39,6 +40,8 @@ function checkDurationFaq(p: Page, faq: { question: string; answer: string }[]):
   const m = tierRow(p, "moderate")!;
   const s = tierRow(p, "simple");
   const entry = faq.find((f) => /^How long does/.test(f.question));
+  const timing = divorceTiming(p.ctx.stateCode, p.ctx.categorySlug);
+  if (timing?.minimum) return entry?.answer === timing.faq ? [] : ["the state's legal minimum is not the answer"];
   if (!m.duration) return entry ? ["a duration answer without a duration"] : [];
   if (!entry) return ["no duration answer"];
   const v: string[] = [];
@@ -66,7 +69,11 @@ describe("K4-a extension: durations are described as the national assumption the
     const differing: string[] = [];
     for (const c of CATEGORIES) {
       for (const tier of ["simple", "moderate", "complex"] as Tier[]) {
-        const values = new Set(getCategoryTierFigures(c.slug, tier).map((r) => r.duration));
+        const values = new Set(
+          getCategoryTierFigures(c.slug, tier)
+            .filter((r) => !legalMinimumDuration(r.stateCode, c.slug))
+            .map((r) => r.duration),
+        );
         if (values.size !== 1) differing.push(`${c.slug}/${tier}: ${[...values].join(" | ")}`);
       }
     }

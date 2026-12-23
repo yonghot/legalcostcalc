@@ -48,9 +48,16 @@ describe("K4: hourly matters keep their hourly sentences", () => {
     const page = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never));
     expect(page).toMatch(/Attorney rate: \$\d[\d,]*–\$\d[\d,]* an hour across the three tiers/);
     expect(page).toMatch(/Attorney Hourly Rate in California/);
-    expect(page).toMatch(/at \$\d[\d,]*–\$\d[\d,]*\/hr over/);
+    // The assumed months give way to the wait California law sets, so no "over 6-12 months" follows the rate.
+    expect(page).toMatch(/moderate, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr; complex, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr/);
     expect(page).toMatch(/Billed hours: about/);
     expect(page).not.toMatch(/as professional time/);
+  });
+
+  it("a state whose law sets no wait keeps the assumed months beside the rate", async () => {
+    const page = text(await renderPage(StateCategoryPage, { state: "texas", slug: "divorce-cost" } as never));
+    expect(page).toMatch(/at \$\d[\d,]*–\$\d[\d,]*\/hr over \d/);
+    expect(page).toMatch(/Billed hours: about/);
   });
 });
 

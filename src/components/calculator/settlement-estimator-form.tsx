@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button";
 import { AlertTriangle, Calculator, Info } from "lucide-react";
 import {
   estimateSettlementNet,
+  readTypedNumber,
   DEFAULT_CONTINGENCY_PCT,
   type SettlementEstimatorOutput,
 } from "@/lib/utils/settlement-estimator";
@@ -67,9 +68,6 @@ interface FieldProps {
   prefix?: string;
   suffix?: string;
   placeholder?: string;
-  min?: string;
-  max?: string;
-  step?: string;
 }
 
 function NumberField({
@@ -81,30 +79,25 @@ function NumberField({
   prefix,
   suffix,
   placeholder,
-  min,
-  max,
-  step,
 }: FieldProps) {
   return (
     <div className="space-y-1.5">
       <Label htmlFor={id} className="text-sm font-medium text-slate-900">
         {label}
       </Label>
-      {hint && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && <p id={`${id}-hint`} className="text-xs text-slate-500">{hint}</p>}
       <div className="flex items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500">
         {prefix && (
           <span className="select-none px-3 py-2 text-sm text-slate-500">{prefix}</span>
         )}
         <input
           id={id}
-          type="number"
+          type="text"
           inputMode="decimal"
+          autoComplete="off"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          min={min}
-          max={max}
-          step={step ?? "any"}
           className={`w-full flex-1 rounded-md bg-transparent py-2 text-sm text-slate-900 placeholder-slate-400 outline-none ${prefix ? "" : "px-3"}`}
           aria-describedby={hint ? `${id}-hint` : undefined}
         />
@@ -169,19 +162,24 @@ export function SettlementEstimatorForm() {
     trackEvent("calc_input_start", { calc_type: CALC_TYPE });
   }, []);
 
-  function parseInput(val: string, allowZero = true): number {
-    const n = parseFloat(val);
-    if (isNaN(n)) return allowZero ? 0 : NaN;
-    return n;
+  const amounts = {
+    grossSettlement: readTypedNumber(gross),
+    contingencyPct: readTypedNumber(pct),
+    caseCosts: readTypedNumber(costs, 0),
+  };
+
+  // A result never stays beside amounts it was not worked out from.
+  function edit(set: (v: string) => void) {
+    return (v: string) => {
+      markInteracted();
+      setOutput(null);
+      set(v);
+    };
   }
 
   function runCalculate() {
     setTouched(true);
-    const result = estimateSettlementNet({
-      grossSettlement: parseInput(gross, false),
-      contingencyPct: parseInput(pct, false),
-      caseCosts: parseInput(costs, true),
-    });
+    const result = estimateSettlementNet(amounts);
     setOutput(result);
 
     if (result.ok) {
@@ -206,7 +204,7 @@ export function SettlementEstimatorForm() {
     if (accepted) runCalculate();
   }
 
-  const isDisabled = !gross || parseInput(gross, false) <= 0 || !termsGate.hasConsented;
+  const isDisabled = !gross || amounts.grossSettlement <= 0 || !termsGate.hasConsented;
 
   return (
     <div className="space-y-6">
@@ -237,43 +235,27 @@ export function SettlementEstimatorForm() {
               label="Gross Settlement Amount"
               hint="Total amount before any deductions"
               value={gross}
-              onChange={(v) => {
-                markInteracted();
-                setGross(v);
-              }}
+              onChange={edit(setGross)}
               prefix="$"
               placeholder="100,000"
-              min="1"
-              step="100"
             />
             <NumberField
               id={pctId}
               label="Attorney Contingency Fee"
               hint="Commonly 33–40%; default is 33.33%"
               value={pct}
-              onChange={(v) => {
-                markInteracted();
-                setPct(v);
-              }}
+              onChange={edit(setPct)}
               suffix="%"
               placeholder="33.33"
-              min="0.01"
-              max="99.99"
-              step="0.01"
             />
             <NumberField
               id={costsId}
               label="Total Case Costs"
               hint="Expenses advanced by attorney (medicals, experts, filing fees)"
               value={costs}
-              onChange={(v) => {
-                markInteracted();
-                setCosts(v);
-              }}
+              onChange={edit(setCosts)}
               prefix="$"
               placeholder="0"
-              min="0"
-              step="100"
             />
           </div>
 
@@ -359,15 +341,15 @@ export function SettlementEstimatorForm() {
                   >
                     <strong>Warning:</strong> {output.message}
                   </div>
-                  <ResultRow label="Gross Settlement" value={formatUSD(parseInput(gross, false))} />
+                  <ResultRow label="Gross Settlement" value={formatUSD(amounts.grossSettlement)} />
                   <ResultRow
-                    label={`Attorney Fee (${pct}%)`}
-                    value={`− ${formatUSD(parseInput(gross, false) * (parseInput(pct, false) / 100))}`}
+                    label={`Attorney Fee (${amounts.contingencyPct}%)`}
+                    value={`− ${formatUSD(amounts.grossSettlement * (amounts.contingencyPct / 100))}`}
                     muted
                   />
                   <ResultRow
                     label="Case Costs"
-                    value={`− ${formatUSD(parseInput(costs, true))}`}
+                    value={`− ${formatUSD(amounts.caseCosts)}`}
                     muted
                   />
                   <ResultRow label="Estimated Client Net" value={formatUSD(0)} highlight />
@@ -379,10 +361,10 @@ export function SettlementEstimatorForm() {
                 <>
                   <ResultRow
                     label="Gross Settlement"
-                    value={formatUSD(parseInput(gross, false))}
+                    value={formatUSD(amounts.grossSettlement)}
                   />
                   <ResultRow
-                    label={`Attorney Fee (${pct}%)`}
+                    label={`Attorney Fee (${amounts.contingencyPct}%)`}
                     value={`− ${formatUSD(output.result.attorneyFeeUSD)}`}
                     muted
                   />

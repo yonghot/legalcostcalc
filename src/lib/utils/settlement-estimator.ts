@@ -122,5 +122,13 @@ export function estimateSettlementNet(
   };
 }
 
+/** Reads a typed amount: "10,000", "$10,000.50", "33.33%". Blank text gives `blank`; text that is not one clear number gives NaN. */
+export function readTypedNumber(text: string, blank = NaN): number {
+  const cleaned = text.replace(/[\s$%]/g, "");
+  if (cleaned === "") return blank;
+  if (!/^(\d+|\d{1,3}(,\d{3})+)?(\.\d*)?$/.test(cleaned) || !/\d/.test(cleaned)) return NaN;
+  return Number(cleaned.replace(/,/g, ""));
+}
+
 /** Default contingency percentage: one-third, the share AllLaw reports for the majority of cases. */
 export const DEFAULT_CONTINGENCY_PCT = 33.33;

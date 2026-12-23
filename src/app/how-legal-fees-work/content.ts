@@ -31,7 +31,7 @@ export interface GuideSource {
 }
 
 /** Date this page content last changed (its facts were last checked against the sources below on 2026-07-18). */
-export const GUIDE_UPDATED = "2026-12-23";
+export const GUIDE_UPDATED = "2026-12-24";
 
 export const GUIDE_LEAD =
   "Legal fees depend on how the lawyer bills: hourly, flat, contingency, or a retainer against hourly work. " +

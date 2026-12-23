@@ -25,7 +25,7 @@ type Raw = {
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
 const READ_DAYS = ["2026-11-22", "2026-12-23"];
-const PAGE_DATE = "2026-12-23";
+const PAGE_DATE = "2026-12-24";
 const RECORD = JSON.parse(
   readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-12-23.json"), "utf8"),
 ) as Array<{ state: string; fact: string; url: string; quote: string; checkedOn: string }>;
@@ -449,7 +449,7 @@ describe("state divorce cost pages: the filing fee line comes from the same data
 });
 
 describe("dates", () => {
-  it("the page family date is the day the facts were read", () => {
+  it("the page family date is the day its last change was released", () => {
     const rec = getFamilyDate("page:divorce-cost-by-state")!;
     expect(rec.date).toBe(PAGE_DATE);
     expect(rec.basis).toBe("content-changed");

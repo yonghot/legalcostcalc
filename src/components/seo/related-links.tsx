@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { CategoryInfo } from "@/lib/types/category";
 import { StateInfo } from "@/lib/types/state";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { proseState } from "@/lib/utils/format";
 import { trackEvent } from "@/lib/analytics";
 
 function handleRelatedClick(linkUrl: string) {
@@ -50,7 +51,7 @@ export function RelatedLinks({
           {otherCategories.length > 0 && (
             <div>
               <h3 className="mb-4 text-lg font-semibold text-slate-900">
-                Other Legal Costs in {stateInfo.name}
+                Other Legal Costs in {proseState(stateInfo.name)}
               </h3>
               <div className="space-y-2">
                 {otherCategories.map((cat) => {

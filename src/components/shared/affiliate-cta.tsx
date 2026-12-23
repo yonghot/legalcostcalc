@@ -3,6 +3,7 @@
 import { ExternalLink } from "lucide-react";
 import { getActivePartners } from "@/lib/constants/affiliates";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { AffiliateDisclosure } from "@/components/compliance/AffiliateDisclosure";
 import { trackEvent } from "@/lib/analytics";
@@ -48,7 +49,7 @@ export function AffiliateCTA({ categorySlug, stateName }: AffiliateCTAProps) {
   return (
     <div className="rounded-lg border border-slate-200 bg-white p-6">
       <h3 className="text-lg font-semibold text-slate-900">
-        Legal Service Providers{stateName ? ` in ${stateName}` : ""}
+        Legal Service Providers{stateName ? ` in ${proseState(stateName)}` : ""}
       </h3>
       <p className="mt-1 text-sm text-slate-500">
         Legal service providers that offer services relevant to this category.

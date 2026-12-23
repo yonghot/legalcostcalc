@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { proseState } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { POPULAR_STATE_CODES_SHORT } from "@/lib/constants/popular";
 
@@ -85,7 +86,7 @@ function parseSuggestions(pathname: string): Suggestion[] {
   // Build suggestions
   if (matchedState && matchedCategory) {
     suggestions.push({
-      label: `${matchedCategory.displayName} Cost in ${matchedState.name}`,
+      label: `${matchedCategory.displayName} Cost in ${proseState(matchedState.name)}`,
       href: `/${matchedState.slug}/${matchedCategory.slug}-cost`,
     });
   }
@@ -94,7 +95,7 @@ function parseSuggestions(pathname: string): Suggestion[] {
     const topCategories = CATEGORIES.slice(0, 4);
     for (const cat of topCategories) {
       suggestions.push({
-        label: `${cat.displayName} Cost in ${matchedState.name}`,
+        label: `${cat.displayName} Cost in ${proseState(matchedState.name)}`,
         href: `/${matchedState.slug}/${cat.slug}-cost`,
       });
     }
@@ -106,7 +107,7 @@ function parseSuggestions(pathname: string): Suggestion[] {
     );
     for (const state of topStates) {
       suggestions.push({
-        label: `${matchedCategory.displayName} Cost in ${state.name}`,
+        label: `${matchedCategory.displayName} Cost in ${proseState(state.name)}`,
         href: `/${state.slug}/${matchedCategory.slug}-cost`,
       });
     }

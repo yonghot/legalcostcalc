@@ -107,7 +107,7 @@ describe("buildAnswerBlock — full indexable-page matrix", () => {
 
       // Query-phrased H2.
       expect(block.heading.toLowerCase()).toBe(
-        `how much does ${aOrAn(entry.category.proseLabel)} ${entry.category.proseLabel.toLowerCase()} cost in ${entry.state.name.toLowerCase()}?`,
+        `how much does ${aOrAn(entry.category.proseLabel)} ${entry.category.proseLabel.toLowerCase()} cost in ${entry.state.code === "DC" ? "the " : ""}${entry.state.name.toLowerCase()}?`,
       );
 
       // 40-60 word answer paragraph.

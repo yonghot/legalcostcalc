@@ -4,6 +4,7 @@ import { Disclaimer } from "@/components/shared/disclaimer";
 import { Smart404Suggestions } from "@/components/shared/smart-404-suggestions";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { proseState } from "@/lib/utils/format";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
 import { POPULAR_STATE_CODES_SHORT, POPULAR_CATEGORY_SLUGS } from "@/lib/constants/popular";
 
@@ -52,7 +53,7 @@ export default function NotFound() {
                 className={`flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
               >
                 <span className="font-medium text-slate-700">
-                  Legal Costs in {state.name}
+                  Legal Costs in {proseState(state.name)}
                 </span>
                 <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
               </Link>

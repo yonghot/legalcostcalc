@@ -7,14 +7,13 @@ import {
   isCaseExpense,
   mattersAt,
   midpointCounts,
-  proseState,
   stateHubFigures,
   stateScope,
   statesAt,
 } from "@/lib/seo/hub-figures";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import type { CategoryInfo, StateInfo } from "@/lib/types";
-import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
+import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 
 export const CHART_SIZE = { width: 1200, height: 630 } as const;
 

@@ -5,6 +5,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "divorce",
     displayName: "Divorce",
     proseLabel: "divorce",
+    lawyerLabel: "divorce",
     description: "Legal costs for contested and uncontested divorce proceedings",
     seoTitleTemplate: "Divorce Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -31,6 +32,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "dui",
     displayName: "DUI / DWI",
     proseLabel: "DUI / DWI case",
+    lawyerLabel: "DUI",
     description: "Legal costs for DUI and DWI defense",
     seoTitleTemplate: "DUI Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -57,6 +59,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "personal-injury",
     displayName: "Personal Injury",
     proseLabel: "personal injury case",
+    lawyerLabel: "personal injury",
     description: "Legal costs for personal injury claims and lawsuits",
     seoTitleTemplate: "Personal Injury Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -83,6 +86,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "bankruptcy",
     displayName: "Bankruptcy",
     proseLabel: "bankruptcy",
+    lawyerLabel: "bankruptcy",
     description: "Legal costs for Chapter 7 and Chapter 13 bankruptcy filings",
     seoTitleTemplate: "Bankruptcy Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -102,13 +106,14 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Bankruptcy estimates cover the two common filing types. Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period, during which attorney fees can be split into an upfront portion plus amounts paid through the repayment plan itself.",
-      "On top of the attorney fee, a filer pays a federal court filing fee (set by statute, the same nationwide) plus credit counseling and debtor education course fees. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours; the complex-tier estimates on this page are shown next to the simple-tier ones.",
+      "On top of the attorney fee, a filer pays a federal court filing fee, the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours; the complex-tier estimates on this page are shown next to the simple-tier ones.",
     ],
   },
   {
     slug: "real-estate",
     displayName: "Real Estate Closing",
     proseLabel: "real estate closing",
+    lawyerLabel: "real estate",
     description: "Legal costs for real estate transactions and closings",
     seoTitleTemplate: "Real Estate Closing Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -135,6 +140,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "estate-planning",
     displayName: "Estate Planning / Probate",
     proseLabel: "estate planning or probate matter",
+    lawyerLabel: "estate planning and probate",
     description: "Legal costs for wills, trusts, and probate proceedings",
     seoTitleTemplate: "Estate Planning Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -161,6 +167,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "criminal-defense",
     displayName: "Criminal Defense",
     proseLabel: "criminal defense case",
+    lawyerLabel: "criminal defense",
     description: "Legal costs for misdemeanor and felony criminal defense",
     seoTitleTemplate: "Criminal Defense Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
@@ -187,6 +194,7 @@ export const CATEGORIES: CategoryInfo[] = [
     slug: "immigration",
     displayName: "Immigration",
     proseLabel: "immigration matter",
+    lawyerLabel: "immigration",
     description: "Legal costs for immigration applications and proceedings",
     seoTitleTemplate: "Immigration Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:

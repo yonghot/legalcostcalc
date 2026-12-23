@@ -1,4 +1,5 @@
 import { DivorceFactCell, FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
+import { proseState } from "@/lib/utils/format";
 import type { DivorceCourtFacts } from "@/lib/services/divorce-court-facts-service";
 
 export function StateDivorceFacts({ stateName, facts }: { stateName: string; facts: DivorceCourtFacts }) {
@@ -6,7 +7,7 @@ export function StateDivorceFacts({ stateName, facts }: { stateName: string; fac
     <section className="py-8" aria-labelledby="divorce-court-facts">
       <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
         <h2 id="divorce-court-facts" className="text-xl font-semibold text-slate-900">
-          Divorce court filing fee and residency in {stateName}
+          Divorce court filing fee and residency in {proseState(stateName)}
         </h2>
         <p className="mt-2 text-sm text-slate-600">
           Each entry gives a short summary, the text quoted from the official page linked below

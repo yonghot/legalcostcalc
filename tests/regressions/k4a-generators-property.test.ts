@@ -61,7 +61,7 @@ function checkHours(p: Page, text: string | null): string[] {
   if (h < peer.hours && !fewer) v.push("below the peer median without saying so");
 
   if (/because|carries more of it|rather than the workload/.test(text)) v.push("states a cause for the hours the data cannot decide");
-  const rateClause = text.match(/in \d+ fewer implied hours?, at (\$[\d,]+) an hour against a (\$[\d,]+) peer median\./);
+  const rateClause = text.match(/in \d+ fewer implied hours?, at (\$[\d,]+) an hour against an? (\$[\d,]+) peer median\./);
   if (fewer && (!rateClause || money(rateClause[1]!) !== own.rate || money(rateClause[2]!) !== peer.rate)) {
     v.push(`fewer hours without the two rates it rests on: ${usd(own.rate)} against peer ${usd(peer.rate)}`);
   }
@@ -160,7 +160,8 @@ function checkWorkBlock(p: Page, body: string | undefined): string[] {
   const v: string[] = [];
   const gap = c.median - m.median;
   const added = cH - mH;
-  if (!body.startsWith(`${usd(m.median)} to ${usd(c.median)} is a ${usd(gap)} step`)) v.push(`opening is not ${usd(m.median)} to ${usd(c.median)} is a ${usd(gap)} step`);
+  const opening = `${usd(m.median)} to ${usd(c.median)} is ${/^\$(?:8|1[18](?!\d))/.test(usd(gap)) ? "an" : "a"} ${usd(gap)} step`;
+  if (!body.startsWith(opening)) v.push(`opening is not ${opening}`);
   if (added <= 0) {
     if (!/carried by price, not work/.test(body)) v.push("hours do not rise but the step is not carried by price");
     if (!(c.rate > m.rate)) v.push("carried by price although the rate does not rise");
@@ -223,8 +224,8 @@ function checkNeighbourBlock(p: Page, blocks: CalculationBlock[]): string[] {
   const adjacent = (name: string, role: "above" | "below") => {
     const x = valueOfName(table, name);
     if (x === undefined) return;
-    if (role === "above" && (x < own || table.some((r) => r.median > own && r.median < x))) v.push(`${name} is not the nearest state above`);
-    if (role === "below" && (x > own || table.some((r) => r.median < own && r.median > x))) v.push(`${name} is not the nearest state below`);
+    if (role === "above" && (x <= own || table.some((r) => r.median > own && r.median < x))) v.push(`${name} is not the nearest state above`);
+    if (role === "below" && (x >= own || table.some((r) => r.median < own && r.median > x))) v.push(`${name} is not the nearest state below`);
   };
   if (found.lead.startsWith("What using")) {
     const end = body.match(/^(.+?) ends the (.+?) table, so one side has no neighbouring figure to borrow\. The (\$[\d,]+) midpoint of all (\d+) tracked states (is the same figure as the (\$[\d,]+) estimate here|is out by (\$[\d,]+) against the (\$[\d,]+) estimate here)\.$/);
@@ -238,12 +239,12 @@ function checkNeighbourBlock(p: Page, blocks: CalculationBlock[]): string[] {
   const branchTwo = /^Budgeting from /.test(body);
   const one = body.match(
     new RegExp(
-      `^${NAME_RE} \\((\\$[\\d,]+)\\) (matches this state exactly|is (\\$[\\d,]+) light), ${NAME_RE} \\((\\$[\\d,]+)\\) (matches it exactly|is (\\$[\\d,]+) heavy) — but the (\\$[\\d,]+) table midpoint is out by (\\$[\\d,]+)(?:, (\\d+)x the (?:larger )?neighbour error|, against at most (\\$[\\d,]+) for the two neighbours)?\\.$`,
+      `^${NAME_RE} \\((\\$[\\d,]+)\\) (is (\\$[\\d,]+) light), ${NAME_RE} \\((\\$[\\d,]+)\\) (is (\\$[\\d,]+) heavy) — but the (\\$[\\d,]+) table midpoint is out by (\\$[\\d,]+)(?:, (\\d+)x the (?:larger )?neighbour error|, against at most (\\$[\\d,]+) for the two neighbours)?\\.$`,
     ),
   );
   const two = body.match(
     new RegExp(
-      `^Budgeting from ${NAME_RE} \\((\\$[\\d,]+)\\) (gives the same figure as .+?|lands (\\$[\\d,]+) under .+?); from ${NAME_RE} \\((\\$[\\d,]+)\\), (the same figure|(\\$[\\d,]+) over); from the (\\$[\\d,]+) table midpoint, (the same figure|(\\$[\\d,]+) out)\\.$`,
+      `^Budgeting from ${NAME_RE} \\((\\$[\\d,]+)\\) (lands (\\$[\\d,]+) under .+?); from ${NAME_RE} \\((\\$[\\d,]+)\\), ((\\$[\\d,]+) over); from the (\\$[\\d,]+) table midpoint, (the same figure|(\\$[\\d,]+) out)\\.$`,
     ),
   );
   if (!branchOne && !branchTwo) return [...v, `unrecognised neighbour block: ${body.slice(0, 80)}`];
@@ -256,15 +257,13 @@ function checkNeighbourBlock(p: Page, blocks: CalculationBlock[]): string[] {
     const aboveV = valueOfName(table, one[5]!)!;
     const light = own - belowV;
     const heavy = aboveV - own;
-    if (one[3]!.startsWith("matches") !== (light === 0) || (light !== 0 && money(one[4]!) !== light)) v.push(`"${one[3]}" but the lower neighbour is ${usd(light)} away`);
-    if (one[7]!.startsWith("matches") !== (heavy === 0) || (heavy !== 0 && money(one[8]!) !== heavy)) v.push(`"${one[7]}" but the upper neighbour is ${usd(heavy)} away`);
+    if (light <= 0 || money(one[4]!) !== light) v.push(`"${one[3]}" but the lower neighbour is ${usd(light)} away`);
+    if (heavy <= 0 || money(one[8]!) !== heavy) v.push(`"${one[7]}" but the upper neighbour is ${usd(heavy)} away`);
     if (money(one[9]!) !== mid || money(one[10]!) !== ne) v.push("midpoint or its error is wrong");
     const worst = Math.max(light, heavy);
     if (!(ne > worst * 4)) v.push(`first form used although the midpoint error ${usd(ne)} is not above four times ${usd(worst)}`);
     const floor = Math.max(50, own * 0.01);
-    if (worst === 0) {
-      if (one[11] || one[12]) v.push("a multiplier or comparison on a zero neighbour error");
-    } else if (worst < floor) {
+    if (worst < floor) {
       if (one[11] || !one[12] || money(one[12]) !== worst) v.push(`a neighbour error of ${usd(worst)} (under the ${usd(floor)} floor) must be stated in dollars, not as a multiplier`);
     } else if (!one[11] || Number(one[11]) !== Math.round(ne / worst) || one[12]) {
       v.push(`multiplier should read ${Math.round(ne / worst)}x`);
@@ -283,8 +282,8 @@ function checkNeighbourBlock(p: Page, blocks: CalculationBlock[]): string[] {
     const aboveV = valueOfName(table, two[5]!)!;
     const worst = Math.max(own - belowV, aboveV - own);
     if (ne > worst * 4) v.push("second form used although the midpoint error is above four times the neighbour error");
-    if (two[3]!.startsWith("gives") !== (belowV === own) || (belowV !== own && money(two[4]!) !== own - belowV)) v.push("distance below is wrong");
-    if (two[7]!.startsWith("the same") !== (aboveV === own) || (aboveV !== own && money(two[8]!) !== aboveV - own)) v.push("distance above is wrong");
+    if (belowV >= own || money(two[4]!) !== own - belowV) v.push("distance below is wrong");
+    if (aboveV <= own || money(two[8]!) !== aboveV - own) v.push("distance above is wrong");
     if (money(two[9]!) !== mid) v.push("midpoint is wrong");
     if (two[10]!.startsWith("the same") !== (ne === 0) || (ne !== 0 && money(two[11]!) !== ne)) v.push("midpoint distance is wrong");
   } else if (branchTwo) {
@@ -324,7 +323,7 @@ describe("K4-a extension: calculationBlocks arithmetic, shares and sums equal th
       hit("parts equal the step", work && !/the two parts come to/.test(work) && /step, /.test(work) && !/carried by price/.test(work) ? work : undefined, /./);
       hit("parts rounded", work, /the two parts come to/);
       const third = blockBody(blocks, /^(Borrowing|What using)/);
-      hit("neighbours exact", third, /matches this state exactly/);
+      hit("light and heavy", third, /\) is \$[\d,]+ light, .+\) is \$[\d,]+ heavy/);
       hit("neighbour error in dollars", third, /against at most/);
       hit("multiplier", third, /\dx the larger neighbour error/);
       hit("budgeting", third, /^Budgeting from/);
@@ -332,7 +331,7 @@ describe("K4-a extension: calculationBlocks arithmetic, shares and sums equal th
     }
     const required = [
       "simple with duration", "simple without duration", "carried by price", "mostly work", "weighted toward price", "split",
-      "parts equal the step", "parts rounded", "neighbours exact", "neighbour error in dollars", "multiplier", "budgeting", "end of table",
+      "parts equal the step", "parts rounded", "light and heavy", "neighbour error in dollars", "multiplier", "budgeting", "end of table",
     ];
     expect(required.filter((name) => !seen.get(name))).toEqual([]);
   });

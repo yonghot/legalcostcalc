@@ -483,7 +483,7 @@
   "MI": {
     "filingFee": {
       "status": "verified",
-      "summary": "$150 plus a required $25 electronic filing fee; $80 more if custody is decided, $40 if only support",
+      "summary": "$150 plus a required $25 e-filing fee; $80 more if custody or parenting time, $40 if only support",
       "text": "Civil Filing Fee 600.2529(1)(a) Required $150 ... Electronic Filing System Fee for Civil Actions 600.1986(1)(a) Required $25 ... Custody and Parenting Time Fee ... 600.2529(1)(d)(i) Required $80 ... Support Fee ... 600.2529(1)(d)(ii) Required $40 ... This fee does not apply if Custody and Parenting Time Fee for custody or parenting time is paid. ... If the person filing an action under subsection (1)(d) is a public officer acting in his or her official capacity, if the order is submitted with the initial filing as a consent order, or other good cause is shown, the court shall order the fee under subsection (1)(d) waived or suspended.",
       "sources": [
         {
@@ -880,7 +880,7 @@
   "SD": {
     "filingFee": {
       "status": "verified",
-      "summary": "$97 ($50 filing fee, $40 court automation surcharge, $7 law library fee)",
+      "summary": "$97: $50 filing fee, $40 court automation surcharge and $7 law library fee",
       "text": "Guide to Filing Fees and Court Costs - Civil Filings Only Effective July 1, 2026 ... FILING FEE | COURT AUTOMATION SURCHARGE | LAW LIBRARY FEE | TOTAL COURT COSTS ... Divorce | $50.00 | $40.00 | $7.00 | $97.00",
       "sources": [
         {
@@ -897,7 +897,7 @@
       "sources": [
         {
           "citation": "SDCL 25-4-30",
-          "url": "https://sdlegislature.gov/api/Statutes/Statute/25-4-30"
+          "url": "https://sdlegislature.gov/Statutes/25-4-30"
         }
       ],
       "checkedOn": "2026-12-23"

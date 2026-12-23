@@ -5,7 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { CostDisplay } from "@/components/shared/cost-display";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { LegalCostData } from "@/lib/types";
-import { formatCurrency, hostLabel } from "@/lib/utils/format";
+import { formatCurrency, hostLabel, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { costFamilyKey, dateLabel, getFamilyDate, isOlderThanOneYear } from "@/lib/content-dates";
 import { Clock, DollarSign, FileText, ExternalLink, Percent } from "lucide-react";
@@ -75,7 +75,7 @@ export const CostResult = memo(function CostResult({
         <CardHeader className="bg-teal-700 text-white">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">
-              {categoryName} Cost in {stateName}
+              {categoryName} Cost in {proseState(stateName)}
             </CardTitle>
             <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30">
               {cost.complexity.charAt(0).toUpperCase() + cost.complexity.slice(1)} Case
@@ -122,7 +122,7 @@ export const CostResult = memo(function CostResult({
                   Median: {cost.contingencyFee.median}% of any recovery
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Typical nationwide range, not specific to {stateName}.
+                  Typical nationwide range, not specific to {proseState(stateName)}.
                 </p>
               </div>
             )}
@@ -260,7 +260,7 @@ export const CostResult = memo(function CostResult({
           (monetizationDisabled) the whole stack renders null — ads must never
           load inside a third-party iframe. */}
       <ResultMonetization
-        context={`${categoryName} cost in ${stateName}`}
+        context={`${categoryName} cost in ${proseState(stateName)}`}
         categorySlug={categorySlug}
         stateName={stateName}
         monetizationDisabled={monetizationDisabled}

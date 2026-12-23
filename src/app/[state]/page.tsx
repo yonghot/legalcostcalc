@@ -20,7 +20,6 @@ import {
   hubSources,
   isCaseExpense,
   missingMattersNote,
-  proseState,
   stateComparisonAnswer,
   stateDescription,
   stateHourlyAnswer,
@@ -29,6 +28,7 @@ import {
   stateTierAnswer,
 } from "@/lib/seo/hub-figures";
 import { DC_COUNTED } from "@/lib/seo/statistics";
+import { proseState } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import Link from "next/link";
 import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
@@ -79,7 +79,7 @@ export default async function StateHubPage({ params }: PageProps) {
   return (
     <div>
       <ArticleSchema
-        headline={`Legal Costs in ${stateInfo.name}`}
+        headline={`Legal Costs in ${where}`}
         description={lead}
         url={`${CANONICAL_ORIGIN}/${stateInfo.slug}`}
         dateModified={dateRecord?.date ?? null}
@@ -106,7 +106,7 @@ export default async function StateHubPage({ params }: PageProps) {
 
           <UpdatedBadge record={dateRecord} style="day" />
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Legal Costs in {stateInfo.name}
+            Legal Costs in {where}
           </h1>
           <p className="mt-3 max-w-3xl text-lg text-slate-600">{lead}</p>
           <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />

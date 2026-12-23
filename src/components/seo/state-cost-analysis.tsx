@@ -31,7 +31,7 @@ import {
 } from "@/lib/seo/state-context";
 import { MethodNote } from "@/components/seo/method-note";
 import { DC_COUNTED } from "@/lib/seo/statistics";
-import { formatCurrency, labelSources } from "@/lib/utils/format";
+import { formatCurrency, labelSources, proseState, proseStates } from "@/lib/utils/format";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
 import type { LegalCostData } from "@/lib/types/cost";
 
@@ -104,7 +104,7 @@ function Paragraphs({ sentences }: { sentences: (string | null)[] }) {
     <div className="mt-3 space-y-3">
       {kept.map((sentence) => (
         <p key={sentence} className="text-base leading-relaxed text-slate-700">
-          {sentence}
+          {proseStates(sentence)}
         </p>
       ))}
     </div>
@@ -143,7 +143,7 @@ export function StateCostAnalysis({
         <h3 className="mt-6 text-lg font-semibold text-slate-900">
           {stateName}: how these figures are built
         </h3>
-        <MethodNote scope={stateName} className="mt-3 text-base leading-relaxed text-slate-700" />
+        <MethodNote scope={proseState(stateName)} className="mt-3 text-base leading-relaxed text-slate-700" />
         <Paragraphs sentences={datasetSentences(ctx)} />
 
         {/* 2. Position among tracked states. */}
@@ -164,7 +164,7 @@ export function StateCostAnalysis({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <caption className="pb-2 text-left text-sm text-slate-600">
-                Moderate-tier medians either side of {stateName}
+                Moderate-tier medians either side of {proseState(stateName)}
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -289,7 +289,7 @@ export function StateCostAnalysis({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <caption className="pb-2 text-left text-sm text-slate-600">
-                Median hourly rates either side of {stateName}
+                Median hourly rates either side of {proseState(stateName)}
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -447,7 +447,7 @@ export function StateCostAnalysis({
 
         {/* 5. This matter against the state's other tracked matters. */}
         <h3 className="mt-8 text-lg font-semibold text-slate-900">
-          Against {stateName}&apos;s other matters
+          Against {proseState(stateName)}&apos;s other matters
         </h3>
         <Paragraphs
           sentences={[
@@ -529,7 +529,7 @@ export function StateCostAnalysis({
         <div className="mt-3 space-y-4">
           {[...calculationBlocks(ctx, matterLabel), ...extraCalculations(ctx, matterLabel)].map((block) => (
             <p key={block.lead} className="text-base leading-relaxed text-slate-700">
-              <span className="font-medium">{block.lead}</span> {block.body}
+              <span className="font-medium">{block.lead}</span> {proseStates(block.body)}
             </p>
           ))}
         </div>
@@ -540,7 +540,7 @@ export function StateCostAnalysis({
         </h3>
         <ul className="mt-3 list-disc space-y-2 pl-5 text-base leading-relaxed text-slate-700">
           {assumptionItems(ctx, matterLabel).map((item) => (
-            <li key={item}>{item}</li>
+            <li key={item}>{proseStates(item)}</li>
           ))}
         </ul>
 

@@ -26,7 +26,7 @@
  */
 
 import { aOrAn, formatCurrency } from "@/lib/utils/format";
-import { ordinal, type StateCostContext } from "@/lib/seo/state-context";
+import { durationBasis, ordinal, type StateCostContext } from "@/lib/seo/state-context";
 
 const usd = (value: number) => formatCurrency(Math.round(value));
 
@@ -111,7 +111,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
           )} for a moderate one and ${usd(complex.hourlyMedian)} for a complex one.`
         : "";
     entries.push({
-      question: `How much does ${aOrAn(matterLabel)} ${matterLabel} lawyer charge per hour in ${stateName}?`,
+      question: `How much does ${aOrAn(ctx.lawyerLabel)} ${ctx.lawyerLabel} lawyer charge per hour in ${stateName}?`,
       answer:
         ctx.rankGap !== null && Math.abs(ctx.rankGap) >= 6
           ? `The moderate-tier band is ${usd(moderate.hourlyLow ?? 0)}–${usd(
@@ -146,14 +146,14 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
             complex.median,
           )} that works out to about ${usd(
             complex.median / complex.durationMonths,
-          )} a month.`
+          )} a month at ${durationBasis(complex, "that range")}.`
         : "";
     entries.push({
       question: `How long does ${aOrAn(matterLabel)} ${matterLabel} take in ${stateName}?`,
       answer: perMonth
         ? `The estimate assumes ${moderate.duration} for a moderate-complexity matter${
             simple?.duration ? ` and ${simple.duration} for a simple one` : ""
-          } — ${nationalNote}. Spread across that timeline, the ${usd(moderate.median)} median is roughly ${usd(
+          } — ${nationalNote}. At ${durationBasis(moderate)}, the ${usd(moderate.median)} median is roughly ${usd(
             perMonth,
           )} a month of elapsed time.${complexClause}`
         : `The estimate assumes ${moderate.duration} for a moderate-complexity matter${

@@ -1,5 +1,5 @@
 import { isCaseExpense, vsMidpointLabel, type HubFigure } from "@/lib/seo/hub-figures";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, proseState } from "@/lib/utils/format";
 
 interface HubComparisonTableProps {
   stateName: string;
@@ -21,7 +21,7 @@ export function HubComparisonTable({ stateName, rows }: HubComparisonTableProps)
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <table className="block w-full text-sm md:table">
         <caption className="sr-only">
-          Median estimate in {stateName} against the midpoint of the state medians, by matter type
+          Median estimate in {proseState(stateName)} against the midpoint of the state medians, by matter type
         </caption>
         <thead className="hidden md:table-header-group">
           <tr className="border-b border-slate-100 bg-slate-50">

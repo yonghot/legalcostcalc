@@ -100,10 +100,10 @@ function adjacency(list: Row[], own: number, name: string, role: "above" | "belo
   const v = valueOf(list, name);
   if (v === undefined) return [`${name} is not in the peer table`];
   if (role === "above") {
-    if (v < own) return [`${name} named as above but records less`];
+    if (v <= own) return [`${name} named as above but records no more`];
     if (list.some((r) => r.value > own && r.value < v)) return [`${name} is not the nearest state above`];
   } else {
-    if (v > own) return [`${name} named as below but records more`];
+    if (v >= own) return [`${name} named as below but records no less`];
     if (list.some((r) => r.value < own && r.value > v)) return [`${name} is not the nearest state below`];
   }
   return [];
@@ -116,6 +116,15 @@ function figures(list: Row[], text: string): string[] {
     if (v !== money(m[2]!)) out.push(`${m[1]} stated at ${m[2]} but records ${v === undefined ? "nothing" : usd(v)}`);
   }
   return out;
+}
+
+/** The bottom quarter needs both the count of lower states and the printed rank; a state only one of them puts in a quarter straddles it. */
+function quarterOf(s: { rank: number; lower: number; of: number }) {
+  const byCount = Math.min(3, Math.floor((s.lower * 4) / s.of)) + 1;
+  const bottomByRank = s.rank * 4 > s.of * 3;
+  const topByRank = s.rank * 4 <= s.of;
+  const quarter = byCount === 1 && !bottomByRank ? 2 : byCount;
+  return { quarter, straddles: quarter !== byCount || (topByRank && byCount !== 4) };
 }
 
 function checkRank(p: Page, text: string): string[] {
@@ -138,10 +147,10 @@ function checkRank(p: Page, text: string): string[] {
   }
   const lowQuarter = /lowest-cost quarter/.test(text);
   const highQuarter = /highest-cost quarter/.test(text);
-  if (lowQuarter !== (s.lower * 4 < s.of && !/within a percent/.test(text))) v.push(`lowest-cost quarter claim is ${lowQuarter}`);
+  const quartile = quarterOf(s).quarter;
+  if (lowQuarter !== (quartile === 1 && !/within a percent/.test(text))) v.push(`lowest-cost quarter claim is ${lowQuarter}`);
   if (highQuarter !== (s.lower * 4 >= 3 * s.of && !/within a percent/.test(text))) v.push(`highest-cost quarter claim is ${highQuarter}`);
   const at = /lands within a percent/.test(text);
-  const quartile = Math.min(3, Math.floor((s.lower * 4) / s.of)) + 1;
   if (/trails the/.test(text) !== (quartile === 2 && !at)) v.push("trails-the-midpoint claim does not follow the strict quartile");
   if (/sits above the midpoint/.test(text) !== (quartile === 3 && !at)) v.push("above-the-midpoint claim does not follow the strict quartile");
   if (/trails the/.test(text) && !(s.value < peerMedian)) v.push("claims to trail the midpoint but does not");
@@ -152,43 +161,53 @@ function checkRank(p: Page, text: string): string[] {
   return v;
 }
 
+const TIE_SENTENCE = new RegExp(`(?:^|(?<=\\. ))((?:\\d+ other tracked states, )?[A-Z][^.$]+?),? (records|record) the same ${MONEY} as ([^.]+)\\.$`);
+
 function checkNeighbor(p: Page, text: string | null): string[] {
   const list = rows(p.category, "moderate");
   const own = standing(list, p.code)!.value;
   if (text === null) return list.length === 1 ? [] : ["no neighbor sentence on a table with several states"];
   const v = figures(list, text);
   let m: RegExpMatchArray | null;
-  if ((m = text.match(new RegExp(`^${NAME_RE} and ${NAME_RE} both record ${MONEY}, the same figure as`)))) {
-    for (const n of [m[1]!, m[2]!]) if (valueOf(list, n) !== own) v.push(`${n} does not record the same figure`);
-    if (money(m[3]!) !== own) v.push("stated common figure differs");
-    if (/tie-break|measured difference/.test(text)) v.push("a three-way tie keeps an interpretation of the tie");
-  } else if ((m = text.match(new RegExp(`^${NAME_RE} \\(${MONEY}\\) and ${NAME_RE} \\(${MONEY}\\) bracket .+? inside a ${MONEY} window`)))) {
+  const level = list.filter((r) => r.code !== p.code && r.value === own).map((r) => r.code);
+  const tie = text.match(TIE_SENTENCE);
+  if (Boolean(tie) !== level.length > 0) v.push(`${level.length} states are level but the tie sentence is ${tie?.[0] ?? "missing"}`);
+  if (tie) {
+    const named = [...tie[1]!.matchAll(new RegExp(NAME_RE, "g"))].map((n) => nameToCode.get(n[1]!)!);
+    const count = Number(tie[1]!.match(/^(\d+) other tracked states/)?.[1] ?? named.length);
+    if (count !== level.length || named.some((code) => !level.includes(code))) v.push(`tie names ${named} as ${count} states, level are ${level}`);
+    if (money(tie[3]!) !== own || tie[4] !== p.state) v.push("the tied figure or state is wrong");
+    if ((tie[2] === "records") !== (count === 1)) v.push("verb does not agree with the number of tied states");
+  }
+  if (tie && tie.index === 0) return list.every((r) => r.value === own) ? v : [...v, "names no nearest state although the figures differ"];
+  if (/tie-break|measured difference|both record|the same figure|level with/.test(text)) v.push("keeps the earlier wording that calls a level state a neighbour");
+  if ((m = text.match(new RegExp(`^${NAME_RE} \\(${MONEY}\\) and ${NAME_RE} \\(${MONEY}\\) bracket .+? inside an? ${MONEY} window`)))) {
     v.push(...adjacency(list, own, m[1]!, "above"), ...adjacency(list, own, m[3]!, "below"));
     if (money(m[5]!) !== money(m[2]!) - money(m[4]!)) v.push("window width is not above minus below");
-  } else if ((m = text.match(new RegExp(`^${NAME_RE} is the nearest state below at ${MONEY} — (the same figure|${MONEY} away) — while the next state up, ${NAME_RE}, is ${MONEY} away at ${MONEY}\\.`)))) {
+  } else if ((m = text.match(new RegExp(`^${NAME_RE} is the nearest state below at ${MONEY} — (${MONEY} away) — while the next state up, ${NAME_RE}, is ${MONEY} away at ${MONEY}\\.`)))) {
     v.push(...adjacency(list, own, m[1]!, "below"), ...adjacency(list, own, m[5]!, "above"));
-    if (m[3] === "the same figure" ? money(m[2]!) !== own : own - money(m[2]!) !== money(m[4]!)) v.push("distance below is wrong");
+    if (own - money(m[2]!) !== money(m[4]!)) v.push("distance below is wrong");
     if (money(m[7]!) - own !== money(m[6]!)) v.push("step above is wrong");
-  } else if ((m = text.match(new RegExp(`^${NAME_RE}, at ${MONEY}, is (level with|${MONEY} above) .+?, and ${NAME_RE} at ${MONEY} is ${MONEY} below\\.`)))) {
+  } else if ((m = text.match(new RegExp(`^${NAME_RE}, at ${MONEY}, is (${MONEY} above) .+?, and ${NAME_RE} at ${MONEY} is ${MONEY} below\\.`)))) {
     v.push(...adjacency(list, own, m[1]!, "above"), ...adjacency(list, own, m[5]!, "below"));
     const gapUp = money(m[2]!) - own;
     if (valueOf(list, m[1]!) !== money(m[2]!)) v.push("stated figure of the state above is wrong");
-    if (m[3] === "level with" ? gapUp !== 0 : gapUp !== money(m[4]!)) v.push("distance above is wrong");
+    if (gapUp !== money(m[4]!)) v.push("distance above is wrong");
     if (own - money(m[6]!) !== money(m[7]!)) v.push("drop below is wrong");
-  } else if ((m = text.match(new RegExp(`^In the .+? table .+? falls between ${NAME_RE} at ${MONEY} and ${NAME_RE} at ${MONEY}, (level with|${MONEY} above) the first and (level with|${MONEY} below) the second\\.`)))) {
+  } else if ((m = text.match(new RegExp(`^In the .+? table .+? falls between ${NAME_RE} at ${MONEY} and ${NAME_RE} at ${MONEY}, (${MONEY} above) the first and (${MONEY} below) the second\\.`)))) {
     v.push(...adjacency(list, own, m[1]!, "below"), ...adjacency(list, own, m[3]!, "above"));
     const firstGap = own - money(m[2]!);
     const secondGap = money(m[4]!) - own;
-    if (m[5] === "level with" ? firstGap !== 0 : firstGap !== money(m[6]!)) v.push("gap to the lower neighbor is wrong");
-    if (m[7] === "level with" ? secondGap !== 0 : secondGap !== money(m[8]!)) v.push("gap to the upper neighbor is wrong");
-  } else if ((m = text.match(new RegExp(`^No tracked state records a higher median .+? than .+?; the next state down is ${NAME_RE} at ${MONEY}, (the same figure|${MONEY} lower)\\.`)))) {
+    if (firstGap !== money(m[6]!)) v.push("gap to the lower neighbor is wrong");
+    if (secondGap !== money(m[8]!)) v.push("gap to the upper neighbor is wrong");
+  } else if ((m = text.match(new RegExp(`^No tracked state records a higher median .+? than .+?; the next state down is ${NAME_RE} at ${MONEY}, (${MONEY} lower)\\.`)))) {
     if (list.some((r) => r.value > own)) v.push("says no state records a higher median but one does");
     v.push(...adjacency(list, own, m[1]!, "below"));
-    if (m[3] === "the same figure" ? money(m[2]!) !== own : own - money(m[2]!) !== money(m[4]!)) v.push("gap down is wrong");
-  } else if ((m = text.match(new RegExp(`^No tracked state records a lower median .+? than .+?; the state immediately above is ${NAME_RE} at ${MONEY}, (the same figure|${MONEY} higher)\\.`)))) {
+    if (own - money(m[2]!) !== money(m[4]!)) v.push("gap down is wrong");
+  } else if ((m = text.match(new RegExp(`^No tracked state records a lower median .+? than .+?; the state immediately above is ${NAME_RE} at ${MONEY}, (${MONEY} higher)\\.`)))) {
     if (list.some((r) => r.value < own)) v.push("says no state records a lower median but one does");
     v.push(...adjacency(list, own, m[1]!, "above"));
-    if (m[3] === "the same figure" ? money(m[2]!) !== own : money(m[2]!) - own !== money(m[4]!)) v.push("gap up is wrong");
+    if (money(m[2]!) - own !== money(m[4]!)) v.push("gap up is wrong");
   } else {
     v.push(`unrecognised neighbor sentence: ${text.slice(0, 80)}`);
   }
@@ -238,9 +257,11 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       const out: string[] = [];
       const lowerQuarter = /in the lower quarter of the table/.test(text);
       const topQuarter = /in the top quarter of the table/.test(text);
-      const belowMid = /at or below the midpoint of the table without reaching the bottom quarter/.test(text);
-      const aboveMid = /at or above the midpoint, short of the top quarter/.test(text);
-      const q = Math.min(3, Math.floor((s.lower * 4) / s.of)) + 1;
+      const belowMid = /at or below the midpoint of the table(?: without|\.)/.test(text);
+      const aboveMid = /at or above the midpoint(?: of the table\.|, short)/.test(text);
+      const { quarter: q, straddles } = quarterOf(s);
+      const outsideQuarter = /without reaching the bottom quarter|short of the top quarter/.test(text);
+      if (outsideQuarter !== ((q === 2 || q === 3) && !straddles)) out.push(`outside-the-quarter claim ${outsideQuarter} at rank ${s.rank} of ${s.of} with ${s.lower} lower`);
       if (lowerQuarter !== (q === 1)) out.push(`lower-quarter claim ${lowerQuarter} but quartile ${q}`);
       if (belowMid !== (q === 2)) out.push(`below-midpoint claim ${belowMid} but quartile ${q}`);
       if (aboveMid !== (q === 3)) out.push(`above-midpoint claim ${aboveMid} but quartile ${q}`);
@@ -286,7 +307,8 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("within a percent", rankText, /within a percent/);
       hit("trails", rankText, /trails the/);
       const nb = neighborSentence(p.ctx, p.label);
-      hit("neighbor tie", nb, /both record/);
+      hit("neighbor tie", nb, TIE_SENTENCE);
+      hit("neighbor tie of several", nb, /record the same \$[\d,]+ as /);
       hit("neighbor bracket", nb, /bracket/);
       hit("neighbor top edge", nb, /nearest state below/);
       hit("neighbor bottom edge", nb, /at \$[\d,]+ is \$[\d,]+ below\./);
@@ -297,7 +319,9 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("faq more", faq, /recording more/);
       hit("faq less", faq, /recording less/);
       hit("sensitivity tie", sensitivitySentence(p.ctx, p.label), /(?:Another tracked state records|\d+ other tracked states record) exactly/);
-      hit("movement same figure", movementSentences(p.ctx, p.label).join(" "), /(?:records|all record) the same/);
+      hit("movement fall", movementSentences(p.ctx, p.label).join(" "), /Passing under the \d+ nearest states below/);
+      hit("movement climb", movementSentences(p.ctx, p.label).join(" "), /Passing the \d+ nearest states above/);
+      hit("dataset straddle", datasetSentences(p.ctx).join(" "), /at or (?:above|below) the midpoint of the table\./);
       hit("movement nothing above", movementSentences(p.ctx, p.label).join(" "), /There is nothing above/);
       hit("category largest", categoryMixSentence(p.ctx, p.label), /carries the largest median/);
       hit("category smallest", categoryMixSentence(p.ctx, p.label), /records the smallest median/);
@@ -318,9 +342,9 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("dataset quartile", datasetSentences(p.ctx).join(" "), /quarter/);
     }
     const missing = [...new Set([
-      "lower count", "higher count (quartile 3)", "higher count (quartile 4)", "within a percent", "trails", "neighbor tie",
+      "lower count", "higher count (quartile 3)", "higher count (quartile 4)", "within a percent", "trails", "neighbor tie", "neighbor tie of several",
       "neighbor bracket", "neighbor top edge", "neighbor bottom edge", "neighbor between", "neighbor no higher", "neighbor no lower",
-      "faq more", "faq less", "sensitivity tie", "movement same figure", "movement nothing above", "category largest",
+      "faq more", "faq less", "sensitivity tie", "movement fall", "movement climb", "dataset straddle", "movement nothing above", "category largest",
       "category smallest", "category highest tied", "category lowest tied", "category between", "consistency with denominators", "tier under/over", "tier up", "tier down",
       "thirds tally", "hourly position", "hours rank", "rate group", "cluster", "tier cluster", "trajectory", "dataset quartile",
     ])].filter((name) => !seen.get(name));
@@ -408,7 +432,8 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
       const expected = s.of > 1 ? Math.round((s.lower / (s.of - 1)) * 100) : 100;
       const out: string[] = [];
       if (p.ctx.percentile !== expected) out.push(`percentile ${p.ctx.percentile} but strict ${expected}`);
-      if (!stateShapeSentences(p.ctx, p.label).join(" ").includes(`${ord(expected)} percentile`)) out.push("percentile sentence differs");
+      const printed = stateShapeSentences(p.ctx, p.label).join(" ").match(/(\d+(?:st|nd|rd|th)) percentile/)?.[1] ?? null;
+      if (printed !== (expected > 0 && expected < 100 ? ord(expected) : null)) out.push(`percentile sentence prints ${printed}, strict ${ord(expected)}`);
       return out;
     });
     expect(v).toEqual([]);
@@ -656,12 +681,12 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
         if (climbing[2] !== undefined && money(climbing[2]) !== Math.max(...values) - s.value) out.push("climb distance is wrong");
         if (climbing[2] === undefined && values.some((x) => x !== s.value)) out.push("'all record the same' is false above");
       }
-      const falling = move.match(/(?:Passing under )?[Tt]he (?:nearest state|\d+ nearest states) below \((.+?)\)(?: takes a fall of more than (\$[\d,]+)\.| (?:all record|records) the same)/);
+      const falling = move.match(/Passing under the (?:nearest state|\d+ nearest states) below \((.+?)\) takes a fall of more than (\$[\d,]+)\./);
+      if (/below \([^)]*\) (?:all record|records)/.test(move)) out.push("a level state is called below");
       if (falling) {
         const values = [...falling[1]!.matchAll(new RegExp(NAME_RE, "g"))].map((n) => valueOf(list, n[1]!)!);
-        if (values.some((x) => x > s.value)) out.push("a state named as passed under records more");
-        if (falling[2] !== undefined && money(falling[2]) !== s.value - Math.min(...values)) out.push("drop distance is wrong");
-        if (falling[2] === undefined && values.some((x) => x !== s.value)) out.push("'all record the same' is false below");
+        if (values.some((x) => x >= s.value)) out.push("a state named as passed under records no less");
+        if (money(falling[2]!) !== s.value - Math.min(...values)) out.push("drop distance is wrong");
       }
       if (/There is nothing above/.test(move) !== (s.higher === 0 && !climbing)) out.push("nothing-above claim does not follow the strict count");
       if (/There is nothing below/.test(move) !== (s.lower === 0 && !falling)) out.push("nothing-below claim does not follow the strict count");

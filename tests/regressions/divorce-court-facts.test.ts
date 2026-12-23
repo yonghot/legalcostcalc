@@ -212,7 +212,7 @@ describe("divorce court facts: a quote keeps the charges and alternatives its so
     ["FL", "filingFee", ["$4, $5, $55 and $37.50", "$10 for a summons", "$10.50 at final judgment"]],
     ["IN", "filingFee", ["$20 in some counties", "service of process is extra"]],
     ["KS", "filingFee", ["up to $22 through June 30, 2030", "up to $4 more in Johnson and Sedgwick counties"]],
-    ["MI", "filingFee", ["required $25 electronic filing fee", "$80 more if custody", "$40 if only support"]],
+    ["MI", "filingFee", ["required $25 e-filing fee", "$80 more if custody or parenting time", "$40 if only support"]],
     ["MN", "filingFee", ["$340 plus a $50 dissolution filing fee", "law library fee that is set locally"]],
     ["OK", "filingFee", ["$6, $25, $10, $2, $10 and $7", "other charges may apply"]],
     ["WA", "filingFee", ["$40, $50 and $54", "two county surcharges of up to $20 each"]],

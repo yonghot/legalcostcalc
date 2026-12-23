@@ -15,7 +15,7 @@ export function hostLabel(url: string): string {
 }
 
 export function aOrAn(label: string, capitalize = false): string {
-  const word = /^[aeiou]/i.test(label.trim()) ? "an" : "a";
+  const word = /^\$?(?:[aeiou]|8|1[18](?!\d))/i.test(label.trim()) ? "an" : "a";
   if (!capitalize) return word;
   return word === "an" ? "An" : "A";
 }
@@ -42,12 +42,30 @@ export function labelSources(urls: string[]): { url: string; label: string }[] {
   });
 }
 
+export const oneDecimal = (value: number): number => Math.round(value * 10) / 10;
+
+export function joinList(items: readonly string[]): string {
+  if (items.length <= 2) return items.join(" and ");
+  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
+}
+
+export const proseState = (name: string): string => (name === "District of Columbia" ? `the ${name}` : name);
+
+/** Gives every "District of Columbia" in running prose its article, capitalized where it opens a sentence. */
+export const proseStates = (text: string): string =>
+  text
+    .replace(/(?:\b[Tt]he )?\bDistrict of Columbia\b/g, "the District of Columbia")
+    .replace(/(^|[.?!] )the District of Columbia/g, "$1The District of Columbia");
+
 export function lowerKeepAcronyms(label: string): string {
   return label
     .split(" ")
     .map((word) => (/^[A-Z]{2,}$/.test(word) ? word : word.toLowerCase()))
     .join(" ");
 }
+
+export const titleCase = (label: string): string =>
+  label.replace(/\b(?!or\b)[a-z]/g, (letter) => letter.toUpperCase());
 
 export function formatCurrencyRange(low: number, high: number): string {
   return `${formatCurrency(low)} – ${formatCurrency(high)}`;

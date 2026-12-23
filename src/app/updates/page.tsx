@@ -4,6 +4,7 @@ import { buildMeta } from "@/lib/seo";
 import { formatDate } from "@/lib/content-dates";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 import { NEWEST_UPDATE_DATE, SITE_UPDATES } from "@/lib/site-updates";
+import { FOCUS_RING } from "@/lib/utils/styles";
 
 const DESCRIPTION = "Dated changes that went live on LegalCostCalc and what each one changed.";
 
@@ -42,6 +43,13 @@ export default function UpdatesPage() {
                 <time dateTime={u.date}>{formatDate(u.date, "day")}</time>
               </p>
               <p className="mt-2 leading-relaxed text-slate-700">{u.body}</p>
+              {u.links?.map((link) => (
+                <p key={link.url} className="mt-2 text-sm">
+                  <a href={link.url} target="_blank" rel="noopener noreferrer" className={`text-teal-700 underline hover:text-teal-800 ${FOCUS_RING} rounded-sm`}>
+                    {link.label}
+                  </a>
+                </p>
+              ))}
             </li>
           ))}
         </ol>

@@ -12,7 +12,11 @@
 - 새 검사의 수정 전 실패: `k42-page-standard`·`hub-content` 338건 중 318건이 c3cff46에서 실패(`.claude/work/AppFarm3/legal/impl/k11-k42-before.log`), 이혼 자료 형식 검사 182건(`k11-divorce-before.log`), 브라우저 코드 검사 2건.
 - fresh 리뷰(cf869c6, 에이전트 4개) 지적 반영: 요약문이 조건이나 의무 요금을 빠뜨린 주를 원문과 다시 대조해 고쳤다(접수비 MN +$50, OK +$7, WA 카운티 추가금 2건, DE 부대 사건 $90, MI $25 필수, KS 2개 카운티 +$4, FL 판결 시 최대 $10.50, IN 송달비 별도; 거주 NY TN NE MA CA CO; 출처 표기 MO MS OH). 허브 문구는 DC를 주로 세지 않게 하고, 중간값(midpoint)의 뜻, 개인상해가 사건 비용이라는 점, 목록에 없는 분야와 이유(다른 주와 수치가 같음)를 적었다. "Counts of states include the District of Columbia."를 개수가 나오는 쪽(비용 쪽·통계·비교·주 허브)에 넣었다. /updates 두 항목은 쪽에 실제로 있는 것만 적도록 고쳤다.
 - 요약문 검사 추가: 인용문만 보던 검사로는 요약의 누락을 잡지 못했다. 조건이 있는 14건은 요약에 그 조건이 남아 있는지 직접 확인한다.
-- 날짜: cost 8계열·홈·/compare·통계·/about·주 허브·분류 허브·이혼 비교 = 2026-12-23(본문이 실제로 바뀜). /updates 항목 2건(이혼 자료 다시 씀, 허브 표·차트·출처 추가).
+- 빌드 HTML 전수 감사(158c064, 889쪽, 비교 약 58,700건): CRITICAL 1 — 비용 쪽 180개가 "5 nearest states below"에 중앙값이 같은 주를 넣고 낙폭도 그만큼 작게 적었다(라이브에도 있던 결함). 원인은 이웃을 순위 배열의 앞뒤 칸으로 고른 것이라, `neighborsOf`가 엄격히 높은·낮은 주만 고르고 같은 주는 "records the same" 문장으로 따로 적게 했다. 요율·계층 문장도 같은 규칙이다.
+- 같은 감사의 WARNING·INFO 반영: 기간은 중간값(예 "4.5-month midpoint of the 3-6 months")을 밝힘, 배수는 반올림한 3.9x 대신 두 배수만, 8·11·18로 시작하는 수 앞 관사 an(`aOrAn`, 금액 포함), 문장 속 DC에 the(`proseState(s)`), 변호사 요율 질문의 분야 이름(`lawyerLabel`), H1 분야 이름을 질문형 문장과 같게, 파산 쪽에 7장 $338과 13장 $313 둘 다, 이혼 접수비 줄이 무엇을 포함하는지, 파산 접수비가 전액 법정 금액이 아니라는 점(28 USC 1930 + 법원 수수료표), /updates의 캘리포니아 접수비 출처 링크.
+- 옛 문장을 고정하던 기존 테스트 19건은 지우지 않고 새 기준으로 옮겼다. 그중 `k4a-r1-truth`가 California 부동산 쪽에서 비용 이웃과 값이 같은 주를 "not the … cost pairing"이라고 쓴 결함을 추가로 찾아 고쳤다.
+- 새 검사의 수정 전 실패: 9개 파일 354건 중 40건이 158c064에서 단언 실패(`.claude/work/AppFarm3/legal/impl/k11-r3-before.log`), `final-audit-1223`은 18건 전부. 실행법: `git archive`로 푼 폴더에서 `.claude/work/AppFarm3/baseline.vitest.config.mjs`.
+- 날짜: cost 8계열·홈·/compare·통계·/about·주 허브·분류 허브·이혼 비교 = 2026-12-23(본문이 실제로 바뀜). /updates 항목 3건(이혼 자료 다시 씀, 허브 표·차트·출처 추가, 같은 금액인 주 정정). 약관·개인정보 본문은 그대로다(약관 9항이 문구를 바꾸면 시행일도 바꾼다고 약속한다).
 
 ## 2026-11-22 — 이혼 법원 접수비·거주요건 게재 (AppFarm 3 implement)
 

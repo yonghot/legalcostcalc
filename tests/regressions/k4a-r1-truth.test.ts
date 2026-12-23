@@ -110,8 +110,8 @@ describe("r1-truth-TXT-04: the number of places matches the states named", () =>
           out.push(`climbing sentence says ${up[1]} and names ${namesIn(up[3]!).length}, expected ${upExpected}`);
         }
       }
-      const down = text.match(/[Tt]he (nearest state|(\d+) nearest states) below \((.+?)\) (?:takes a fall of more than|all record|records)/);
-      const downExpected = Math.min(5, sorted.filter((r) => r.code !== p.code && r.median <= ownMedian(p)!).length);
+      const down = text.match(/Passing under the (nearest state|(\d+) nearest states) below \((.+?)\) takes a fall of more than/);
+      const downExpected = Math.min(5, sorted.filter((r) => r.median < ownMedian(p)!).length);
       if (downExpected > 0) {
         checked++;
         if (!down) out.push("down sentence missing");
@@ -125,6 +125,21 @@ describe("r1-truth-TXT-04: the number of places matches the states named", () =>
     expect(v).toEqual([]);
   });
 });
+
+/** States level with the page's state are neither side of its cost pairing; states level with each other share a side. */
+function costSides(p: Page) {
+  const own = ownMedian(p)!;
+  const table = seedTable(p.category, "moderate");
+  const nameOf = (code: string) => STATES.find((s) => s.code === code)!.name;
+  const at = (value: number) => table.filter((r) => r.median === value).map((r) => nameOf(r.code));
+  const higher = table.filter((r) => r.median > own).map((r) => r.median);
+  const lower = table.filter((r) => r.median < own).map((r) => r.median);
+  return { above: higher.length ? at(Math.min(...higher)) : [], below: lower.length ? at(Math.max(...lower)) : [] };
+}
+const isCostPairing = (p: Page, above: string, below: string) => {
+  const sides = costSides(p);
+  return [[above, below], [below, above]].some(([a, b]) => sides.above.includes(a!) && sides.below.includes(b!));
+};
 
 describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals and neighbours show", () => {
   it("'totals do' is printed only for states whose total differs", () => {
@@ -167,25 +182,24 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
       seen++;
       const m = sentence.match(/between (.+?) \(\$[\d,]+\) and (.+?) \(\$[\d,]+\) — not the .+? cost pairing/);
       if (!m) return [];
-      const { sorted, position } = descending(p);
-      const nameOf = (code?: string) => STATES.find((s) => s.code === code)?.name;
-      const cost = [nameOf(sorted[position - 2]?.code), nameOf(sorted[position]?.code)].sort().join("|");
-      return [m[1], m[2]].sort().join("|") === cost ? [`rate neighbours ${m[1]} and ${m[2]} are the cost neighbours`] : [];
+      return isCostPairing(p, m[1]!, m[2]!) ? [`rate neighbours ${m[1]} and ${m[2]} are the cost neighbours`] : [];
     });
     expect(seen).toBeGreaterThan(0);
     expect(v).toEqual([]);
   });
 
   it("the same pair is named as the cost pair when it is", () => {
+    let paired = 0;
     const v = collect((p) => {
       const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /an hour puts .+ between /.test(s));
       if (!sentence) return [];
       const m = sentence.match(/between (.+?) \(\$[\d,]+\) and (.+?) \(\$[\d,]+\)/)!;
-      const { sorted, position } = descending(p);
-      const nameOf = (code?: string) => STATES.find((s) => s.code === code)?.name;
-      const same = [m[1], m[2]].sort().join("|") === [nameOf(sorted[position - 2]?.code), nameOf(sorted[position]?.code)].sort().join("|");
-      return same === !/cost pairing/.test(sentence) ? [] : [`pairing claim wrong: ${sentence}`];
+      const same = isCostPairing(p, m[1]!, m[2]!);
+      const saysSame = /the same two states that bracket it on/.test(sentence);
+      if (saysSame) paired++;
+      return same === !/not the .+ cost pairing/.test(sentence) && (same || !saysSame) ? [] : [`pairing claim wrong: ${sentence}`];
     });
+    expect(paired).toBeGreaterThan(0);
     expect(v).toEqual([]);
   });
 });

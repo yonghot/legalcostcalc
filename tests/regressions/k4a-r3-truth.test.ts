@@ -11,6 +11,7 @@ import {
   hoursRankSentence,
   movementSentences,
   neighborSentence,
+  ordinal,
   premiumSentence,
   sensitivitySentence,
   stateShapeSentences,
@@ -375,25 +376,26 @@ describe("r3-truth-R3-W1: movement counts follow the strict rank the page prints
     expect(v).toEqual([]);
   });
 
-  it("the fall sentence prints no place count: it names the nearest states that record no more than this state, and the sum that passes under the furthest", () => {
+  it("the fall sentence prints no place count: it names the nearest states that record less than this state, and the sum that passes under the furthest", () => {
     let seen = 0;
     const v = collect((p) => {
       const text = movementSentences(p.ctx, p.label).join(" ");
-      const m = text.match(/(?:Passing under )?[Tt]he (nearest state|\d+ nearest states) below \((.+?)\)(?: takes a fall of more than (\$[\d,]+)\.| (?:all record|records) the same)/);
-      if (!m) return [];
+      const m = text.match(/Passing under the (nearest state|\d+ nearest states) below \((.+?)\) takes a fall of more than (\$[\d,]+)\./);
+      const below = table(p).filter((r) => r.median < tierRow(p, "moderate")!.median).length;
+      if (!m) return below > 0 ? ["no fall sentence although a state records less"] : [];
       seen++;
       const own = tierRow(p, "moderate")!.median;
       const names = [...m[2]!.matchAll(nameRe())].map((x) => x[1]!);
       const out: string[] = [];
-      const atOrBelow = table(p).filter((r) => r.code !== p.code && r.median <= own).length;
       const n = m[1] === "nearest state" ? 1 : Number(m[1]!.match(/\d+/)![0]);
-      if (names.length !== n || n !== Math.min(5, atOrBelow)) out.push(`names ${names.length}, says ${n}, ${atOrBelow} states record no more`);
-      const higher = names.filter((name) => medianOf(p, name) > own);
-      if (higher.length) out.push(`${higher.join(", ")} record more than ${usd(own)}`);
+      if (names.length !== n || n !== Math.min(5, below)) out.push(`names ${names.length}, says ${n}, ${below} states record less`);
+      const notLower = names.filter((name) => medianOf(p, name) >= own);
+      if (notLower.length) out.push(`${notLower.join(", ")} record no less than ${usd(own)}`);
       const lowest = Math.min(...names.map((name) => medianOf(p, name)));
-      if (m[3] === undefined && names.some((name) => medianOf(p, name) !== own)) out.push(`'same figure' wording but ${m[2]} differ`);
-      if (m[3] !== undefined && money(m[3]) !== own - lowest) out.push(`says ${m[3]} but the lowest named state is ${usd(own - lowest)} below`);
-      if (m[3] !== undefined && lowest === own) out.push("a fall of more than $0 stated for states level with this one");
+      if (money(m[3]!) !== own - lowest) out.push(`says ${m[3]} but the lowest named state is ${usd(own - lowest)} below`);
+      const namedCodes = new Set(names.map((name) => nameToCode.get(name)));
+      const skipped = table(p).filter((r) => r.median < own && r.median > lowest && !namedCodes.has(r.code));
+      if (skipped.length) out.push(`${skipped.length} states between ${usd(lowest)} and ${usd(own)} are not named`);
       return out;
     });
     expect(seen).toBeGreaterThan(300);
@@ -440,14 +442,26 @@ describe("r3-truth-R3-W6: the consistency sentence does not place one table's or
     expect(v).toEqual([]);
   });
 
-  it("the page's own position is printed with its table size, in every branch", () => {
+  it("the page's own position is printed once with its table size, in every branch", () => {
+    let atEnds = 0;
+    let inside = 0;
     const v = collect((p) => {
       const text = consistencySentence(p.ctx, p.label);
       if (!text) return [];
       if (/inside it|is consistent|does not rank uniformly|says little/.test(text)) return [`verdict: ${text}`];
-      const own = text.match(/its (\d+)(?:st|nd|rd|th)(?: of (\d+))? on /);
-      return own && Number(own[1]) === p.ctx.rank && Number(own[2]) === p.ctx.rankedOutOf ? [] : [`own position in "${text}"`];
+      const own = seedTable(p.category, "moderate");
+      const median = own.find((r) => r.code === p.code)!.median;
+      const position = `${ordinal(own.filter((r) => r.median > median).length + 1)} of ${own.length}`;
+      const ownName = CATEGORIES.find((c) => c.slug === p.category)!.displayName;
+      const ends = text.match(/ranges from (\d+\w\w of \d+) for (.+?) to (\d+\w\w of \d+) for (.+?) \u2014/)!;
+      const atEnd = ends[2] === ownName ? ends[1] : ends[4] === ownName ? ends[3] : null;
+      const said = text.match(/ For an? .+? it ranks (\d+\w\w of \d+)\.$/)?.[1] ?? null;
+      if (atEnd !== null) atEnds++;
+      else inside++;
+      return (atEnd ?? said) === position && (atEnd === null || said === null) ? [] : [`own position ${position} in "${text}"`];
     });
+    expect(atEnds).toBeGreaterThan(50);
+    expect(inside).toBeGreaterThan(50);
     expect(v).toEqual([]);
   });
 });

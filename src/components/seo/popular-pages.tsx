@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import { proseState } from "@/lib/utils/format";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
 import type { TrafficPage } from "@/lib/top-traffic";
 
@@ -28,7 +29,7 @@ export function PopularPages({ heading, intro, pages, className }: PopularPagesP
               className={`flex items-center justify-between gap-3 rounded-lg border border-slate-200 bg-white p-4 text-sm font-medium text-slate-800 ${CARD_HOVER} ${FOCUS_RING}`}
             >
               <span>
-                {page.categoryName} cost in {page.stateName}
+                {page.categoryName} cost in {proseState(page.stateName)}
               </span>
               <ArrowRight className="h-4 w-4 flex-shrink-0 text-slate-300" aria-hidden="true" />
             </Link>

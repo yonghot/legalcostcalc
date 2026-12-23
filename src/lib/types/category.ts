@@ -8,6 +8,8 @@ export interface CategoryInfo {
   displayName: string;
   /** Noun phrase that reads after "a" or "an" in running prose. */
   proseLabel: string;
+  /** Reads before "lawyer", as in "a DUI lawyer". */
+  lawyerLabel: string;
   description: string;
   seoTitleTemplate: string;
   seoDescriptionTemplate: string;

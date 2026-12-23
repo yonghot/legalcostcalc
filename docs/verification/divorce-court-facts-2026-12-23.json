@@ -464,7 +464,7 @@
  {
   "state": "SD",
   "fact": "residency",
-  "url": "https://sdlegislature.gov/api/Statutes/Statute/25-4-30",
+  "url": "https://sdlegislature.gov/Statutes/25-4-30",
   "quote": "The plaintiff in an action for divorce or separate maintenance must, at the time the action is commenced, be a resident of this state, or be stationed in this state while a member of the armed services.",
   "checkedOn": "2026-12-23"
  },

@@ -1,4 +1,4 @@
-import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
+import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
 import type { NextStep } from "@/lib/next-steps";
 
@@ -15,6 +15,7 @@ interface PageStepsInput {
 export function pageNextSteps(input: PageStepsInput): NextStep[] {
   const { stateSlug, stateName, categorySlug, categoryName, moderateMedian, moderateLow, moderateHigh } = input;
   const matter = lowerKeepAcronyms(categoryName);
+  const where = proseState(stateName);
   const steps: NextStep[] = [];
 
   if (categorySlug === "personal-injury") {
@@ -30,18 +31,18 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
       steps.push({
         id: "state_compare",
         href: other.path,
-        title: `Compare ${matter} cost in ${other.stateName}`,
+        title: `Compare ${matter} cost in ${proseState(other.stateName)}`,
         hint:
           moderateMedian && moderateMedian > 0
-            ? `The moderate-case median in ${stateName} is ${formatCurrency(moderateMedian)}; see how ${other.stateName} differs.`
-            : `See how ${other.stateName} differs from ${stateName}.`,
+            ? `The moderate-case median in ${where} is ${formatCurrency(moderateMedian)}; see how ${proseState(other.stateName)} differs.`
+            : `See how ${proseState(other.stateName)} differs from ${where}.`,
       });
     } else {
       steps.push({
         id: "compare_tool",
         href: "/compare",
         title: "Compare two states side by side",
-        hint: `Put ${stateName} next to any other state for the same matter.`,
+        hint: `Put ${where} next to any other state for the same matter.`,
       });
     }
   }
@@ -73,7 +74,7 @@ export function homeNextSteps(): NextStep[] {
     steps.push({
       id: "top_page",
       href: top.path,
-      title: `See ${lowerKeepAcronyms(top.categoryName)} cost in ${top.stateName}`,
+      title: `See ${lowerKeepAcronyms(top.categoryName)} cost in ${proseState(top.stateName)}`,
       hint: "Ranked by page views.",
     });
   }

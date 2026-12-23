@@ -11,7 +11,7 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { VALID_COMPLEXITIES } from "@/lib/constants/costs";
 import { LegalCostData } from "@/lib/types";
-import { formatCurrency } from "@/lib/utils/format";
+import { formatCurrency, proseState } from "@/lib/utils/format";
 import { useCompareCosts } from "@/lib/hooks/use-compare-costs";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
@@ -203,7 +203,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
         {/* Cross-Category Results */}
         {categoryResult && categoryResult.categories.length === 2 && (
           <ComparisonResultSection
-            title={`Cost Comparison in ${categoryResult.stateName}`}
+            title={`Cost Comparison in ${proseState(categoryResult.stateName)}`}
             items={categoryResult.categories.map((c) => ({
               key: c.category,
               label: c.categoryName,

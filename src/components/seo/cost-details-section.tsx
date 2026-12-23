@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { formatCurrency } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, oneDecimal, proseState } from "@/lib/utils/format";
 import { formatDate } from "@/lib/content-dates";
+import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CostRange, LegalCostData } from "@/lib/types";
@@ -43,22 +44,24 @@ export function CostDetailsSection({
   const hasCheckedFee = commonFees.some((fee) => checkedFor(fee));
   const hasGenericFigure = commonFees.some((fee) => /[$%]/.test(fee) && !checkedFor(fee));
 
+  const where = proseState(stateName);
   const hasHourly = (hourlyRate?.median ?? 0) > 0;
   const contingency = !hasHourly ? (moderate?.contingencyFee ?? null) : null;
 
   const levers: string[] = [];
   if (simple && complex && simple.costRange.median > 0) {
+    const multiple = oneDecimal(complex.costRange.median / simple.costRange.median);
     levers.push(
       `${contingency ? "Case expenses by tier" : "Complexity tier"}: ${formatCurrency(
         simple.costRange.median,
-      )} at the simple tier to ${formatCurrency(complex.costRange.median)} at the complex tier, a ${(
-        complex.costRange.median / simple.costRange.median
-      ).toFixed(1)}x span.`,
+      )} at the simple tier to ${formatCurrency(complex.costRange.median)} at the complex tier, ${aOrAn(
+        String(multiple),
+      )} ${multiple}x span.`,
     );
   }
   if (contingency) {
     levers.push(
-      `Fee arrangement: contingency, ${contingency.low}%–${contingency.high}% of any recovery at moderate complexity (a typical nationwide range, not specific to ${stateName}).`,
+      `Fee arrangement: contingency, ${contingency.low}%–${contingency.high}% of any recovery at moderate complexity (a typical nationwide range, not specific to ${where}).`,
     );
   }
   if (simple && complex && moderate && [simple, moderate, complex].every((row) => row.hourlyRate.median > 0)) {
@@ -88,7 +91,7 @@ export function CostDetailsSection({
             {hasHourly && (
               <div className="rounded-lg border border-slate-200 bg-white p-4">
                 <h3 className="text-sm font-medium text-slate-500">
-                  Attorney Hourly Rate in {stateName}
+                  Attorney Hourly Rate in {where}
                 </h3>
                 <p className="mt-1 font-mono text-lg font-bold text-slate-900">
                   {formatCurrency(hourlyRate!.low)} – {formatCurrency(hourlyRate!.high)}
@@ -113,7 +116,7 @@ export function CostDetailsSection({
                   </span>
                 </p>
                 <p className="mt-0.5 text-sm text-slate-600">
-                  Typical nationwide range, not specific to {stateName}. The dollar figures on this
+                  Typical nationwide range, not specific to {where}. The dollar figures on this
                   page are estimated case expenses, not the attorney&apos;s fee.
                 </p>
               </div>
@@ -137,13 +140,13 @@ export function CostDetailsSection({
         <div className="grid gap-8 lg:grid-cols-2">
           <div>
             <h2 className="mb-2 text-xl font-bold text-slate-900">
-              Common {categoryName} Fees in {stateName}
+              Common {categoryName} Fees in {where}
             </h2>
             {hasGenericFigure && (
               <p className="mb-4 text-sm text-slate-600">
                 {hasCheckedFee
-                  ? `Lines marked Checked are confirmed for ${stateName} on the date shown. The other figures are typical nationwide ranges, not specific to ${stateName}: some are set federally and others vary by court, county or provider.`
-                  : `These are typical nationwide ranges, not specific to ${stateName}: some are set federally and others vary by court, county or provider.`}
+                  ? `Lines marked Checked are confirmed for ${where} on the date shown. ${FILING_FEE_SCOPE} The other figures are typical nationwide ranges, not specific to ${where}: some are set federally and others vary by court, county or provider.`
+                  : `These are typical nationwide ranges, not specific to ${where}: some are set federally and others vary by court, county or provider.`}
               </p>
             )}
             <ul className="space-y-2">
@@ -168,7 +171,7 @@ export function CostDetailsSection({
           </div>
           <div>
             <h2 className="mb-4 text-xl font-bold text-slate-900">
-              What Affects {categoryName} Cost in {stateName}?
+              What Affects {categoryName} Cost in {where}?
             </h2>
             {levers.length > 0 ? (
               <ul className="space-y-2 text-sm text-slate-700">
@@ -181,7 +184,7 @@ export function CostDetailsSection({
               </ul>
             ) : (
               <p className="text-sm text-slate-600">
-                Tier-by-tier figures for {stateName} are still being collected.
+                Tier-by-tier figures for {where} are still being collected.
               </p>
             )}
           </div>

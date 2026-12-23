@@ -15,7 +15,8 @@
  * /[state]/[slug] page and the /embed/[state]/[slug] page (CODE-01
  * acceptance criterion: "Wire the same block into app/embed pages").
  */
-import { aOrAn, formatCurrency, labelSources, lowerKeepAcronyms } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, labelSources, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
+import { pageFeeLines } from "@/lib/verified-fees";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import type { CostRange, LegalCostData } from "@/lib/types";
@@ -90,9 +91,11 @@ function countWords(text: string): number {
 function buildAnswerParagraph(
   category: CategoryInfo,
   state: StateInfo,
-  moderate: LegalCostData | undefined,
+  costs: LegalCostData[],
   dateRecord: FamilyDate | null,
 ): string {
+  const moderate = costs.find((c) => c.complexity === "moderate");
+  const fees = pageFeeLines(costs);
   const catLower = lowerKeepAcronyms(category.displayName);
   const asOf = dateRecord?.basis === "sources-rechecked" ? `As of ${formatDate(dateRecord.date, "day")}, ` : "";
   const sentence = (lead: string) => (asOf ? `${asOf}${lead}` : lead.charAt(0).toUpperCase() + lead.slice(1));
@@ -137,8 +140,8 @@ function buildAnswerParagraph(
     : "";
 
   const feesClause =
-    moderate.commonFees.length > 0
-      ? ` Common related costs include ${moderate.commonFees.slice(0, 2).join(" and ").split(" ").map((word) => lowerKeepAcronyms(word)).join(" ")}.`
+    fees.length > 0
+      ? ` Common related costs include ${fees.slice(0, 2).map((fee) => (/^Chapter/.test(fee) ? fee : lowerKeepAcronyms(fee))).join(" and ")}.`
       : "";
 
   const opening = sentence(
@@ -189,11 +192,7 @@ function buildFactors(costs: LegalCostData[]): string[] {
       : "Attorney hourly rate",
   );
 
-  if (moderate?.commonFees?.length) {
-    for (const fee of moderate.commonFees.slice(0, 6)) {
-      factors.push(fee);
-    }
-  }
+  factors.push(...pageFeeLines(costs).slice(0, 6));
 
   if (moderate?.contingencyFee) {
     factors.push("Fee arrangement (hourly vs. flat fee vs. contingency)");
@@ -217,9 +216,9 @@ function buildStats(
   if (moderate && moderate.sources.length > 0) {
     stats.push({
       text: contingency
-        ? `The median estimated case expense for a moderate-complexity ${lowerKeepAcronyms(category.displayName)} case in ${state.name} is ` +
+        ? `The median estimated case expense for a moderate-complexity ${lowerKeepAcronyms(category.displayName)} case in ${proseState(state.name)} is ` +
           `${formatCurrency(moderate.costRange.median)}.`
-        : `The median ${lowerKeepAcronyms(category.displayName)} cost in ${state.name} is ` +
+        : `The median ${lowerKeepAcronyms(category.displayName)} cost in ${proseState(state.name)} is ` +
           `${formatCurrency(moderate.costRange.median)} for a moderate-complexity case.`,
     });
   }
@@ -271,11 +270,11 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
   const moderate = costs.find((c) => c.complexity === "moderate");
   const freshnessLabel = dateRecord ? dateLabel(dateRecord, "day") : null;
 
-  const rawAnswer = buildAnswerParagraph(category, state, moderate, dateRecord);
-  const answer = fitAnswerWordRange(rawAnswer);
+  const rawAnswer = buildAnswerParagraph(category, state, costs, dateRecord);
+  const answer = fitAnswerWordRange(proseStates(rawAnswer));
 
   return {
-    heading: `How much does ${aOrAn(category.proseLabel)} ${category.proseLabel} cost in ${state.name}?`,
+    heading: `How much does ${aOrAn(category.proseLabel)} ${category.proseLabel} cost in ${proseState(state.name)}?`,
     answer,
     answerWordCount: countWords(answer),
     tableRows: buildTableRows(costs),

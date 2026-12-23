@@ -5,6 +5,7 @@ import { ArrowRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { isListedPage } from "@/lib/index-list";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { proseState } from "@/lib/utils/format";
 import { trackEvent } from "@/lib/analytics";
 
 interface RelatedMattersProps {
@@ -51,7 +52,7 @@ export function RelatedMatters({ stateSlug, stateName, categorySlug }: RelatedMa
         More calculators
       </h2>
       <p className="mt-1 text-sm text-slate-500">
-        Other legal matter costs in {stateName}.
+        Other legal matter costs in {proseState(stateName)}.
       </p>
       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
         {candidates.map((cat) => {

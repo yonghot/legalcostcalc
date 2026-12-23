@@ -15,6 +15,8 @@ export const UNVERIFIED_COURT_FEE_LINE = "Court filing fee (depends on the state
 const SEEDED_COURT_FEE_LINE = /^Court filing fee \(\$/;
 const PLAIN_AMOUNT = /^\$[\d,]+(?:–\$[\d,]+)?$/;
 
+const lineName = (line: string) => line.replace(/\s*\(.*$/, "");
+
 const lowerFirst = (value: string) => value.charAt(0).toLowerCase() + value.slice(1);
 
 export function verifiedFeeLine(fee: VerifiedFee): string {
@@ -44,6 +46,14 @@ export function verifiedFeeForLine(
 ): VerifiedFee | null {
   const fee = findVerifiedFee(stateCode, categorySlug);
   return fee && line === verifiedFeeLine(fee) ? fee : null;
+}
+
+/** A page's fee list: the moderate tier's lines, led by a filing fee only the simple tier names (Chapter 7 beside Chapter 13). */
+export function pageFeeLines(costs: readonly { complexity: string; commonFees: readonly string[] }[]): string[] {
+  const linesOf = (complexity: string) => costs.find((row) => row.complexity === complexity)?.commonFees ?? [];
+  const moderate = linesOf("moderate");
+  const named = new Set(moderate.map(lineName));
+  return [...linesOf("simple").filter((line) => /filing fee/i.test(line) && !named.has(lineName(line))), ...moderate];
 }
 
 export function presentCommonFees(

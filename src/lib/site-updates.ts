@@ -5,6 +5,7 @@ export interface SiteUpdate {
   body: string;
   commits: readonly string[];
   files: ReadonlyArray<{ path: string; marker: string }>;
+  links?: ReadonlyArray<{ label: string; url: string }>;
 }
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
@@ -13,7 +14,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-23",
     title: "Divorce court filing fees and residency requirements added, each quoted from an official page",
     body:
-      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and a state's overview page shows the same two entries when at least one of them was found. Each state's divorce cost page shows the filing fee summary, its source links and the date it was read, where one was found. In the table and on the overview pages each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure.",
+      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and a state's overview page shows the same two entries when at least one of them was found. Each state's divorce cost page shows the filing fee summary, its source links and the date it was read, where one was found. In the table and on the overview pages each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure, and the state's divorce cost page says the fee depends on the state, court and case type.",
     commits: [],
     files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-12-23"' }],
   },
@@ -25,6 +26,15 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
       "Each state overview page now lists the simple, moderate and complex estimates, the attorney rate, the midpoint of the state medians and the rank for each matter type it covers. Each matter overview page lists the simple, moderate and complex estimates and the attorney rate for each state it covers, with a low-to-high range for the moderate one. Both answer the page's question in the opening paragraph and link to the published guides and surveys the estimates are modeled from. The home page, the state and matter overview pages, each state's matter pages, the comparison page, the divorce cost by state page and the statistics page now have a chart drawn from the same cost estimates. The cost figures did not change.",
     commits: [],
     files: [{ path: "src/lib/seo/charts.ts", marker: "export function stateChart" }],
+  },
+  {
+    id: "same-estimate-states-corrected",
+    date: "2026-12-23",
+    title: "States with the same estimate are no longer listed as being below",
+    body:
+      "On some state matter pages, the sentence listing the nearest states below included states whose estimate is the same as the page's own, so the fall in cost it gave for passing them could be too small. A state with the same estimate is now described as recording the same figure, and only states with a lower or higher estimate are listed as below or above.",
+    commits: [],
+    files: [{ path: "src/lib/seo/state-context.ts", marker: "function neighborsOf(" }],
   },
   {
     id: "generated-statements-corrected",
@@ -52,6 +62,9 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
       "The California divorce court filing fee is shown as $435-$450, with the source (the California Courts self-help guide) and the date it was checked. The other states' court filing fee line no longer prints a dollar range and says the court sets the fee and it varies by county. Percentages derived from the old range were removed.",
     commits: ["ddff296"],
     files: [{ path: "src/data/divorce-court-facts.json", marker: "selfhelp.courts.ca.gov" }],
+    links: [
+      { label: "California Courts Self-Help Guide, File divorce papers", url: "https://selfhelp.courts.ca.gov/divorce/start-divorce/file" },
+    ],
   },
   {
     id: "consent-controls",

@@ -5,7 +5,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
-import { aOrAn, formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { CostDisplay } from "@/components/shared/cost-display";
 import { Card, CardContent } from "@/components/ui/card";
@@ -40,7 +40,8 @@ import { buildAnswerBlock } from "@/lib/seo/geo";
 import { buildStateCostContext } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
 import { chartImage, chartPath, tierChart } from "@/lib/seo/charts";
-import { fitDescription, proseState } from "@/lib/seo/hub-figures";
+import { fitDescription } from "@/lib/seo/hub-figures";
+import { pageFeeLines } from "@/lib/verified-fees";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { rankStatesByTraffic } from "@/lib/top-traffic";
@@ -120,6 +121,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
     costs = [];
   }
 
+  const where = proseState(stateInfo.name);
+  const headline = `How Much Does ${aOrAn(categoryInfo.proseLabel)} ${titleCase(categoryInfo.proseLabel)} Cost in ${where}?`;
   const moderateCost = costs.find((c) => c.complexity === "moderate");
   const dateRecord = getFamilyDate(costFamilyKey(categoryInfo.slug));
   const year = familyYear(costFamilyKey(categoryInfo.slug)) ?? latestContentYear();
@@ -142,12 +145,12 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
   const collectingFaq = [
     costs.length === 0 && {
-      question: `How much does ${aOrAn(categoryInfo.proseLabel)} ${categoryInfo.proseLabel} cost in ${stateInfo.name}?`,
-      answer: `Cost data for ${lowerKeepAcronyms(categoryInfo.displayName)} in ${stateInfo.name} is currently being collected.`,
+      question: `How much does ${aOrAn(categoryInfo.proseLabel)} ${categoryInfo.proseLabel} cost in ${where}?`,
+      answer: `Cost data for ${lowerKeepAcronyms(categoryInfo.displayName)} in ${where} is currently being collected.`,
     },
     !costs.some((c) => c.typicalDuration) && {
-      question: `How long does ${aOrAn(categoryInfo.proseLabel)} ${categoryInfo.proseLabel} take in ${stateInfo.name}?`,
-      answer: `Duration data for ${lowerKeepAcronyms(categoryInfo.displayName)} in ${stateInfo.name} is currently being collected.`,
+      question: `How long does ${aOrAn(categoryInfo.proseLabel)} ${categoryInfo.proseLabel} take in ${where}?`,
+      answer: `Duration data for ${lowerKeepAcronyms(categoryInfo.displayName)} in ${where} is currently being collected.`,
     },
   ].filter((entry): entry is { question: string; answer: string } => entry !== false);
 
@@ -155,8 +158,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
     ...(dataDrivenFaq.length > 0 ? dataDrivenFaq : collectingFaq),
     // Category-specific unique FAQ questions
     ...(categoryInfo.faqTemplates ?? []).map((t) => ({
-      question: t.questionTemplate.replace(/\{state\}/g, stateInfo.name),
-      answer: t.answerTemplate.replace(/\{state\}/g, stateInfo.name),
+      question: t.questionTemplate.replace(/\{state\}/g, where),
+      answer: t.answerTemplate.replace(/\{state\}/g, where),
     })),
   ];
 
@@ -202,8 +205,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
           BreadcrumbList (below) + SoftwareApplication + WebSite/SearchAction
           (root, via OrganizationSchema). */}
       <ArticleSchema
-        headline={`How Much Does ${aOrAn(categoryInfo.displayName)} ${categoryInfo.displayName} Cost in ${stateInfo.name}?`}
-        description={`${categoryInfo.displayName} cost estimates in ${stateInfo.name}.`}
+        headline={headline}
+        description={`${categoryInfo.displayName} cost estimates in ${where}.`}
         url={canonicalUrl}
         dateModified={dateRecord?.date ?? null}
         image={chart ? `${CANONICAL_ORIGIN}${chartPath(chart)}` : undefined}
@@ -217,7 +220,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
       />
       <SoftwareApplicationSchema
         name={`${categoryInfo.displayName} Cost Calculator — ${stateInfo.name}`}
-        description={`Free calculator estimating ${lowerKeepAcronyms(categoryInfo.displayName)} costs in ${stateInfo.name}.`}
+        description={`Free calculator estimating ${lowerKeepAcronyms(categoryInfo.displayName)} costs in ${where}.`}
         url={canonicalUrl}
         dateModified={dateRecord?.date ?? null}
       />
@@ -238,12 +241,12 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
             <div className="flex flex-wrap items-center gap-3">
               <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                How Much Does {aOrAn(categoryInfo.displayName)} {categoryInfo.displayName} Cost in {stateInfo.name}?
+                {headline}
               </h1>
               <UpdatedBadge record={dateRecord} />
             </div>
             <p className="mt-3 text-lg text-slate-600">
-              {year} cost estimates for {lowerKeepAcronyms(categoryInfo.displayName)} in {stateInfo.name}.
+              {year} cost estimates for {lowerKeepAcronyms(categoryInfo.displayName)} in {where}.
             </p>
 
             {/* CODE-01 — GEO answer block: rendered immediately after the H1
@@ -347,7 +350,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           stateName={stateInfo.name}
           stateCode={stateInfo.code}
           categorySlug={categoryInfo.slug}
-          commonFees={moderateCost.commonFees}
+          commonFees={pageFeeLines(costs)}
           hourlyRate={moderateCost.hourlyRate}
           typicalDuration={moderateCost.typicalDuration}
           costs={costs}

@@ -1,4 +1,4 @@
-import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
+import { formatCurrency, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { sumFeeRanges } from "@/lib/seo/state-faq";
 import { getNationalAverageStateCount, getNationalMidpoint } from "@/lib/page-index";
@@ -110,18 +110,18 @@ export function CategoryEditorial({
         {moderate && (
           <div className="mb-12">
             <h2 className="mb-4 text-2xl font-bold text-slate-900">
-              Worked Example: {categoryInfo.displayName} in {stateInfo.name}
+              Worked Example: {categoryInfo.displayName} in {proseState(stateInfo.name)}
             </h2>
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-sm leading-relaxed text-slate-700 sm:text-base">
               <p>
                 Take a moderate-complexity {lowerKeepAcronyms(categoryInfo.displayName)} matter in{" "}
-                {stateInfo.name}. The estimated median {contingencyBilled ? "of estimated case expenses" : "total"} is{" "}
+                {proseState(stateInfo.name)}. The estimated median {contingencyBilled ? "case expense" : "total"} is{" "}
                 <span className="font-mono font-semibold text-teal-700">
                   {formatCurrency(moderate.costRange.median)}
                 </span>
                 , with the estimated range running from{" "}
                 <span className="font-mono font-semibold">{formatCurrency(moderate.costRange.low)}</span>{" "}
-                and{" "}
+                to{" "}
                 <span className="font-mono font-semibold">{formatCurrency(moderate.costRange.high)}</span>
                 .
                 {contingencyBilled &&
@@ -136,7 +136,7 @@ export function CategoryEditorial({
                   ))}
                 </ul>
               )}
-              {benchmarkSynthesis && <p className="mt-3">{benchmarkSynthesis}</p>}
+              {benchmarkSynthesis && <p className="mt-3">{proseStates(benchmarkSynthesis)}</p>}
             </div>
           </div>
         )}
@@ -149,9 +149,9 @@ export function CategoryEditorial({
             <dl className="divide-y divide-slate-100">
               {faqQuestions.map((faq, i) => (
                 <div key={i} className="py-4 first:pt-0">
-                  <dt className="font-semibold text-slate-900">{faq.question}</dt>
+                  <dt className="font-semibold text-slate-900">{proseStates(faq.question)}</dt>
                   <dd className="mt-2 text-sm leading-relaxed text-slate-700 sm:text-base">
-                    {faq.answer}
+                    {proseStates(faq.answer)}
                   </dd>
                 </div>
               ))}

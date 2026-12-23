@@ -6,6 +6,7 @@ import { EmbedLoadedTracker } from "@/components/embed/embed-loaded-tracker";
 import { EmbedResizeReporter } from "@/components/embed/embed-resize-reporter";
 import { AnswerBlock } from "@/components/seo/answer-block";
 import { buildAnswerBlock } from "@/lib/seo/geo";
+import { proseState } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { costFamilyKey, getFamilyDate } from "@/lib/content-dates";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
@@ -112,7 +113,7 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
       <div className="mx-auto max-w-3xl space-y-6">
         <div>
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
-            {categoryInfo.displayName} Cost in {stateInfo.name}
+            {categoryInfo.displayName} Cost in {proseState(stateInfo.name)}
           </h1>
           <Disclaimer variant="compact" />
         </div>

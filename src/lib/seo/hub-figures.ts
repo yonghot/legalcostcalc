@@ -11,7 +11,7 @@ import {
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { CASE_EXPENSE_MATTERS } from "@/lib/seo/statistics";
-import { aOrAn, formatCurrency, labelSources, lowerKeepAcronyms } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, joinList, labelSources, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import type { CategoryInfo } from "@/lib/types";
 
 export interface HubFigure {
@@ -108,13 +108,6 @@ export const CASE_EXPENSE_NOTE =
   "Personal injury figures are estimated case expenses, not attorney fees; the attorney's fee is a contingency percentage of any recovery.";
 
 export const isCaseExpense = (categorySlug: string): boolean => CASE_EXPENSE_MATTERS.has(categorySlug);
-
-export const proseState = (name: string): string => (name === "District of Columbia" ? `the ${name}` : name);
-
-export function joinList(items: readonly string[]): string {
-  if (items.length <= 2) return items.join(" and ");
-  return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
-}
 
 export function vsMidpointLabel(percent: number): string {
   if (percent === 0) return "within 1%";
@@ -286,14 +279,7 @@ export function categoryTableAnswer(category: CategoryInfo, rows: readonly HubFi
   );
 }
 
-const LAWYER_LABEL: Readonly<Record<string, string>> = {
-  dui: "DUI",
-  "real-estate": "real estate",
-  "estate-planning": "estate planning and probate",
-};
-
-const lawyers = (category: CategoryInfo) =>
-  `${LAWYER_LABEL[category.slug] ?? lowerKeepAcronyms(category.displayName)} lawyers`;
+const lawyers = (category: CategoryInfo) => `${category.lawyerLabel} lawyers`;
 
 export const categoryHourlyQuestion = (category: CategoryInfo): string =>
   isCaseExpense(category.slug) ? `How do ${lawyers(category)} charge?` : `How much do ${lawyers(category)} charge per hour?`;

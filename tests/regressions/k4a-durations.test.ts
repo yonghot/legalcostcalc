@@ -22,11 +22,13 @@ function checkTempo(p: Page, text: string | null): string[] {
   if (/sources record|recorded/.test(text)) v.push("attributes a national duration to the sources");
   if (!/national/.test(text)) v.push("does not say the duration is a national figure");
   if (!text.includes(m.duration)) v.push(`moderate duration ${m.duration} missing`);
+  if (/\d-\d/.test(m.duration) && !text.includes(`the ${mm}-month midpoint of the ${m.duration}`)) v.push(`the ${mm}-month midpoint the monthly figure is divided by is not named`);
   if (!text.includes(usd(m.median)) || !text.includes(usd(perMonth))) v.push(`${usd(m.median)} or ${usd(perMonth)} a month missing`);
   if (c && cm && cm > 0) {
     const cPer = Math.round(c.median / cm);
     if (/hotter|longer|less per month|because|are close|simply|heavier/.test(text)) v.push("keeps a comparative or causal claim about the complex tier");
     if (!text.includes(usd(c.median)) || !text.includes(usd(cPer)) || !c.duration || !text.includes(c.duration)) v.push("complex median, per-month figure or duration missing");
+    if (/\d-\d/.test(c.duration ?? "") && !text.includes(`the ${cm}-month midpoint of the ${c.duration}`)) v.push(`the ${cm}-month complex midpoint is not named`);
   } else if (c && /\bcomplex\b/.test(text)) {
     v.push("describes the complex tier although its duration does not parse");
   }
@@ -47,6 +49,7 @@ function checkDurationFaq(p: Page, faq: { question: string; answer: string }[]):
   if (s?.duration && !a.includes(`and ${s.duration} for a simple one`)) v.push("simple duration missing");
   const mm = monthsOf(m.duration);
   if (mm && !a.includes(`roughly ${usd(m.median / mm)} a month`)) v.push("per-month figure wrong");
+  if (mm && /\d-\d/.test(m.duration) && !a.includes(`the ${mm}-month midpoint of the ${m.duration}`)) v.push("the midpoint behind the per-month figure is not named");
   return v;
 }
 
@@ -76,7 +79,7 @@ describe("K4-a extension: durations are described as the national assumption the
       const text = tempoSentence(p.ctx, p.label);
       const hit = (name: string, re: RegExp) => text && re.test(text) && seen.set(name, (seen.get(name) ?? 0) + 1);
       hit("both tiers", /complex median is/);
-      hit("moderate only", /^Across the/);
+      hit("moderate only", /^At the [\s\S]+ the estimate assumes for a moderate matter/);
       if (text === null) seen.set("none", (seen.get("none") ?? 0) + 1);
     }
     expect(["both tiers", "moderate only", "none"].filter((n) => !seen.get(n))).toEqual([]);

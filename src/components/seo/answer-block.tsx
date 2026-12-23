@@ -38,7 +38,7 @@ export function AnswerBlock({ block, compact = false }: AnswerBlockProps) {
           <div className="mt-6 overflow-x-auto">
             <table className="w-full min-w-[420px] border-collapse text-sm">
               <caption className="sr-only">
-                Cost breakdown by case complexity for {heading}
+                {heading} Estimates by case complexity
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">

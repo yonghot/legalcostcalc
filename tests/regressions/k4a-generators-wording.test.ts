@@ -52,13 +52,14 @@ function checkEscalation(p: Page, text: string | null): string[] {
       ? "b"
       : /The implied hours are .+x and the rate is /.test(text)
         ? "c"
-        : /the implied workload rises under 3\.9x/.test(text)
+        : /the implied workload rises [\d.]+x, as /.test(text)
           ? "d"
           : "?";
   const want = hm >= 5 ? "a" : hm >= 4.4 ? "b" : hm >= 3.9 ? "c" : "d";
   if (branch !== want) v.push(`branch ${branch} but ${hm}x hours selects ${want}`);
   if (/breaks down as|Decomposed|so the workload grows/.test(text)) v.push("claims the cost multiple is the product of the rounded hours and rate multiples");
   if (/most of that is hours|Hours (?:still )?carry the larger part/.test(text)) v.push(`keeps a share claim the data does not decide: ${hm}x hours against ${rm}x rate`);
+  if (/3\.9x/.test(text) && ![hm, cm].includes(3.9)) v.push("prints the internal 3.9x cut-off");
   if (/almost all|not a premium hourly rate|unusually large share|senior-rate|comparatively shallow|more billed time|a higher rate:/.test(text)) {
     v.push("keeps a comparative or ratio claim the data does not support");
   }
@@ -175,7 +176,7 @@ function checkExtra(p: Page, blocks: CalculationBlock[]): string[] {
   if (both && months) {
     const lowH = Math.round(m.low / m.rate);
     const highH = Math.round(m.high / m.rate);
-    const want = `${usd(m.low)} is ${lowH} hours at ${usd(m.rate)}; ${usd(m.high)} is ${highH}. Over the ${m.duration} assumed for a moderate ${p.label}, that is ${Math.round(lowH / months)} to ${Math.round(highH / months)} hours a month.`;
+    const want = `${usd(m.low)} is ${lowH} hours at ${usd(m.rate)}; ${usd(m.high)} is ${highH}. At the ${/\d-\d/.test(m.duration ?? "") ? `${months}-month midpoint of the ${m.duration}` : m.duration} assumed for a moderate ${p.label}, that is ${Math.round(lowH / months)} to ${Math.round(highH / months)} hours a month.`;
     if (both.body !== want) v.push(`both-ends block differs from: ${want}`);
     if (/continuous work|occasional file review/.test(both.body)) v.push("keeps an evaluative claim the hours do not support");
   }
@@ -228,7 +229,8 @@ function checkPremium(p: Page, text: string | null): string[] {
   }
   if (!text.startsWith("Measured against each matter's own midpoint, ")) v.push("does not name the metric the premiums are measured in");
   if (/close to uniform|not equally priced|spread across practice areas is wide|Whatever drives/.test(text)) v.push(`keeps a verdict on a ${spread}-point spread`);
-  const stated = text.match(/only (\d+) percentage points apart|a (\d+)-point spread|(\d+) percentage points apart/);
+  const stated = text.match(/only (\d+) percentage points apart|an? (\d+)-point spread|(\d+) percentage points apart/);
+  if (/\ba (?:8\d?|11|18)-point|\ban (?!8|11|18)\d+-point/.test(text)) v.push("wrong article before the spread");
   if (!stated || Number(stated[1] ?? stated[2] ?? stated[3]) !== spread) v.push(`spread stated ${stated?.[0]} but is ${spread}`);
   const wrongForOne = /Some tracked matter types run above their own midpoint here and others run below\./.test(text);
   if (/would be wrong for at least one|is expensive|is inexpensive/.test(text)) v.push("keeps a verdict on whether the state is expensive");
@@ -271,7 +273,7 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
       hit("escalation a", esc, /multiplies the .+ total by/);
       hit("escalation b", esc, /comes with .+x the implied hours and /);
       hit("escalation c", esc, /The implied hours are .+x and the rate is /);
-      hit("escalation d", esc, /rises under 3\.9x/);
+      hit("escalation d", esc, /the implied workload rises /);
       const ov = overlapSentence(p.ctx);
       hit("overlap both", ov, /continuous/);
       hit("overlap lower", ov, /lower two bands/);
@@ -296,10 +298,11 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
   it("positive control: the checkers flag the earlier escalation, extra-calculation and ratio wording", () => {
     const find = (check: (p: Page) => boolean) => PAGES.find(check)!;
 
-    const shallow = find((p) => escalationSentence(p.ctx, p.label)?.includes("under 3.9x") ?? false);
+    const shallow = find((p) => /the implied workload rises /.test(escalationSentence(p.ctx, p.label) ?? ""));
     expect(shallow).toBeDefined();
     const escText = escalationSentence(shallow.ctx, shallow.label)!;
     expect(checkEscalation(shallow, escText)).toEqual([]);
+    expect(checkEscalation(shallow, escText.replace(/implied workload rises /, "implied workload rises under 3.9x — ")).join(" ")).toMatch(/cut-off/);
     expect(checkEscalation(shallow, `${escText} The senior-rate premium carries an unusually large share of the increase.`).join(" ")).toMatch(/comparative or ratio claim/);
 
     const extraPage = find((p) => extraCalculations(p.ctx, p.label).some((b) => b.lead === "Both ends, in time."));

@@ -5,8 +5,9 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { INDEXABLE_PAGES } from "@/lib/page-index";
+import { INDEXED_PAGES } from "@/lib/index-policy";
 import { buildMeta } from "@/lib/seo";
+import { proseState } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
 
 interface PageProps {
@@ -26,42 +27,38 @@ export async function generateMetadata({ searchParams }: PageProps): Promise<Met
 }
 
 interface SearchResult {
-  key: string;
   label: string;
   href: string;
 }
 
-/**
- * CODE-02 — the real target for the root WebSite's `potentialAction:
- * SearchAction` (Sitelinks Searchbox). Matches the query against real state
- * names and category display names and links directly to the corresponding
- * indexable cost page — no fabricated data, no dead-end target. Kept
- * noindex,follow since it is a utility/results page, not unique content
- * (mirrors the thin-page gate posture used elsewhere in this repo).
- */
 function search(query: string): SearchResult[] {
   const q = query.trim().toLowerCase();
   if (!q) return [];
 
-  const results: SearchResult[] = [];
+  const named = (name: string) => {
+    const n = name.toLowerCase();
+    return n.includes(q) || new RegExp(`(^|[^a-z])${n}([^a-z]|$)`).test(q);
+  };
+  const states = STATES.filter((s) => named(s.name));
+  const matters = CATEGORIES.filter((c) => [...c.displayName.split(" / "), c.slug.replaceAll("-", " ")].some(named));
+  const inState = new Set(states.map((s) => s.code));
+  const inMatter = new Set(matters.map((c) => c.slug));
 
-  // Match "<category> cost in <state>"-style and bare state/category queries
-  // against the real indexable page set only (never links to a noindexed,
-  // thin page).
-  for (const entry of INDEXABLE_PAGES) {
-    const stateMatch = entry.state.name.toLowerCase().includes(q);
-    const categoryMatch = entry.category.displayName.toLowerCase().includes(q);
-    if (stateMatch || categoryMatch) {
-      results.push({
-        key: `${entry.state.code}-${entry.category.slug}`,
-        label: `${entry.category.displayName} Cost in ${entry.state.name}`,
-        href: entry.path,
-      });
-    }
-    if (results.length >= 25) break;
-  }
-
-  return results;
+  const pages = INDEXED_PAGES.filter(
+    (p) =>
+      (states.length > 0 || matters.length > 0) &&
+      (states.length === 0 || inState.has(p.state.code)) &&
+      (matters.length === 0 || inMatter.has(p.category.slug)),
+  );
+  const matches = pages.map((p) => ({
+    label: `${p.category.displayName} Cost in ${proseState(p.state.name)}`,
+    href: p.path,
+  }));
+  const hubs = [
+    ...states.map((s) => ({ label: `Legal Costs in ${proseState(s.name)}`, href: `/${s.slug}` })),
+    ...matters.map((c) => ({ label: `${c.displayName} Cost by State`, href: `/category/${c.slug}` })),
+  ];
+  return (states.length > 0 && matters.length > 0 ? [...matches, ...hubs] : [...hubs, ...matches]).slice(0, 25);
 }
 
 export default async function SearchPage({ searchParams }: PageProps) {
@@ -121,7 +118,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
           {results.length > 0 && (
             <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
               {results.map((r) => (
-                <li key={r.key}>
+                <li key={r.href}>
                   <Link
                     href={r.href}
                     className={`block px-4 py-3 text-sm font-medium text-slate-800 hover:bg-slate-50 hover:text-teal-700 ${FOCUS_RING}`}
@@ -135,7 +132,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
 
           {!q && (
             <div className="text-sm text-slate-500">
-              <p>Browse all {STATES.length} states or {CATEGORIES.length} legal matter types:</p>
+              <p>Browse {CATEGORIES.length} legal matter types:</p>
               <div className="mt-4 flex flex-wrap gap-2">
                 {CATEGORIES.map((c) => (
                   <Link

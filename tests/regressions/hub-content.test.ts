@@ -12,6 +12,7 @@ import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/rou
 import { CATEGORIES } from "@/lib/constants/categories";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
+import { isIndexable } from "@/lib/index-policy";
 import { PAGE_INDEX } from "@/lib/page-index";
 import { categoryChart, matterTypeChart, divorceTermsChart, stateChart } from "@/lib/seo/charts";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
@@ -206,18 +207,20 @@ describe("counts of states name DC separately, and a hub lists every row and say
     const rowLinks = [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(
       (tr) => tr[0].match(/<a\b[^>]*href="([^"]+)"/)?.[1] ?? null,
     );
-    expect(rowLinks).toEqual(MATTERS.map((c) => (twins(code, c.slug) > 0 ? null : `/${slug}/${c.slug}-cost`)));
-    const note = "A row without a details link has the same modeled moderate-complexity figures as another state. The calculator covers every row.";
-    expect(body.includes(note)).toBe(rowLinks.includes(null));
+    expect(rowLinks).toEqual(MATTERS.map((c) => (isIndexable(code, c.slug) ? `/${slug}/${c.slug}-cost` : null)));
+    for (const c of MATTERS) if (isIndexable(code, c.slug)) expect(twins(code, c.slug), c.slug).toBe(0);
+    const note = "The calculator covers every row, including those without a details link.";
+    expect(body.includes(note)).toBe(rowLinks.includes(null) && rowLinks.some((href) => href !== null));
+    expect(body).not.toContain("same modeled moderate-complexity figures as another state");
     expect(body).not.toMatch(/Not listed here|compared here/);
     const compared = answerTo(html, /higher than in other states\?$/);
     expect(compared).toMatch(new RegExp(`\\b(?:all|the) ${CATEGORIES.length} matter types\\b`));
   });
 
-  it("positive control: the shipped data has states with unlinked rows and states without", () => {
-    const missing = STATES.filter((s) => PAGE_INDEX.some((p) => p.state.code === s.code && !p.hasUniqueData));
-    expect(missing.length).toBeGreaterThan(0);
-    expect(missing.length).toBeLessThan(STATES.length);
+  it("positive control: the shipped policy has states with linked rows and states without", () => {
+    const some = STATES.filter((s) => PAGE_INDEX.some((p) => p.state.code === s.code && isIndexable(s.code, p.category.slug)));
+    expect(some.length).toBeGreaterThan(0);
+    expect(some.length).toBeLessThan(STATES.length);
   });
 });
 

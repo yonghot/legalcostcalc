@@ -17,7 +17,8 @@ import { describe, it, expect } from "vitest";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { CATEGORIES } from "@/lib/constants/categories";
 import costsSeed from "@/data/seed/costs.json";
-import { INDEXABLE_PAGES, getNationalAverage } from "@/lib/page-index";
+import { getNationalAverage } from "@/lib/page-index";
+import { INDEXED_PAGES, isIndexable } from "@/lib/index-policy";
 import { GET as getJson } from "@/app/legal-cost-statistics/data.json/route";
 import { GET as getCsv } from "@/app/legal-cost-statistics/data.csv/route";
 import sitemap from "@/app/sitemap";
@@ -45,8 +46,8 @@ describe("CODE-04: buildStatisticsAggregate — real data, no fabrication", () =
     }
   });
 
-  it("highest/lowest states are the extremes of all 51 seed rows, and link only to INDEXABLE_PAGES (never thin/duplicate pages)", () => {
-    const linkable = new Set(INDEXABLE_PAGES.map((p) => p.path));
+  it("highest/lowest states are the extremes of all 51 seed rows, and link to their page exactly when the index policy keeps it", () => {
+    const linkable = new Set(INDEXED_PAGES.map((p) => p.path));
     for (const row of aggregate.categoryRows) {
       const rows = (costsSeed as Array<{ category: string; state_code: string; complexity: string; cost_median: number }>).filter(
         (r) => r.category === row.categorySlug && r.complexity === "moderate",
@@ -57,6 +58,7 @@ describe("CODE-04: buildStatisticsAggregate — real data, no fabrication", () =
         expect(end.median, `${row.categorySlug} ${end.name}`).toBe(extreme);
         expect(rows.find((r) => r.state_code === end.code)!.cost_median, `${row.categorySlug} ${end.name}`).toBe(extreme);
         if (end.href !== null) expect(linkable.has(end.href), end.href).toBe(true);
+        expect(end.href !== null, `${row.categorySlug} ${end.name}`).toBe(isIndexable(end.code, row.categorySlug));
       }
     }
   });

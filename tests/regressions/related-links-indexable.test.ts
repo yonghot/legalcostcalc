@@ -2,7 +2,8 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { renderPage } from "./helpers/render";
-import { INDEXABLE_PAGES, PAGE_INDEX } from "@/lib/page-index";
+import { INDEXED_PAGES } from "@/lib/index-policy";
+import { PAGE_INDEX } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import StateHubPage, { generateMetadata as hubMetadata } from "@/app/[state]/page";
@@ -69,7 +70,7 @@ describe("K10/K24: RelatedLinks only links pages that pass the index policy", ()
 
 describe("K10/K20: state hubs state the number of matters they list", () => {
   it.each(STATES.map((s) => [s.slug, s.code] as const))("%s: text count equals the number of rows, and only linked pages carry View details", async (slug, code) => {
-    const linked = INDEXABLE_PAGES.filter((p) => p.state.code === code).length;
+    const linked = INDEXED_PAGES.filter((p) => p.state.code === code).length;
     const html = await renderPage(StateHubPage, { state: slug });
     const listed = html.match(/<tbody[\s\S]*?<\/tbody>/)![0].match(/<tr\b/g)!.length;
     expect(listed).toBe(CATEGORIES.length);
@@ -79,6 +80,8 @@ describe("K10/K20: state hubs state the number of matters they list", () => {
     expect(Number(stated![1])).toBe(listed);
     expect((html.match(/View details/g) ?? []).length).toBe(linked);
     const meta = await hubMetadata({ params: Promise.resolve({ state: slug }) });
-    expect(String(meta.description)).toContain(`across ${listed} matter types in`);
+    const description = String(meta.description);
+    expect(description).toMatch(/^(?:Compare legal costs across \d+ matter types|Legal costs(?: for \d+ matter types)?) in /);
+    for (const m of description.matchAll(/(\d+) matter types?/g)) expect(Number(m[1])).toBe(listed);
   });
 });

@@ -50,19 +50,14 @@ const inContextLinkClass = "font-medium text-teal-700 underline hover:text-teal-
  * calculator result pages + the statistics page, rendered immediately below
  * the body section whose own prose they extend — not a footer link dump
  * (mirrors LaunchCostCalc's IN_CONTEXT_LINKS pattern, how-to-start-an-llc's
- * page.tsx). Keyed by the exact GUIDE_SECTIONS heading. Every href below is
- * a real, quality-gated route (hasUniqueData true for CA/personal-injury,
- * NY/estate-planning, TX/dui — see src/lib/page-index.ts and
- * tests/calculator-presets.test.ts, which already establishes these exact
- * category/state combinations as real U-01 preset scenarios) — no invented
- * routes or figures.
+ * page.tsx). Keyed by the exact GUIDE_SECTIONS heading.
  */
 const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   "Hourly billing: paying for time, not for outcome": (
     <p className="mt-3 text-sm text-slate-600">
       See a modeled hourly-billing estimate:{" "}
-      <Link href="/texas/dui-cost" className={inContextLinkClass}>
-        Texas DUI defense cost
+      <Link href="/category/dui" className={inContextLinkClass}>
+        DUI / DWI cost by state
       </Link>{" "}
       — a typical hourly-billed matter where the total depends on how many
       hearings the case actually takes.
@@ -71,17 +66,17 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   "Flat fees: one price for a defined piece of work": (
     <p className="mt-3 text-sm text-slate-600">
       Drafting a will is a classic flat-fee task:{" "}
-      <Link href="/new-york/estate-planning-cost" className={inContextLinkClass}>
-        New York estate planning cost
+      <Link href="/category/estate-planning" className={inContextLinkClass}>
+        estate planning cost by state
       </Link>{" "}
-      shows modeled total-cost estimates and hourly rates by complexity, not flat-fee quotes.
+      shows modeled total-cost estimates by complexity and hourly rates, not flat-fee quotes.
     </p>
   ),
   "Contingency fees: the lawyer is paid only if you recover money": (
     <p className="mt-3 text-sm text-slate-600">
       See the contingency-fee model in practice:{" "}
-      <Link href="/california/personal-injury-cost" className={inContextLinkClass}>
-        California personal injury cost
+      <Link href="/category/personal-injury" className={inContextLinkClass}>
+        personal injury cost by state
       </Link>{" "}
       — no hourly rate, just a percentage of any recovery. To see what a settlement could net after
       that percentage and case expenses, use the{" "}
@@ -313,15 +308,15 @@ export default function HowLegalFeesWorkPage() {
                 href={`/${DEFAULT_STATE_SLUG}/divorce-cost`}
                 className="text-teal-700 underline hover:text-teal-800"
               >
-                Divorce cost estimate
+                California divorce cost estimate
               </Link>
             </li>
             <li>
               <Link
-                href={`/${DEFAULT_STATE_SLUG}/personal-injury-cost`}
+                href="/category/personal-injury"
                 className="text-teal-700 underline hover:text-teal-800"
               >
-                Personal injury lawyer cost estimate (contingency-fee example)
+                Personal injury cost by state (contingency-fee example)
               </Link>
             </li>
             <li>

@@ -49,7 +49,7 @@ export default function NotFound() {
             {popularStates.map((state) => (
               <Link
                 key={state.code}
-                href={`/${state.slug}/divorce-cost`}
+                href={`/${state.slug}`}
                 className={`flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
               >
                 <span className="font-medium text-slate-700">
@@ -69,11 +69,11 @@ export default function NotFound() {
             {popularCategories.map((cat) => (
               <Link
                 key={cat.slug}
-                href={`/california/${cat.slug}-cost`}
+                href={`/category/${cat.slug}`}
                 className={`flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
               >
                 <span className="font-medium text-slate-700">
-                  {cat.displayName} Cost
+                  {cat.displayName} Cost by State
                 </span>
                 <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
               </Link>

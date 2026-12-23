@@ -7,7 +7,8 @@ import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { DivorceHubTable, type DivorceHubRow } from "@/components/seo/divorce-hub-table";
 import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
-import { INDEXABLE_PAGES, getCostByComplexity } from "@/lib/page-index";
+import { PAGE_INDEX, getCostByComplexity } from "@/lib/page-index";
+import { isIndexable } from "@/lib/index-policy";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -43,12 +44,12 @@ export default function DivorceCostByStatePage() {
   // the actual complexity semantics already used sitewide (T09
   // hasUniqueData gate, CostResult's complexity selector). No interpolation,
   // no invented numbers: every cell is a real costs.json row or a dash.
-  const rows: DivorceHubRow[] = INDEXABLE_PAGES.filter((p) => p.category.slug === "divorce")
+  const rows: DivorceHubRow[] = PAGE_INDEX.filter((p) => p.category.slug === "divorce")
     .sort((a, b) => a.state.name.localeCompare(b.state.name))
     .map((p) => ({
       key: p.state.code,
       stateName: p.state.name,
-      href: p.path,
+      href: isIndexable(p.state.code, "divorce") ? p.path : `/${p.state.slug}`,
       uncontested: getCostByComplexity(p.state.code, "divorce", "simple"),
       contested: getCostByComplexity(p.state.code, "divorce", "complex"),
       ...pickFacts(p.state.code),

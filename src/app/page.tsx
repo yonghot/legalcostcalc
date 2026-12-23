@@ -4,7 +4,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
+
 import Link from "next/link";
 import {
   Scale,
@@ -172,7 +172,7 @@ export default function HomePage() {
               return (
               <Link
                 key={cat.slug}
-                href={`/${DEFAULT_STATE_SLUG}/${cat.slug}-cost`}
+                href={`/category/${cat.slug}`}
                 className={`group rounded-lg border border-slate-200 p-6 transition-all hover:border-teal-200 hover:shadow-md ${FOCUS_RING}`}
               >
                 <div className="flex items-center justify-between">

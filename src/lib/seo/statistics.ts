@@ -16,6 +16,7 @@
  */
 import { PAGE_INDEX, getNationalAverage, getModerateMedianCost } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { isIndexable } from "@/lib/index-policy";
 import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { formatCurrency } from "@/lib/utils/format";
@@ -79,7 +80,7 @@ function buildCategoryRow(categorySlug: string, categoryDisplayName: string): Ca
 
   const withMedian = PAGE_INDEX.filter((p) => p.category.slug === categorySlug).flatMap((p) => {
     const median = getModerateMedianCost(p.state.code, categorySlug);
-    return median ? [{ state: p.state, median, href: p.hasUniqueData ? p.path : null }] : [];
+    return median ? [{ state: p.state, median, href: isIndexable(p.state.code, categorySlug) ? p.path : null }] : [];
   });
 
   const sorted = [...withMedian].sort((a, b) => b.median - a.median);

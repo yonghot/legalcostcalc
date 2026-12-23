@@ -22,7 +22,7 @@ import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { RelatedLinks } from "@/components/seo/related-links";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
+
 import { STATES } from "@/lib/constants/states";
 import { INDEXABLE_PAGES } from "@/lib/page-index";
 import { INDEXED_PAGES, isIndexable } from "@/lib/index-policy";
@@ -203,12 +203,11 @@ describe("K24 with the K8 index policy: hubs stay reachable and noindexed pages 
     for (const state of STATES) expect(hrefs.has(`/${state.slug}`), state.slug).toBe(true);
   });
 
-  it("home links matter pages only where the index policy keeps them, apart from the eight category cards", async () => {
-    const hrefs = [...hrefsIn(await renderPage(HomePage))].filter((h) => TEMPLATE_HREF.test(h));
+  it("home links matter pages only where the index policy keeps them, and its eight category cards lead to the category hubs", async () => {
+    const all = hrefsIn(await renderPage(HomePage));
     const kept = new Set(INDEXED_PAGES.map((p) => p.path));
-    const cards = new Set(CATEGORIES.map((c) => `/${DEFAULT_STATE_SLUG}/${c.slug}-cost`));
-    const strays = hrefs.filter((h) => !kept.has(h) && !cards.has(h));
-    expect(strays).toEqual([]);
+    expect([...all].filter((h) => TEMPLATE_HREF.test(h) && !kept.has(h))).toEqual([]);
+    for (const c of CATEGORIES) expect(all.has(`/category/${c.slug}`), c.slug).toBe(true);
   });
 
   it("the fees guide links the settlement estimator from its own body", async () => {

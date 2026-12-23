@@ -65,8 +65,6 @@ export default async function StateHubPage({ params }: PageProps) {
   const stateInfo = STATE_BY_SLUG.get(stateSlug);
   if (!stateInfo) notFound();
 
-  // T09: every matter type is listed; hubLinkRow links only pages that pass
-  // hasUniqueData, so this hub never links to a noindexed page.
   const rows = stateHubFigures(stateInfo.code);
   const where = proseState(stateInfo.name);
   const lead = stateLead(stateInfo.name, rows);

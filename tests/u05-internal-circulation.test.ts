@@ -8,13 +8,12 @@
  * the end-of-page "Related tools" list.
  *
  * Acceptance under test (부속U §4 U-05 사양 + this wave's task spec):
- *   - Guide -> calculator: >=3 IN-CONTEXT deep links (rendered directly
+ *   - Guide -> estimates: >=3 IN-CONTEXT deep links (rendered directly
  *     below the relevant body section's own prose, not just in a footer
- *     link dump) to real, quality-gated /[state]/[category]-cost pages.
+ *     link dump) to category hubs (K46: never to a noindexed cost page).
  *   - Guide -> statistics: >=1 in-context link to /legal-cost-statistics.
- *   - No-fabrication guardrail: every in-context calculator link target is
- *     a REAL row in costs.json that passes the hasUniqueData information-
- *     gain gate (never a thin/noindexed page).
+ *   - No-fabrication guardrail: every in-context hub target is a real matter
+ *     type with at least one cost page the index policy keeps.
  *   - Calculator -> guide: the result area (CostResult) links back to
  *     /how-legal-fees-work (>=1).
  *   - Sitemap lastmod for the guide reflects the guide's own real
@@ -52,32 +51,25 @@ import HowLegalFeesWorkPage from "@/app/how-legal-fees-work/page";
 import { GUIDE_SECTIONS, GUIDE_UPDATED } from "@/app/how-legal-fees-work/content";
 import { CostResult } from "@/components/calculator/cost-result";
 import { CostDetailsSection } from "@/components/seo/cost-details-section";
-import { hasUniqueData } from "@/lib/page-index";
+import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { INDEXED_PAGES } from "@/lib/index-policy";
 import sitemap from "@/app/sitemap";
 import type { LegalCostData } from "@/lib/types";
 
-const IN_CONTEXT_CALCULATOR_TARGETS = [
-  { path: "/texas/dui-cost", stateCode: "TX", category: "dui" },
-  { path: "/new-york/estate-planning-cost", stateCode: "NY", category: "estate-planning" },
-  { path: "/california/personal-injury-cost", stateCode: "CA", category: "personal-injury" },
-];
+const IN_CONTEXT_MATTERS = ["dui", "estate-planning", "personal-injury"];
 const STATISTICS_PATH = "/legal-cost-statistics";
 
 describe("U-05 — guide -> calculator/statistics in-context deep links", () => {
   const html = renderToStaticMarkup(createElement(HowLegalFeesWorkPage));
 
-  it("renders >=3 distinct in-context links to real calculator category pages", () => {
-    for (const target of IN_CONTEXT_CALCULATOR_TARGETS) {
-      expect(html).toContain(`href="${target.path}"`);
-    }
+  it("renders >=3 distinct in-context links to category hubs", () => {
+    for (const slug of IN_CONTEXT_MATTERS) expect(html).toContain(`href="/category/${slug}"`);
   });
 
-  it("every in-context calculator link target is a REAL, quality-gated (hasUniqueData) page — no fabrication", () => {
-    for (const target of IN_CONTEXT_CALCULATOR_TARGETS) {
-      expect(
-        hasUniqueData(target.stateCode, target.category),
-        `${target.path} must pass the hasUniqueData information-gain gate`,
-      ).toBe(true);
+  it("every in-context hub is a real matter type with a cost page the index policy keeps — no fabrication", () => {
+    for (const slug of IN_CONTEXT_MATTERS) {
+      expect(CATEGORY_MAP.get(slug), slug).toBeDefined();
+      expect(INDEXED_PAGES.some((p) => p.category.slug === slug), slug).toBe(true);
     }
   });
 
@@ -92,12 +84,7 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
     const relatedToolsIdx = html.indexOf("Related tools on this site");
     expect(relatedToolsIdx).toBeGreaterThan(-1);
 
-    const inBodyTargets = [
-      "/texas/dui-cost",
-      "/new-york/estate-planning-cost",
-      "/california/personal-injury-cost",
-      STATISTICS_PATH,
-    ];
+    const inBodyTargets = [...IN_CONTEXT_MATTERS.map((slug) => `/category/${slug}`), STATISTICS_PATH];
     for (const targetPath of inBodyTargets) {
       const idx = html.indexOf(`href="${targetPath}"`);
       expect(idx, `${targetPath} should render in-page`).toBeGreaterThan(-1);

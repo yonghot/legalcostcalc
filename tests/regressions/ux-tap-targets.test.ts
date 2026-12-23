@@ -67,16 +67,17 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     for (const tag of links) expect(classOf(tag), tag).toContain("py-3");
   });
 
-  it("the View details buttons in hub tables are 44px high on touch widths", async () => {
-    const hub = renderToStaticMarkup(
-      createElement(HubLinks, { rows: [{ key: "TX", label: "Texas", href: "/texas/divorce-cost", medianCost: 8000 }], labelHeader: "State" }),
-    );
+  it("the View details buttons and the linked row names in hub tables are 44px high on touch widths", async () => {
+    const row = { key: "TX", label: "Texas", href: "/texas/divorce-cost", medianCost: 8000 };
+    const buttons = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [row], labelHeader: "State" })));
+    expect(buttons).toHaveLength(1);
+    expect(buttons[0]).toContain("bg-teal-700");
+    const named = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [{ ...row, labelHref: row.href }], labelHeader: "State" })));
+    expect(named).toHaveLength(1);
     const divorce = await renderPage(DivorceHubPage as never);
-    for (const html of [hub, divorce]) {
-      const buttons = controlsIn(html).filter((t) => t.includes("bg-teal-700"));
-      expect(buttons.length).toBeGreaterThan(0);
-      for (const tag of buttons) expect(classOf(tag), tag).toContain("min-h-11");
-    }
+    const names = controlsIn(divorce.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
+    expect(names).toHaveLength(51);
+    for (const tag of [...buttons, ...named, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 
   it("hub chips, the copy-link button, clear-my-data and the continue banner reach 44px", () => {

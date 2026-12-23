@@ -18,7 +18,8 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { STATES } from "@/lib/constants/states";
-import { INDEXABLE_PAGES, PAGE_INDEX, getNationalMidpoint } from "@/lib/page-index";
+import { INDEXED_PAGES, isIndexable } from "@/lib/index-policy";
+import { PAGE_INDEX, getNationalMidpoint } from "@/lib/page-index";
 import { getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import {
@@ -71,7 +72,7 @@ const visible = (html: string) =>
     .replace(/ ([.,;:)])/g, "$1");
 const names = (text: string) => [...text.matchAll(new RegExp(NAME_RE, "g"))].map((m) => m[1]!);
 const codes = (list: readonly string[]) => list.map((n) => nameToCode.get(n)!).sort();
-const linked = new Set(INDEXABLE_PAGES.map((p) => p.path));
+const linked = new Set(INDEXED_PAGES.map((p) => p.path));
 const spokeLinks = (html: string) => [...html.matchAll(/href="(\/[a-z-]+\/[a-z-]+-cost)"/g)].map((m) => m[1]!);
 const bodyRows = (html: string) => [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((m) => m[0]);
 
@@ -122,24 +123,28 @@ describe("every state counts in every published statistic", () => {
   });
 });
 
-describe("hubs list every row and link only the pages the site links", () => {
-  const NOTE = /A row without a details link has the same modeled moderate-complexity figures as another state\. The calculator covers every row\./;
+describe("hubs list every row and link only the pages the index policy keeps", () => {
+  const NOTE = /The calculator covers every row, including those without a details link\./;
 
   it.each(STATES.map((s) => [s.slug, s.code] as const))("/%s", async (slug, code) => {
     const html = await renderPage(StateHubPage, { state: slug });
     expect(bodyRows(html)).toHaveLength(CATEGORIES.length);
-    const expected = PAGE_INDEX.filter((p) => p.state.code === code && p.hasUniqueData).map((p) => p.path);
+    const expected = PAGE_INDEX.filter((p) => p.state.code === code && isIndexable(code, p.category.slug)).map((p) => p.path);
     const links = bodyRows(html).flatMap(spokeLinks);
     expect(links.sort()).toEqual(expected.sort());
-    expect(NOTE.test(visible(html))).toBe(expected.length < CATEGORIES.length);
+    expect(NOTE.test(visible(html))).toBe(expected.length > 0 && expected.length < CATEGORIES.length);
   });
 
   it.each(CATEGORIES.map((c) => c.slug))("/category/%s", async (category) => {
     const html = await renderPage(CategoryHubPage, { category });
     expect(bodyRows(html)).toHaveLength(51);
-    const expected = PAGE_INDEX.filter((p) => p.category.slug === category && p.hasUniqueData).map((p) => p.path);
+    const expected = PAGE_INDEX.filter((p) => p.category.slug === category && isIndexable(p.state.code, category)).map((p) => p.path);
+    expect(expected.length).toBeGreaterThan(0);
     expect(bodyRows(html).flatMap(spokeLinks).sort()).toEqual(expected.sort());
-    expect(NOTE.test(visible(html))).toBe(expected.length < 51);
+    for (const [i, s] of [...STATES].sort((a, b) => a.name.localeCompare(b.name)).entries()) {
+      const target = isIndexable(s.code, category) ? `/${s.slug}/${category}-cost` : `/${s.slug}`;
+      expect([...bodyRows(html)[i]!.matchAll(/href="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]])).toEqual([[target, s.name]]);
+    }
   });
 
   it("the statistics table names the highest and lowest state, and links it only when that page is linked elsewhere", async () => {
@@ -423,7 +428,7 @@ describe("wording", () => {
   it("the guide does not call a modeled estimate real, or an estimate page a flat-fee range", async () => {
     const body = visible(await renderPage(GuidePage));
     expect(body).not.toMatch(/real hourly-billing|real flat-fee/);
-    expect(body).toContain("shows modeled total-cost estimates and hourly rates by complexity, not flat-fee quotes");
+    expect(body).toContain("shows modeled total-cost estimates by complexity and hourly rates, not flat-fee quotes");
   });
 
   it("the settlement estimator and the personal injury pages give the same contingency range", async () => {

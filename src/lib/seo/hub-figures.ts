@@ -7,6 +7,7 @@ import {
   type PageIndexEntry,
 } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { isIndexable } from "@/lib/index-policy";
 import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { STATES } from "@/lib/constants/states";
 import {
@@ -25,8 +26,9 @@ export interface HubFigure {
   stateName: string;
   categorySlug: string;
   matter: string;
-  /** null when the page is not one we link. */
+  /** null when the index policy leaves the page out. */
   href: string | null;
+  stateHref: string;
   simple: number;
   moderate: number;
   complex: number;
@@ -54,7 +56,8 @@ function buildFigure(page: PageIndexEntry): HubFigure | null {
     stateName: state.name,
     categorySlug: category.slug,
     matter: category.displayName,
-    href: page.hasUniqueData ? page.path : null,
+    href: isIndexable(state.code, category.slug) ? page.path : null,
+    stateHref: `/${state.slug}`,
     simple: simple.median,
     moderate: moderate.median,
     complex: complex.median,
@@ -147,8 +150,9 @@ export function hubSources(rows: readonly HubFigure[]): HubSourceGroup[] {
 const matterTypes = (n: number) => `${n} matter type${n === 1 ? "" : "s"}`;
 
 export function unlinkedRowsNote(rows: readonly HubFigure[]): string | null {
-  if (rows.every((r) => r.href)) return null;
-  return "A row without a details link has the same modeled moderate-complexity figures as another state. The calculator covers every row.";
+  const linked = rows.filter((r) => r.href).length;
+  if (linked === 0 || linked === rows.length) return null;
+  return "The calculator covers every row, including those without a details link.";
 }
 
 type TierKey = "simple" | "moderate" | "complex";

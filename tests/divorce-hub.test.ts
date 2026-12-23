@@ -58,7 +58,8 @@ import DivorceCostByStatePage, {
 } from "@/app/divorce-cost-by-state/page";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { STATES } from "@/lib/constants/states";
-import { INDEXABLE_PAGES, getCostByComplexity } from "@/lib/page-index";
+import { PAGE_INDEX, getCostByComplexity } from "@/lib/page-index";
+import { isIndexable } from "@/lib/index-policy";
 import { formatCurrency } from "@/lib/utils/format";
 import { titleText } from "./regressions/helpers/title";
 
@@ -71,17 +72,11 @@ const ADVICE_VERB_PATTERNS = [
 ];
 
 describe("/divorce-cost-by-state — real data, no fabrication", () => {
-  it("lists a row for every state that passes hasUniqueData for divorce", () => {
+  it("lists one row for each of the 50 states and DC", () => {
     const html = renderToStaticMarkup(createElement(DivorceCostByStatePage));
-    const divorceEntries = INDEXABLE_PAGES.filter((p) => p.category.slug === "divorce");
-
-    // All 51 (50 states + DC) should have real divorce data per the seed set.
-    expect(divorceEntries.length).toBe(STATES.length);
-
-    for (const entry of divorceEntries) {
-      expect(html).toContain(entry.state.name);
-      expect(html).toContain(entry.path);
-    }
+    const body = html.match(/<tbody[\s\S]*?<\/tbody>/)![0];
+    expect(body.match(/<tr\b/g)).toHaveLength(STATES.length);
+    for (const state of STATES) expect(body, state.name).toContain(`>${state.name}</a>`);
   });
 
   it("every row's uncontested/contested figures are the REAL simple/complex costs.json values", () => {
@@ -103,13 +98,17 @@ describe("/divorce-cost-by-state — real data, no fabrication", () => {
     }
   });
 
-  it("links every row to the real, already-indexable /[state]/divorce-cost spoke page", () => {
+  it("links every row to the state's divorce page when the index policy keeps it, and to the state hub otherwise", () => {
     const html = renderToStaticMarkup(createElement(DivorceCostByStatePage));
-    const divorceEntries = INDEXABLE_PAGES.filter((p) => p.category.slug === "divorce");
-    for (const entry of divorceEntries) {
+    const body = html.match(/<tbody[\s\S]*?<\/tbody>/)![0];
+    const entries = PAGE_INDEX.filter((p) => p.category.slug === "divorce");
+    expect(entries).toHaveLength(STATES.length);
+    for (const entry of entries) {
       expect(entry.path).toMatch(/^\/[a-z-]+\/divorce-cost$/);
-      expect(html).toContain(`href="${entry.path}"`);
+      const target = isIndexable(entry.state.code, "divorce") ? entry.path : `/${entry.state.slug}`;
+      expect(body, entry.state.name).toMatch(new RegExp(`href="${target}"[^>]*>${entry.state.name}</a>`));
     }
+    expect(entries.filter((e) => isIndexable(e.state.code, "divorce")).length).toBeGreaterThan(0);
   });
 });
 

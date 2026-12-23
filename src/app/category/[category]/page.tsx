@@ -29,7 +29,6 @@ import {
   hubLinkRow,
   hubSources,
   proseLabelWithArticle,
-  unlinkedRowsNote,
 } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
 import { FOCUS_RING } from "@/lib/utils/styles";
@@ -67,9 +66,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
   const categoryInfo = CATEGORY_MAP.get(categorySlug);
   if (!categoryInfo) notFound();
 
-  // T09: every state is listed; hubLinkRow links only pages that pass hasUniqueData.
   const rows = categoryHubFigures(categoryInfo.slug);
-  const unlinked = unlinkedRowsNote(rows);
   const lead = categoryLead(categoryInfo, rows);
   const dateRecord = latestFamily(categoryHubDateKeys(categoryInfo.slug));
   const chart = categoryChart(categoryInfo);
@@ -129,14 +126,13 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </h2>
           <p className="mt-2 mb-4 text-slate-700">{categoryTableAnswer(categoryInfo, rows)}</p>
           <HubLinks
-            rows={rows.map((row) => hubLinkRow(row, row.stateName))}
+            rows={rows.map((row) => ({ ...hubLinkRow(row, row.stateName), labelHref: row.href ?? row.stateHref }))}
             labelHeader="State"
             caption={categoryTableCaption(categoryInfo)}
           />
           {categoryInfo.slug === "real-estate" && (
             <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>
           )}
-          {unlinked && <p className="mt-3 text-xs text-slate-600">{unlinked}</p>}
 
           <GuideAndCompareLine className="mt-6" />
 

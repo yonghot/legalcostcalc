@@ -10,6 +10,8 @@ export interface HubLinkRow {
   label: string;
   /** null for a row whose page we do not link. */
   href: string | null;
+  /** Makes the label the row's only link. */
+  labelHref?: string;
   /** Real per-row moderate-complexity median cost (the hub table's unique content). */
   medianCost: number | null;
   detail?: HubLinkDetail;
@@ -55,6 +57,18 @@ function DetailsLink({ href, label }: { href: string; label: string }) {
   );
 }
 
+function LabelLink({ href, label }: { href: string; label: string }) {
+  return (
+    <Link
+      href={href}
+      onClick={() => handleHubClick(href)}
+      className={`inline-flex min-h-11 items-center rounded-sm text-teal-700 underline-offset-2 hover:underline lg:min-h-9 ${FOCUS_RING}`}
+    >
+      {label}
+    </Link>
+  );
+}
+
 /**
  * T07 hub data table — the REAL per-row price comparison that makes a hub
  * page's unique content (not filler). Server-rendered plain <Link>s so the
@@ -62,6 +76,7 @@ function DetailsLink({ href, label }: { href: string; label: string }) {
  */
 export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" }: HubLinksProps) {
   const detailed = rows.some((row) => row.detail);
+  const buttons = rows.some((row) => row.href && !row.labelHref);
   return (
     <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
       <table className="block w-full text-sm md:table">
@@ -89,9 +104,11 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
                 </th>
               </>
             )}
-            <th scope="col" className="px-4 py-3">
-              <span className="sr-only">View</span>
-            </th>
+            {buttons && (
+              <th scope="col" className="px-4 py-3">
+                <span className="sr-only">View</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody className="block divide-y divide-slate-100 md:table-row-group">
@@ -100,7 +117,9 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
               key={row.key}
               className="grid grid-cols-2 gap-x-4 px-4 py-3 transition-colors hover:bg-slate-50 md:table-row md:p-0"
             >
-              <td className={`${TD} col-span-2 font-medium text-slate-900`}>{row.label}</td>
+              <td className={`${TD} col-span-2 font-medium text-slate-900`}>
+                {row.labelHref ? <LabelLink href={row.labelHref} label={row.label} /> : row.label}
+              </td>
               {row.detail && (
                 <td className={`${TD} font-mono text-slate-700`}>
                   <span className={LABEL}>Simple</span>
@@ -130,9 +149,11 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
                   </td>
                 </>
               )}
-              <td className={row.href ? `${TD} col-span-2 md:text-right` : "hidden md:table-cell"}>
-                {row.href && <DetailsLink href={row.href} label={row.label} />}
-              </td>
+              {buttons && (
+                <td className={row.href ? `${TD} col-span-2 md:text-right` : "hidden md:table-cell"}>
+                  {row.href && <DetailsLink href={row.href} label={row.label} />}
+                </td>
+              )}
             </tr>
           ))}
         </tbody>

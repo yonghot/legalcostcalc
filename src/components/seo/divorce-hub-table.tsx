@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { FOCUS_RING } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 import { formatCurrency } from "@/lib/utils/format";
 import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
@@ -62,15 +62,20 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
             <th scope="col" className={TH}>
               Residency requirement
             </th>
-            <th scope="col" className="px-4 py-3">
-              <span className="sr-only">View details</span>
-            </th>
           </tr>
         </thead>
         <tbody className="block divide-y divide-slate-100 md:table-row-group">
           {rows.map((row) => (
             <tr key={row.key} className="block px-4 py-3 transition-colors hover:bg-slate-50 md:table-row md:p-0">
-              <td className={`${TD} font-medium text-slate-900`}>{row.stateName}</td>
+              <td className={`${TD} font-medium text-slate-900`}>
+                <Link
+                  href={row.href}
+                  onClick={() => handleRowClick(row.href)}
+                  className={`inline-flex min-h-11 items-center rounded-sm text-teal-700 underline-offset-2 hover:underline lg:min-h-9 ${FOCUS_RING}`}
+                >
+                  {row.stateName}
+                </Link>
+              </td>
               <td className={`${TD} font-mono text-slate-700`}>
                 <span className={LABEL}>Uncontested (median)</span>
                 {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
@@ -86,15 +91,6 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
               <td className={`${TD} md:max-w-64`}>
                 <span className={LABEL}>Residency requirement</span>
                 <DivorceFactCell fact={row.residency} />
-              </td>
-              <td className={`${TD} md:text-right`}>
-                <Link
-                  href={row.href}
-                  onClick={() => handleRowClick(row.href)}
-                  className={`inline-flex min-h-11 items-center gap-1 rounded-md bg-teal-700 px-3 py-1.5 text-xs lg:min-h-9 font-medium text-white transition-colors hover:bg-teal-800 ${CARD_HOVER} ${FOCUS_RING}`}
-                >
-                  View details
-                </Link>
               </td>
             </tr>
           ))}

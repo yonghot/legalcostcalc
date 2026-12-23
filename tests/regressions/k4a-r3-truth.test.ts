@@ -216,8 +216,8 @@ describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three 
   const complexityAnswer = (p: Page) => buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
   const O = "(\\d+)(?:st|nd|rd|th)";
   const CLIMB = new RegExp(`^.+? records (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
-  const FALL = new RegExp(`^The three tiers record (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the state's position falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
-  const FLAT = new RegExp(`^Yes: (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The state's rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
+  const FALL = new RegExp(`^The three tiers record (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
+  const FLAT = new RegExp(`^Yes: (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
 
   it("no page draws a conclusion from the ranks or prices: distinctive, concentrated, substantially, similar position", () => {
     let seen = 0;
@@ -306,39 +306,43 @@ describe("r3-truth-R3-TXT-06: the tier-rank spread is the largest minus the smal
 
 describe("r3-truth-R3-TXT-07: one section never gives two counts of the same set of matter types", () => {
   const counts = (p: Page) => {
-    const tracked = CATEGORIES.filter((c) => (getModerateMedianCost(p.code, c.slug) ?? 0) > 0).length;
+    const tracked = CATEGORIES.filter((c) => (getModerateMedianCost(p.code, c.slug) ?? 0) > 0);
     const ranked = CATEGORIES.filter((c) => seedTable(c.slug, "moderate").some((r) => r.code === p.code)).length;
-    return { tracked, ranked };
+    return { tracked: tracked.length, ranked, compared: tracked.filter((c) => c.slug !== "personal-injury").length };
   };
   const sectionText = (p: Page) =>
     [stateShapeSentences(p.ctx, p.label).join(" "), categoryMixSentence(p.ctx, p.label) ?? "", consistencySentence(p.ctx, p.label) ?? ""].join(" ");
 
-  it("a number before 'matter types' is the tracked count, or the ranked count when it says ranked", () => {
-    let fewerRanked = 0;
+  it("a number before 'matter types' is the tracked count, or the compared count when it says compared", () => {
+    const seen = { all: 0, compared: 0 };
     const v = collect((p) => {
-      const { tracked, ranked } = counts(p);
-      if (ranked < tracked) fewerRanked++;
+      const { tracked, ranked, compared } = counts(p);
       const out: string[] = [];
-      for (const m of sectionText(p).matchAll(/(\d+) (ranked |tracked )?matter types?( tracked)?/g)) {
-        const n = Number(m[1]);
-        const kind = m[2]?.trim() ?? (m[3] ? "tracked" : "unqualified");
-        const ok = kind === "ranked" ? n === ranked : kind === "tracked" ? n === tracked : n === tracked && ranked === tracked;
-        if (!ok) out.push(`"${m[0]}" with ${tracked} tracked and ${ranked} ranked`);
+      if (ranked !== tracked) out.push(`${tracked - ranked} matter types are tracked but not ranked`);
+      for (const m of sectionText(p).matchAll(/(\d+) (?:ranked |tracked )?matter types?( compared)?/g)) {
+        seen[m[2] ? "compared" : "all"]++;
+        if (Number(m[1]) !== (m[2] ? compared : tracked)) out.push(`"${m[0]}" with ${tracked} tracked and ${compared} compared`);
       }
       return out;
     });
-    expect(fewerRanked).toBeGreaterThan(100);
+    expect(seen.all).toBeGreaterThan(300);
+    expect(seen.compared).toBeGreaterThan(300);
     expect(v).toEqual([]);
   });
 
-  it("a state with an unranked matter type says how many, against the tracked count", () => {
+  it("a section that compares fewer matter types than it ranks names the one it leaves out, and why", () => {
+    let explained = 0;
     const v = collect((p) => {
-      const { tracked, ranked } = counts(p);
-      const text = stateShapeSentences(p.ctx, p.label).join(" ");
-      const note = text.match(/Of the (\d+) matter types tracked for .+?, (\d+) (?:is|are) not ranked against other states/);
-      if (ranked === tracked) return note ? [`note on a fully ranked state: ${note[0]}`] : [];
-      return note && Number(note[1]) === tracked && Number(note[2]) === tracked - ranked ? [] : [`no accurate note for ${tracked} tracked, ${ranked} ranked: ${text}`];
+      const { tracked, compared } = counts(p);
+      const text = sectionText(p);
+      const reason = /Personal injury is left out of that order because its figures are case expenses, not attorney fees\./.test(text);
+      if (reason) explained++;
+      const out: string[] = [];
+      if (/ compared /.test(text) !== reason) out.push(`${tracked} and ${compared} are both printed, the reason is ${reason ? "" : "not "}given`);
+      if (/not ranked against other states/.test(text)) out.push("says a matter type is not ranked");
+      return out;
     });
+    expect(explained).toBeGreaterThan(300);
     expect(v).toEqual([]);
   });
 });
@@ -348,6 +352,11 @@ describe("r3-truth-R3-W1: movement counts follow the strict rank the page prints
   const table = (p: Page) => seedTable(p.category, "moderate");
   const rankWith = (p: Page, value: number) => 1 + table(p).filter((r) => r.code !== p.code && r.median > value).length;
   const medianOf = (p: Page, name: string) => table(p).find((r) => r.code === nameToCode.get(name))!.median;
+  /** The five nearest states on one side, plus any state level with the fifth. */
+  const throughFifth = (nearestFirst: number[]) => {
+    const fifth = nearestFirst[Math.min(5, nearestFirst.length) - 1];
+    return fifth === undefined ? 0 : nearestFirst.lastIndexOf(fifth) + 1;
+  };
 
   it("the climb sentence prints no place count: it names the nearest states that all record more than this state, and the sum that passes the furthest", () => {
     let seen = 0;
@@ -360,9 +369,9 @@ describe("r3-truth-R3-W1: movement counts follow the strict rank the page prints
       const own = tierRow(p, "moderate")!.median;
       const names = [...m[2]!.matchAll(nameRe())].map((x) => x[1]!);
       const out: string[] = [];
-      const higherCount = table(p).filter((r) => r.code !== p.code && r.median > own).length;
+      const expected = throughFifth(table(p).map((r) => r.median).filter((x) => x > own).sort((a, b) => a - b));
       const n = m[1] === "nearest state" ? 1 : Number(m[1]!.match(/\d+/)![0]);
-      if (names.length !== n || n !== Math.min(5, higherCount)) out.push(`names ${names.length}, says ${n}, ${higherCount} states record more`);
+      if (names.length !== n || n !== expected) out.push(`names ${names.length}, says ${n}, the nearest are ${expected}`);
       const tied = names.filter((name) => medianOf(p, name) <= own);
       if (tied.length) out.push(`${tied.join(", ")} record no more than ${usd(own)}`);
       const furthest = Math.max(...names.map((name) => medianOf(p, name)));
@@ -388,7 +397,8 @@ describe("r3-truth-R3-W1: movement counts follow the strict rank the page prints
       const names = [...m[2]!.matchAll(nameRe())].map((x) => x[1]!);
       const out: string[] = [];
       const n = m[1] === "nearest state" ? 1 : Number(m[1]!.match(/\d+/)![0]);
-      if (names.length !== n || n !== Math.min(5, below)) out.push(`names ${names.length}, says ${n}, ${below} states record less`);
+      const expected = throughFifth(table(p).map((r) => r.median).filter((x) => x < own).sort((a, b) => b - a));
+      if (names.length !== n || n !== expected) out.push(`names ${names.length}, says ${n}, the nearest are ${expected}`);
       const notLower = names.filter((name) => medianOf(p, name) >= own);
       if (notLower.length) out.push(`${notLower.join(", ")} record no less than ${usd(own)}`);
       const lowest = Math.min(...names.map((name) => medianOf(p, name)));
@@ -469,23 +479,29 @@ describe("r3-truth-R3-W6: the consistency sentence does not place one table's or
 describe("r3-truth-R3-W4: the cluster sentence prints the farthest peer's distance instead of a dollar verdict", () => {
   it("'The farthest of them sits $X' is the largest distance to a peer within three percent, and no 'few hundred' or 'densest' verdict remains", () => {
     let seen = 0;
+    let complete = 0;
     const v = collect((p) => {
       const text = clusterSentence(p.ctx) ?? "";
       const out: string[] = [];
       if (/few hundred|densest/.test(text)) out.push(`verdict remains: ${text}`);
-      const m = text.match(/^(\d+) tracked states \u2014 .+ among them \u2014 record a median within three percent of .+?'s (\$[\d,]+)\. The farthest of them sits (\$[\d,]+) from that figure\.$/);
+      const m = text.match(/^(\d+) tracked states (?:\u2014 .+ among them \u2014|\(.+\)) record a median within three percent of .+?'s (\$[\d,]+)\. The farthest of them sits (\$[\d,]+) from that figure\.$/);
       if (!m) return text && Number(text.match(/^(\d+) tracked states/)?.[1] ?? 0) >= 4 ? [...out, `no farthest clause: ${text}`] : out;
       seen++;
       const own = tierRow(p, "moderate")!.median;
       const peers = seedTable(p.category, "moderate").filter((r) => r.code !== p.code && Math.abs(r.median - own) / own <= 0.03);
       const far = Math.max(...peers.map((r) => Math.abs(r.median - own)));
       if (Number(m[1]) !== peers.length) out.push(`says ${m[1]} states, seed has ${peers.length}`);
+      const named = [...text.slice(0, text.indexOf(" record ")).matchAll(new RegExp(NAME_RE, "g"))].map((x) => nameToCode.get(x[1]!)!);
+      if (named.some((code) => !peers.some((r) => r.code === code))) out.push(`names a state outside the group: ${text}`);
+      if (/ among them /.test(text) !== named.length < peers.length) out.push(`names ${named.length} of ${peers.length}: ${text}`);
+      if (named.length === peers.length) complete++;
       if (money(m[2]!) !== own) out.push(`own ${m[2]} but ${own}`);
       if (money(m[3]!) !== far) out.push(`farthest ${m[3]} but ${far}`);
       if (far > Math.floor(own * 0.03)) out.push(`farthest ${far} exceeds the three percent window of ${own}`);
       return out;
     });
     expect(seen).toBeGreaterThan(150);
+    expect(complete).toBeGreaterThan(20);
     expect(v).toEqual([]);
   });
 });
@@ -525,8 +541,8 @@ describe("r3-truth-R3-W11: the neighbour sentence states the two gaps and no rea
     let top = 0;
     const v = collect((p) => {
       const text = neighborSentence(p.ctx, p.label) ?? "";
-      if (/and .+ at \$[\d,]+ is \$[\d,]+ below\.$/.test(text)) bottom++;
-      if (/is \$[\d,]+ away at \$[\d,]+\.$/.test(text)) top++;
+      if (/and .+ at \$[\d,]+ is \$[\d,]+ below\./.test(text)) bottom++;
+      if (/(?:is|are) \$[\d,]+ away at \$[\d,]+\./.test(text)) top++;
       return /clear air|edge of|arbitrary|tie-break|measured difference|wider/.test(text) ? [text] : [];
     });
     expect(bottom).toBeGreaterThan(10);
@@ -565,7 +581,7 @@ describe("r3-truth-R3-W7: no practice-area sentence gives a verdict word that an
         premiums++;
         if (!BY_MIDPOINT.test(premium)) out.push(`premium without its metric: ${premium.slice(0, 90)}`);
       }
-      if (/In median dollars the largest tracked median in .+ is \d+(?:\.\d+)?x the smallest, against \d+(?:\.\d+)?x for the typical state\./.test(shape)) shapes++;
+      if (/^Among the 7 matter types compared by cost, the largest median in .+ is \d+(?:\.\d+)?x the smallest, against \d+(?:\.\d+)?x for the typical state\./.test(shape)) shapes++;
       if (/^Across practice areas .+ ranges from /.test(consistency)) consistencies++;
       for (const [name, text] of [["premium", premium], ["shape", shape], ["consistency", consistency]] as const) {
         if (VERDICT.test(text)) out.push(`${name} keeps a verdict: ${text.match(VERDICT)![0]}`);

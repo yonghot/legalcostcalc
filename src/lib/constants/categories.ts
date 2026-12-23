@@ -20,7 +20,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What does a self-represented (pro se) divorce cost in {state} compared with one handled by an attorney?",
         answerTemplate:
-          "In a self-represented (pro se) divorce in {state} no attorney fees are billed, while court filing fees and other non-attorney charges, such as service of process or a document-preparation charge, still apply. When an attorney is hired, attorney fees are added; the estimates on this page rise from the simple tier to the complex tier. This information is for general awareness only and is not legal advice.",
+          "In a self-represented (pro se) divorce in {state} no attorney fees are billed, while court filing fees and other non-attorney charges, such as service of process or a document-preparation charge, still apply. When an attorney is hired, attorney fees are added. This information is for general awareness only and is not legal advice.",
       },
     ],
     costFormationNotes: [
@@ -106,7 +106,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Bankruptcy estimates cover the two common filing types. Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period, during which attorney fees can be split into an upfront portion plus amounts paid through the repayment plan itself.",
-      "On top of the attorney fee, a filer pays a federal court filing fee, the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours; the complex-tier estimates on this page are shown next to the simple-tier ones.",
+      "On top of the attorney fee, a filer pays a federal court filing fee, the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours.",
     ],
   },
   {
@@ -133,7 +133,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "A real estate closing is the point at which ownership of a property transfers from the seller to the buyer. A closing can be a standard residential purchase or one involving title problems, a short sale, new construction, or commercial elements. In a closing, the attorney's role can include contract review, title coordination, and attending the closing itself. A title defect that needs curing, a dispute between buyer and seller, or financing contingencies falling through can add attorney hours.",
-      "Attorney fees are one line item inside total closing costs, next to title search and title insurance, appraisal, recording fees, and any survey costs. In some states an attorney is a required participant at closing; in others their involvement is optional.",
+      "Attorney fees are one line item inside total closing costs, next to title search and title insurance, appraisal, recording fees, and any survey costs. The estimates on this page are for the attorney's fee, not the total closing costs. In some states an attorney is a required participant at closing; in others their involvement is optional.",
     ],
   },
   {
@@ -182,7 +182,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "Do criminal defense attorneys in {state} charge flat fees or hourly rates?",
         answerTemplate:
-          "Criminal defense attorneys in {state} represent people charged with a crime. They can charge a flat fee or bill hourly, and some use a retainer drawn down at an hourly rate. The estimates on this page rise from the simple tier to the complex tier.",
+          "Criminal defense attorneys in {state} represent people charged with a crime. They can charge a flat fee or bill hourly, and some use a retainer drawn down at an hourly rate.",
       },
     ],
     costFormationNotes: [
@@ -209,7 +209,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What drives the attorney cost of a green card application from {state}?",
         answerTemplate:
-          "The attorney cost of a green card application varies by the type of case, such as a family-based petition, an employment-based petition, a waiver, or removal defense; the simple, moderate and complex figures on this page are separate estimates. USCIS filing fees are separate from attorney fees and are set federally, not by {state}. This is general information, not legal advice.",
+          "The attorney cost of a green card application varies by the type of case, such as a family-based petition, an employment-based petition, a waiver, or removal defense. USCIS filing fees are separate from attorney fees and are set federally, not by {state}. This is general information, not legal advice.",
       },
     ],
     costFormationNotes: [

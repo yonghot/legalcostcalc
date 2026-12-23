@@ -252,7 +252,7 @@ describe("K24: no listed page lacks an inbound content link", () => {
     for (const page of INDEXED_PAGES) {
       const others = CATEGORIES.filter((c) => c.slug !== page.category.slug && isIndexable(page.state.code, c.slug));
       const otherStates = STATES.filter((s) => s.code !== page.state.code && isIndexable(s.code, page.category.slug));
-      const hubStateCount = INDEXABLE_PAGES.filter((p) => p.category.slug === page.category.slug).length;
+
       const trail = [
         { name: "Home", href: "/" },
         { name: page.state.name, href: `/${page.state.slug}` },
@@ -276,7 +276,6 @@ describe("K24: no listed page lacks an inbound content link", () => {
               categoryInfo: page.category,
               otherCategories: others,
               allOtherStates: otherStates,
-              hubStateCount,
             }),
           ),
         ),

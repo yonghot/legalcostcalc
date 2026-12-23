@@ -1,11 +1,9 @@
 import {
-  INDEXABLE_PAGES,
   PAGE_INDEX,
   getCategoryTierFigures,
   getCostSources,
   getNationalMidpoint,
   getTierFigures,
-  hasUniqueData,
   type PageIndexEntry,
 } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
@@ -19,7 +17,8 @@ export interface HubFigure {
   stateName: string;
   categorySlug: string;
   matter: string;
-  href: string;
+  /** null when the page is not one we link. */
+  href: string | null;
   simple: number;
   moderate: number;
   complex: number;
@@ -41,15 +40,13 @@ function buildFigure(page: PageIndexEntry): HubFigure | null {
   const complex = getTierFigures(state.code, category.slug, "complex");
   const midpoint = getNationalMidpoint(category.slug);
   if (!simple || !moderate || !complex || !midpoint) return null;
-  const peers = getCategoryTierFigures(category.slug, "moderate").filter((row) =>
-    hasUniqueData(row.stateCode, category.slug),
-  );
+  const peers = getCategoryTierFigures(category.slug, "moderate").filter((row) => row.median > 0);
   return {
     stateCode: state.code,
     stateName: state.name,
     categorySlug: category.slug,
     matter: category.displayName,
-    href: page.path,
+    href: page.hasUniqueData ? page.path : null,
     simple: simple.median,
     moderate: moderate.median,
     complex: complex.median,
@@ -76,7 +73,7 @@ function figuresFor(pages: readonly PageIndexEntry[]): HubFigure[] {
 
 export function stateHubFigures(stateCode: string): HubFigure[] {
   return figuresFor(
-    INDEXABLE_PAGES.filter((p) => p.state.code === stateCode).sort(
+    PAGE_INDEX.filter((p) => p.state.code === stateCode).sort(
       (a, b) => a.category.sortOrder - b.category.sortOrder,
     ),
   );
@@ -84,14 +81,14 @@ export function stateHubFigures(stateCode: string): HubFigure[] {
 
 export function categoryHubFigures(categorySlug: string): HubFigure[] {
   return figuresFor(
-    INDEXABLE_PAGES.filter((p) => p.category.slug === categorySlug).sort((a, b) =>
+    PAGE_INDEX.filter((p) => p.category.slug === categorySlug).sort((a, b) =>
       a.state.name.localeCompare(b.state.name),
     ),
   );
 }
 
 export const hubLinkRow = (row: HubFigure, label: string) => ({
-  key: row.href,
+  key: `${row.stateCode}-${row.categorySlug}`,
   label: isCaseExpense(row.categorySlug) && label !== row.stateName ? `${label} *` : label,
   href: row.href,
   medianCost: row.moderate,
@@ -141,16 +138,9 @@ export function hubSources(rows: readonly HubFigure[]): HubSourceGroup[] {
 
 const matterTypes = (n: number) => `${n} matter type${n === 1 ? "" : "s"}`;
 
-export function missingMattersNote(stateCode: string, stateName: string): string | null {
-  const missing = PAGE_INDEX.filter((p) => p.state.code === stateCode && !p.hasUniqueData).map((p) =>
-    lowerKeepAcronyms(p.category.displayName),
-  );
-  if (missing.length === 0) return null;
-  const [which, them] = missing.length === 1 ? ["that matter type", "it"] : ["those matter types", "them"];
-  return (
-    `Not listed here: ${joinList(missing)}. The modeled moderate-complexity figures for ${proseState(stateName)} are identical to ` +
-    `another state's for ${which}, so this page leaves ${them} out. The calculator covers all ${matterTypes(CATEGORIES.length)}.`
-  );
+export function unlinkedRowsNote(rows: readonly HubFigure[]): string | null {
+  if (rows.every((r) => r.href)) return null;
+  return "A row without a details link has the same modeled moderate-complexity figures as another state. The calculator covers every row.";
 }
 
 type TierKey = "simple" | "moderate" | "complex";
@@ -212,14 +202,13 @@ export function midpointCounts(rows: readonly HubFigure[]): { above: number; bel
 export function stateComparisonAnswer(stateName: string, rows: readonly HubFigure[]): string {
   const where = proseState(stateName);
   const { above, below, level } = midpointCounts(rows);
-  const total = `${matterTypes(rows.length)}${rows.length < CATEGORIES.length ? " compared here" : ""}`;
-  const every = rows.length === 1 ? "the one matter type below" : `all ${total}`;
+  const total = matterTypes(rows.length);
 
   let verdict: string;
   if (above === rows.length) {
-    verdict = `Yes, for ${every}: the median estimate in ${where} is above ${MIDPOINT}.`;
+    verdict = `Yes, for all ${total}: the median estimate in ${where} is above ${MIDPOINT}.`;
   } else if (below === rows.length) {
-    verdict = `No. For ${every}, the median estimate in ${where} is below ${MIDPOINT}.`;
+    verdict = `No. For all ${total}, the median estimate in ${where} is below ${MIDPOINT}.`;
   } else {
     const parts: string[] = [];
     const add = (relation: string, count: number) => {
@@ -273,7 +262,7 @@ const estimateWord = (category: CategoryInfo) => (isCaseExpense(category.slug) ?
 export function categoryTableAnswer(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
   return (
-    `Across ${stateScope(rows)}, the median ${estimateWord(category)} for a moderate-complexity ${category.proseLabel} runs from ` +
+    `Across ${allOrSomeStates(rows)}, the median ${estimateWord(category)} for a moderate-complexity ${category.proseLabel} runs from ` +
     `${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}. ` +
     `A simple case is estimated at ${money(tierSpan(rows, "simple"))} and a complex one at ${money(tierSpan(rows, "complex"))}.`
   );

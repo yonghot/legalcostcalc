@@ -54,16 +54,16 @@
  * outcome, or applies law to a situation.
  */
 
-import { STATES, STATE_MAP } from "@/lib/constants/states";
+import { ALL_STATES_AND_DC, STATES, STATE_MAP } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import {
   getCategoryTierFigures,
   getCostByComplexity,
   getModerateMedianCost,
   getTierFigures,
-  hasUniqueData,
   type SeedTierFigures,
 } from "@/lib/page-index";
+import { CASE_EXPENSE_MATTERS, FEE_ONLY_MATTERS } from "@/lib/seo/statistics";
 import { aOrAn, formatCurrency, joinList, oneDecimal } from "@/lib/utils/format";
 import { median } from "@/lib/utils/median";
 
@@ -92,7 +92,7 @@ export interface TierFacts {
   hourlyHigh: number | null;
   /** median / hourlyMedian, rounded — implied billable hours at this tier. */
   hours: number | null;
-  /** Rank among indexable peer states at THIS tier (1 = highest median). */
+  /** Rank among the states at THIS tier (1 = highest median). */
   rank: number | null;
   /** Median of the peer medians at THIS tier. */
   peerMedian: number;
@@ -109,9 +109,11 @@ export interface TierFacts {
   durationMonths: number | null;
 }
 
-/** How this state's cost sits relative to every other indexable state. */
+/** How this state's cost sits relative to every other state. */
 export interface StateCostContext {
   stateName: string;
+  /** The figures are the attorney's fee alone, so no sentence may say other costs are in them. */
+  attorneyFeeOnly: boolean;
   /** Reads before "lawyer" for this matter type. */
   lawyerLabel: string;
   /** 1 + the number of states with a strictly higher median; tied states share a rank. */
@@ -119,9 +121,9 @@ export interface StateCostContext {
   /** States recording a strictly higher / strictly lower median. */
   statesHigher: number;
   statesLower: number;
-  /** How many indexable states back the ranking (the honest denominator). */
+  /** How many states back the ranking (the honest denominator). */
   rankedOutOf: number;
-  /** Median of the moderate-complexity medians across indexable states. */
+  /** Median of the moderate-complexity medians across the states. */
   peerMedian: number;
   /** Signed percent difference vs peerMedian, rounded. */
   vsPeerPercent: number;
@@ -136,6 +138,9 @@ export interface StateCostContext {
   neighborAbove: PeerState | null;
   neighborBelow: PeerState | null;
   tiedStates: string[];
+  /** Every state at the nearest higher and at the nearest lower median. */
+  levelAbove: string[];
+  levelBelow: string[];
   /** Peer states whose moderate median is within 3% of this one's. */
   clusterPeers: string[];
   /** Peers within 3%: up = strictly above this median, down = at or below it. */
@@ -188,6 +193,9 @@ export interface StateCostContext {
   /** Nearest strictly higher and strictly lower rates in the HOURLY-RATE ranking. */
   hourlyNeighborAbove: { name: string; rate: number; median: number } | null;
   hourlyNeighborBelow: { name: string; rate: number; median: number } | null;
+  /** Every state at the nearest higher and at the nearest lower rate. */
+  hourlyLevelAbove: string[];
+  hourlyLevelBelow: string[];
   /** Other tracked states recording the identical median hourly rate. */
   sameRateStates: string[];
   /** The subset of sameRateStates that also record this state's moderate median. */
@@ -198,7 +206,7 @@ export interface StateCostContext {
   percentile: number;
   /** The highest- and lowest-recorded rows of this category's table. */
   tableEnds: { top: PeerState; bottom: PeerState } | null;
-  /** The states between here and five places up, and five places down. */
+  /** The five nearest states on each side, plus any level with the fifth. */
   fivePlaces: { up: PeerState[]; down: PeerState[] };
   /** Ranked window in the HOURLY-rate table: two rows either side. */
   rateWindow: { rank: number; name: string; rate: number; isSelf: boolean }[];
@@ -213,6 +221,8 @@ export interface StateCostContext {
   /** Every tracked matter type in this state: median, rank, premium vs midpoint. */
   categoryTable: {
     name: string;
+    /** Case expenses, not attorney fees: never ordered against the other matter types. */
+    caseExpense: boolean;
     median: number;
     simpleMedian: number | null;
     complexMedian: number | null;
@@ -263,15 +273,9 @@ export function ordinal(n: number): string {
   }
 }
 
-/**
- * Peer set for a (category, tier): every state that passes the CODE-06
- * information-gain gate for this category. Gated states only, so the ranking
- * never cites a page we ourselves treat as too thin to index.
- */
+/** Peer set for a (category, tier): every state with a figure, the same population as the national midpoint. */
 function peerFigures(categorySlug: string, complexity: Complexity): SeedTierFigures[] {
-  return getCategoryTierFigures(categorySlug, complexity).filter(
-    (row) => hasUniqueData(row.stateCode, categorySlug) && row.median > 0,
-  );
+  return getCategoryTierFigures(categorySlug, complexity).filter((row) => row.median > 0);
 }
 
 interface Standing {
@@ -314,14 +318,25 @@ function neighborsOf(
   rows: readonly SeedTierFigures[],
   stateCode: string,
   value: (row: SeedTierFigures) => number,
-): { above?: SeedTierFigures; below?: SeedTierFigures; tied: SeedTierFigures[] } {
+): {
+  above?: SeedTierFigures;
+  below?: SeedTierFigures;
+  levelAbove: SeedTierFigures[];
+  levelBelow: SeedTierFigures[];
+  tied: SeedTierFigures[];
+} {
   const own = rows.find((row) => row.stateCode === stateCode);
-  if (!own) return { tied: [] };
+  if (!own) return { levelAbove: [], levelBelow: [], tied: [] };
   const at = value(own);
   const byName = (a: SeedTierFigures, b: SeedTierFigures) => stateNameOf(a.stateCode).localeCompare(stateNameOf(b.stateCode));
+  const higher = rows.filter((row) => value(row) > at).sort((a, b) => value(a) - value(b) || byName(a, b));
+  const lower = rows.filter((row) => value(row) < at).sort((a, b) => value(b) - value(a) || byName(a, b));
+  const levelWithFirst = (list: SeedTierFigures[]) => list.filter((row) => value(row) === value(list[0]!));
   return {
-    above: rows.filter((row) => value(row) > at).sort((a, b) => value(a) - value(b) || byName(a, b))[0],
-    below: rows.filter((row) => value(row) < at).sort((a, b) => value(b) - value(a) || byName(a, b))[0],
+    above: higher[0],
+    below: lower[0],
+    levelAbove: levelWithFirst(higher),
+    levelBelow: levelWithFirst(lower),
     tied: rows.filter((row) => row.stateCode !== stateCode && value(row) === at).sort(byName),
   };
 }
@@ -388,7 +403,8 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
     .filter((entry) => entry.median > 0)
     .sort((a, b) => b.median - a.median);
 
-  const index = ordered.findIndex((entry) => entry.slug === categorySlug);
+  const comparable = ordered.filter((entry) => !CASE_EXPENSE_MATTERS.has(entry.slug));
+  const index = comparable.findIndex((entry) => entry.slug === categorySlug);
 
   const ranks = ordered
     .map((entry) => {
@@ -399,9 +415,9 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
     })
     .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
   const rankOfMatter = (name: string) => ranks.find((r) => r.name === name);
-  const ownMedian = ordered[index]?.median ?? 0;
-  const matterHigher = ordered.filter((entry) => entry.median > ownMedian).length;
-  const matterLower = ordered.filter((entry) => entry.median < ownMedian).length;
+  const ownMedian = comparable[index]?.median ?? 0;
+  const matterHigher = comparable.filter((entry) => entry.median > ownMedian).length;
+  const matterLower = comparable.filter((entry) => entry.median < ownMedian).length;
 
   // How far above or below each matter type's OWN national midpoint this state
   // sits. A state is rarely uniformly expensive: the premium it carries differs
@@ -428,13 +444,13 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
   // computed for every other state. A state whose practice areas sit close
   // together prices differently from one where they fan out, and which of the
   // two a state is cannot be read off any single row.
-  const ownMedians = ordered.map((entry) => entry.median).filter((m) => m > 0);
+  const ownMedians = comparable.map((entry) => entry.median);
   const ownRatio =
     ownMedians.length > 1 ? Math.max(...ownMedians) / Math.min(...ownMedians) : null;
   const peerRatios = STATE_CODES.flatMap((code) => {
-    const medians = CATEGORIES.map((c) => getModerateMedianCost(code, c.slug) ?? 0).filter(
-      (m) => m > 0,
-    );
+    const medians = CATEGORIES.filter((c) => !CASE_EXPENSE_MATTERS.has(c.slug))
+      .map((c) => getModerateMedianCost(code, c.slug) ?? 0)
+      .filter((m) => m > 0);
     if (medians.length < 2) return [];
     return [Math.max(...medians) / Math.min(...medians)];
   });
@@ -443,6 +459,7 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
   return {
     categoryTable: ordered.map((entry) => ({
       name: entry.name,
+      caseExpense: CASE_EXPENSE_MATTERS.has(entry.slug),
       median: entry.median,
       simpleMedian: getCostByComplexity(stateCode, entry.slug, "simple"),
       complexMedian: getCostByComplexity(stateCode, entry.slug, "complex"),
@@ -463,7 +480,7 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
     highestPremium: premiums[0] ?? null,
     lowestPremium: premiums.length > 1 ? premiums[premiums.length - 1]! : null,
     internalRatio:
-      ownRatio !== null && peerRatio !== null
+      index >= 0 && ownRatio !== null && peerRatio !== null
         ? { own: Math.round(ownRatio * 10) / 10, peer: Math.round(peerRatio * 10) / 10 }
         : null,
     matterRankCounts: {
@@ -474,10 +491,10 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
     categoryRankInState: index >= 0 ? matterHigher + 1 : 0,
     categoryHigherInState: matterHigher,
     categoryLowerInState: matterLower,
-    categoryCountInState: ordered.length,
-    categoryAbove: index > 0 ? ordered[index - 1]!.name : null,
-    categoryBelow: index >= 0 && index < ordered.length - 1 ? ordered[index + 1]!.name : null,
-    topCategory: ordered[0] ? { name: ordered[0].name, median: ordered[0].median } : null,
+    categoryCountInState: comparable.length,
+    categoryAbove: index > 0 ? comparable[index - 1]!.name : null,
+    categoryBelow: index >= 0 && index < comparable.length - 1 ? comparable[index + 1]!.name : null,
+    topCategory: comparable[0] ? { name: comparable[0].name, median: comparable[0].median } : null,
     strongestCategoryRank: sortedRanks[0] ?? null,
     weakestCategoryRank: sortedRanks.length > 1 ? sortedRanks[sortedRanks.length - 1]! : null,
   };
@@ -524,16 +541,24 @@ export function buildStateCostContext(
     vsPeerPercent < 1 ? "at" : vsPeerRaw > 0 ? "above" : "below";
 
   const nameOf = stateNameOf;
-  const { above: aboveRow, below: belowRow, tied: tiedRows } = neighborsOf(moderatePeers, stateCode, (row) => row.median);
+  const namesIn = (rows: SeedTierFigures[]) => rows.map((row) => nameOf(row.stateCode));
+  const {
+    above: aboveRow,
+    below: belowRow,
+    levelAbove,
+    levelBelow,
+    tied: tiedRows,
+  } = neighborsOf(moderatePeers, stateCode, (row) => row.median);
 
-  const fiveUp = descending
-    .filter((row) => row.median > own.median)
-    .slice(-5)
-    .map((row) => ({ name: nameOf(row.stateCode), median: row.median }));
-  const fiveDown = descending
-    .filter((row) => row.median < own.median)
-    .slice(0, 5)
-    .map((row) => ({ name: nameOf(row.stateCode), median: row.median }));
+  const nearestFive = (rows: SeedTierFigures[]) => {
+    const distance = (row: SeedTierFigures) => Math.abs(row.median - own.median);
+    const reach = rows.map(distance).sort((a, b) => a - b)[Math.min(5, rows.length) - 1] ?? 0;
+    return rows
+      .filter((row) => distance(row) <= reach)
+      .map((row) => ({ name: nameOf(row.stateCode), median: row.median }));
+  };
+  const fiveUp = nearestFive(descending.filter((row) => row.median > own.median));
+  const fiveDown = nearestFive(descending.filter((row) => row.median < own.median));
 
   const clusterRows = moderatePeers.filter(
     (row) =>
@@ -554,8 +579,14 @@ export function buildStateCostContext(
     .filter((row) => row.hourlyMedian && row.hourlyMedian > 0)
     .sort((a, b) => b.hourlyMedian! - a.hourlyMedian!);
   const ownRateIndex = rated.findIndex((row) => row.stateCode === stateCode);
-  const { above: rateAbove, below: rateBelow, tied: sameRateRows } = neighborsOf(rated, stateCode, (row) => row.hourlyMedian!);
-  const sameRateStates = sameRateRows.map((row) => nameOf(row.stateCode));
+  const {
+    above: rateAbove,
+    below: rateBelow,
+    levelAbove: rateLevelAbove,
+    levelBelow: rateLevelBelow,
+    tied: sameRateRows,
+  } = neighborsOf(rated, stateCode, (row) => row.hourlyMedian!);
+  const sameRateStates = namesIn(sameRateRows);
   const sameRateSameTotal = sameRateRows.filter((row) => row.median === own.median).map((row) => nameOf(row.stateCode));
 
   const peerHours = moderatePeers
@@ -598,6 +629,7 @@ export function buildStateCostContext(
 
   return {
     stateName: stateInfo.name,
+    attorneyFeeOnly: FEE_ONLY_MATTERS.has(categorySlug),
     lawyerLabel: CATEGORIES.find((category) => category.slug === categorySlug)!.lawyerLabel,
     rank,
     statesHigher,
@@ -611,7 +643,9 @@ export function buildStateCostContext(
     straddlesQuarter: quartile !== lowerQuartile || (inTopQuarter && quartile !== 4),
     neighborAbove: aboveRow ? { name: nameOf(aboveRow.stateCode), median: aboveRow.median } : null,
     neighborBelow: belowRow ? { name: nameOf(belowRow.stateCode), median: belowRow.median } : null,
-    tiedStates: tiedRows.map((row) => nameOf(row.stateCode)),
+    tiedStates: namesIn(tiedRows),
+    levelAbove: namesIn(levelAbove),
+    levelBelow: namesIn(levelBelow),
     clusterPeers,
     clusterReach,
     clusterSpan,
@@ -640,6 +674,8 @@ export function buildStateCostContext(
     hourlyNeighborBelow: rateBelow
       ? { name: nameOf(rateBelow.stateCode), rate: rateBelow.hourlyMedian!, median: rateBelow.median }
       : null,
+    hourlyLevelAbove: namesIn(rateLevelAbove),
+    hourlyLevelBelow: namesIn(rateLevelBelow),
     sameRateStates,
     sameRateSameTotal,
     hoursRank: standingOf(
@@ -694,9 +730,13 @@ const countPlaces = (n: number) => `${n} ${n === 1 ? "place" : "places"}`;
 
 const hourWord = (n: number) => (n === 1 ? "hour" : "hours");
 
+/** The states at one figure, all of them up to four; past that, three names stand for the count beside them. */
+const levelNames = (names: readonly string[]) =>
+  names.length > 4 ? `${joinList(names.slice(0, 3))} among them` : joinList(names);
+
 const sameFigure = (names: readonly string[], amount: number, tail = "") =>
   names.length > 3
-    ? `${names.length} other tracked states, ${names.slice(0, 3).join(", ")} among them, record the same ${usd(amount)}${tail}.`
+    ? `${names.length} other tracked states, ${joinList(names.slice(0, 3))} among them, record the same ${usd(amount)}${tail}.`
     : `${joinList(names)} ${names.length === 1 ? "records" : "record"} the same ${usd(amount)}${tail}.`;
 
 /** A per-month figure divides by the midpoint of the assumed range, so the sentence names that midpoint. */
@@ -726,7 +766,7 @@ export function rankSentence(ctx: StateCostContext, matterLabel: string): string
   const gap = usd(Math.abs(dollarsFromPeerMedian));
 
   if (ctx.direction === "at") {
-    return `${stateName} is the ${ordinal(rank)} of ${rankedOutOf} tracked states by median ${matterLabel} cost, and its ${usd(
+    return `${stateName} is ${ordinal(rank)} of ${rankedOutOf} by median ${matterLabel} cost, and its ${usd(
       ctx.tiers.moderate!.median,
     )} figure lands within a percent of the ${usd(peerMedian)} midpoint of that table.`;
   }
@@ -746,7 +786,7 @@ export function rankSentence(ctx: StateCostContext, matterLabel: string): string
       )} median state, or ${vsPeerPercent}%, with ${statesHigher === 0 ? "no state" : countStates(statesHigher)} recording a higher median.`;
     case 4:
     default:
-      return `${stateName} ranks ${ordinal(rank)} of ${rankedOutOf} tracked states for ${aOrAn(matterLabel)} ${matterLabel}, inside the highest-cost quarter of the table. The gap to the ${usd(
+      return `${stateName} ranks ${ordinal(rank)} of ${rankedOutOf} for ${aOrAn(matterLabel)} ${matterLabel}, inside the highest-cost quarter of the table. The gap to the ${usd(
         peerMedian,
       )} midpoint is ${gap} — ${vsPeerPercent}% — and ${
         statesHigher === 0
@@ -765,7 +805,7 @@ export function neighborSentence(ctx: StateCostContext, matterLabel: string): st
 }
 
 function positionSentence(ctx: StateCostContext, matterLabel: string): string | null {
-  const { neighborAbove, neighborBelow, stateName } = ctx;
+  const { neighborAbove, neighborBelow, levelAbove, levelBelow, stateName } = ctx;
   const ownMedian = ctx.tiers.moderate!.median;
   if (!neighborAbove && !neighborBelow) return null;
 
@@ -779,9 +819,15 @@ function positionSentence(ctx: StateCostContext, matterLabel: string): string | 
       )}) bracket ${stateName} inside ${aOrAn(usd(total))} ${usd(total)} window.`;
     }
     if (gapUp > gapDown * 2) {
-      return `${neighborBelow.name} is the nearest state below at ${usd(
-        neighborBelow.median,
-      )} — ${usd(gapDown)} away — while the next state up, ${neighborAbove.name}, is ${usd(
+      const nearestBelow =
+        levelBelow.length === 1
+          ? `${levelBelow[0]} is the nearest state below at`
+          : `The ${levelBelow.length} nearest states below, ${levelNames(levelBelow)}, are at`;
+      const nextUp =
+        levelAbove.length === 1
+          ? `the next state up, ${levelAbove[0]}, is`
+          : `the next ${levelAbove.length} states up, ${levelNames(levelAbove)}, are`;
+      return `${nearestBelow} ${usd(neighborBelow.median)} — ${usd(gapDown)} away — while ${nextUp} ${usd(
         gapUp,
       )} away at ${usd(neighborAbove.median)}.`;
     }
@@ -798,12 +844,20 @@ function positionSentence(ctx: StateCostContext, matterLabel: string): string | 
   }
 
   if (!neighborAbove && neighborBelow) {
-    return `No tracked state records a higher median ${matterLabel} figure than ${stateName}; the next state down is ${neighborBelow.name} at ${usd(
+    const nextDown =
+      levelBelow.length === 1
+        ? `the next state down is ${levelBelow[0]} at`
+        : `the next ${levelBelow.length} states down, ${levelNames(levelBelow)}, are at`;
+    return `No tracked state records a higher median ${matterLabel} figure than ${stateName}; ${nextDown} ${usd(
       neighborBelow.median,
     )}, ${usd(ownMedian - neighborBelow.median)} lower.`;
   }
 
-  return `No tracked state records a lower median ${matterLabel} figure than ${stateName}; the state immediately above is ${neighborAbove!.name} at ${usd(
+  const nextAbove =
+    levelAbove.length === 1
+      ? `the state immediately above is ${levelAbove[0]} at`
+      : `the ${levelAbove.length} states immediately above, ${levelNames(levelAbove)}, are at`;
+  return `No tracked state records a lower median ${matterLabel} figure than ${stateName}; ${nextAbove} ${usd(
     neighborAbove!.median,
   )}, ${usd(neighborAbove!.median - ownMedian)} higher.`;
 }
@@ -824,12 +878,14 @@ export function clusterSentence(ctx: StateCostContext): string | null {
     )}.`;
   }
   if (clusterPeers.length <= 3) {
-    return `${clusterPeers.join(", ")} record medians within three percent of ${stateName}'s ${usd(
+    return `${joinList(clusterPeers)} record medians within three percent of ${stateName}'s ${usd(
       ownMedian,
     )}.`;
   }
-  const named = clusterPeers.slice(0, 4).join(", ");
-  return `${clusterPeers.length} tracked states — ${named} among them — record a median within three percent of ${stateName}'s ${usd(
+  const named = joinList(clusterPeers.slice(0, 4));
+  return `${clusterPeers.length} tracked states ${
+    clusterPeers.length === 4 ? `(${named})` : `— ${named} among them —`
+  } record a median within three percent of ${stateName}'s ${usd(
     ownMedian,
   )}. The farthest of them sits ${usd(ctx.clusterSpan)} from that figure.`;
 }
@@ -846,10 +902,10 @@ export function hourlyPositionSentence(ctx: StateCostContext, matterLabel: strin
     return `Ranked by hourly rate instead of by total, ${stateName} does not move: ${ordinal(hourlyRank)} on both measures, at ${rateText}.`;
   }
   if (rankGap >= 10) {
-    return `${stateName}'s modeled median rate of ${rateText} ranks ${ordinal(hourlyRank)} of ${ratedOutOf}, ${rankGap} places above where the state lands on total ${matterLabel} cost (${ordinal(rank)}).`;
+    return `${stateName}'s modeled median rate of ${rateText} ranks ${ordinal(hourlyRank)} of ${ratedOutOf}, ${rankGap} places above its ${ordinal(rank)} place on total ${matterLabel} cost.`;
   }
   if (rankGap >= 6) {
-    return `${stateName}'s modeled median rate of ${rateText} ranks ${ordinal(hourlyRank)} of ${ratedOutOf}, but the state is ${ordinal(rank)} on total ${matterLabel} cost.`;
+    return `${stateName}'s modeled median rate of ${rateText} ranks ${ordinal(hourlyRank)} of ${ratedOutOf}, but its total ${matterLabel} cost ranks ${ordinal(rank)}.`;
   }
   if (rankGap >= 3) {
     return `${stateName} ranks ${ordinal(hourlyRank)} of ${ratedOutOf} on hourly rate at ${rateText} and ${ordinal(rank)} on total cost — ${rankGap} places apart.`;
@@ -976,18 +1032,20 @@ export function overlapSentence(ctx: StateCostContext): string | null {
   }
 
   if (overlapSimpleModerate && overlapModerateComplex) {
-    return `The three bands are continuous in ${stateName}: the simple tier reaches ${usd(
+    return `The three bands overlap or touch in ${stateName}: the simple tier reaches ${usd(
       simple.high,
-    )} where the moderate tier starts at ${usd(moderate.low)}, and the moderate tier reaches ${usd(
+    )} while the moderate tier starts at ${usd(moderate.low)}, and the moderate tier reaches ${usd(
       moderate.high,
-    )} where the complex tier starts at ${usd(complex.low)}.`;
+    )} while the complex tier starts at ${usd(complex.low)}.`;
   }
   if (overlapSimpleModerate && !overlapModerateComplex) {
-    return `The lower two bands run into each other — the simple tier tops out at ${usd(
-      simple.high,
-    )} against a moderate floor of ${usd(
-      moderate.low,
-    )} — but there is a clear gap of ${usd(
+    const lowerTwo =
+      simple.high === moderate.low
+        ? `The lower two bands meet at ${usd(moderate.low)}`
+        : `The lower two bands run into each other — the simple tier tops out at ${usd(
+            simple.high,
+          )} against a moderate floor of ${usd(moderate.low)} —`;
+    return `${lowerTwo} but there is a clear gap of ${usd(
       complex.low - moderate.high,
     )} between the moderate ceiling of ${usd(moderate.high)} and the complex floor of ${usd(complex.low)}.`;
   }
@@ -996,7 +1054,11 @@ export function overlapSentence(ctx: StateCostContext): string | null {
       simple.high,
     )} from the moderate floor of ${usd(
       moderate.low,
-    )}, while the moderate and complex bands overlap from ${usd(complex.low)} upward.`;
+    )}, while the moderate and complex bands ${
+      moderate.high === complex.low
+        ? `meet at ${usd(complex.low)}`
+        : `overlap from ${usd(complex.low)} to ${usd(moderate.high)}`
+    }.`;
   }
   return `Neither pair of adjacent bands touches: ${usd(moderate.low - simple.high)} of clear space between the simple and moderate tiers, and ${usd(
     complex.low - moderate.high,
@@ -1052,8 +1114,16 @@ export function tempoSentence(ctx: StateCostContext, matterLabel: string): strin
   )} median is roughly ${usd(perMonth)} a month of elapsed time.`;
 }
 
-/** Where this matter type sits among the tracked matter types in the same state. */
+/** Where this matter type sits among the matter types in the same state whose figures are attorney costs. */
 export function categoryMixSentence(ctx: StateCostContext, matterLabel: string): string | null {
+  const order = matterOrderSentence(ctx, matterLabel);
+  return (
+    order &&
+    `${order} Personal injury is left out of that order because its figures are case expenses, not attorney fees.`
+  );
+}
+
+function matterOrderSentence(ctx: StateCostContext, matterLabel: string): string | null {
   const {
     categoryRankInState,
     categoryHigherInState,
@@ -1067,22 +1137,22 @@ export function categoryMixSentence(ctx: StateCostContext, matterLabel: string):
   if (!categoryRankInState || categoryCountInState < 2) return null;
   const ownMedian = ctx.tiers.moderate!.median;
   const level = (name: string | null) => ctx.categoryTable.find((row) => row.name === name)?.median === ownMedian;
-  const tiedCount = ctx.categoryTable.filter((row) => row.median === ownMedian).length - 1;
+  const tiedCount = ctx.categoryTable.filter((row) => !row.caseExpense && row.median === ownMedian).length - 1;
   const sharedWith = tiedCount === 1 ? "one other matter type" : `${tiedCount} other matter types`;
 
   if (categoryHigherInState === 0 && categoryBelow) {
     if (tiedCount > 0) {
-      return `At ${usd(ownMedian)}, ${aOrAn(matterLabel)} ${matterLabel} has the highest median of the ${categoryCountInState} matter types tracked in ${stateName}, shared with ${sharedWith}.`;
+      return `At ${usd(ownMedian)}, ${aOrAn(matterLabel)} ${matterLabel} has the highest median of the ${categoryCountInState} matter types compared in ${stateName}, shared with ${sharedWith}.`;
     }
-    return `Against the other matter types tracked in ${stateName}, ${aOrAn(matterLabel)} ${matterLabel} carries the largest median of the ${categoryCountInState} at ${usd(
+    return `Against the other matter types compared in ${stateName}, ${aOrAn(matterLabel)} ${matterLabel} carries the largest median of the ${categoryCountInState} at ${usd(
       ownMedian,
     )} — ahead of ${categoryBelow}, the next line down.`;
   }
   if (categoryLowerInState === 0 && categoryAbove) {
     if (tiedCount > 0) {
-      return `At ${usd(ownMedian)}, ${aOrAn(matterLabel)} ${matterLabel} has the lowest median of the ${categoryCountInState} matter types tracked in ${stateName}, shared with ${sharedWith}.`;
+      return `At ${usd(ownMedian)}, ${aOrAn(matterLabel)} ${matterLabel} has the lowest median of the ${categoryCountInState} matter types compared in ${stateName}, shared with ${sharedWith}.`;
     }
-    return `Among the ${categoryCountInState} matter types tracked in ${stateName}, ${aOrAn(matterLabel)} ${matterLabel} records the smallest median at ${usd(
+    return `Among the ${categoryCountInState} matter types compared in ${stateName}, ${aOrAn(matterLabel)} ${matterLabel} records the smallest median at ${usd(
       ownMedian,
     )}, below ${categoryAbove} on the line above.`;
   }
@@ -1218,9 +1288,9 @@ export function assumptionItems(ctx: StateCostContext, matterLabel: string): str
 
   if (ctx.overlapSimpleModerate && simple) {
     conditional.push(
-      `${
-        moderate.low === simple.high ? usd(moderate.low) : `${usd(moderate.low)}–${usd(simple.high)}`
-      } belongs to both bands.`,
+      moderate.low === simple.high
+        ? `${usd(moderate.low)} is both the simple ceiling and the moderate floor.`
+        : `${usd(moderate.low)}–${usd(simple.high)} falls inside both the simple and moderate bands.`,
     );
   } else if (simple) {
     conditional.push(
@@ -1250,17 +1320,20 @@ export function assumptionItems(ctx: StateCostContext, matterLabel: string): str
     );
   }
 
+  const otherCosts = ctx.attorneyFeeOnly ? "" : ", although a total can include costs other than attorney time";
   if (moderate.hours && moderate.hours >= 35) {
     conditional.push(
       `The ${moderate.hours} implied hours are arithmetic, not a timesheet: they treat all of ${usd(
         moderate.median,
-      )} as attorney time at ${usd(moderate.hourlyMedian ?? 0)}, although a total can include costs other than attorney time.`,
+      )} as attorney time at ${usd(moderate.hourlyMedian ?? 0)}${otherCosts}.`,
     );
   } else if (moderate.hours) {
     conditional.push(
       `${usd(moderate.median)} ÷ ${usd(moderate.hourlyMedian ?? 0)} comes to about ${
         moderate.hours
-      } hours — an arithmetic implication of the estimate for ${aOrAn(matterLabel)} ${matterLabel}, not a timesheet.`,
+      } hours. That is arithmetic, not a timesheet: it treats the whole estimate for ${aOrAn(
+        matterLabel,
+      )} ${matterLabel} as attorney time${otherCosts}.`,
     );
   }
 
@@ -1288,9 +1361,9 @@ export function assumptionItems(ctx: StateCostContext, matterLabel: string): str
 
   const universal = [
     ctx.quartile >= 3
-      ? `The ${usd(moderate.low)}–${usd(moderate.high)} band is a single statewide estimate for ${
+      ? `The ${usd(moderate.low)}–${usd(moderate.high)} band is a single estimate for all of ${
           ctx.stateName
-        }, with no county-level figures behind it.`
+        }, with no figures for smaller areas behind it.`
       : `The ${usd(moderate.low)}–${usd(
           moderate.high,
         )} band is one statewide estimate with no county breakdown behind it.`,
@@ -1363,7 +1436,7 @@ export function datasetSentences(ctx: StateCostContext): string[] {
       floorGap,
     )} above the ${usd(moderate.low)} floor, ${usd(ceilingGap)} under the ${usd(
       moderate.high,
-    )} ceiling. Ranks for this matter are out of ${ctx.rankedOutOf}; the matter-type table gives each matter its own count.`,
+    )} ceiling. Every rank on this page is out of ${ctx.rankedOutOf}: the 50 states and the District of Columbia.`,
   );
 
   return out;
@@ -1486,16 +1559,22 @@ export function rateGroupSentences(ctx: StateCostContext, matterLabel: string): 
       )})${pairing}.`,
     );
   } else if (above) {
+    const level = ctx.hourlyLevelAbove;
     out.push(
-      `No tracked state records a lower median rate than ${ctx.stateName}'s ${usd(
-        moderate.hourlyMedian,
-      )}; the next state up is ${above.name} at ${usd(above.rate)}.`,
+      `No tracked state records a lower median rate than ${ctx.stateName}'s ${usd(moderate.hourlyMedian)}; ${
+        level.length === 1
+          ? `the next state up is ${level[0]} at`
+          : `the next ${level.length} states up, ${levelNames(level)}, are at`
+      } ${usd(above.rate)}.`,
     );
   } else if (below) {
+    const level = ctx.hourlyLevelBelow;
     out.push(
-      `${ctx.stateName}'s ${usd(
-        moderate.hourlyMedian,
-      )} median rate is the highest of the tracked states; the next one down is ${below.name} at ${usd(below.rate)}.`,
+      `${ctx.stateName}'s ${usd(moderate.hourlyMedian)} median rate is the highest of the tracked states; ${
+        level.length === 1
+          ? `the next one down is ${level[0]} at`
+          : `the next ${level.length} states down, ${levelNames(level)}, are at`
+      } ${usd(below.rate)}.`,
     );
   }
 
@@ -1512,19 +1591,20 @@ export function rateGroupSentences(ctx: StateCostContext, matterLabel: string): 
         ? "totals do."
         : alike.length === ctx.sameRateStates.length
           ? `and neither can the total, which is also ${usd(moderate.median)}.`
-          : `and ${alike.join(", ")} also ${alike.length === 1 ? "records" : "record"} the same ${usd(moderate.median)} total.`;
+          : `and ${joinList(alike)} also ${alike.length === 1 ? "records" : "record"} the same ${usd(moderate.median)} total.`;
     out.push(
-      `${ctx.sameRateStates.join(", ")} ${
+      `${joinList(ctx.sameRateStates)} ${
         ctx.sameRateStates.length === 1 ? "records" : "record"
       } the same ${usd(
         moderate.hourlyMedian,
       )}: rate cannot separate them, ${totals}`,
     );
   } else {
+    const named = joinList(ctx.sameRateStates.slice(0, 4));
     out.push(
-      `${ctx.sameRateStates.length} other states record exactly ${usd(
-        moderate.hourlyMedian,
-      )} — ${ctx.sameRateStates.slice(0, 4).join(", ")} among them.`,
+      `${ctx.sameRateStates.length} other states record exactly ${usd(moderate.hourlyMedian)}${
+        ctx.sameRateStates.length === 4 ? `: ${named}.` : ` — ${named} among them.`
+      }`,
     );
   }
 
@@ -1572,7 +1652,7 @@ export function calculationBlocks(ctx: StateCostContext, matterLabel: string): C
         lead: "Simple tier.",
         body: `${usd(simple.median)} ÷ ${usd(simple.hourlyMedian)} = about ${
           simple.hours
-        } hours, spread over the assumed ${simple.duration} at roughly ${usd(
+        } hours, spread over ${durationBasis(simple, `the assumed ${simple.duration}`)} at roughly ${usd(
           simple.median / simple.durationMonths,
         )} a month. The ${usd(moneyGap)} step to the moderate tier takes the implied hours from ${simple.hours} at ${usd(
           simple.hourlyMedian,
@@ -1651,7 +1731,7 @@ export function calculationBlocks(ctx: StateCostContext, matterLabel: string): C
       lead: "What using the wrong reference figure costs.",
       body: `${ctx.stateName} ends the ${matterLabel} table, so one side has no neighbouring figure to borrow. The ${usd(
         ctx.peerMedian,
-      )} midpoint of all ${ctx.rankedOutOf} tracked states ${
+      )} midpoint of ${ALL_STATES_AND_DC} ${
         nationalError === 0
           ? `is the same figure as the ${usd(moderate.median)} estimate here.`
           : `is out by ${usd(nationalError)} against the ${usd(moderate.median)} estimate here.`
@@ -1747,25 +1827,20 @@ export function stateShapeSentences(ctx: StateCostContext, matterLabel: string):
 
   if (internalRatio) {
     out.push(
-      `In median dollars the largest tracked median in ${stateName} is ${internalRatio.own}x the smallest, against ${internalRatio.peer}x for the typical state.`,
+      `Among the ${ctx.categoryCountInState} matter types compared by cost, the largest median in ${stateName} is ${internalRatio.own}x the smallest, against ${internalRatio.peer}x for the typical state.`,
     );
   }
 
   if (matterRankCounts.total > 0) {
     const { top, bottom, total } = matterRankCounts;
-    const unranked = ctx.categoryCountInState - total;
-    const note =
-      unranked > 0
-        ? ` Of the ${ctx.categoryCountInState} matter types tracked for ${stateName}, ${unranked} ${unranked === 1 ? "is" : "are"} not ranked against other states and ${unranked === 1 ? "is" : "are"} left out of these counts.`
-        : "";
     out.push(
-      (top === total
-        ? `Every one of the ${total} ${unranked > 0 ? "ranked matter types" : `matter types tracked for ${stateName}`} places ${unranked > 0 ? stateName : "it"} in the upper third of its table.`
+      top === total
+        ? `Every one of the ${total} matter types tracked for ${stateName} places it in the upper third of its table.`
         : bottom === total
-          ? `All ${total} ${unranked > 0 ? "ranked" : "tracked"} matter types place ${stateName} in the lower third of their tables, the ${matterLabel} figure included.`
-          : `${top} of ${total} ${unranked > 0 ? "ranked " : ""}matter types rank ${stateName} in the upper third, ${bottom} in the lower, ${
+          ? `All ${total} tracked matter types place ${stateName} in the lower third of their tables, the ${matterLabel} figure included.`
+          : `${top} of ${total} matter types rank ${stateName} in the upper third, ${bottom} in the lower, ${
               total - top - bottom
-            } between; ${aOrAn(matterLabel)} ${matterLabel} is ${ordinal(ctx.rank)}.`) + note,
+            } between; ${aOrAn(matterLabel)} ${matterLabel} is ${ordinal(ctx.rank)}.`,
     );
   }
 
@@ -1776,8 +1851,8 @@ export function stateShapeSentences(ctx: StateCostContext, matterLabel: string):
   if (percentile > 0 && percentile < 100) {
     out.push(
       percentile >= 90
-        ? `That places the ${matterLabel} figure in the ${ordinal(percentile)} percentile of the ${ctx.rankedOutOf} states tracked here.`
-        : `In percentile terms it sits at the ${ordinal(percentile)} percentile of the ${ctx.rankedOutOf} tracked states.`,
+        ? `That places the ${matterLabel} figure in the ${ordinal(percentile)} percentile of ${ALL_STATES_AND_DC}.`
+        : `In percentile terms it sits at the ${ordinal(percentile)} percentile of ${ALL_STATES_AND_DC}.`,
     );
   }
 
@@ -1799,7 +1874,7 @@ export function movementSentences(ctx: StateCostContext, matterLabel: string): s
 
   if (up.length > 0) {
     const target = up[0]!;
-    const upNames = up.map((state) => state.name).join(", ");
+    const upNames = joinList(up.map((state) => state.name));
     out.push(
       `Passing ${nearest(up.length, "above")} (${upNames}) takes an increase of more than ${usd(
         target.median - moderate.median,
@@ -1814,7 +1889,7 @@ export function movementSentences(ctx: StateCostContext, matterLabel: string): s
   }
 
   if (down.length > 0) {
-    const downNames = down.map((state) => state.name).join(", ");
+    const downNames = joinList(down.map((state) => state.name));
     out.push(
       `Passing under ${nearest(down.length, "below")} (${downNames}) takes a fall of more than ${usd(
         moderate.median - down[down.length - 1]!.median,

@@ -82,8 +82,8 @@ export default function SettlementEstimatorPage() {
             </li>
             <li>
               <span className="font-medium">Contingency fee</span> — a percentage of the gross
-              that goes to your attorney (typically 25–40%; one-third is most common before
-              litigation).
+              that goes to your attorney (commonly 33–40%; some attorneys agree to about 25% when a
+              claim settles without a lawsuit).
             </li>
             <li>
               <span className="font-medium">Case costs</span> — out-of-pocket expenses advanced
@@ -94,12 +94,12 @@ export default function SettlementEstimatorPage() {
           <p className="mt-3 text-xs text-slate-600">
             Source:{" "}
             <a
-              href="https://www.nolo.com/legal-encyclopedia/contingency-fees-lawyers-payment-28563.html"
+              href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
               target="_blank"
               rel="noopener noreferrer"
               className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
             >
-              Nolo: Contingency Fee Basics
+              AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
             </a>
             {"; "}
             <a

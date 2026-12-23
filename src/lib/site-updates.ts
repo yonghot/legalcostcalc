@@ -10,11 +10,20 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "all-states-counted",
+    date: "2026-12-23",
+    title: "Averages, midpoints and ranks now count all 50 states and DC for every matter type",
+    body:
+      "A state whose moderate-complexity figures were identical to another state's used to be left out of the averages, midpoints and ranks. All 50 states and the District of Columbia are now counted for each matter type. The average changed for personal injury, bankruptcy, real estate closings, estate planning and immigration, and the midpoint changed for the first four of those. The state and matter overview pages now list every row. Personal injury figures are case expenses, not attorney fees, so they are no longer put in cost order with the other matter types. The cost estimates did not change.",
+    commits: [],
+    files: [{ path: "src/lib/page-index.ts", marker: "for (const page of PAGE_INDEX) {" }],
+  },
+  {
     id: "divorce-filing-fees-and-residency",
     date: "2026-12-23",
     title: "Divorce court filing fees and residency requirements added, each quoted from an official page",
     body:
-      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and a state's overview page shows the same two entries when at least one of them was found. Each state's divorce cost page shows the filing fee summary, its source links and the date it was read, where one was found. In the table and on the overview pages each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure, and the state's divorce cost page says the fee depends on the state, court and case type.",
+      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and a state's overview page shows the same two entries when at least one of them was found. Each state's divorce cost page shows the filing fee summary, its source links and the date it was read, where one was found. In the table and on the overview pages each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure. Where that entry is the filing fee, the state's divorce cost page says the fee depends on the state, court and case type.",
     commits: [],
     files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-12-23"' }],
   },

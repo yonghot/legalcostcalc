@@ -1,9 +1,14 @@
+import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
+import { FactSourceLinks } from "@/components/seo/fact-source-links";
+import { formatDate } from "@/lib/content-dates";
 import type { AnswerBlock as AnswerBlockData } from "@/lib/seo/geo";
 
 interface AnswerBlockProps {
   block: AnswerBlockData;
   /** Slightly denser spacing for the embed widget's smaller viewport. */
   compact?: boolean;
+  /** This page has no cost-details section: say here what the fee lines cover and link the checked fee's source. */
+  standalone?: boolean;
 }
 
 /**
@@ -18,8 +23,9 @@ interface AnswerBlockProps {
  * Pure server component — no client JS, so the structure is present in the
  * initial HTML response (verifiable via curl with JS disabled).
  */
-export function AnswerBlock({ block, compact = false }: AnswerBlockProps) {
-  const { heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote } = block;
+export function AnswerBlock({ block, compact = false, standalone = false }: AnswerBlockProps) {
+  const { heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, scopeNote, checkedFee } =
+    block;
 
   return (
     <section className={compact ? "mb-6" : "border-b border-slate-100 bg-white py-10 sm:py-12"}>
@@ -88,6 +94,17 @@ export function AnswerBlock({ block, compact = false }: AnswerBlockProps) {
                 <li key={factor}>{factor}</li>
               ))}
             </ul>
+            {standalone && (
+              <p className="mt-2 text-xs text-slate-500">
+                {checkedFee && (
+                  <>
+                    Court filing fee checked {formatDate(checkedFee.checkedOn, "day")}:{" "}
+                    <FactSourceLinks sources={checkedFee.sources} />. {FILING_FEE_SCOPE}{" "}
+                  </>
+                )}
+                {scopeNote}
+              </p>
+            )}
           </div>
         )}
 

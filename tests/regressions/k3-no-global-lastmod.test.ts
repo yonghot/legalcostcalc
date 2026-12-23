@@ -107,9 +107,20 @@ describe("K3: sitemap lastmod comes from per-family dates", () => {
     expect(dateOf(entries.find((e) => e.url === CANONICAL_ORIGIN)!)).toBe(getFamilyDate("page:home")!.date);
   });
 
-  it("dates differ across page types, so no single constant drives them", () => {
-    const distinct = new Set(entries.map((e) => dateOf(e)));
-    expect(distinct.size).toBeGreaterThan(2);
+  it("dates follow their own records, so no single constant drives them", async () => {
+    const keys = Object.keys(contentDates);
+    const ownDate = new Map(keys.map((key, i) => [key, new Date(Date.UTC(2030, 0, 1 + i)).toISOString().slice(0, 10)]));
+    vi.resetModules();
+    vi.doMock("@/data/content-dates.json", () => ({
+      default: Object.fromEntries(
+        Object.entries(contentDates as Record<string, object>).map(([key, record]) => [key, { ...record, date: ownDate.get(key) }]),
+      ),
+    }));
+    const { default: sitemapAfter } = await import("@/app/sitemap");
+    const after = sitemapAfter();
+    const shown = new Set(after.map((e) => dateOf(e)));
+    expect(keys.filter((key) => !shown.has(ownDate.get(key)))).toEqual([]);
+    expect(after.filter((e) => !dateOf(e)?.startsWith("2030-")).map((e) => e.url)).toEqual([`${CANONICAL_ORIGIN}/updates`]);
   });
 
   it("changing one family's date changes only that family's entries", async () => {

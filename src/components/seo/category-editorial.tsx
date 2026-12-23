@@ -1,7 +1,7 @@
 import { formatCurrency, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { sumFeeRanges } from "@/lib/seo/state-faq";
-import { getNationalAverageStateCount, getNationalMidpoint } from "@/lib/page-index";
+import { getNationalMidpoint } from "@/lib/page-index";
 import { isPlainAmount, verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
@@ -45,7 +45,9 @@ export function CategoryEditorial({
   const complexRow = costs.find((c) => c.complexity === "complex");
   const tierFigures =
     simpleRow && complexRow
-      ? `The same state records a simple-tier median of ${formatCurrency(simpleRow.costRange.median)} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and a complex-tier median of ${formatCurrency(complexRow.costRange.median)} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`
+      ? proseStates(
+          `${stateInfo.name} also records a simple-tier median of ${formatCurrency(simpleRow.costRange.median)} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and a complex-tier median of ${formatCurrency(complexRow.costRange.median)} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`,
+        )
       : null;
   const notes = categoryInfo.costFormationNotes ?? [];
   const hourlyBilled = Boolean(moderate && moderate.hourlyRate.median > 0);
@@ -83,7 +85,6 @@ export function CategoryEditorial({
     stateName: stateInfo.name,
     localMedian: moderate?.costRange.median,
     nationalAverage: getNationalMidpoint(categoryInfo.slug),
-    stateCount: getNationalAverageStateCount(categoryInfo.slug),
     baselineKind: "midpoint",
   });
   // Nothing real to interpolate — render nothing rather than a thin/fabricated section.

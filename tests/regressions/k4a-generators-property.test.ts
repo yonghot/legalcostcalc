@@ -71,7 +71,7 @@ function checkHours(p: Page, text: string | null): string[] {
 
 describe("K4-a extension: hoursSentence states the hours and the two rates and no cause", () => {
   it("covers every page, and every comparison branch occurs (non-vacuous)", () => {
-    expect(PAGES.length).toBe(369);
+    expect(PAGES.length).toBe(408);
     const seen = { more: 0, fewer: 0, same: 0, fewerRateAbove: 0, fewerRateNotAbove: 0 };
     for (const p of PAGES) {
       const h = impliedHours(tierRow(p, "moderate")!);
@@ -228,10 +228,10 @@ function checkNeighbourBlock(p: Page, blocks: CalculationBlock[]): string[] {
     if (role === "below" && (x >= own || table.some((r) => r.median < own && r.median > x))) v.push(`${name} is not the nearest state below`);
   };
   if (found.lead.startsWith("What using")) {
-    const end = body.match(/^(.+?) ends the (.+?) table, so one side has no neighbouring figure to borrow\. The (\$[\d,]+) midpoint of all (\d+) tracked states (is the same figure as the (\$[\d,]+) estimate here|is out by (\$[\d,]+) against the (\$[\d,]+) estimate here)\.$/);
+    const end = body.match(/^(.+?) ends the (.+?) table, so one side has no neighbouring figure to borrow\. The (\$[\d,]+) midpoint of all (\d+) states and DC (is the same figure as the (\$[\d,]+) estimate here|is out by (\$[\d,]+) against the (\$[\d,]+) estimate here)\.$/);
     if (!end) return [...v, `unrecognised end-of-table block: ${body.slice(0, 80)}`];
     if (own !== Math.max(...table.map((r) => r.median)) && own !== Math.min(...table.map((r) => r.median))) v.push("says the state ends the table but it is in the middle");
-    if (money(end[3]!) !== mid || Number(end[4]) !== table.length) v.push("midpoint or table size wrong");
+    if (money(end[3]!) !== mid || Number(end[4]) + 1 !== table.length) v.push("midpoint or table size wrong");
     if (end[5]!.startsWith("is the same") ? ne !== 0 : ne === 0 || money(end[7]!) !== ne) v.push("the midpoint distance is wrong");
     return v;
   }

@@ -94,6 +94,12 @@ describe("r1-truth-TXT-03: 'not the middle of the band' only when the gaps diffe
   });
 });
 
+/** The five nearest states on one side, plus any state level with the fifth. */
+const throughFifth = (values: number[]) => {
+  const fifth = values[Math.min(5, values.length) - 1];
+  return fifth === undefined ? 0 : values.lastIndexOf(fifth) + 1;
+};
+
 describe("r1-truth-TXT-04: the number of places matches the states named", () => {
   it("'Climbing N places' and 'N places down' name exactly N states", () => {
     let checked = 0;
@@ -102,7 +108,7 @@ describe("r1-truth-TXT-04: the number of places matches the states named", () =>
       const text = movementSentences(p.ctx, p.label).join(" ");
       const out: string[] = [];
       const up = text.match(/Passing the (nearest state|(\d+) nearest states) above \((.+?)\) takes an increase of more than/);
-      const upExpected = Math.min(5, sorted.filter((r) => r.median > ownMedian(p)!).length);
+      const upExpected = throughFifth(sorted.map((r) => r.median).filter((m) => m > ownMedian(p)!).reverse());
       if (upExpected > 0) {
         checked++;
         if (!up) out.push("climbing sentence missing");
@@ -111,7 +117,7 @@ describe("r1-truth-TXT-04: the number of places matches the states named", () =>
         }
       }
       const down = text.match(/Passing under the (nearest state|(\d+) nearest states) below \((.+?)\) takes a fall of more than/);
-      const downExpected = Math.min(5, sorted.filter((r) => r.median < ownMedian(p)!).length);
+      const downExpected = throughFifth(sorted.map((r) => r.median).filter((m) => m < ownMedian(p)!));
       if (downExpected > 0) {
         checked++;
         if (!down) out.push("down sentence missing");
@@ -148,7 +154,7 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
       const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /rate cannot separate them, totals do/.test(s));
       if (!sentence) return [];
       seen++;
-      const names = sentence.match(/^(.+?) records? the same /)![1]!.split(", ");
+      const names = namesIn(sentence.match(/^(.+?) records? the same /)![1]!);
       const own = ownMedian(p)!;
       return names.flatMap((name) =>
         seedRow(p.category, "moderate", nameToCode.get(name)!)!.median === own ? [`${name} has the same total ${usd(own)}`] : [],
@@ -164,7 +170,7 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
       const own = ownMedian(p)!;
       const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /^.+? records? the same \$[\d,]+:/.test(s));
       if (!sentence) return [];
-      const names = sentence.match(/^(.+?) records? the same /)![1]!.split(", ");
+      const names = namesIn(sentence.match(/^(.+?) records? the same /)![1]!);
       const identical = names.filter((name) => seedRow(p.category, "moderate", nameToCode.get(name)!)!.median === own);
       if (identical.length === 0) return [];
       seen++;

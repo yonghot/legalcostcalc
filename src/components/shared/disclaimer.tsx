@@ -19,15 +19,7 @@ export function DisclaimerNote({ className }: { className?: string }) {
   );
 }
 
-export function Disclaimer({ variant = "full", id }: { variant?: "full" | "compact"; id?: string }) {
-  if (variant === "compact") {
-    return (
-      <p id={id} className="text-xs text-amber-700">
-        {DISCLAIMER_TEXT}
-      </p>
-    );
-  }
-
+export function Disclaimer({ id }: { id?: string }) {
   return (
     <div id={id} className="scroll-mt-24 rounded-lg border border-amber-200 bg-amber-50 p-4">
       <div className="flex items-start gap-3">

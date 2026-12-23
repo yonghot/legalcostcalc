@@ -1,10 +1,23 @@
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
-import { CASE_EXPENSE_MATTERS, stateWithTies, type CategoryStatRow } from "@/lib/seo/statistics";
+import { CASE_EXPENSE_MATTERS, stateWithTies, type CategoryStatRow, type StatState } from "@/lib/seo/statistics";
 
 interface StatisticsTableProps {
   rows: CategoryStatRow[];
+}
+
+function StateFigure({ state }: { state: StatState }) {
+  const text = `${stateWithTies(state)}: ${formatCurrency(state.median)}`;
+  if (!state.href) return <span className="font-mono text-slate-700">{text}</span>;
+  return (
+    <Link
+      href={state.href}
+      className={`font-mono text-slate-700 hover:text-teal-700 hover:underline ${FOCUS_RING} rounded-sm`}
+    >
+      {text}
+    </Link>
+  );
 }
 
 /**
@@ -80,20 +93,10 @@ export function StatisticsTable({ rows }: StatisticsTableProps) {
               </td>
               <td className="px-4 py-3 font-mono text-slate-600">{row.stateCount}</td>
               <td className="px-4 py-3">
-                <Link
-                  href={`/${row.highestState.slug}/${row.categorySlug}-cost`}
-                  className={`font-mono text-slate-700 hover:text-teal-700 hover:underline ${FOCUS_RING} rounded-sm`}
-                >
-                  {stateWithTies(row.highestState)}: {formatCurrency(row.highestState.median)}
-                </Link>
+                <StateFigure state={row.highestState} />
               </td>
               <td className="px-4 py-3">
-                <Link
-                  href={`/${row.lowestState.slug}/${row.categorySlug}-cost`}
-                  className={`font-mono text-slate-700 hover:text-teal-700 hover:underline ${FOCUS_RING} rounded-sm`}
-                >
-                  {stateWithTies(row.lowestState)}: {formatCurrency(row.lowestState.median)}
-                </Link>
+                <StateFigure state={row.lowestState} />
               </td>
               <td className="px-4 py-3 font-mono text-slate-600">+{row.highVsLowPercent}%</td>
             </tr>

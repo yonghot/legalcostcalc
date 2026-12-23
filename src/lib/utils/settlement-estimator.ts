@@ -3,12 +3,9 @@
  *
  * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts, clamped to >= 0
  *
- * Contingency-fee norm source:
- *   ABA Formal Opinion 11-458 & ABA Model Rules 1.5(c) confirm that contingency
- *   fees are lawful and customary in tort matters; the typical range is 25–40 %,
- *   with one-third (33.33 %) the most common pre-litigation rate.
- *   See also: Nolo, "Contingency Fee Basics"
- *   https://www.nolo.com/legal-encyclopedia/contingency-fees-lawyers-payment-28563.html
+ * Contingency-fee source: AllLaw, "Lawyers' Fees in Your Personal Injury Case"
+ *   https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html
+ *   (33%-40% in most cases, one-third in the majority of them, 25% possible when a claim settles by negotiation alone)
  *
  * INFORMATIONAL ONLY — NOT legal advice. Actual fees and costs are set by the
  * attorney agreement signed by the client.
@@ -125,5 +122,5 @@ export function estimateSettlementNet(
   };
 }
 
-/** Default contingency percentage (one-third / 33.33 %) — most common pre-litigation rate. */
+/** Default contingency percentage: one-third, the share AllLaw reports for the majority of cases. */
 export const DEFAULT_CONTINGENCY_PCT = 33.33;

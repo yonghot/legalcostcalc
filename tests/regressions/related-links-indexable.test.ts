@@ -3,6 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { renderPage } from "./helpers/render";
 import { INDEXABLE_PAGES, PAGE_INDEX } from "@/lib/page-index";
+import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import StateHubPage, { generateMetadata as hubMetadata } from "@/app/[state]/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
@@ -47,7 +48,7 @@ describe("K10/K24: RelatedLinks only links pages that pass the index policy", ()
     expect(linked).not.toContain(missing.path);
   });
 
-  it("with an injected keep policy the related blocks name only kept pages and the hub link keeps the real count", async () => {
+  it("with an injected keep policy the related blocks name only kept pages and the hub link still covers every state", async () => {
     const own = unique.find((p) => p.state.slug === "california" && p.category.slug === "divorce")!;
     const keptOther = [
       unique.find((p) => p.state.slug === "california" && p.category.slug === "dui")!,
@@ -61,22 +62,23 @@ describe("K10/K24: RelatedLinks only links pages that pass the index policy", ()
     const linked = costLinks(html).filter((href) => href !== own.path);
     expect(linked.sort()).toEqual(keptOther.map((p) => p.path).sort());
 
-    const hubCount = INDEXABLE_PAGES.filter((p) => p.category.slug === "divorce").length;
-    expect(html).toContain(`View all ${hubCount} states`);
+    expect(html).toContain("View all 50 states and DC");
     expect(html).toContain('href="/category/divorce"');
   });
 });
 
 describe("K10/K20: state hubs state the number of matters they list", () => {
-  it.each(STATES.map((s) => [s.slug, s.code] as const))("%s: text count equals the number of View details links", async (slug, code) => {
-    const listed = INDEXABLE_PAGES.filter((p) => p.state.code === code).length;
+  it.each(STATES.map((s) => [s.slug, s.code] as const))("%s: text count equals the number of rows, and only linked pages carry View details", async (slug, code) => {
+    const linked = INDEXABLE_PAGES.filter((p) => p.state.code === code).length;
     const html = await renderPage(StateHubPage, { state: slug });
+    const listed = html.match(/<tbody[\s\S]*?<\/tbody>/)![0].match(/<tr\b/g)!.length;
+    expect(listed).toBe(CATEGORIES.length);
     const text = html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
     const stated = text.match(/legal costs for (\d+) (?:common )?matter types? in/);
     expect(stated, slug).not.toBeNull();
     expect(Number(stated![1])).toBe(listed);
-    expect((html.match(/View details/g) ?? []).length).toBe(listed);
+    expect((html.match(/View details/g) ?? []).length).toBe(linked);
     const meta = await hubMetadata({ params: Promise.resolve({ state: slug }) });
-    expect(String(meta.description)).toContain(`across ${listed} matter type${listed === 1 ? "" : "s"} in`);
+    expect(String(meta.description)).toContain(`across ${listed} matter types in`);
   });
 });

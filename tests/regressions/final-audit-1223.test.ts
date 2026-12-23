@@ -43,8 +43,10 @@ describe("a state with the same figure is never described as below, above, up or
       if (!m) return ["fall sentence missing"];
       seen++;
       const named = names(m[3]!);
+      const fifth = [...lower].sort((a, b) => b.median - a.median)[Math.min(5, lower.length) - 1]!.median;
+      const nearest = lower.filter((r) => r.median >= fifth).map((r) => r.code);
       const out: string[] = [];
-      if (named.length !== Math.min(5, lower.length) || Number(m[2] ?? 1) !== named.length) out.push(`names ${named.length}`);
+      if (named.map((n) => nameToCode.get(n)!).sort().join() !== nearest.sort().join() || Number(m[2] ?? 1) !== nearest.length) out.push(`names ${named}, nearest are ${nearest}`);
       const tied = named.filter((n) => medianOf(p, n) >= own);
       if (tied.length) out.push(`${tied.join(", ")} not below ${own}`);
       if (money(m[4]!) !== own - Math.min(...named.map((n) => medianOf(p, n)))) out.push("fall is wrong");
@@ -61,11 +63,16 @@ describe("a state with the same figure is never described as below, above, up or
       const own = tierRow(p, "moderate")!.median;
       const text = neighborSentence(p.ctx, p.label) ?? "";
       const out: string[] = [];
-      for (const m of text.matchAll(new RegExp(`${NAME_RE} is the nearest state below`, "g"))) if (medianOf(p, m[1]!) >= own) out.push(`${m[1]} called below`);
-      for (const m of text.matchAll(new RegExp(`(next state up,?|next state down is|state immediately above is) ${NAME_RE}`, "g"))) {
-        const x = medianOf(p, m[2]!);
-        if (/down/.test(m[1]!) ? x >= own : x <= own) out.push(`${m[2]} called ${m[1]}`);
-      }
+      const side = (said: string, listed: string, count: string | undefined, below: boolean) => {
+        const values = names(listed).map((n) => medianOf(p, n));
+        if (values.length === 0 || values.some((x) => (below ? x >= own : x <= own))) out.push(`${listed} called ${said}`);
+        const at = seedTable(p.category, "moderate").filter((r) => r.median === values[0]).length;
+        if (Number(count ?? 1) !== at) out.push(`${said} counts ${count ?? 1}, ${at} states record ${values[0]}`);
+      };
+      for (const m of text.matchAll(new RegExp(`${NAME_RE} is the nearest state below`, "g"))) side("nearest state below", m[1]!, undefined, true);
+      for (const m of text.matchAll(/The (\d+) nearest states below, (.+?), are at/g)) side("nearest states below", m[2]!, m[1], true);
+      for (const m of text.matchAll(new RegExp(`(next state up,?|next state down is|state immediately above is) ${NAME_RE}`, "g"))) side(m[1]!, m[2]!, undefined, /down/.test(m[1]!));
+      for (const m of text.matchAll(/(?:next (\d+) states (up|down)|the (\d+) states immediately (above)), (.+?), are/g)) side(`next states ${m[2] ?? m[4]}`, m[5]!, m[1] ?? m[3], m[2] === "down");
       const level = seedTable(p.category, "moderate").filter((r) => r.code !== p.code && r.median === own).map((r) => r.code);
       const said = text.match(/(?:^|\. )((?:\d+ other tracked states, )?[^.]+?) (?:records|record) the same (\$[\d,]+) as /);
       if (Boolean(said) !== level.length > 0) out.push(`${level.length} states are level but the sentence says: ${text}`);
@@ -89,10 +96,16 @@ describe("a state with the same figure is never described as below, above, up or
       const out: string[] = [];
       const between = text.match(new RegExp(`between ${NAME_RE} \\(.+?\\) and ${NAME_RE} \\(`));
       if (between && !(rateOf(p, between[1]!)! > own! && rateOf(p, between[2]!)! < own!)) out.push(`not between: ${text}`);
-      const up = text.match(new RegExp(`next state up is ${NAME_RE}`));
-      if (up && rateOf(p, up[1]!)! <= own!) out.push(`${up[1]} is not up`);
-      const down = text.match(new RegExp(`next one down is ${NAME_RE}`));
-      if (down && rateOf(p, down[1]!)! >= own!) out.push(`${down[1]} is not down`);
+      const next = text.match(/next (?:state up is (.+?)|one down is (.+?)|(\d+) states (?:up, (.+?)|down, (.+?)), are) at \$/);
+      if (Boolean(next) !== /No tracked state records a lower median rate|is the highest of the tracked states/.test(text)) out.push(`edge without its neighbours: ${text}`);
+      if (next) {
+        const [, oneUp, oneDown, count, severalUp, severalDown] = next;
+        const up = oneUp ?? severalUp;
+        const rates = names(up ?? oneDown ?? severalDown ?? "").map((n) => rateOf(p, n)!);
+        if (rates.length === 0 || rates.some((r) => (up ? r <= own! : r >= own!))) out.push(`not on the side it says: ${text}`);
+        const at = seedTable(p.category, "moderate").filter((r) => r.rate === rates[0]).length;
+        if (Number(count ?? 1) !== at) out.push(`${at} states record that rate: ${text}`);
+      }
       return out;
     });
     expect(v).toEqual([]);

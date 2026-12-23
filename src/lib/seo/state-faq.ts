@@ -25,6 +25,7 @@
  * recommendation, no outcome prediction, no application of law to a situation.
  */
 
+import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { aOrAn, formatCurrency } from "@/lib/utils/format";
 import { durationBasis, ordinal, type StateCostContext } from "@/lib/seo/state-context";
 
@@ -80,24 +81,20 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
             moderate.low,
           )}–${usd(moderate.high)}. That is within a percent of the ${usd(
             ctx.peerMedian,
-          )} midpoint of the ${ctx.rankedOutOf} states tracked here, and ranks ${stateName} ${ordinal(ctx.rank)}.`
+          )} midpoint of ${ALL_STATES_AND_DC}, and ranks ${stateName} ${ordinal(ctx.rank)}.`
         : ctx.direction === "above"
           ? `The median estimate is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
               moderate.low,
             )}–${usd(moderate.high)}. That is ${usd(
               Math.abs(ctx.dollarsFromPeerMedian),
-            )} above the ${usd(ctx.peerMedian)} midpoint of the ${
-              ctx.rankedOutOf
-            } tracked states, and ranks ${stateName} ${ordinal(ctx.rank)}, with ${stateTally(
+            )} above the ${usd(ctx.peerMedian)} midpoint of ${ALL_STATES_AND_DC}, and ranks ${stateName} ${ordinal(ctx.rank)}, with ${stateTally(
               ctx.statesHigher,
             )} recording more.`
           : `The median estimate is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
               moderate.low,
             )}–${usd(moderate.high)}. That is ${usd(
               Math.abs(ctx.dollarsFromPeerMedian),
-            )} below the ${usd(ctx.peerMedian)} midpoint of the ${
-              ctx.rankedOutOf
-            } tracked states, ranking ${stateName} ${ordinal(ctx.rank)} with ${stateTally(
+            )} below the ${usd(ctx.peerMedian)} midpoint of ${ALL_STATES_AND_DC}, ranking ${stateName} ${ordinal(ctx.rank)} with ${stateTally(
               ctx.statesLower,
             )} recording less.`,
   });
@@ -125,7 +122,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
               moderate.hourlyHigh ?? 0,
             )}, median ${usd(moderate.hourlyMedian)} — ${ordinal(ctx.hourlyRank)} of ${
               ctx.ratedOutOf
-            } tracked states. Dividing the ${usd(moderate.median)} median total by that rate implies about ${
+            }. Dividing the ${usd(moderate.median)} median total by that rate implies about ${
               moderate.hours ?? 0
             } billable hours.${rateSpread}`,
     });
@@ -172,7 +169,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
     const shift = ctx.tierRankShift ?? 0;
     const spread = ctx.tierRankSpread ?? 0;
     entries.push({
-      question: `Does ${matterLabel} cost vary by complexity in ${stateName}?`,
+      question: `Does the cost of ${aOrAn(matterLabel)} ${matterLabel} vary by complexity in ${stateName}?`,
       answer:
         shift >= 4
           ? `${stateName} records ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
@@ -181,12 +178,12 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
           : shift <= -4
             ? `The three tiers record ${usd(simple.median)}, ${usd(moderate.median)} and ${usd(
                 complex.median,
-              )}, and the state's position falls from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} at the simple tier to ${ordinal(
+              )}, and the rank falls from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} at the simple tier to ${ordinal(
                 complex.rank,
               )} at the complex tier.`
             : `Yes: ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
                 complex.median,
-              )} at complex, a span of ${ctx.costMultiple ?? 0}x. The state's rank across the tiers is ${ordinal(
+              )} at complex, a span of ${ctx.costMultiple ?? 0}x. The rank across the tiers is ${ordinal(
                 simple.rank,
               )}, ${ordinal(moderate.rank ?? ctx.rank)} and ${ordinal(complex.rank)} of ${ctx.rankedOutOf}, ${
                 spread === 0 ? "the same rank at all three tiers" : `a spread of ${spread} ${spread === 1 ? "place" : "places"}`

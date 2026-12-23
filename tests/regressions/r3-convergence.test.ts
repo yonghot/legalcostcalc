@@ -86,12 +86,12 @@ describe("convergence: the interpretive clauses removed from the generators stay
     for (const [name, pattern, earlier] of REMOVED) expect(earlier, name).toMatch(pattern);
   });
 
-  // Split by matter so no single test body walks all 369 pages: the one-body version ran 4.5 s idle and timed out at 5 s under gate load.
+  // Split by matter so no single test body walks all 408 pages: the one-body version ran 4.5 s idle and timed out at 5 s under gate load.
   const printed = new Map<string, number>();
   const MATTERS = [...new Set(PAGES.map((p) => p.category))];
 
-  it("covers the 369 pages", () => {
-    expect(PAGES.length).toBe(369);
+  it("covers the 408 pages", () => {
+    expect(PAGES.length).toBe(408);
     expect(MATTERS.length).toBe(8);
   });
 

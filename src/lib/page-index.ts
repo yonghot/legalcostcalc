@@ -93,9 +93,7 @@ function findRow(rows: SeedRow[], complexity: string): SeedRow | undefined {
 
 /**
  * Categories that have at least one real moderate-complexity median — fact 4
- * only needs a benchmark to exist. The published average itself is taken over
- * the states that pass this gate (getNationalAverage below), so the gate cannot
- * depend on it.
+ * only needs a benchmark to exist.
  */
 const CATEGORIES_WITH_BENCHMARK: ReadonlySet<string> = new Set(
   SEED_ROWS.filter(
@@ -226,9 +224,10 @@ export const PAGE_INDEX: PageIndexEntry[] = STATES.flatMap((state) =>
 /** Only the pages that pass the information-gain gate — safe to index and link. */
 export const INDEXABLE_PAGES: PageIndexEntry[] = PAGE_INDEX.filter((p) => p.hasUniqueData);
 
-const INDEXABLE_MEDIANS_BY_CATEGORY: ReadonlyMap<string, number[]> = (() => {
+/** Every state with a figure counts; hasUniqueData decides only what is indexed and linked. */
+const MEDIANS_BY_CATEGORY: ReadonlyMap<string, number[]> = (() => {
   const out = new Map<string, number[]>();
-  for (const page of INDEXABLE_PAGES) {
+  for (const page of PAGE_INDEX) {
     const median = getModerateMedianCost(page.state.code, page.category.slug);
     if (median === null || !(median > 0)) continue;
     out.set(page.category.slug, [...(out.get(page.category.slug) ?? []), median]);
@@ -237,27 +236,23 @@ const INDEXABLE_MEDIANS_BY_CATEGORY: ReadonlyMap<string, number[]> = (() => {
 })();
 
 /**
- * Average of the moderate-complexity state medians for a category, taken over
- * the states that pass the information-gain gate (the same states the
- * statistics page counts). One population everywhere, so the figure on state
- * pages, the statistics page, its feeds and its JSON-LD cannot disagree.
+ * Average of the moderate-complexity state medians for a category. One
+ * population everywhere, so the figure on state pages, the statistics page,
+ * its feeds and its JSON-LD cannot disagree.
  */
 export function getNationalAverage(categorySlug: string): number | null {
-  const medians = INDEXABLE_MEDIANS_BY_CATEGORY.get(categorySlug);
+  const medians = MEDIANS_BY_CATEGORY.get(categorySlug);
   if (!medians || medians.length === 0) return null;
   return medians.reduce((sum, value) => sum + value, 0) / medians.length;
 }
 
 /** Median of the same state medians; the table midpoint the per-state analysis ranks against. */
 export function getNationalMidpoint(categorySlug: string): number | null {
-  const medians = INDEXABLE_MEDIANS_BY_CATEGORY.get(categorySlug);
+  const medians = MEDIANS_BY_CATEGORY.get(categorySlug);
   if (!medians || medians.length === 0) return null;
   return median(medians);
 }
 
-export function getNationalAverageStateCount(categorySlug: string): number {
-  return INDEXABLE_MEDIANS_BY_CATEGORY.get(categorySlug)?.length ?? 0;
-}
 
 /** Fast lookup: "STATE_CODE:category-slug" -> PageIndexEntry. */
 const PAGE_INDEX_MAP = new Map<string, PageIndexEntry>(
@@ -363,9 +358,7 @@ export function getTierFigures(
 
 /**
  * Every state's figures for one (category, complexity) pair — the peer set the
- * per-entity analysis ranks against. Unfiltered by the information-gain gate on
- * purpose: callers apply `hasUniqueData` themselves so a ranking never cites a
- * page we treat as too thin to index.
+ * per-entity analysis ranks against.
  */
 export function getCategoryTierFigures(
   categorySlug: string,

@@ -66,12 +66,13 @@ describe("K8 non-target: /compare is a tool page with a real server-rendered com
     expect(overview).toContain(`${widest.highVsLowPercent}%`);
   });
 
-  it("links every matter hub and states the method and the states counted", () => {
+  it("links every matter hub and states the method and which states are covered", () => {
     const overview = overviewOf(compareHtml());
     for (const row of aggregate.categoryRows) expect(overview).toContain(`href="/category/${row.categorySlug}"`);
     const text = visibleText(overview);
     expect(text).toContain("modeled from published national fee guides and rate surveys");
-    expect(text).toMatch(/states counted|States counted/);
+    expect(text).toContain("Every matter type covers all 50 states and DC.");
+    expect(aggregate.categoryRows.map((row) => row.stateCount)).toEqual(aggregate.categoryRows.map(() => 51));
   });
 
   it("keeps the interactive tool", () => {

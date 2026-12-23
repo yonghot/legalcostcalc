@@ -56,3 +56,5 @@ export const STATES: StateInfo[] = [
 
 export const STATE_MAP = new Map(STATES.map((s) => [s.code, s]));
 export const STATE_BY_SLUG = new Map(STATES.map((s) => [s.slug, s]));
+
+export const ALL_STATES_AND_DC = `all ${STATES.length - 1} states and DC`;

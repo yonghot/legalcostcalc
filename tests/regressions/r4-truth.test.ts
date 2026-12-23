@@ -47,6 +47,7 @@ interface SeedRow {
   sources: string[] | null;
 }
 const SEED = costsSeed as SeedRow[];
+const stateMedians = (slug: string) => SEED.filter((r) => r.category === slug && r.complexity === "moderate").map((r) => r.cost_median);
 
 function costsFor(code: string, category: string): LegalCostData[] {
   return SEED.filter((r) => r.state_code === code && r.category === category).map((r) => ({
@@ -140,20 +141,21 @@ describe("R4-C02 and R4-C03: the answer block lists no generic cause and states 
 describe("R4-C04 and R4-C05: the counting rule and the extremes match the data", () => {
   const aggregate = buildStatisticsAggregate();
 
-  it("the pages and the feed describe the row-identity rule, not 'differs from every other state's figure'", async () => {
+  it("the pages and the feed say every state is counted, and no counting rule is left in them", async () => {
     const stats = text(await renderPage(StatisticsPage));
     const compare = text(await renderPage(ComparePage));
     const feed = await (await getStatsJson()).json();
     for (const body of [stats, compare, JSON.stringify(feed.averageDefinition)]) {
-      expect(body).not.toMatch(/differs from every other state/);
-      expect(body).toMatch(/moderate-tier figures \(the low, median and high estimate, the low, median and high rate, and the duration\) are all identical to another state's figures are not counted/);
+      expect(body).not.toMatch(/differs from every other state|not counted|identical to another state's figures/);
+      expect(body).toMatch(/all 50 states and DC/);
     }
   });
 
   it("tiedWith counts the other counted states at the same extreme median, and the table names the tie", async () => {
     let ties = 0;
     for (const row of aggregate.categoryRows) {
-      const medians = INDEXABLE_PAGES.filter((p) => p.category.slug === row.categorySlug).map((p) => getModerateMedianCost(p.state.code, row.categorySlug)!);
+      const medians = stateMedians(row.categorySlug);
+      expect(medians, row.categorySlug).toHaveLength(STATES.length);
       expect(row.highestState.tiedWith, row.categorySlug).toBe(medians.filter((m) => m === Math.max(...medians)).length - 1);
       expect(row.lowestState.tiedWith, row.categorySlug).toBe(medians.filter((m) => m === Math.min(...medians)).length - 1);
       if (row.highestState.tiedWith > 0 || row.lowestState.tiedWith > 0) ties++;
@@ -282,7 +284,7 @@ describe("R4-W05: the duration is labelled as the national assumption it is", ()
 describe("R4-W06: one national baseline per page", () => {
   it("a state page compares against the table midpoint only: the synthesis sentence uses the midpoint, never the average of state medians", async () => {
     const body = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" }));
-    expect(body).toMatch(/runs \d+% (?:above|below) the \$[\d,]+ midpoint of state medians across \d+ states with estimates/);
+    expect(body).toMatch(/runs \d+% (?:above|below) the \$[\d,]+ midpoint of state medians across all 50 states and DC/);
     expect(body).not.toMatch(/average of state medians across/);
   });
 
@@ -304,11 +306,9 @@ describe("R4-W07: the OG images use the same median as the pages", () => {
   });
 
   it("the hub share images mark the true median of the state medians, and label it", () => {
-    const listedMedians = (slug: string) =>
-      INDEXABLE_PAGES.filter((p) => p.category.slug === slug).map((p) => getModerateMedianCost(p.state.code, slug)!);
     for (const category of CATEGORIES) {
       const chart = categoryChart(category)!;
-      const expected = median(listedMedians(category.slug));
+      const expected = median(stateMedians(category.slug));
       expect(chart.body.kind === "columns" && chart.body.reference, category.slug).toBe(expected);
       expect(chart.alt, category.slug).toContain(`with a midpoint of ${formatCurrency(expected)}`);
     }
@@ -318,7 +318,7 @@ describe("R4-W07: the OG images use the same median as the pages", () => {
       expect(body.markerLabel).toBe("Midpoint of the state medians");
       for (const row of body.rows) {
         const category = CATEGORIES.find((c) => row.label.startsWith(c.displayName))!;
-        expect(row.marker, `${state.slug} ${row.label}`).toBe(median(listedMedians(category.slug)));
+        expect(row.marker, `${state.slug} ${row.label}`).toBe(median(stateMedians(category.slug)));
       }
     }
     for (const chart of allCharts().values()) {

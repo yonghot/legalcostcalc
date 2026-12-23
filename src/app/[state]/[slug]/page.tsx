@@ -5,7 +5,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
-import { aOrAn, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
+import { aOrAn, fillState, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { CostDisplay } from "@/components/shared/cost-display";
 import { Card, CardContent } from "@/components/ui/card";
@@ -21,7 +21,6 @@ import { AuthorByline } from "@/components/shared/author-byline";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { isIndexable } from "@/lib/index-policy";
-import { INDEXABLE_PAGES } from "@/lib/page-index";
 import {
   costFamilyKey,
   dateLabel,
@@ -158,8 +157,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
     ...(dataDrivenFaq.length > 0 ? dataDrivenFaq : collectingFaq),
     // Category-specific unique FAQ questions
     ...(categoryInfo.faqTemplates ?? []).map((t) => ({
-      question: t.questionTemplate.replace(/\{state\}/g, where),
-      answer: t.answerTemplate.replace(/\{state\}/g, where),
+      question: fillState(t.questionTemplate, stateInfo.name),
+      answer: fillState(t.answerTemplate, stateInfo.name),
     })),
   ];
 
@@ -171,7 +170,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
     STATES.filter((s) => s.code !== stateInfo.code && isIndexable(s.code, categoryInfo.slug)),
     categoryInfo.slug,
   );
-  const hubStateCount = INDEXABLE_PAGES.filter((p) => p.category.slug === categoryInfo.slug).length;
 
   // CODE-01: GEO answer block — built from this page's own already-computed
   // cost rows (real numbers only). Rendered directly below the H1, ahead of
@@ -396,7 +394,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
         categoryInfo={categoryInfo}
         otherCategories={otherCategories}
         allOtherStates={allOtherStates}
-        hubStateCount={hubStateCount}
       />
 
       {/* CODE-03 — "Embed this calculator" pointer to /embed. Placed below

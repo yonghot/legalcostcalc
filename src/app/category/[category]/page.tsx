@@ -28,7 +28,9 @@ import {
   hubLinkRow,
   hubSources,
   proseLabelWithArticle,
+  unlinkedRowsNote,
 } from "@/lib/seo/hub-figures";
+import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { GuideAndCompareLine } from "@/components/seo/guide-and-compare-line";
@@ -64,8 +66,9 @@ export default async function CategoryHubPage({ params }: PageProps) {
   const categoryInfo = CATEGORY_MAP.get(categorySlug);
   if (!categoryInfo) notFound();
 
-  // T09: hub lists ONLY pages that exist and pass hasUniqueData.
+  // T09: every state is listed; hubLinkRow links only pages that pass hasUniqueData.
   const rows = categoryHubFigures(categoryInfo.slug);
+  const unlinked = unlinkedRowsNote(rows);
   const lead = categoryLead(categoryInfo, rows);
   const dateRecord = latestFamily(categoryHubDateKeys(categoryInfo.slug));
   const chart = categoryChart(categoryInfo);
@@ -129,6 +132,10 @@ export default async function CategoryHubPage({ params }: PageProps) {
             labelHeader="State"
             caption={`Estimated cost of ${proseLabelWithArticle(categoryInfo)} by state and complexity`}
           />
+          {categoryInfo.slug === "real-estate" && (
+            <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>
+          )}
+          {unlinked && <p className="mt-3 text-xs text-slate-600">{unlinked}</p>}
 
           <GuideAndCompareLine className="mt-6" />
 

@@ -24,7 +24,6 @@ import { generateMetadata as categoryMetadata } from "@/app/category/[category]/
 import { generateMetadata as divorceHubMetadata } from "@/app/divorce-cost-by-state/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { INDEXABLE_PAGES } from "@/lib/page-index";
 
 const SEED = costsSeed as unknown as Array<{
   category: string;
@@ -100,10 +99,7 @@ describe("K09 — max-image-preview:large on robots declarations", () => {
 const HUB_IMAGE = { status: 200, format: "PNG", width: 1200, height: 630 };
 
 const mediansOf = (category: string, tier = "moderate") =>
-  INDEXABLE_PAGES.filter((p) => p.category.slug === category).map(
-    (p) =>
-      SEED.find((r) => r.state_code === p.state.code && r.category === category && r.complexity === tier)!.cost_median,
-  );
+  SEED.filter((r) => r.category === category && r.complexity === tier).map((r) => r.cost_median);
 
 describe("K09 — /[state] hub share image is data-driven, >=1200px wide, 16:9-ish", () => {
   it("every state hub shares its own 1200x630 chart, with that state's lowest and highest median from the seed file", async () => {
@@ -114,12 +110,8 @@ describe("K09 — /[state] hub share image is data-driven, >=1200px wide, 16:9-i
         width: 1200,
         height: 630,
       });
-      const medians = SEED.filter(
-        (r) =>
-          r.state_code === state.code &&
-          r.complexity === "moderate" &&
-          INDEXABLE_PAGES.some((p) => p.state.code === state.code && p.category.slug === r.category),
-      ).map((r) => r.cost_median);
+      const medians = SEED.filter((r) => r.state_code === state.code && r.complexity === "moderate").map((r) => r.cost_median);
+      expect(medians, state.slug).toHaveLength(CATEGORIES.length);
       expect(image!.alt, state.slug).toContain(usd(Math.min(...medians)));
       expect(image!.alt, state.slug).toContain(usd(Math.max(...medians)));
     }

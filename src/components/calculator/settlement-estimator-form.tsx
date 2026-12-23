@@ -39,9 +39,9 @@ const SETTLEMENT_DISCLAIMER =
   "Illustrative estimate for general informational purposes only, not legal " +
   "advice; we are not a law firm and no attorney-client relationship is " +
   "created by using this tool. Actual fees and costs vary by case and " +
-  "jurisdiction and are set by the signed attorney-client agreement. The " +
-  "typical one-third contingency shown here is a common pre-litigation rate " +
-  "(ABA Model Rule 1.5(c); Nolo, 'Contingency Fee Basics'), not a prediction " +
+  "jurisdiction and are set by the signed attorney-client agreement (ABA " +
+  "Model Rule 1.5(c)). The one-third contingency shown here is the share " +
+  "AllLaw reports for the majority of personal injury cases, not a prediction " +
   "or recommendation for any specific agreement.";
 
 function SettlementDisclaimer() {
@@ -249,7 +249,7 @@ export function SettlementEstimatorForm() {
             <NumberField
               id={pctId}
               label="Attorney Contingency Fee"
-              hint="Typically 25–40%; default is 33.33%"
+              hint="Commonly 33–40%; default is 33.33%"
               value={pct}
               onChange={(v) => {
                 markInteracted();
@@ -281,18 +281,18 @@ export function SettlementEstimatorForm() {
           <div className="flex items-start gap-2 rounded-md bg-slate-50 p-3">
             <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
             <p className="text-xs text-slate-500">
-              The one-third (33.33%) default reflects the most common pre-litigation contingency
-              rate in the United States.{" "}
+              The one-third (33.33%) default is the share a lawyer receives in the majority of
+              personal injury cases, according to{" "}
               <a
-                href="https://www.nolo.com/legal-encyclopedia/contingency-fees-lawyers-payment-28563.html"
+                href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
                 target="_blank"
                 rel="noopener noreferrer"
-                onClick={() => trackEvent("outbound_click", { link_domain: "www.nolo.com", link_type: "citation" })}
+                onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
                 className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
               >
-                Nolo: Contingency Fee Basics
+                AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
               </a>
-              {"; "}
+              . The signed agreement states the percentage that applies:{" "}
               <a
                 href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
                 target="_blank"
@@ -430,13 +430,13 @@ export function SettlementEstimatorForm() {
             supplementing SettlementDisclaimer above/below. No verified
             last-updated date exists for the contingency-rate constant used
             here (see lib/constants/figures.ts), so no date is shown — only
-            the cited primary source, consistent with the no-fabrication
+            the cited source, consistent with the no-fabrication
             rule. */}
         {output !== null && (
           <div className="mt-4">
             <ResultDisclaimer
               sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
-              sourceLabel="Nolo: Contingency Fee Basics"
+              sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
             />
           </div>
         )}

@@ -16,7 +16,9 @@
  * acceptance criterion: "Wire the same block into app/embed pages").
  */
 import { aOrAn, formatCurrency, labelSources, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
-import { pageFeeLines } from "@/lib/verified-fees";
+import { findVerifiedFee, pageFeeLines, type VerifiedFee } from "@/lib/verified-fees";
+import { ALL_STATES_AND_DC } from "@/lib/constants/states";
+import { CLOSING_FEE_NOTE, FEE_ONLY_MATTERS } from "@/lib/seo/statistics";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import type { CostRange, LegalCostData } from "@/lib/types";
@@ -69,8 +71,11 @@ export interface AnswerBlock {
   sources: AnswerBlockSource[];
   /** "Updated <date>" or "Sources checked <date>" from the content-dates record, or null. */
   freshnessLabel: string | null;
-  /** What the dollar figures in the table measure, when it is not the attorney's own fee. */
+  /** What the dollar figures in the table measure, when it is not the whole cost. */
   costBasisNote: string | null;
+  /** For a page without the cost-details section: what the fee lines and durations cover, and the source of a state-checked fee. */
+  scopeNote: string;
+  checkedFee: VerifiedFee | null;
 }
 
 function isContingencyMatter(
@@ -269,6 +274,7 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
   const { category, state, costs, dateRecord } = entity;
   const moderate = costs.find((c) => c.complexity === "moderate");
   const freshnessLabel = dateRecord ? dateLabel(dateRecord, "day") : null;
+  const checkedFee = findVerifiedFee(state.code, category.slug);
 
   const rawAnswer = buildAnswerParagraph(category, state, costs, dateRecord);
   const answer = fitAnswerWordRange(proseStates(rawAnswer));
@@ -284,7 +290,11 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
     freshnessLabel,
     costBasisNote: isContingencyMatter(moderate)
       ? "Dollar figures in this table are estimated case expenses (filing fees, records, experts), not attorney fees; the attorney's fee is a contingency percentage of any recovery."
-      : null,
+      : FEE_ONLY_MATTERS.has(category.slug)
+        ? CLOSING_FEE_NOTE
+        : null,
+    scopeNote: `${checkedFee ? "The other fee lines" : "The fee lines"} are typical nationwide ranges, not specific to ${proseState(state.name)}. Durations are a national assumption, the same in every state.`,
+    checkedFee,
   };
 }
 
@@ -306,11 +316,10 @@ export function buildBenchmarkSynthesis(params: {
   stateName: string;
   localMedian: number | null | undefined;
   nationalAverage: number | null | undefined;
-  stateCount?: number;
   /** What nationalAverage holds: the mean of the state medians (default) or their midpoint. */
   baselineKind?: "average" | "midpoint";
 }): string | null {
-  const { categoryDisplayName, stateName, localMedian, nationalAverage, stateCount, baselineKind = "average" } = params;
+  const { categoryDisplayName, stateName, localMedian, nationalAverage, baselineKind = "average" } = params;
   const baseline = baselineKind === "midpoint" ? "midpoint of state medians" : "average of state medians";
   if (!localMedian || localMedian <= 0 || !nationalAverage || nationalAverage <= 0) return null;
 
@@ -319,26 +328,25 @@ export function buildBenchmarkSynthesis(params: {
   const pctAbs = Math.round(Math.abs(diffRatio) * 100);
   const nationalFormatted = formatCurrency(Math.round(nationalAverage));
   const localFormatted = formatCurrency(localMedian);
-  const population = stateCount ? `${stateCount} states with estimates` : "the states with estimates";
 
   // Within +/-3% is treated as "in line with" rather than forcing an
   // above/below claim on a difference too small to be meaningful.
   if (pctAbs < 3) {
     return (
       `At ${localFormatted}, the median ${catLower} cost in ${stateName} is in line with the ` +
-      `${nationalFormatted} ${baseline} across ${population}.`
+      `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
     );
   }
 
   if (diffRatio > 0) {
     return (
       `At ${localFormatted}, the median ${catLower} cost in ${stateName} runs ${pctAbs}% above the ` +
-      `${nationalFormatted} ${baseline} across ${population}.`
+      `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
     );
   }
 
   return (
     `At ${localFormatted}, the median ${catLower} cost in ${stateName} runs ${pctAbs}% below the ` +
-    `${nationalFormatted} ${baseline} across ${population}.`
+    `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
   );
 }

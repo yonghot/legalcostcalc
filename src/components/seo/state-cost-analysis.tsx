@@ -30,6 +30,7 @@ import {
   trajectorySentence,
 } from "@/lib/seo/state-context";
 import { MethodNote } from "@/components/seo/method-note";
+import { CASE_EXPENSE_NOTE, vsMidpointLabel } from "@/lib/seo/hub-figures";
 import { DC_COUNTED } from "@/lib/seo/statistics";
 import { formatCurrency, labelSources, proseState, proseStates } from "@/lib/utils/format";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
@@ -495,7 +496,10 @@ export function StateCostAnalysis({
               <tbody>
                 {ctx.categoryTable.map((row) => (
                   <tr key={row.name} className="border-b border-slate-100 text-slate-700">
-                    <td className="py-2 pr-4">{row.name}</td>
+                    <td className="py-2 pr-4">
+                      {row.name}
+                      {row.caseExpense && " *"}
+                    </td>
                     <td className="py-2 pr-4 font-mono">
                       {row.simpleMedian === null ? "—" : usd(row.simpleMedian)}
                     </td>
@@ -508,17 +512,14 @@ export function StateCostAnalysis({
                       {row.rank === null ? "—" : `${ordinal(row.rank)} of ${row.rankedOutOf}`}
                     </td>
                     <td className="py-2 pr-4 font-mono">
-                      {row.vsMidpointPercent === null
-                        ? "—"
-                        : row.vsMidpointPercent === 0
-                          ? "level"
-                          : `${row.vsMidpointPercent > 0 ? "+" : "−"}${Math.abs(row.vsMidpointPercent)}%`}
+                      {row.vsMidpointPercent === null ? "—" : vsMidpointLabel(row.vsMidpointPercent)}
                     </td>
                     <td className="py-2">{row.above ?? "—"}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+            <p className="mt-2 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
           </div>
         )}
 

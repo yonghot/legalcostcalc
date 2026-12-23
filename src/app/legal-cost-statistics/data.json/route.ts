@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
 
@@ -18,7 +19,7 @@ export async function GET() {
     source: "https://legalcostcalc.co/legal-cost-statistics",
     averageDefinition:
       `${DC_COUNTED} ` +
-      "nationalAverageMedianCost is the mean of the moderate-complexity median cost across the stateCount states listed for that category; states whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state's figures are not counted.",
+      `nationalAverageMedianCost is the mean of the moderate-complexity median cost across the stateCount states of that category, which is ${ALL_STATES_AND_DC}.`,
     totalDataPoints: aggregate.totalDataPoints,
     findings: aggregate.findings,
     categories: aggregate.categoryRows.map((row) => ({

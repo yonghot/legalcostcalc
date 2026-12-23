@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import seed from "@/data/seed/costs.json";
 import { renderPage } from "./helpers/render";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { INDEXABLE_PAGES, getNationalAverage, getNationalMidpoint } from "@/lib/page-index";
+import { getNationalAverage, getNationalMidpoint } from "@/lib/page-index";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { formatCurrency } from "@/lib/utils/format";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
@@ -14,10 +14,7 @@ type SeedRow = { category: string; state_code: string; complexity: string; cost_
 const SEED = seed as unknown as SeedRow[];
 
 function independentAverage(categorySlug: string): { mean: number; count: number } {
-  const states = new Set(INDEXABLE_PAGES.filter((p) => p.category.slug === categorySlug).map((p) => p.state.code));
-  const values = SEED.filter(
-    (r) => r.category === categorySlug && r.complexity === "moderate" && r.cost_median > 0 && states.has(r.state_code),
-  ).map((r) => r.cost_median);
+  const values = SEED.filter((r) => r.category === categorySlug && r.complexity === "moderate" && r.cost_median > 0).map((r) => r.cost_median);
   return { mean: values.reduce((sum, v) => sum + v, 0) / values.length, count: values.length };
 }
 
@@ -36,6 +33,7 @@ describe("K4: every statistics surface shows the average of the population it st
   it.each(CATEGORIES.map((c) => [c.slug]))("%s: the published average is the mean of the counted states", (slug) => {
     const row = aggregate.categoryRows.find((r) => r.categorySlug === slug)!;
     const expected = independentAverage(slug);
+    expect(expected.count).toBe(51);
     expect(row.stateCount).toBe(expected.count);
     expect(row.nationalAverage).toBe(Math.round(expected.mean));
     expect(Math.round(getNationalAverage(slug)!)).toBe(Math.round(expected.mean));
@@ -60,25 +58,29 @@ describe("K4: every statistics surface shows the average of the population it st
       expect(Number(csvRow[3])).toBe(row.stateCount);
       const measured = ld.variableMeasured?.find((v) => v.name.includes(row.categoryDisplayName));
       expect(measured?.value, row.categorySlug).toBe(expected);
-      expect(measured?.description).toContain(`${row.stateCount} states`);
+      expect(measured?.description).toContain("state medians across all 50 states and DC");
     }
   });
 
   it("the page says what is averaged and over which states, and does not call the average a median", async () => {
     const html = (await renderPage(StatisticsPage)).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
     expect(html).toMatch(/average of (?:the )?state median/i);
-    expect(html).toMatch(/states? (?:with|whose)/i);
+    expect(html).toContain("all 50 states and DC");
+    expect(html).not.toMatch(/states? (?:with estimates|whose)/i);
     expect(html).not.toMatch(/national median/i);
     expect(aggregate.findings.join(" ")).not.toMatch(/with a median cost of/i);
     for (const finding of aggregate.findings.slice(0, 2)) expect(finding).toMatch(/average state median/i);
   });
 
-  it("state pages compare against the midpoint of the same population, and say how many states, without claiming all 50 states and DC", async () => {
-    const row = aggregate.categoryRows.find((r) => r.categorySlug === "personal-injury")!;
+  it("state pages compare against the midpoint of the same population, and name it as all 50 states and DC", async () => {
+    const values = SEED.filter((r) => r.category === "personal-injury" && r.complexity === "moderate").map((r) => r.cost_median);
+    const midpoint = values.sort((a, b) => a - b)[25]!;
+    expect(values).toHaveLength(51);
+    expect(getNationalMidpoint("personal-injury")).toBe(midpoint);
     const html = await renderPage(StateCategoryPage, { state: "texas", slug: "personal-injury-cost" });
-    expect(html).toContain(formatCurrency(getNationalMidpoint("personal-injury")!));
+    expect(html).toContain(formatCurrency(midpoint));
     expect(html).not.toContain("average of state medians across");
-    expect(html).not.toMatch(/across all 50 states and DC/);
-    expect(html).toContain(`${row.stateCount} states`);
+    expect(html).toContain("midpoint of state medians across all 50 states and DC");
+    expect(html).not.toMatch(/\d+ states with estimates/);
   });
 });

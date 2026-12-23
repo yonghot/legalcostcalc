@@ -12,7 +12,7 @@ import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/rou
 import { CATEGORIES } from "@/lib/constants/categories";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
-import { INDEXABLE_PAGES, PAGE_INDEX } from "@/lib/page-index";
+import { PAGE_INDEX } from "@/lib/page-index";
 import { categoryChart, matterTypeChart, divorceTermsChart, stateChart } from "@/lib/seo/charts";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 
@@ -37,7 +37,8 @@ const seed = (state: string, category: string, tier: string) =>
   SEED.find((r) => r.state_code === state && r.category === category && r.complexity === tier)!;
 
 const listedStates = (category: string) =>
-  INDEXABLE_PAGES.filter((p) => p.category.slug === category).map((p) => p.state.code);
+  SEED.filter((r) => r.category === category && r.complexity === "moderate").map((r) => r.state_code);
+const MATTERS = [...CATEGORIES].sort((a, b) => a.sortOrder - b.sortOrder);
 
 const mediansOf = (category: string) => listedStates(category).map((s) => seed(s, category, "moderate").cost_median);
 
@@ -136,9 +137,7 @@ describe("S6/S7/S8: every hub is dated, attributed, sourced and answers its own 
 
   it.each(STATES.map((s) => [s.slug, s.code] as const))("%s cites every source its rows carry", async (slug, code) => {
     const html = await renderPage(StateHubPage, { state: slug });
-    const expected = new Set(
-      INDEXABLE_PAGES.filter((p) => p.state.code === code).flatMap((p) => seed(code, p.category.slug, "moderate").sources),
-    );
+    const expected = new Set(CATEGORIES.flatMap((c) => seed(code, c.slug, "moderate").sources));
     for (const url of expected) expect(html).toContain(`href="${url}"`);
   });
 });
@@ -164,7 +163,7 @@ describe("S3/S4: each hub shows one data chart and shares it", () => {
   });
 });
 
-describe("counts of states name DC separately, and a page that lists part of the matters says which are missing and why", () => {
+describe("counts of states name DC separately, and a hub lists every row and says why some rows have no link", () => {
   const dcListed = (category: string) => listedStates(category).includes("DC");
 
   it.each(CATEGORIES.map((c) => c.slug))("/category/%s never counts DC as a state", async (category) => {
@@ -195,25 +194,20 @@ describe("counts of states name DC separately, and a page that lists part of the
   };
 
   it.each(STATES.map((s) => [s.slug, s.code] as const))("/%s", async (slug, code) => {
-    const body = text(await renderPage(StateHubPage, { state: slug }));
-    const listed = INDEXABLE_PAGES.filter((p) => p.state.code === code).map((p) => p.category);
-    const missing = CATEGORIES.filter((c) => !listed.includes(c));
-    for (const c of CATEGORIES) expect(twins(code, c.slug) > 0, c.slug).toBe(missing.includes(c));
-    const note = body.match(/Not listed here: ([^.]*)\. The modeled moderate-complexity figures for [^.]* are identical to another state's/);
-    if (missing.length === 0) {
-      expect(note).toBeNull();
-      expect(body).not.toContain("compared here");
-      return;
-    }
-    expect(note, "note on the missing matter types").not.toBeNull();
-    const named = note![1]!.toLowerCase();
-    for (const c of CATEGORIES) expect(named.includes(c.displayName.toLowerCase()), c.slug).toBe(missing.includes(c));
-    expect(body).toContain(`The calculator covers all ${CATEGORIES.length} matter types.`);
-    const compared = answerTo(await renderPage(StateHubPage, { state: slug }), /higher than in other states\?$/);
-    expect(compared).toMatch(new RegExp(`\\b${listed.length} matter types compared here`));
+    const html = await renderPage(StateHubPage, { state: slug });
+    const body = text(html);
+    const rowLinks = [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(
+      (tr) => tr[0].match(/<a\b[^>]*href="([^"]+)"/)?.[1] ?? null,
+    );
+    expect(rowLinks).toEqual(MATTERS.map((c) => (twins(code, c.slug) > 0 ? null : `/${slug}/${c.slug}-cost`)));
+    const note = "A row without a details link has the same modeled moderate-complexity figures as another state. The calculator covers every row.";
+    expect(body.includes(note)).toBe(rowLinks.includes(null));
+    expect(body).not.toMatch(/Not listed here|compared here/);
+    const compared = answerTo(html, /higher than in other states\?$/);
+    expect(compared).toMatch(new RegExp(`\\b(?:all|the) ${CATEGORIES.length} matter types\\b`));
   });
 
-  it("positive control: the shipped data has states with missing matters and states without", () => {
+  it("positive control: the shipped data has states with unlinked rows and states without", () => {
     const missing = STATES.filter((s) => PAGE_INDEX.some((p) => p.state.code === s.code && !p.hasUniqueData));
     expect(missing.length).toBeGreaterThan(0);
     expect(missing.length).toBeLessThan(STATES.length);
@@ -316,13 +310,9 @@ describe("K37: state hub tables repeat the seed figures", () => {
   it.each(STATES.map((s) => [s.slug, s.code] as const))("%s", async (slug, code) => {
     const html = await renderPage(StateHubPage, { state: slug });
     const [costs, comparison] = tables(html);
-    const pages = INDEXABLE_PAGES.filter((p) => p.state.code === code).sort(
-      (a, b) => a.category.sortOrder - b.category.sortOrder,
-    );
-    expect(costs).toHaveLength(pages.length);
-    expect(comparison).toHaveLength(pages.length);
-    pages.forEach((page, i) => {
-      const { slug: category, displayName } = page.category;
+    expect(costs).toHaveLength(MATTERS.length);
+    expect(comparison).toHaveLength(MATTERS.length);
+    MATTERS.forEach(({ slug: category, displayName }, i) => {
       const [simple, moderate, complex] = ["simple", "moderate", "complex"].map((t) => seed(code, category, t));
       const name = category === PI ? `${displayName} Cost *` : `${displayName} Cost`;
       expect(costs![i]!.slice(0, 5)).toEqual([
@@ -344,20 +334,16 @@ describe("K37: state hub tables repeat the seed figures", () => {
         `${rank} of ${mediansOf(category).length}`,
       ]);
     });
-    expect(/\* Personal injury figures are estimated case expenses/.test(text(html))).toBe(
-      pages.some((p) => p.category.slug === PI),
-    );
+    expect(text(html)).toMatch(/\* Personal injury figures are estimated case expenses/);
   });
 });
 
 describe("K37: category hub tables repeat the seed figures", () => {
   it.each(CATEGORIES.map((c) => c.slug))("%s", async (category) => {
     const [rows] = tables(await renderPage(CategoryHubPage, { category }));
-    const pages = INDEXABLE_PAGES.filter((p) => p.category.slug === category).sort((a, b) =>
-      a.state.name.localeCompare(b.state.name),
-    );
+    const states = [...STATES].sort((a, b) => a.name.localeCompare(b.name));
     expect(rows!.map((r) => r.slice(0, 5))).toEqual(
-      pages.map(({ state }) => {
+      states.map((state) => {
         const [simple, moderate, complex] = ["simple", "moderate", "complex"].map((t) => seed(state.code, category, t));
         return [
           state.name,
@@ -379,7 +365,7 @@ describe("K4-a: the sentences on a state hub are true of the seed", () => {
 
   it.each(STATES.map((s) => [s.slug, s.code] as const))("%s", async (slug, code) => {
     const html = await renderPage(StateHubPage, { state: slug });
-    const categories = INDEXABLE_PAGES.filter((p) => p.state.code === code).map((p) => p.category.slug);
+    const categories = CATEGORIES.map((c) => c.slug);
     const billed = categories.filter((c) => c !== PI);
     const medians = (tier: string, list = billed) => list.map((c) => seed(code, c, tier).cost_median);
 
@@ -388,7 +374,11 @@ describe("K4-a: the sentences on a state hub are true of the seed", () => {
       `${span(medians("simple"))} for a simple case, ${span(medians("moderate"))} for a moderate one and ${span(medians("complex"))} for a complex one`,
     );
     expect(cost).toContain(`${billed.length} matter types`);
-    expect(/Personal injury is left out/.test(cost)).toBe(categories.includes(PI));
+    expect(cost).toMatch(/Personal injury is left out/);
+    const [lowest, highest] = [Math.min(...medians("moderate", categories)), Math.max(...medians("moderate", categories))];
+    expect([lowest, highest], "the lead names the lowest and highest matter, so neither may be a case-expense figure").not.toContain(
+      seed(code, PI, "moderate").cost_median,
+    );
 
     const rate = answerTo(html, /^How much do lawyers charge per hour in/);
     const rates = (tier: string) => span(billed.map((c) => seed(code, c, tier).hourly_rate_median!));

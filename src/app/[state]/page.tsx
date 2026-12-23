@@ -19,7 +19,7 @@ import {
   hubLinkRow,
   hubSources,
   isCaseExpense,
-  missingMattersNote,
+  unlinkedRowsNote,
   stateComparisonAnswer,
   stateDescription,
   stateHourlyAnswer,
@@ -27,7 +27,7 @@ import {
   stateLead,
   stateTierAnswer,
 } from "@/lib/seo/hub-figures";
-import { DC_COUNTED } from "@/lib/seo/statistics";
+import { CLOSING_FEE_NOTE, DC_COUNTED } from "@/lib/seo/statistics";
 import { proseState } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import Link from "next/link";
@@ -65,14 +65,13 @@ export default async function StateHubPage({ params }: PageProps) {
   const stateInfo = STATE_BY_SLUG.get(stateSlug);
   if (!stateInfo) notFound();
 
-  // T09: hub lists ONLY pages that exist and pass hasUniqueData — draws from
-  // the same INDEXABLE_PAGES set that gates the sitemap and generateMetadata
-  // robots directive, so this hub never links to a noindexed page.
+  // T09: every matter type is listed; hubLinkRow links only pages that pass
+  // hasUniqueData, so this hub never links to a noindexed page.
   const rows = stateHubFigures(stateInfo.code);
   const where = proseState(stateInfo.name);
   const lead = stateLead(stateInfo.name, rows);
   const hourly = stateHourlyAnswer(stateInfo.name, rows);
-  const missing = missingMattersNote(stateInfo.code, stateInfo.name);
+  const unlinked = unlinkedRowsNote(rows);
   const dateRecord = latestFamily(stateHubDateKeys());
   const chart = stateChart(stateInfo);
 
@@ -125,7 +124,8 @@ export default async function StateHubPage({ params }: PageProps) {
           {rows.some((row) => isCaseExpense(row.categorySlug)) && (
             <p className="mt-3 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
           )}
-          {missing && <p className="mt-3 text-xs text-slate-600">{missing}</p>}
+          <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>
+          {unlinked && <p className="mt-3 text-xs text-slate-600">{unlinked}</p>}
 
           <GuideAndCompareLine className="mt-6" />
 

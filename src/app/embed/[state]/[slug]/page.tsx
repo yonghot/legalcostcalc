@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
-import { Disclaimer } from "@/components/shared/disclaimer";
+import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { EmbedLoadedTracker } from "@/components/embed/embed-loaded-tracker";
 import { EmbedResizeReporter } from "@/components/embed/embed-resize-reporter";
 import { AnswerBlock } from "@/components/seo/answer-block";
@@ -115,10 +115,10 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
           <h1 className="text-xl font-bold tracking-tight text-slate-900">
             {categoryInfo.displayName} Cost in {proseState(stateInfo.name)}
           </h1>
-          <Disclaimer variant="compact" />
+          <DisclaimerNote className="mt-3" />
         </div>
 
-        <AnswerBlock block={answerBlockData} compact />
+        <AnswerBlock block={answerBlockData} compact standalone />
 
         {/* monetizationDisabled enforces the "Ads are intentionally OFF here"
             invariant: ResultMonetization (AdSense/AdProvider, CTAs, partner
@@ -128,6 +128,8 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
           initialState={stateInfo.code}
           monetizationDisabled
         />
+
+        <Disclaimer id="disclaimer" />
 
         <div className="border-t border-slate-100 pt-4 text-center">
           <a

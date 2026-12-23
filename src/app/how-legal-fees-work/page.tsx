@@ -60,7 +60,7 @@ const inContextLinkClass = "font-medium text-teal-700 underline hover:text-teal-
 const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   "Hourly billing: paying for time, not for outcome": (
     <p className="mt-3 text-sm text-slate-600">
-      See a real hourly-billing estimate:{" "}
+      See a modeled hourly-billing estimate:{" "}
       <Link href="/texas/dui-cost" className={inContextLinkClass}>
         Texas DUI defense cost
       </Link>{" "}
@@ -74,7 +74,7 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
       <Link href="/new-york/estate-planning-cost" className={inContextLinkClass}>
         New York estate planning cost
       </Link>{" "}
-      shows a real flat-fee range by case complexity.
+      shows modeled total-cost estimates and hourly rates by complexity, not flat-fee quotes.
     </p>
   ),
   "Contingency fees: the lawyer is paid only if you recover money": (

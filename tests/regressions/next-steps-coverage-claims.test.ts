@@ -18,19 +18,18 @@ function hubRows(html: string): number {
   return (body.match(/<tr\b/g) ?? []).length;
 }
 
-describe("UX P0-3 / K4: the Next steps block never claims a coverage the category table does not have", () => {
+describe("UX P0-3 / K4: the category tables cover every state, and the Next steps block makes no coverage claim of its own", () => {
   it("the coverage-claim matcher catches the wording the block used to carry", () => {
     expect(COVERAGE_CLAIM.test("See personal injury cost in every state")).toBe(true);
     expect(COVERAGE_CLAIM.test("Every state's estimate in one table.")).toBe(true);
     expect(COVERAGE_CLAIM.test("Compare personal injury cost across states")).toBe(false);
   });
 
-  it("some category tables list fewer states than exist, which is why the claim would be false", async () => {
+  it("every category table lists all 50 states and DC", async () => {
     const rowsByCategory = await Promise.all(
       CATEGORIES.map(async (c) => hubRows(await renderPage(CategoryHubPage, { category: c.slug }))),
     );
-    expect(rowsByCategory.some((rows) => rows < STATES.length)).toBe(true);
-    expect(rowsByCategory.every((rows) => rows > 0)).toBe(true);
+    expect(rowsByCategory).toEqual(CATEGORIES.map(() => STATES.length));
   });
 
   for (const category of CATEGORIES) {
@@ -43,7 +42,7 @@ describe("UX P0-3 / K4: the Next steps block never claims a coverage the categor
       expect(decode(block.replace(/<[^>]+>/g, " "))).not.toMatch(COVERAGE_CLAIM);
       const hub = hubRows(await renderPage(CategoryHubPage, { category: category.slug }));
       expect(block).toContain(`href="/category/${category.slug}"`);
-      expect(hub).toBeGreaterThan(0);
+      expect(hub).toBe(STATES.length);
     });
 
     it(`${category.slug}: the server and client step builders make no all-states claim`, () => {

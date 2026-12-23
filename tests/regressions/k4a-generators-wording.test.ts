@@ -80,15 +80,19 @@ function checkOverlap(p: Page, text: string | null): string[] {
   const got = amounts(text);
   const same = (want: number[]) => want.length === got.length && want.every((n, i) => n === got[i]);
   if (ov1 && ov2) {
-    if (!/The three bands are continuous/.test(text)) v.push("both pairs touch but the bands are not called continuous");
+    if (!/^The three bands overlap or touch in /.test(text)) v.push("both pairs overlap or touch but the sentence does not say so");
+    if (/continuous| where the (?:moderate|complex) tier starts/.test(text)) v.push("joins two different figures as if they were one point");
     if (!same([s.high, m.low, m.high, c.low])) v.push(`figures ${got.map(usd)} differ from the simple ceiling, moderate floor, moderate ceiling and complex floor`);
   } else if (ov1) {
-    if (!/The lower two bands run into each other/.test(text)) v.push("simple and moderate touch but the sentence does not say so");
-    if (!same([s.high, m.low, c.low - m.high, m.high, c.low])) v.push(`figures ${got.map(usd)} differ from the expected gap and bounds`);
+    const meet = s.high === m.low;
+    if (!(meet ? /^The lower two bands meet at / : /^The lower two bands run into each other/).test(text)) v.push("simple and moderate overlap or touch but the sentence does not say which");
+    if (!same([...(meet ? [m.low] : [s.high, m.low]), c.low - m.high, m.high, c.low])) v.push(`figures ${got.map(usd)} differ from the expected gap and bounds`);
     if (!(c.low - m.high > 0)) v.push("a clear gap is claimed above the moderate ceiling but there is none");
   } else if (ov2) {
     if (!/separates the simple ceiling/.test(text)) v.push("moderate and complex touch but the first break is not described");
-    if (!same([m.low - s.high, s.high, m.low, c.low])) v.push(`figures ${got.map(usd)} differ from the expected gap and bounds`);
+    const meet = m.high === c.low;
+    if (!(meet ? /moderate and complex bands meet at/ : /moderate and complex bands overlap from/).test(text)) v.push("moderate and complex overlap or touch but the sentence does not say which");
+    if (!same([m.low - s.high, s.high, m.low, c.low, ...(meet ? [] : [m.high])])) v.push(`figures ${got.map(usd)} differ from the expected gap and bounds`);
     if (!(m.low - s.high > 0)) v.push("a clean break is claimed but the bands touch");
   } else {
     if (!/Neither pair of adjacent bands touches/.test(text)) v.push("no pair touches but the sentence does not say so");
@@ -275,9 +279,11 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
       hit("escalation c", esc, /The implied hours are .+x and the rate is /);
       hit("escalation d", esc, /the implied workload rises /);
       const ov = overlapSentence(p.ctx);
-      hit("overlap both", ov, /continuous/);
-      hit("overlap lower", ov, /lower two bands/);
-      hit("overlap upper", ov, /separates the simple ceiling/);
+      hit("overlap both", ov, /overlap or touch/);
+      hit("overlap lower", ov, /lower two bands run into/);
+      hit("overlap lower meet", ov, /lower two bands meet at/);
+      hit("overlap upper", ov, /bands overlap from/);
+      hit("overlap upper meet", ov, /complex bands meet at/);
       hit("overlap neither", ov, /Neither pair/);
       const band = bandSentence(p.ctx);
       hit("band wider", band, /wider than the peer-median/);
@@ -289,7 +295,7 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
       hit("extra versus", extra, /a factor of/);
     }
     const required = [
-      "escalation a", "escalation b", "escalation c", "escalation d", "overlap both", "overlap lower", "overlap upper", "overlap neither",
+      "escalation a", "escalation b", "escalation c", "escalation d", "overlap both", "overlap lower", "overlap lower meet", "overlap upper", "overlap upper meet", "overlap neither",
       "band wider", "band narrower", "band hours", "calibration inside", "extra both ends", "extra versus",
     ];
     expect(required.filter((name) => !seen.get(name))).toEqual([]);

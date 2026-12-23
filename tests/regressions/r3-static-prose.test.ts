@@ -45,10 +45,10 @@ describe("convergence: category templates define things and make no claim the ro
     for (const sentence of earlier) expect(sentence, sentence).toMatch(UNDECIDABLE);
   });
 
-  it("'the estimates on this page rise from the simple tier to the complex tier' holds for every state of the two matters that say so", () => {
-    for (const slug of ["divorce", "criminal-defense"]) {
-      const text = templateText(CATEGORIES.find((c) => c.slug === slug)!);
-      expect(text, slug).toMatch(/the estimates on this page rise from the simple tier to the complex tier/i);
+  it("no template restates the order of the tiers on the page, and that order holds for every state of every matter", () => {
+    for (const category of CATEGORIES) {
+      const { slug } = category;
+      expect(templateText(category), slug).not.toMatch(/estimates on this page rise|separate estimates|shown next to the simple-tier/i);
       const simple = new Map(getCategoryTierFigures(slug, "simple").map((r) => [r.stateCode, r.median]));
       const complex = new Map(getCategoryTierFigures(slug, "complex").map((r) => [r.stateCode, r.median]));
       const wrong = STATES.filter((s) => {
@@ -56,7 +56,7 @@ describe("convergence: category templates define things and make no claim the ro
         const b = complex.get(s.code);
         return a !== undefined && b !== undefined && !(b > a);
       }).map((s) => s.code);
-      expect(simple.size, slug).toBeGreaterThan(40);
+      expect([simple.size, complex.size], slug).toEqual([STATES.length, STATES.length]);
       expect(wrong, slug).toEqual([]);
     }
   });

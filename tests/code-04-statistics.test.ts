@@ -7,7 +7,7 @@
  *   - a headline stat, a ranked data table (one row per category), and
  *     >=3 one-line quotable findings
  *   - every figure traces to buildStatisticsAggregate()'s real inputs
- *     (INDEXABLE_PAGES / costs.json via lib/page-index.ts) — no fabrication
+ *     (all 51 rows of each matter in costs.json) — no fabrication
  *   - data.json and data.csv route handlers return the SAME figures as the
  *     aggregate (single source of truth, not three independently-maintained
  *     copies)
@@ -16,6 +16,7 @@
 import { describe, it, expect } from "vitest";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { CATEGORIES } from "@/lib/constants/categories";
+import costsSeed from "@/data/seed/costs.json";
 import { INDEXABLE_PAGES, getNationalAverage } from "@/lib/page-index";
 import { GET as getJson } from "@/app/legal-cost-statistics/data.json/route";
 import { GET as getCsv } from "@/app/legal-cost-statistics/data.csv/route";
@@ -44,13 +45,19 @@ describe("CODE-04: buildStatisticsAggregate — real data, no fabrication", () =
     }
   });
 
-  it("highest/lowest states are drawn only from INDEXABLE_PAGES (CODE-06-gated, never thin/duplicate pages)", () => {
+  it("highest/lowest states are the extremes of all 51 seed rows, and link only to INDEXABLE_PAGES (never thin/duplicate pages)", () => {
+    const linkable = new Set(INDEXABLE_PAGES.map((p) => p.path));
     for (const row of aggregate.categoryRows) {
-      const indexableCodes = new Set(
-        INDEXABLE_PAGES.filter((p) => p.category.slug === row.categorySlug).map((p) => p.state.code),
+      const rows = (costsSeed as Array<{ category: string; state_code: string; complexity: string; cost_median: number }>).filter(
+        (r) => r.category === row.categorySlug && r.complexity === "moderate",
       );
-      expect(indexableCodes.has(row.highestState.code)).toBe(true);
-      expect(indexableCodes.has(row.lowestState.code)).toBe(true);
+      expect(rows).toHaveLength(51);
+      const medians = rows.map((r) => r.cost_median);
+      for (const [end, extreme] of [[row.highestState, Math.max(...medians)], [row.lowestState, Math.min(...medians)]] as const) {
+        expect(end.median, `${row.categorySlug} ${end.name}`).toBe(extreme);
+        expect(rows.find((r) => r.state_code === end.code)!.cost_median, `${row.categorySlug} ${end.name}`).toBe(extreme);
+        if (end.href !== null) expect(linkable.has(end.href), end.href).toBe(true);
+      }
     }
   });
 

@@ -1,14 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
-import {
-  INDEXABLE_PAGES,
-  getCategoryTierFigures,
-  getModerateMedianCost,
-  getNationalAverage,
-  getNationalAverageStateCount,
-  hasUniqueData,
-} from "@/lib/page-index";
+import { PAGE_INDEX, getCategoryTierFigures, getModerateMedianCost, getNationalAverage } from "@/lib/page-index";
 import { buildAnswerBlock, buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { getCostForPage } from "@/lib/services/cost-service";
 import {
@@ -52,7 +45,7 @@ const ord = (n: number) => {
 
 function rows(category: string, tier: Tier, key: "median" | "hourly" = "median"): Row[] {
   return getCategoryTierFigures(category, tier)
-    .filter((r) => hasUniqueData(r.stateCode, category) && r.median > 0)
+    .filter((r) => r.median > 0)
     .map((r) => ({ code: r.stateCode, value: key === "median" ? r.median : (r.hourlyMedian ?? 0) }))
     .filter((r) => r.value > 0);
 }
@@ -161,6 +154,19 @@ function checkRank(p: Page, text: string): string[] {
   return v;
 }
 
+/** A sentence that names the states at one figure counts all of them, and says "among them" when it does not name all. */
+function levelStates(list: Row[], count: string | undefined, named: string, at: number): string[] {
+  const level = list.filter((r) => r.value === at).map((r) => r.code);
+  const listed = [...named.matchAll(new RegExp(NAME_RE, "g"))].map((n) => nameToCode.get(n[1]!)!);
+  const out: string[] = [];
+  if (Number(count ?? 1) !== level.length) out.push(`counts ${count ?? 1} states at ${usd(at)} but ${level.length} record it`);
+  if (listed.length === 0 || listed.some((code) => !level.includes(code))) out.push(`names ${listed} but ${level} record ${usd(at)}`);
+  if (listed.length !== level.length && !/ among them$/.test(named)) out.push(`leaves out ${level.length - listed.length} states without saying so`);
+  return out;
+}
+
+const namesIn = (text: string) => [...text.matchAll(new RegExp(NAME_RE, "g"))].map((n) => n[1]!);
+
 const TIE_SENTENCE = new RegExp(`(?:^|(?<=\\. ))((?:\\d+ other tracked states, )?[A-Z][^.$]+?),? (records|record) the same ${MONEY} as ([^.]+)\\.$`);
 
 function checkNeighbor(p: Page, text: string | null): string[] {
@@ -184,10 +190,19 @@ function checkNeighbor(p: Page, text: string | null): string[] {
   if ((m = text.match(new RegExp(`^${NAME_RE} \\(${MONEY}\\) and ${NAME_RE} \\(${MONEY}\\) bracket .+? inside an? ${MONEY} window`)))) {
     v.push(...adjacency(list, own, m[1]!, "above"), ...adjacency(list, own, m[3]!, "below"));
     if (money(m[5]!) !== money(m[2]!) - money(m[4]!)) v.push("window width is not above minus below");
-  } else if ((m = text.match(new RegExp(`^${NAME_RE} is the nearest state below at ${MONEY} — (${MONEY} away) — while the next state up, ${NAME_RE}, is ${MONEY} away at ${MONEY}\\.`)))) {
-    v.push(...adjacency(list, own, m[1]!, "below"), ...adjacency(list, own, m[5]!, "above"));
-    if (own - money(m[2]!) !== money(m[4]!)) v.push("distance below is wrong");
-    if (money(m[7]!) - own !== money(m[6]!)) v.push("step above is wrong");
+  } else if (
+    (m = text.match(
+      new RegExp(
+        `^(?:(.+?) is the nearest state below|The (\\d+) nearest states below, (.+?), are) at ${MONEY} — ${MONEY} away — while the next (?:state up, (.+?), is|(\\d+) states up, (.+?), are) ${MONEY} away at ${MONEY}\\.`,
+      ),
+    ))
+  ) {
+    const below = (m[1] ?? m[3])!;
+    const above = (m[6] ?? m[8])!;
+    v.push(...namesIn(below).flatMap((n) => adjacency(list, own, n, "below")), ...namesIn(above).flatMap((n) => adjacency(list, own, n, "above")));
+    v.push(...levelStates(list, m[2], below, money(m[4]!)), ...levelStates(list, m[7], above, money(m[10]!)));
+    if (own - money(m[4]!) !== money(m[5]!)) v.push("distance below is wrong");
+    if (money(m[10]!) - own !== money(m[9]!)) v.push("step above is wrong");
   } else if ((m = text.match(new RegExp(`^${NAME_RE}, at ${MONEY}, is (${MONEY} above) .+?, and ${NAME_RE} at ${MONEY} is ${MONEY} below\\.`)))) {
     v.push(...adjacency(list, own, m[1]!, "above"), ...adjacency(list, own, m[5]!, "below"));
     const gapUp = money(m[2]!) - own;
@@ -200,14 +215,24 @@ function checkNeighbor(p: Page, text: string | null): string[] {
     const secondGap = money(m[4]!) - own;
     if (firstGap !== money(m[6]!)) v.push("gap to the lower neighbor is wrong");
     if (secondGap !== money(m[8]!)) v.push("gap to the upper neighbor is wrong");
-  } else if ((m = text.match(new RegExp(`^No tracked state records a higher median .+? than .+?; the next state down is ${NAME_RE} at ${MONEY}, (${MONEY} lower)\\.`)))) {
+  } else if (
+    (m = text.match(
+      new RegExp(`^No tracked state records a higher median .+? than .+?; the next (?:state down is (.+?)|(\\d+) states down, (.+?), are) at ${MONEY}, ${MONEY} lower\\.`),
+    ))
+  ) {
+    const below = (m[1] ?? m[3])!;
     if (list.some((r) => r.value > own)) v.push("says no state records a higher median but one does");
-    v.push(...adjacency(list, own, m[1]!, "below"));
-    if (own - money(m[2]!) !== money(m[4]!)) v.push("gap down is wrong");
-  } else if ((m = text.match(new RegExp(`^No tracked state records a lower median .+? than .+?; the state immediately above is ${NAME_RE} at ${MONEY}, (${MONEY} higher)\\.`)))) {
+    v.push(...namesIn(below).flatMap((n) => adjacency(list, own, n, "below")), ...levelStates(list, m[2], below, money(m[4]!)));
+    if (own - money(m[4]!) !== money(m[5]!)) v.push("gap down is wrong");
+  } else if (
+    (m = text.match(
+      new RegExp(`^No tracked state records a lower median .+? than .+?; the (?:state immediately above is (.+?)|(\\d+) states immediately above, (.+?), are) at ${MONEY}, ${MONEY} higher\\.`),
+    ))
+  ) {
+    const above = (m[1] ?? m[3])!;
     if (list.some((r) => r.value < own)) v.push("says no state records a lower median but one does");
-    v.push(...adjacency(list, own, m[1]!, "above"));
-    if (money(m[2]!) - own !== money(m[4]!)) v.push("gap up is wrong");
+    v.push(...namesIn(above).flatMap((n) => adjacency(list, own, n, "above")), ...levelStates(list, m[2], above, money(m[4]!)));
+    if (money(m[4]!) - own !== money(m[5]!)) v.push("gap up is wrong");
   } else {
     v.push(`unrecognised neighbor sentence: ${text.slice(0, 80)}`);
   }
@@ -216,7 +241,7 @@ function checkNeighbor(p: Page, text: string | null): string[] {
 
 describe("K4-a: tie handling in the rank statements (every state x matter page)", () => {
   it("covers every page the analysis renders, with ties present in the data", () => {
-    expect(PAGES.length).toBe(369);
+    expect(PAGES.length).toBe(STATES.length * CATEGORIES.length);
     const tied = PAGES.filter((p) => {
       const list = rows(p.category, "moderate");
       const s = standing(list, p.code)!;
@@ -310,7 +335,10 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("neighbor tie", nb, TIE_SENTENCE);
       hit("neighbor tie of several", nb, /record the same \$[\d,]+ as /);
       hit("neighbor bracket", nb, /bracket/);
-      hit("neighbor top edge", nb, /nearest state below/);
+      hit("neighbor top edge", nb, /is the nearest state below/);
+      hit("neighbor several below", nb, /The \d+ nearest states below, .+?, are at/);
+      hit("neighbor several up", nb, /next \d+ states up, .+?, are/);
+      hit("neighbor several immediately above", nb, /the \d+ states immediately above, .+?, are at/);
       hit("neighbor bottom edge", nb, /at \$[\d,]+ is \$[\d,]+ below\./);
       hit("neighbor between", nb, /falls between/);
       hit("neighbor no higher", nb, /^No tracked state records a higher/);
@@ -325,8 +353,8 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("movement nothing above", movementSentences(p.ctx, p.label).join(" "), /There is nothing above/);
       hit("category largest", categoryMixSentence(p.ctx, p.label), /carries the largest median/);
       hit("category smallest", categoryMixSentence(p.ctx, p.label), /records the smallest median/);
-      hit("category highest tied", categoryMixSentence(p.ctx, p.label), /has the highest median of the \d+ matter types tracked in .+, shared with /);
-      hit("category lowest tied", categoryMixSentence(p.ctx, p.label), /has the lowest median of the \d+ matter types tracked in .+, shared with /);
+      hit("category highest tied", categoryMixSentence(p.ctx, p.label), /has the highest median of the 7 matter types compared in .+, shared with /);
+      hit("category lowest tied", categoryMixSentence(p.ctx, p.label), /has the lowest median of the 7 matter types compared in .+, shared with /);
       hit("category between", categoryMixSentence(p.ctx, p.label), /between /);
       hit("consistency with denominators", consistencySentence(p.ctx, p.label), /\d(?:st|nd|rd|th) of \d+ for /);
       hit("tier under/over", tierNeighborSentences(p.ctx).join(" "), /\b(?:under|level with) .+ and (?:over|level with)/);
@@ -343,7 +371,7 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
     }
     const missing = [...new Set([
       "lower count", "higher count (quartile 3)", "higher count (quartile 4)", "within a percent", "trails", "neighbor tie", "neighbor tie of several",
-      "neighbor bracket", "neighbor top edge", "neighbor bottom edge", "neighbor between", "neighbor no higher", "neighbor no lower",
+      "neighbor bracket", "neighbor top edge", "neighbor several below", "neighbor several up", "neighbor several immediately above", "neighbor bottom edge", "neighbor between", "neighbor no higher", "neighbor no lower",
       "faq more", "faq less", "sensitivity tie", "movement fall", "movement climb", "dataset straddle", "movement nothing above", "category largest",
       "category smallest", "category highest tied", "category lowest tied", "category between", "consistency with denominators", "tier under/over", "tier up", "tier down",
       "thirds tally", "hourly position", "hours rank", "rate group", "cluster", "tier cluster", "trajectory", "dataset quartile",
@@ -417,7 +445,7 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
         if (!ws || ws.rank !== w.rank) out.push(`peer window row ${w.name} ranked ${w.rank}, strict ${ws?.rank}`);
       }
       const hoursRows: Row[] = getCategoryTierFigures(p.category, "moderate")
-        .filter((r) => hasUniqueData(r.stateCode, p.category) && r.median > 0 && (r.hourlyMedian ?? 0) > 0)
+        .filter((r) => r.median > 0 && (r.hourlyMedian ?? 0) > 0)
         .map((r) => ({ code: r.stateCode, value: r.median / r.hourlyMedian! }));
       const hrs = standing(hoursRows, p.code);
       if ((hrs?.rank ?? null) !== p.ctx.hoursRank) out.push(`hoursRank ${p.ctx.hoursRank} but strict ${hrs?.rank ?? null}`);
@@ -473,7 +501,13 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
   it("the matter-type ranking states each matter's own rank and table size, and ties are not 'under'/'over'", () => {
     const v = collect((p) => {
       const out: string[] = [];
-      const cats = CATEGORIES.map((c) => ({ c, median: getModerateMedianCost(p.code, c.slug) ?? 0 })).filter((x) => x.median > 0);
+      if (p.category === "personal-injury") {
+        return p.ctx.categoryRankInState === 0 && categoryMixSentence(p.ctx, p.label) === null ? out : ["case expenses are put in order with attorney costs"];
+      }
+      const cats = CATEGORIES.filter((c) => c.slug !== "personal-injury")
+        .map((c) => ({ c, median: getModerateMedianCost(p.code, c.slug) ?? 0 }))
+        .filter((x) => x.median > 0);
+      if (p.ctx.categoryCountInState !== 7 || cats.length !== 7) out.push(`compares ${p.ctx.categoryCountInState} matter types, ${cats.length} have attorney costs`);
       const own = getModerateMedianCost(p.code, p.category)!;
       const higher = cats.filter((x) => x.median > own).length;
       const lower = cats.filter((x) => x.median < own).length;
@@ -501,7 +535,8 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
       rel("level with", p.category, (m) => m === own);
       const lowerBelow = text.match(/, below ([A-Z][A-Za-z /]+?) on the line above/);
       if (lowerBelow && !((medianOf(lowerBelow[1]!) ?? NaN) > own)) out.push(`"below ${lowerBelow[1]}" is not true`);
-      const between = text.match(/between ([A-Z][A-Za-z /]+?) and ([A-Z][A-Za-z /]+?)\./);
+      const between = text.match(/between ([A-Z][A-Za-z /]+?) and ([A-Z][A-Za-z /]+?)(?:\.|, at )/);
+      if (/\bbetween\b/.test(text) && !between) out.push("unrecognised 'between' wording");
       if (between) {
         if (!((medianOf(between[1]!) ?? NaN) >= own)) out.push(`"between ${between[1]}" is not at or above`);
         if (!((medianOf(between[2]!) ?? NaN) <= own)) out.push(`"and ${between[2]}" is not at or below`);
@@ -637,9 +672,15 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
       if (/No tracked state records a lower median rate/.test(lines) && rated.some((r) => r.value < own!)) out.push("says no state has a lower rate");
       if (/is the highest of the tracked states/.test(lines) && rated.some((r) => r.value > own!)) out.push("says the rate is the highest");
       const sameGroups = [
-        ...lines.matchAll(new RegExp(`((?:${NAME_RE}(?:, )?)+) (?:records|record) the same`, "g")),
+        ...lines.matchAll(new RegExp(`((?:${NAME_RE}(?:, | and )?)+) (?:records|record) the same`, "g")),
         ...lines.matchAll(/record exactly \$[\d,]+ — (.+?) among them/g),
+        ...lines.matchAll(/record exactly \$[\d,]+: (.+?)\./g),
       ];
+      const level = rated.filter((r) => r.code !== p.code && r.value === own).length;
+      const counted = lines.match(/(\d+) other states record exactly/);
+      if (counted ? Number(counted[1]) !== level : level > 3) out.push(`counts ${counted?.[1] ?? "no"} states at the same rate, ${level} record it`);
+      if (level > 0 && sameGroups.length === 0) out.push("states at the same rate are not named");
+      if (/record exactly \$[\d,]+: /.test(lines) && namesIn(sameGroups.at(-1)![1]!).length !== level) out.push("a complete list leaves out a state");
       for (const g of sameGroups) {
         for (const n of g[1]!.matchAll(new RegExp(NAME_RE, "g"))) {
           if (valueOf(rated, n[1]!) !== own) out.push(`${n[1]} does not record the same rate`);
@@ -742,7 +783,7 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
 describe("K4-a: the answer paragraph and the benchmark sentence describe the figure they print", () => {
   it("the opening of the answer paragraph calls the headline figure a median, never an average", async () => {
     const out: string[] = [];
-    for (const page of INDEXABLE_PAGES) {
+    for (const page of PAGE_INDEX) {
       const costs = await getCostForPage(page.category.slug, page.state.code);
       const moderate = costs.find((c) => c.complexity === "moderate");
       const block = buildAnswerBlock({ category: page.category, state: page.state, costs, dateRecord: null });
@@ -759,7 +800,7 @@ describe("K4-a: the answer paragraph and the benchmark sentence describe the fig
 
   it("the benchmark sentence states the strict direction, percentage and population against the average of the state medians", () => {
     const out: string[] = [];
-    for (const page of INDEXABLE_PAGES) {
+    for (const page of PAGE_INDEX) {
       const list = rows(page.category.slug, "moderate");
       const own = standing(list, page.state.code)!.value;
       const mean = list.reduce((sum, r) => sum + r.value, 0) / list.length;
@@ -768,7 +809,6 @@ describe("K4-a: the answer paragraph and the benchmark sentence describe the fig
         stateName: page.state.name,
         localMedian: getModerateMedianCost(page.state.code, page.category.slug),
         nationalAverage: getNationalAverage(page.category.slug),
-        stateCount: getNationalAverageStateCount(page.category.slug),
       });
       if (!text) {
         out.push(`${page.path}: no benchmark sentence`);
@@ -779,7 +819,7 @@ describe("K4-a: the answer paragraph and the benchmark sentence describe the fig
       const want = pct < 3 ? "in line with" : ratio > 0 ? `${pct}% above` : `${pct}% below`;
       if (!text.includes(want)) out.push(`${page.path}: expected "${want}" in "${text}"`);
       if (!text.includes(usd(mean))) out.push(`${page.path}: average ${usd(mean)} missing`);
-      if (!text.includes(`across ${list.length} states with estimates`)) out.push(`${page.path}: population ${list.length} missing`);
+      if (list.length !== 51 || !text.includes("across all 50 states and DC")) out.push(`${page.path}: population of ${list.length} missing`);
     }
     expect(out).toEqual([]);
   });

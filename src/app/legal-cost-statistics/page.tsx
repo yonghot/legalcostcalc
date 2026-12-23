@@ -10,7 +10,9 @@ import { ChartFigure } from "@/components/seo/chart-figure";
 import { HubSources } from "@/components/seo/hub-sources";
 import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
 import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
-import { DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { ALL_STATES_AND_DC } from "@/lib/constants/states";
+import { CLOSING_FEE_NOTE, DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
 import { aOrAn, formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
@@ -40,6 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default function LegalCostStatisticsPage() {
   const aggregate = buildStatisticsAggregate();
   const { headline, categoryRows, findings, totalDataPoints } = aggregate;
+  const headlineLabel = CATEGORY_MAP.get(headline.categorySlug)!.proseLabel;
   const canonicalUrl = `${CANONICAL_ORIGIN}${PAGE_PATH}`;
   const chart = matterTypeChart();
 
@@ -65,7 +68,7 @@ export default function LegalCostStatisticsPage() {
         variableMeasured={categoryRows.map((row) => ({
           name: `Average state median ${row.categoryDisplayName} cost`,
           value: row.nationalAverage,
-          description: `Mean of the moderate-complexity state medians across ${row.stateCount} states (DC included).`,
+          description: `Mean of the moderate-complexity state medians across ${ALL_STATES_AND_DC}.`,
         }))}
         distributionUrls={[
           { url: `${canonicalUrl}/data.json`, encodingFormat: "application/json" },
@@ -99,11 +102,9 @@ export default function LegalCostStatisticsPage() {
               <span className="font-mono font-semibold text-teal-700">
                 {formatCurrency(headline.nationalAverage)}
               </span>{" "}
-              — the average of state median costs for {aOrAn(headline.categoryDisplayName)}{" "}
-              {lowerKeepAcronyms(headline.categoryDisplayName)}, the most expensive of the{" "}
-              {categoryRows.length} legal matter types tracked. It averages the {headline.stateCount}{" "}
-              states with estimates for that matter type; the page covers {totalDataPoints} state-level
-              estimates in all.
+              — the average of state median costs for {aOrAn(headlineLabel)} {headlineLabel}, the highest
+              average of the {categoryRows.length} legal matter types tracked. It covers {ALL_STATES_AND_DC};
+              the page covers {totalDataPoints} state-level estimates in all.
             </p>
           )}
 
@@ -134,13 +135,13 @@ export default function LegalCostStatisticsPage() {
           <StatisticsTable rows={categoryRows} />
           <p className="mt-3 text-xs text-slate-600">
             Each average is the mean of the moderate-complexity state median estimates for that
-            matter type, taken over the states counted in the &ldquo;States&rdquo; column. {DC_COUNTED}{" "}
-            States whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted. See each matter type&apos;s individual state
+            matter type, taken over {ALL_STATES_AND_DC}. {DC_COUNTED}{" "}
+            See each matter type&apos;s individual state
             pages for the sources behind the estimates. Figures are estimates modeled from published
             national fee guides and rate surveys, shown as ranges, not quotes from firms in each state.
             Where states tie for the highest or lowest median, the table names one and counts the others.
             Personal injury figures are estimated case expenses, not attorney fees; the attorney&apos;s fee
-            is a contingency percentage of any recovery.
+            is a contingency percentage of any recovery. {CLOSING_FEE_NOTE}
           </p>
         </div>
       </section>

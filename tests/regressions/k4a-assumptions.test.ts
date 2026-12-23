@@ -33,14 +33,15 @@ const ITEM_TEMPLATES: [string, RegExp][] = [
   ["gap6", new RegExp(`^Rate and total differ by (\\d+) places \\((\\d+)${O} on rate against (\\d+)${O} on total\\): the rate is (\\$[\\d,]+) and the total (\\$[\\d,]+)\\.$`)],
   ["gap0", new RegExp(`^Rate and total both rank (.+?) (\\d+)${O}: (\\$[\\d,]+) an hour and (\\$[\\d,]+) in total\\.$`)],
   ["gapSmall", new RegExp(`^Rate and total sit (\\d+) places? apart \\((\\d+)${O} against (\\d+)${O}\\)\\.$`)],
-  ["ov1", /^(\$[\d,]+)(?:–(\$[\d,]+))? belongs to both bands\.$/],
+  ["ov1", /^(\$[\d,]+)–(\$[\d,]+) falls inside both the simple and moderate bands\.$/],
+  ["meet1", /^(\$[\d,]+) is both the simple ceiling and the moderate floor\.$/],
   ["noov1", /^A quote between (\$[\d,]+) and (\$[\d,]+) falls in the gap between two estimated bands, and this page does not describe it\.$/],
   ["ov2", /^The moderate band reaches (\$[\d,]+) while the complex band starts at (\$[\d,]+)\.$/],
   ["noov2", /^(\$[\d,]+) of clear space separates the moderate ceiling from the complex floor\.$/],
   ["shift", new RegExp(`^The (.+?) rank is (\\d+)${O} at the simple tier, (\\d+)${O} at moderate and (\\d+)${O} at complex, a spread of (\\d+) places\\.$`)],
-  ["hours35", /^The (\d+) implied hours are arithmetic, not a timesheet: they treat all of (\$[\d,]+) as attorney time at (\$[\d,]+), although a total can include costs other than attorney time\.$/],
-  ["hoursSmall", /^(\$[\d,]+) ÷ (\$[\d,]+) comes to about (\d+) hours — an arithmetic implication of the estimate for an? .+?, not a timesheet\.$/],
-  ["countyHigh", /^The (\$[\d,]+)–(\$[\d,]+) band is a single statewide estimate for (.+?), with no county-level figures behind it\.$/],
+  ["hours35", /^The (\d+) implied hours are arithmetic, not a timesheet: they treat all of (\$[\d,]+) as attorney time at (\$[\d,]+)(, although a total can include costs other than attorney time)?\.$/],
+  ["hoursSmall", /^(\$[\d,]+) ÷ (\$[\d,]+) comes to about (\d+) hours\. That is arithmetic, not a timesheet: it treats the whole estimate for an? .+? as attorney time(, although a total can include costs other than attorney time)?\.$/],
+  ["countyHigh", /^The (\$[\d,]+)–(\$[\d,]+) band is a single estimate for all of (.+?), with no figures for smaller areas behind it\.$/],
   ["countyLow", /^The (\$[\d,]+)–(\$[\d,]+) band is one statewide estimate with no county breakdown behind it\.$/],
   ["rankUp", new RegExp(`^A rise of (\\$[\\d,]+) in the (.+?) median, to the (\\$[\\d,]+) that (.+?) records, would move it up from (\\d+)${O}\\.$`)],
   ["rankTopTie", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it, but (?:another state records|(\\d+) other states record) the same (\\$[\\d,]+), so any fall in its figure would lower its rank\\.$`)],
@@ -92,7 +93,7 @@ function expectedTemplates(p: Page, f: AssumptionFacts): string[] {
     const gap = Math.abs(f.rank - f.hourlyRank);
     out.push(gap >= 6 ? "gap6" : gap === 0 ? "gap0" : "gapSmall");
   }
-  if (s) out.push(s.high >= m.low ? "ov1" : "noov1");
+  if (s) out.push(s.high > m.low ? "ov1" : s.high === m.low ? "meet1" : "noov1");
   if (c) out.push(m.high >= c.low ? "ov2" : "noov2");
   if (s && c) {
     const sr = strictRank(seedTable(p.category, "simple"), s.median);
@@ -152,8 +153,11 @@ function checkAssumptionItem(p: Page, f: AssumptionFacts, name: string, mt: RegE
       if (num(2) !== f.rank || f.rank !== f.hourlyRank || amt(3) !== m.rate || amt(4) !== f.own) v.push(`says both rank ${ord(num(2))} but cost rank ${f.rank}, rate rank ${f.hourlyRank}`);
       break;
     case "ov1":
-      if (amt(1) !== m.low || (mt[2] ? amt(2) !== s!.high : m.low !== s!.high)) v.push("shared range differs from the moderate floor and simple ceiling");
-      if (!(m.low >= s!.low && s!.high <= m.high && m.low <= s!.high)) v.push("claims a range in both bands that is not in both");
+      if (amt(1) !== m.low || amt(2) !== s!.high) v.push("shared range differs from the moderate floor and simple ceiling");
+      if (!(m.low >= s!.low && s!.high <= m.high && m.low < s!.high)) v.push("claims a range in both bands that is not in both");
+      break;
+    case "meet1":
+      if (amt(1) !== m.low || m.low !== s!.high) v.push("the simple ceiling and the moderate floor are not that one figure");
       break;
     case "noov1":
       if (amt(1) !== s!.high || amt(2) !== m.low || !(s!.high < m.low)) v.push("gap between the simple ceiling and moderate floor is wrong");
@@ -282,7 +286,7 @@ describe("K4-a extension: assumptionItems state only relations the table has", (
     expect(one).not.toEqual(items);
     expect(checkAssumptions(up, one).join(" ")).toMatch(/does not change the rank|nearest higher median/);
 
-    const county = items.map((i) => (/statewide/.test(i) ? `County rates sit on both sides of the statewide ${usd(1)}–${usd(2)} band, so a quote outside it is not by itself evidence of anything.` : i));
+    const county = items.map((i) => (/band is (?:a single|one statewide) estimate/.test(i) ? `County rates sit on both sides of the statewide ${usd(1)}–${usd(2)} band, so a quote outside it is not by itself evidence of anything.` : i));
     expect(checkAssumptions(up, county).join(" ")).toMatch(/0 templates for: County rates/);
   });
 });

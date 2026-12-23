@@ -3,6 +3,7 @@ import { ChartFigure } from "@/components/seo/chart-figure";
 import { MethodNote } from "@/components/seo/method-note";
 import { SourceList } from "@/components/seo/source-list";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { CASE_EXPENSE_MATTERS, DC_COUNTED, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
 import { matterTypeChart } from "@/lib/seo/charts";
@@ -45,8 +46,7 @@ export function CompareOverview() {
         <span className="font-mono font-semibold">{formatCurrency(widest.lowestState.median)}</span> in{" "}
         {stateWithTies(widest.lowestState)}, a difference of {formatCurrency(gap)}, or {widest.highVsLowPercent}% more
         in {widest.highestState.name} than in {widest.lowestState.name}. The average of state medians for{" "}
-        {lowerKeepAcronyms(matter)} is {formatCurrency(widest.nationalAverage)}, taken over the{" "}
-        {widest.stateCount} states counted.
+        {lowerKeepAcronyms(matter)} is {formatCurrency(widest.nationalAverage)}, taken over {ALL_STATES_AND_DC}.
       </p>
 
       <h3 className="mt-8 text-lg font-semibold text-slate-900">Highest and lowest state by matter type</h3>
@@ -59,7 +59,7 @@ export function CompareOverview() {
             </Link>
             {CASE_EXPENSE_MATTERS.has(row.categorySlug) ? " (case expenses)" : ""}: {stateWithTies(row.highestState)}{" "}
             {formatCurrency(row.highestState.median)}, {stateWithTies(row.lowestState)}{" "}
-            {formatCurrency(row.lowestState.median)}, {row.stateCount} states counted.
+            {formatCurrency(row.lowestState.median)}.
           </li>
         ))}
       </ul>
@@ -67,7 +67,7 @@ export function CompareOverview() {
       <h3 className="mt-8 text-lg font-semibold text-slate-900">How to read these figures</h3>
       <p className="mt-2 text-slate-700">
         Each figure is the median estimate for a state at moderate complexity, shown as one number so states
-        can be lined up. States whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted for that matter type. {DC_COUNTED}
+        can be lined up. Every matter type covers {ALL_STATES_AND_DC}. {DC_COUNTED}
       </p>
       <MethodNote scope="each state" className="mt-3 text-slate-700" />
       <p className="mt-3 text-slate-700">

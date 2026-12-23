@@ -1,6 +1,6 @@
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { getCategoryTierFigures, hasUniqueData } from "@/lib/page-index";
+import { getCategoryTierFigures } from "@/lib/page-index";
 import { buildStateCostContext, type StateCostContext } from "@/lib/seo/state-context";
 import { formatCurrency } from "@/lib/utils/format";
 
@@ -36,10 +36,10 @@ const toRow = (r: ReturnType<typeof getCategoryTierFigures>[number]): SeedRow =>
   duration: r.duration,
 });
 
-/** The peer table a page ranks against: every state that passes the information-gain gate. */
+/** The peer table a page ranks against: all 50 states and DC, whether or not a state's own page is linked. */
 export function seedTable(category: string, tier: Tier): SeedRow[] {
   return getCategoryTierFigures(category, tier)
-    .filter((r) => hasUniqueData(r.stateCode, category) && r.median > 0)
+    .filter((r) => r.median > 0)
     .map(toRow);
 }
 

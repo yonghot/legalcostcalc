@@ -51,11 +51,13 @@ export function joinList(items: readonly string[]): string {
 
 export const proseState = (name: string): string => (name === "District of Columbia" ? `the ${name}` : name);
 
-/** Gives every "District of Columbia" in running prose its article, capitalized where it opens a sentence. */
+/** Gives every "District of Columbia" in running prose its article, capitalized where it opens a sentence; "District of Columbia law" takes none. */
 export const proseStates = (text: string): string =>
   text
-    .replace(/(?:\b[Tt]he )?\bDistrict of Columbia\b/g, "the District of Columbia")
+    .replace(/(?:\b[Tt]he )?\bDistrict of Columbia\b(?! (?:probate )?law\b)/g, "the District of Columbia")
     .replace(/(^|[.?!] )the District of Columbia/g, "$1The District of Columbia");
+
+export const fillState = (template: string, name: string): string => proseStates(template.replace(/\{state\}/g, name));
 
 export function lowerKeepAcronyms(label: string): string {
   return label

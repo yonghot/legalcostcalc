@@ -56,7 +56,7 @@ describe("advice-type FAQ templates are cost or general-information questions", 
 
   it("the rendered divorce, real estate and immigration pages carry the rewritten questions", async () => {
     for (const [slug, lead] of [
-      ["divorce-cost", "What does a self-represented (pro se) divorce cost in California"],
+      ["divorce-cost", "How does the cost of a self-represented (pro se) divorce in California differ from one handled by an attorney"],
       ["real-estate-cost", "How do attorney fees fit into real estate closing costs in California"],
       ["immigration-cost", "What drives the attorney cost of a green card application from California"],
     ] as const) {

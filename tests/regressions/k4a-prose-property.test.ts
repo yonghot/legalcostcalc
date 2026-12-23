@@ -482,8 +482,8 @@ describe("K4-a: every other rank, tier and matter-type claim equals the computed
         const s = standing(rows(c.slug, "moderate"), p.code);
         if (!s) continue;
         total++;
-        if (s.higher * 3 < s.of) top++;
-        else if (s.lower * 3 < s.of) bottom++;
+        if (s.rank * 3 <= s.of) top++;
+        else if (s.rank * 3 > s.of * 2) bottom++;
       }
       const got = p.ctx.matterRankCounts;
       const out: string[] = [];

@@ -72,7 +72,7 @@ export function CompareOverview() {
         Each figure is the median estimate for a state at moderate complexity, shown as one number so states
         can be lined up. Every matter type covers {ALL_STATES_AND_DC}. {DC_COUNTED}
       </p>
-      <MethodNote scope="each state" className="mt-3 text-slate-700" />
+      <MethodNote scope="each state" ranges={false} className="mt-3 text-slate-700" />
       <p className="mt-3 text-slate-700">
         A gap between two states describes the estimates only. It does not predict what a particular
         attorney would charge, which depends on the matter, its complexity, and the terms of the

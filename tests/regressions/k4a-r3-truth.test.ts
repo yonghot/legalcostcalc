@@ -591,7 +591,7 @@ describe("r3-truth-R3-W7: no practice-area sentence gives a verdict word that an
         premiums++;
         if (!BY_MIDPOINT.test(premium)) out.push(`premium without its metric: ${premium.slice(0, 90)}`);
       }
-      if (/^Among the 7 matter types compared by cost, the largest median in .+ is \d+(?:\.\d+)?x the smallest, (?:against \d+(?:\.\d+)?x for|the same as in) the typical state\./.test(shape)) shapes++;
+      if (/^Among the 7 matter types compared by median estimate, the largest in .+, .+, is \d+(?:\.\d+)?x the smallest, .+, (?:against \d+(?:\.\d+)?x for|the same as in) the typical state\./.test(shape)) shapes++;
       if (/^Across practice areas .+ ranges from /.test(consistency)) consistencies++;
       for (const [name, text] of [["premium", premium], ["shape", shape], ["consistency", consistency]] as const) {
         if (VERDICT.test(text)) out.push(`${name} keeps a verdict: ${text.match(VERDICT)![0]}`);

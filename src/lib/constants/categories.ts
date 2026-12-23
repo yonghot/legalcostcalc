@@ -18,7 +18,7 @@ export const CATEGORIES: CategoryInfo[] = [
           "An uncontested divorce in {state} is when both spouses agree on all terms (property, custody, support). A contested divorce involves disputes over those terms that require court hearings or attorney negotiations.",
       },
       {
-        questionTemplate: "What does a self-represented (pro se) divorce cost in {state} compared with one handled by an attorney?",
+        questionTemplate: "How does the cost of a self-represented (pro se) divorce in {state} differ from one handled by an attorney?",
         answerTemplate:
           "In a self-represented (pro se) divorce in {state} no attorney fees are billed, while court filing fees and other non-attorney charges, such as service of process or a document-preparation charge, still apply. When an attorney is hired, attorney fees are added. This information is for general awareness only and is not legal advice.",
       },
@@ -40,7 +40,7 @@ export const CATEGORIES: CategoryInfo[] = [
     sortOrder: 2,
     faqTemplates: [
       {
-        questionTemplate: "What are the total costs beyond attorney fees for a DUI in {state}?",
+        questionTemplate: "What costs beyond attorney fees can a DUI in {state} involve?",
         answerTemplate:
           "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees.",
       },
@@ -72,9 +72,9 @@ export const CATEGORIES: CategoryInfo[] = [
           "The cost data on this page expresses the attorney fee in a personal injury matter as a percentage of any settlement or verdict (a contingency fee) rather than an hourly bill. Whether court costs and expenses are owed if there is no recovery depends on the fee agreement.",
       },
       {
-        questionTemplate: "What is the statute of limitations for personal injury in {state}?",
+        questionTemplate: "Is there a deadline to file a personal injury claim in {state}?",
         answerTemplate:
-          "Each state sets its own statute of limitations for personal injury claims, so the deadline that applies in {state} is set by {state} law. Filing deadlines affect the ability to seek compensation and can impact legal costs. This is general information only, not legal advice.",
+          "Yes. Each state sets its own statute of limitations for personal injury claims, so the deadline that applies in {state} is set by {state} law, and this page does not list it. Filing deadlines affect the ability to seek compensation and can impact legal costs. This is general information only, not legal advice.",
       },
     ],
     costFormationNotes: [
@@ -96,7 +96,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What is the difference between Chapter 7 and Chapter 13 bankruptcy costs in {state}?",
         answerTemplate:
-          "Chapter 7 is a liquidation bankruptcy and Chapter 13 is a repayment-plan bankruptcy that runs over 3-5 years. Attorney fees and federal filing fees can differ between the two chapters. Both are filed in federal bankruptcy court.",
+          "The federal court filing fee is $338 for Chapter 7 and $313 for Chapter 13, the same in every state. Chapter 7 is a liquidation bankruptcy and Chapter 13 is a repayment-plan bankruptcy that runs over 3-5 years. Attorney fees can also differ between the two chapters. Both are filed in federal bankruptcy court.",
       },
       {
         questionTemplate: "Which courses are required with a bankruptcy filing in {state}, and are they part of the attorney fee?",
@@ -153,7 +153,7 @@ export const CATEGORIES: CategoryInfo[] = [
           "A will takes effect through probate after death. A revocable living trust is a document drafted during life that can hold assets outside probate. How each is handled depends on {state} probate law.",
       },
       {
-        questionTemplate: "How much does probate cost in {state}?",
+        questionTemplate: "What can probate costs in {state} include?",
         answerTemplate:
           "Probate costs in {state} can include court filing fees, attorney fees (billed hourly or as a percentage of estate value), executor fees, and appraisal costs. Probate is the court process that validates a will and settles an estate, and its duration and cost vary by state law.",
       },

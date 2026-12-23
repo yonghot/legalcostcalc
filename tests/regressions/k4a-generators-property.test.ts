@@ -50,7 +50,7 @@ function checkHours(p: Page, text: string | null): string[] {
   const peerSaid = text.match(/peer median is (\d+) hours/);
   const more = text.match(/implies (\d+) more hours? than that/);
   if (/of work sits? behind|behind the .+ figure than behind/.test(text)) v.push("keeps the 'work behind the figure' reading the rate-derived hours cannot show");
-  const fewer = text.match(/in (\d+) fewer implied hours?/);
+  const fewer = text.match(/implies (\d+) fewer hours? than that/);
   const same = text.match(/rounds to the same (\d+) hours as the peer median/);
   const stated = [more, fewer, same].filter(Boolean).length;
   if (stated !== 1) v.push(`${stated} comparison clauses`);
@@ -63,8 +63,9 @@ function checkHours(p: Page, text: string | null): string[] {
   if (h < peer.hours && !fewer) v.push("below the peer median without saying so");
 
   if (/because|carries more of it|rather than the workload/.test(text)) v.push("states a cause for the hours the data cannot decide");
-  const rateClause = text.match(/in \d+ fewer implied hours?, at (\$[\d,]+) an hour against an? (\$[\d,]+) peer median\./);
-  const sameRate = text.match(/in \d+ fewer implied hours?, at the same (\$[\d,]+) an hour as the peer median\./);
+  const rateClause = text.match(/implies \d+ fewer hours? than that, at (\$[\d,]+) an hour against an? (\$[\d,]+) peer median\./);
+  const sameRate = text.match(/implies \d+ fewer hours? than that, at the same (\$[\d,]+) an hour as the peer median\./);
+  if (/reaches its/.test(text)) v.push("a fee or a total does not 'reach' anything in hours");
   if (fewer && own.rate === peer.rate) {
     if (rateClause || !sameRate || money(sameRate[1]!) !== own.rate) v.push(`the ${usd(own.rate)} rate equals the peer median and the sentence does not say so`);
   } else if (fewer && (sameRate || !rateClause || money(rateClause[1]!) !== own.rate || money(rateClause[2]!) !== peer.rate)) {
@@ -183,9 +184,11 @@ function checkWorkBlock(p: Page, body: string | undefined): string[] {
   const work = Math.round((workPart / total) * 100);
   const price = 100 - work;
   const w = body.match(/(\d+) more hours? at (\$[\d,]+) is (\$[\d,]+)/);
-  const e = body.match(/(\$[\d,]+) across (\d+) hours adds (\$[\d,]+)/);
+  const e = body.match(/raising the rate from (\$[\d,]+) to (\$[\d,]+) on all (\d+) hours adds (\$[\d,]+)/);
   if (!w || Number(w[1]) !== added || money(w[2]!) !== m.rate || money(w[3]!) !== workPart) v.push(`work part is not ${added} hours at ${usd(m.rate)} = ${usd(workPart)}`);
-  if (!e || money(e[1]!) !== c.rate || Number(e[2]) !== cH || money(e[3]!) !== pricePart) v.push(`price part is not ${usd(c.rate)} across ${cH} hours = ${usd(pricePart)}`);
+  if (!e || money(e[1]!) !== m.rate || money(e[2]!) !== c.rate || Number(e[3]) !== cH || (money(e[2]!) - money(e[1]!)) * Number(e[3]) !== money(e[4]!)) {
+    v.push(`price part is not ${usd(m.rate)} to ${usd(c.rate)} on ${cH} hours = ${usd(pricePart)}`);
+  }
   const mostlyWork = /mostly work/.test(body);
   const toPrice = /weighted toward price/.test(body);
   const split = /split between work and price/.test(body);
@@ -210,7 +213,7 @@ function checkWorkBlock(p: Page, body: string | undefined): string[] {
     if (Math.abs(total - gap) > 0.5 * (m.rate + c.rate)) v.push(`parts ${usd(total)} are further from ${usd(gap)} than whole-hour rounding allows`);
   }
   const stated = note ? money(note[1]!) : gap;
-  if (w && e && money(w[3]!) + money(e[3]!) !== stated) v.push(`printed parts ${w[3]} + ${e[3]} do not add up to the stated ${usd(stated)}`);
+  if (w && e && money(w[3]!) + money(e[4]!) !== stated) v.push(`printed parts ${w[3]} + ${e[4]} do not add up to the stated ${usd(stated)}`);
   return v;
 }
 

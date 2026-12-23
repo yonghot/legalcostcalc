@@ -183,12 +183,12 @@ export default function DivorceCostByStatePage() {
                 Where do the state divorce figures come from?
               </h3>
               <p className="mt-1 text-sm text-slate-600">
-                The cost estimates are modeled from national guides and rate surveys, so they
-                show each state&apos;s modeled range and hourly rate rather than a count of
-                its local court fees. The court filing fee and residency requirement columns
-                are quoted from each state&apos;s court, government or legislature page, with
-                the date it was read; a state marked Not verified has no figure in those
-                columns. Open a state page for its range, hourly rate, and sources.
+                The cost estimates are medians modeled from national guides and rate surveys,
+                not a count of each state&apos;s local court fees. The court filing fee and
+                residency requirement columns are quoted from each state&apos;s court,
+                government or legislature page, with the date it was read; a state marked Not
+                verified has no figure in those columns. Open a state page for its range,
+                hourly rate, and sources.
               </p>
             </div>
             <div>

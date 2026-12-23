@@ -332,11 +332,14 @@ export function categoryExtremesAnswer(category: CategoryInfo, rows: readonly Hu
 
 export function stateDescription(stateName: string, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
-  const lead = `Compare legal costs across ${matterTypes(rows.length)} in ${proseState(stateName)}`;
+  const place = proseState(stateName);
+  const matters = matterTypes(rows.length);
+  const span = `median estimates from ${formatCurrency(min)} for ${mattersAt(rows, min)} to ${formatCurrency(max)} for ${mattersAt(rows, max)}`;
   return fitDescription([
-    `${lead}: median estimates from ${formatCurrency(min)} for ${mattersAt(rows, min)} to ${formatCurrency(max)} for ${mattersAt(rows, max)}, with hourly rates.`,
-    `${lead}: median estimates from ${formatCurrency(min)} for ${mattersAt(rows, min)} to ${formatCurrency(max)} for ${mattersAt(rows, max)}.`,
-    `${lead}: median estimates from ${formatCurrency(min)} to ${formatCurrency(max)}, with ranges, hourly rates and sources.`,
+    `Compare legal costs across ${matters} in ${place}: ${span}, with hourly rates.`,
+    `Compare legal costs across ${matters} in ${place}: ${span}.`,
+    `Legal costs for ${matters} in ${place}: ${span}.`,
+    `Legal costs in ${place}: ${span}.`,
   ]);
 }
 

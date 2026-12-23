@@ -140,7 +140,7 @@ export default function LegalCostStatisticsPage() {
             matter type, taken over {ALL_STATES_AND_DC}. {DC_COUNTED}{" "}
             See each matter type&apos;s individual state
             pages for the sources behind the estimates. Figures are estimates modeled from published
-            national fee guides and rate surveys, shown as ranges, not quotes from firms in each state.
+            national fee guides and rate surveys, not quotes from firms in each state.
             Where states tie for the highest or lowest median, the table names one and counts the others.
             Personal injury figures are estimated case expenses, not attorney fees; the attorney&apos;s fee
             is a contingency percentage of any recovery. {CLOSING_FEE_NOTE}
@@ -173,7 +173,7 @@ export default function LegalCostStatisticsPage() {
         </div>
       </section>
 
-      <HubSources groups={hubSources(allHubFigures())} scope="each state" />
+      <HubSources groups={hubSources(allHubFigures())} scope="each state" ranges={false} />
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

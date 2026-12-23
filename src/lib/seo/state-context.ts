@@ -64,7 +64,7 @@ import {
   type SeedTierFigures,
 } from "@/lib/page-index";
 import { CASE_EXPENSE_MATTERS, figureBasis, type FigureBasis } from "@/lib/constants/matter-basis";
-import { aOrAn, formatCurrency, joinList, oneDecimal, percentDiff } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, joinList, lowerKeepAcronyms, oneDecimal, percentDiff } from "@/lib/utils/format";
 import { median } from "@/lib/utils/median";
 
 type Complexity = "simple" | "moderate" | "complex";
@@ -212,7 +212,7 @@ export interface StateCostContext {
   /** Ranked window in the HOURLY-rate table: two rows either side. */
   rateWindow: { rank: number; name: string; rate: number; isSelf: boolean }[];
   /** max/min of this state's own matter-type medians, and the peer median of it. */
-  internalRatio: { own: number; peer: number } | null;
+  internalRatio: { own: number; peer: number; largest: string; smallest: string } | null;
   /** How many tracked matter types rank this state in the top / bottom third. */
   matterRankCounts: { top: number; bottom: number; total: number };
   /** How many sources the moderate row cites. */
@@ -455,6 +455,12 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
   const ownMedians = comparable.map((entry) => entry.median);
   const ownRatio =
     ownMedians.length > 1 ? Math.max(...ownMedians) / Math.min(...ownMedians) : null;
+  const mattersAtMedian = (value: number) =>
+    joinList(
+      comparable
+        .filter((entry) => entry.median === value)
+        .map((entry) => `${lowerKeepAcronyms(entry.name)}${figureBasis(entry.slug).tag}`),
+    );
   const peerRatios = STATE_CODES.flatMap((code) => {
     const medians = CATEGORIES.filter((c) => !CASE_EXPENSE_MATTERS.has(c.slug))
       .map((c) => getModerateMedianCost(code, c.slug) ?? 0)
@@ -490,11 +496,16 @@ function crossCategoryFacts(stateCode: string, categorySlug: string) {
     lowestPremium: premiums.length > 1 ? premiums[premiums.length - 1]! : null,
     internalRatio:
       index >= 0 && ownRatio !== null && peerRatio !== null
-        ? { own: Math.round(ownRatio * 10) / 10, peer: Math.round(peerRatio * 10) / 10 }
+        ? {
+            own: Math.round(ownRatio * 10) / 10,
+            peer: Math.round(peerRatio * 10) / 10,
+            largest: mattersAtMedian(Math.max(...ownMedians)),
+            smallest: mattersAtMedian(Math.min(...ownMedians)),
+          }
         : null,
     matterRankCounts: {
-      top: ranks.filter((r) => r.higher * 3 < r.of).length,
-      bottom: ranks.filter((r) => r.higher * 3 >= r.of && r.lower * 3 < r.of).length,
+      top: ranks.filter((r) => r.rank * 3 <= r.of).length,
+      bottom: ranks.filter((r) => r.rank * 3 > r.of * 2).length,
       total: ranks.length,
     },
     categoryRankInState: index >= 0 ? matterHigher + 1 : 0,
@@ -962,9 +973,9 @@ export function hoursSentence(ctx: StateCostContext): string | null {
       : hours > peerMedianHours
         ? ` The peer median is ${peerMedianHours} hours; the ${stateName} figure implies ${hours - peerMedianHours} more ${hourWord(hours - peerMedianHours)} than that.`
         : hours < peerMedianHours
-          ? ` The peer median is ${peerMedianHours} hours: ${stateName} reaches its ${amount} in ${
-              peerMedianHours - hours
-            } fewer implied ${hourWord(peerMedianHours - hours)}${
+          ? ` The peer median is ${peerMedianHours} hours; the ${stateName} figure implies ${peerMedianHours - hours} fewer ${hourWord(
+              peerMedianHours - hours,
+            )} than that${
               peerMedianRate === null
                 ? "."
                 : peerMedianRate === moderate.hourlyMedian
@@ -1458,7 +1469,7 @@ export function datasetSentences(ctx: StateCostContext): string[] {
       floorGap,
     )} above the ${usd(moderate.low)} floor, ${usd(ceilingGap)} under the ${usd(
       moderate.high,
-    )} ceiling. Every rank on this page is out of ${ctx.rankedOutOf}: the 50 states and the District of Columbia.`,
+    )} ceiling. Every rank among states on this page is out of ${ctx.rankedOutOf}: the 50 states and the District of Columbia.`,
   );
 
   return out;
@@ -1701,7 +1712,7 @@ export function calculationBlocks(ctx: StateCostContext, matterLabel: string): C
     const gap = complex.median - moderate.median;
     const opening = `${usd(moderate.median)} to ${usd(complex.median)} is ${aOrAn(usd(gap))} ${usd(gap)} step`;
     const workText = `${addedHours} more ${addedHours === 1 ? "hour" : "hours"} at ${usd(moderate.hourlyMedian)} is ${usd(workEffect)}`;
-    const priceText = `${usd(complex.hourlyMedian)} across ${complex.hours} hours adds ${usd(rateEffect)}`;
+    const priceText = `raising the rate from ${usd(moderate.hourlyMedian)} to ${usd(complex.hourlyMedian)} on all ${complex.hours} hours adds ${usd(rateEffect)}`;
     const rounding =
       parts === gap ? "" : ` (the two parts come to ${usd(parts)} because the hours are rounded to whole numbers)`;
     blocks.push({
@@ -1714,7 +1725,7 @@ export function calculationBlocks(ctx: StateCostContext, matterLabel: string): C
                 : `fall from ${moderate.hours} to ${complex.hours}`
             }, while the rate moves from ${usd(moderate.hourlyMedian)} to ${usd(complex.hourlyMedian)}.`
           : workShare >= 60
-            ? `${opening}, mostly work: ${workText}, while moving to ${priceText}. Work carries ${workShare}%${rounding}.`
+            ? `${opening}, mostly work: ${workText}, while ${priceText}. Work carries ${workShare}%${rounding}.`
             : priceShare >= 60
               ? `${opening} weighted toward price: ${workText}, but ${priceText}. Price carries ${priceShare}%${rounding}.`
               : `${opening} split between work and price: ${workText}, and ${priceText}. Work carries ${workShare}% and price ${priceShare}%${rounding}.`,
@@ -1850,7 +1861,7 @@ export function stateShapeSentences(ctx: StateCostContext, matterLabel: string):
 
   if (internalRatio) {
     out.push(
-      `Among the ${ctx.categoryCountInState} matter types compared by cost, the largest median in ${stateName} is ${internalRatio.own}x the smallest, ${
+      `Among the ${ctx.categoryCountInState} matter types compared by median estimate, the largest in ${stateName}, ${internalRatio.largest}, is ${internalRatio.own}x the smallest, ${internalRatio.smallest}, ${
         internalRatio.own === internalRatio.peer ? "the same as in" : `against ${internalRatio.peer}x for`
       } the typical state.`,
     );

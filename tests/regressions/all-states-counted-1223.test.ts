@@ -36,6 +36,7 @@ import {
   tierAnalysisSentences,
 } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
+import { joinList, lowerKeepAcronyms } from "@/lib/utils/format";
 
 interface SeedRow {
   category: string;
@@ -183,14 +184,20 @@ describe("personal injury case expenses are not put in cost order with attorney 
     const typical = Math.round(middle(STATES.map((s) => ratio(s.code))) * 10) / 10;
     const v = collect((p) => {
       const text = stateShapeSentences(p.ctx, p.label).join(" ");
-      const stated = text.match(/is ([\d.]+)x the smallest, (?:against ([\d.]+)x for|the same as in) the typical state/);
-      if (p.category === PI) return stated ? ["prints a ratio on a personal injury page"] : [];
+      const stated = text.match(
+        /Among the 7 matter types compared by median estimate, the largest in .+?, (.+?), is ([\d.]+)x the smallest, (.+?), (?:against ([\d.]+)x for|the same as in) the typical state/,
+      );
+      if (p.category === PI) return /x the smallest/.test(text) ? ["prints a ratio on a personal injury page"] : [];
       if (!stated) return ["no ratio"];
       const own = Math.round(ratio(p.code) * 10) / 10;
-      if (stated[2] === undefined ? own !== typical : Number(stated[2]) === own) return [`own ${own}x, typical ${typical}x: ${stated[0]}`];
-      return Number(stated[1]) === own && Math.abs(Number(stated[2] ?? own) - typical) < 0.051 && text.includes("Among the 7 matter types compared by cost")
-        ? []
-        : [`${stated[0]} but ${own}x and ${typical}x`];
+      if (stated[4] === undefined ? own !== typical : Number(stated[4]) === own) return [`own ${own}x, typical ${typical}x: ${stated[0]}`];
+      const medians = billed.map((c) => row(p.code, c.slug).cost_median);
+      const at = (value: number) =>
+        joinList(billed.filter((c) => row(p.code, c.slug).cost_median === value).map((c) => `${lowerKeepAcronyms(c.displayName)}${c.slug === "real-estate" ? " (attorney fees)" : ""}`));
+      const out: string[] = [];
+      if (Number(stated[2]) !== own || Math.abs(Number(stated[4] ?? own) - typical) >= 0.051) out.push(`${stated[0]} but ${own}x and ${typical}x`);
+      if (stated[1] !== at(Math.max(...medians)) || stated[3] !== at(Math.min(...medians))) out.push(`names the wrong ends: ${stated[0]}`);
+      return out;
     });
     expect(v).toEqual([]);
   });

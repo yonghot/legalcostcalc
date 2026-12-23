@@ -211,10 +211,6 @@ function buildFactors(costs: LegalCostData[]): string[] {
 
   factors.push(...pageFeeLines(costs).slice(0, 6));
 
-  if (moderate?.contingencyFee) {
-    factors.push("Fee arrangement (hourly vs. flat fee vs. contingency)");
-  }
-
   // Deduplicate while preserving order, cap at 10 per acceptance criteria.
   return Array.from(new Set(factors)).slice(0, 10);
 }

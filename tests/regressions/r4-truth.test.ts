@@ -15,7 +15,8 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { INDEXABLE_PAGES, getModerateMedianCost, getNationalMidpoint } from "@/lib/page-index";
 import { buildAnswerBlock } from "@/lib/seo/geo";
-import { buildStatisticsAggregate, CASE_EXPENSE_MATTERS, stateWithTies } from "@/lib/seo/statistics";
+import { CASE_EXPENSE_MATTERS } from "@/lib/constants/matter-basis";
+import { buildStatisticsAggregate, stateWithTies } from "@/lib/seo/statistics";
 import { categoryMixSentence } from "@/lib/seo/state-context";
 import { median } from "@/lib/utils/median";
 import { formatCurrency, labelSources } from "@/lib/utils/format";
@@ -375,7 +376,7 @@ describe("R4-S01: tie handling and fragments", () => {
       const own = p.ctx.tiers.moderate!.median;
       const ties = p.ctx.categoryTable.filter((r) => r.median === own).length - 1;
       if (ties > 0) tied++;
-      if (ties > 0 && /carries the largest median|records the smallest median/.test(sentence)) bad.push(`${p.state}/${p.category}: ${sentence}`);
+      if (ties > 0 && /carries the largest median|(?:records|has) the smallest median/.test(sentence)) bad.push(`${p.state}/${p.category}: ${sentence}`);
       if (/\. At \d+% of /.test(sentence)) bad.push(`${p.state}/${p.category}: fragment in ${sentence}`);
     }
     expect(tied).toBeGreaterThan(3);

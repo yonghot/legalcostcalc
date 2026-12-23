@@ -1,10 +1,10 @@
 import { CATEGORIES } from "@/lib/constants/categories";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { STATES } from "@/lib/constants/states";
 import { allCostFamilyKeys, categoryHubDateKeys, costFamilyKey, stateHubDateKeys } from "@/lib/content-dates";
 import { getTierFigures } from "@/lib/page-index";
 import {
   categoryHubFigures,
-  isCaseExpense,
   mattersAt,
   midpointCounts,
   stateHubFigures,
@@ -75,7 +75,7 @@ export function stateChart(state: StateInfo): Chart | null {
       kind: "rows",
       markerLabel: "Midpoint of the state medians",
       rows: sorted.map((r) => ({
-        label: isCaseExpense(r.categorySlug) ? `${r.matter} (case expenses)` : r.matter,
+        label: `${r.matter}${figureBasis(r.categorySlug).tag}`,
         from: 0,
         to: r.moderate,
         marker: r.midpoint,
@@ -91,14 +91,15 @@ export function categoryChart(category: CategoryInfo): Chart | null {
   const sorted = [...rows].sort((a, b) => b.moderate - a.moderate || a.stateName.localeCompare(b.stateName));
   const max = sorted[0]!.moderate;
   const min = sorted[sorted.length - 1]!.moderate;
-  const measure = isCaseExpense(category.slug) ? "Median case-expense estimate for a moderate-complexity case" : MODERATE;
+  const { estimate, isTotal, nouns } = figureBasis(category.slug);
+  const measure = `Median ${estimate} for a moderate-complexity case`;
   const midpoint = rows[0]!.midpoint;
   return {
     file: `${category.slug}-cost-by-state.png`,
-    title: `${category.displayName} ${isCaseExpense(category.slug) ? "case expenses" : "cost"} by state`,
+    title: `${category.displayName} ${isTotal ? "cost" : nouns} by state`,
     subtitle: `${measure}, ${stateScope(rows)}, high to low`,
     alt:
-      `Column chart of ${stateScope(rows)}: the median ${isCaseExpense(category.slug) ? "case-expense " : ""}estimate for a ` +
+      `Column chart of ${stateScope(rows)}: the median ${estimate} for a ` +
       `moderate-complexity ${category.proseLabel} runs from ${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ` +
       `${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}, with a midpoint of ${formatCurrency(midpoint)}.`,
     measure,
@@ -123,18 +124,18 @@ export function tierChart(state: StateInfo, category: CategoryInfo): Chart | nul
   const tiers = TIERS.map(([tier, label]) => ({ label, figures: getTierFigures(state.code, category.slug, tier) }));
   const known = tiers.flatMap(({ label, figures }) => (figures ? [{ label, ...figures }] : []));
   if (known.length !== TIERS.length) return null;
-  const expense = isCaseExpense(category.slug);
+  const { estimate, isTotal, nouns } = figureBasis(category.slug);
   const span = (t: { low: number; high: number; median: number }) =>
     `${formatCurrency(t.low)} to ${formatCurrency(t.high)} (median ${formatCurrency(t.median)})`;
   const [simple, moderate, complex] = known as [(typeof known)[0], (typeof known)[0], (typeof known)[0]];
   return {
     file: `${state.slug}-${category.slug}-cost-by-complexity.png`,
-    title: `${category.displayName} ${expense ? "case expenses" : "cost"} in ${proseState(state.name)}`,
+    title: `${category.displayName} ${isTotal ? "cost" : nouns} in ${proseState(state.name)}`,
     subtitle: "Low-to-high estimate by case complexity",
     alt:
-      `Range chart: in ${proseState(state.name)}, ${expense ? "case expenses for " : ""}a simple ${category.proseLabel} ` +
-      `${expense ? "are" : "is"} estimated at ${span(simple)}, a moderate one at ${span(moderate)} and a complex one at ${span(complex)}.`,
-    measure: `Low-to-high ${expense ? "case-expense " : ""}estimate by case complexity`,
+      `Range chart: in ${proseState(state.name)}, ${isTotal ? "" : `${nouns} for `}a simple ${category.proseLabel} ` +
+      `${isTotal ? "is" : "are"} estimated at ${span(simple)}, a moderate one at ${span(moderate)} and a complex one at ${span(complex)}.`,
+    measure: `Low-to-high ${estimate} by case complexity`,
     dateKeys: [costFamilyKey(category.slug)],
     body: {
       kind: "rows",
@@ -151,15 +152,16 @@ export function tierChart(state: StateInfo, category: CategoryInfo): Chart | nul
 }
 
 export function matterTypeChart(): Chart {
-  const { categoryRows } = buildStatisticsAggregate();
-  const top = categoryRows[0]!;
-  const bottom = categoryRows[categoryRows.length - 1]!;
+  const { categoryRows, rankedRows } = buildStatisticsAggregate();
+  const top = rankedRows[0]!;
+  const bottom = rankedRows[rankedRows.length - 1]!;
   return {
     file: "average-legal-cost-by-matter-type.png",
     title: "Legal costs by matter type, lowest to highest state",
     subtitle: "State medians for a moderate-complexity case",
     alt:
-      `Range chart of ${categoryRows.length} matter types: ${lowerKeepAcronyms(top.categoryDisplayName)} has the highest average ` +
+      `Range chart of ${categoryRows.length} matter types: leaving out personal injury, whose figures are case expenses, ` +
+      `${lowerKeepAcronyms(top.categoryDisplayName)} has the highest average ` +
       `state median, ${formatCurrency(top.nationalAverage)}, and ${lowerKeepAcronyms(bottom.categoryDisplayName)} the lowest, ` +
       `${formatCurrency(bottom.nationalAverage)}.`,
     measure: "Lowest, average and highest state median for a moderate-complexity case",
@@ -168,7 +170,7 @@ export function matterTypeChart(): Chart {
       kind: "rows",
       markerLabel: "Average of the state medians",
       rows: categoryRows.map((r) => ({
-        label: isCaseExpense(r.categorySlug) ? `${r.categoryDisplayName} (case expenses)` : r.categoryDisplayName,
+        label: `${r.categoryDisplayName}${figureBasis(r.categorySlug).tag}`,
         from: r.lowestState.median,
         to: r.highestState.median,
         marker: r.nationalAverage,

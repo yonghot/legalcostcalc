@@ -11,6 +11,7 @@ import { HubSources } from "@/components/seo/hub-sources";
 import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
 import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
 import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { CLOSING_FEE_NOTE, DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -41,7 +42,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default function LegalCostStatisticsPage() {
   const aggregate = buildStatisticsAggregate();
-  const { headline, categoryRows, findings, totalDataPoints } = aggregate;
+  const { headline, categoryRows, rankedRows, findings, totalDataPoints } = aggregate;
   const headlineLabel = CATEGORY_MAP.get(headline.categorySlug)!.proseLabel;
   const canonicalUrl = `${CANONICAL_ORIGIN}${PAGE_PATH}`;
   const chart = matterTypeChart();
@@ -61,12 +62,12 @@ export default function LegalCostStatisticsPage() {
           and the downloadable data.json/data.csv feeds. */}
       <DatasetSchema
         name="LegalCostCalc Legal Cost Statistics"
-        description="Average of state median legal costs, highest- and lowest-cost states, and cross-state comparisons across 8 legal matter types in the United States."
+        description={`Average of state median legal costs, highest- and lowest-cost states, and cross-state comparisons across ${categoryRows.length} legal matter types in the United States. Personal injury figures are case expenses and real estate closing figures are attorney fees.`}
         url={canonicalUrl}
         dateModified={DATE_RECORD?.date ?? null}
         image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
         variableMeasured={categoryRows.map((row) => ({
-          name: `Average state median ${row.categoryDisplayName} cost`,
+          name: `Average state median ${row.categoryDisplayName} ${figureBasis(row.categorySlug).isTotal ? "cost" : figureBasis(row.categorySlug).nouns}`,
           value: row.nationalAverage,
           description: `Mean of the moderate-complexity state medians across ${ALL_STATES_AND_DC}.`,
         }))}
@@ -103,8 +104,9 @@ export default function LegalCostStatisticsPage() {
                 {formatCurrency(headline.nationalAverage)}
               </span>{" "}
               — the average of state median costs for {aOrAn(headlineLabel)} {headlineLabel}, the highest
-              average of the {categoryRows.length} legal matter types tracked. It covers {ALL_STATES_AND_DC};
-              the page covers {totalDataPoints} state-level estimates in all.
+              average of the {rankedRows.length} matter types other than personal injury, whose figures are
+              case expenses only. It covers {ALL_STATES_AND_DC}; the page covers {totalDataPoints} state-level
+              estimates in all.
             </p>
           )}
 

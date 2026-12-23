@@ -27,9 +27,9 @@ import {
 
 const O = "(?:st|nd|rd|th)";
 const ITEM_TEMPLATES: [string, RegExp][] = [
-  ["cluster4", /^(\d+) tracked states record a median within three percent of (\$[\d,]+) — about (\$[\d,]+) either way — so a revision of that size could move (.+?) past as many as (\d+) places\.$/],
+  ["cluster4", /^(\d+) tracked states have a median within three percent of (\$[\d,]+) — about (\$[\d,]+) either way — so a revision of that size could move (.+?) past as many as (\d+) places\.$/],
   ["cluster0", /^No other tracked state's median is within three percent of (\$[\d,]+), so the rank would hold under a revision of that size\.$/],
-  ["cluster13", /^(.+?) (?:records a median|record medians) within three percent of (\$[\d,]+)\.$/],
+  ["cluster13", /^(.+?) (?:has a median|have medians) within three percent of (\$[\d,]+)\.$/],
   ["gap6", new RegExp(`^Rate and total differ by (\\d+) places \\((\\d+)${O} on rate against (\\d+)${O} on total\\): the rate is (\\$[\\d,]+) and the total (\\$[\\d,]+)\\.$`)],
   ["gap0", new RegExp(`^Rate and total both rank (.+?) (\\d+)${O}: (\\$[\\d,]+) an hour and (\\$[\\d,]+) in total\\.$`)],
   ["gapSmall", new RegExp(`^Rate and total sit (\\d+) places? apart \\((\\d+)${O} against (\\d+)${O}\\)\\.$`)],
@@ -43,9 +43,9 @@ const ITEM_TEMPLATES: [string, RegExp][] = [
   ["hoursSmall", /^(\$[\d,]+) ÷ (\$[\d,]+) comes to about (\d+) hours\. That is arithmetic, not a timesheet: it treats the whole estimate for an? .+? as attorney time(, although a total can include costs other than attorney time)?\.$/],
   ["countyHigh", /^The (\$[\d,]+)–(\$[\d,]+) band is a single estimate for all of (.+?), with no figures for smaller areas behind it\.$/],
   ["countyLow", /^The (\$[\d,]+)–(\$[\d,]+) band is one statewide estimate with no county breakdown behind it\.$/],
-  ["rankUp", new RegExp(`^A rise of (\\$[\\d,]+) in the (.+?) median, to the (\\$[\\d,]+) that (.+?) records, would move it up from (\\d+)${O}\\.$`)],
-  ["rankTopTie", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it, but (?:another state records|(\\d+) other states record) the same (\\$[\\d,]+), so any fall in its figure would lower its rank\\.$`)],
-  ["rankTop", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it; a fall of more than (\\$[\\d,]+), below the (\\$[\\d,]+) that (.+?) records, would be needed to lower its rank\\.$`)],
+  ["rankUp", new RegExp(`^A rise of (\\$[\\d,]+) in the (.+?) median, to (.+?)'s (\\$[\\d,]+), would move it up from (\\d+)${O}\\.$`)],
+  ["rankTopTie", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it, but (?:another state has|(\\d+) other states have) the same (\\$[\\d,]+), so any fall in its figure would lower its rank\\.$`)],
+  ["rankTop", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it; a fall of more than (\\$[\\d,]+), to below (.+?)'s (\\$[\\d,]+), would be needed to lower its rank\\.$`)],
   ["legal", /^Legal fees change over time, and any change since these estimates were modeled is absent from the (\$[\d,]+) median\.$/],
 ];
 
@@ -136,7 +136,7 @@ function checkAssumptionItem(p: Page, f: AssumptionFacts, name: string, mt: RegE
       const said = [...mt[1]!.matchAll(new RegExp(NAME_RE, "g"))].map((x) => x[1]!).sort();
       const real = f.near.map((r) => STATES.find((st) => st.code === r.code)!.name).sort();
       if (said.join() !== real.join()) v.push(`names ${said.join(", ")} but ${real.join(", ")} are within three percent`);
-      if (mt[0]!.includes("records a median") !== (real.length === 1)) v.push("verb does not agree with the number of states");
+      if (mt[0]!.includes("has a median") !== (real.length === 1)) v.push("verb does not agree with the number of states");
       if (amt(2) !== f.own) v.push("median differs from the page's");
       break;
     }
@@ -188,9 +188,9 @@ function checkAssumptionItem(p: Page, f: AssumptionFacts, name: string, mt: RegE
       break;
     case "rankUp": {
       const g = amt(1);
-      const v1 = amt(3);
+      const v1 = amt(4);
       nameIn(2);
-      sameValue(mt[4]!, v1);
+      sameValue(mt[3]!, v1);
       const nearest = Math.min(...f.table.filter((r) => r.median > f.own).map((r) => r.median));
       if (v1 !== nearest || g !== nearest - f.own) v.push(`nearest higher median is ${usd(nearest)}, ${usd(nearest - f.own)} away`);
       if (num(5) !== f.rank) v.push(`stated rank ${num(5)} but strict rank is ${f.rank}`);
@@ -208,8 +208,8 @@ function checkAssumptionItem(p: Page, f: AssumptionFacts, name: string, mt: RegE
     case "rankTop": {
       nameIn(1);
       const g = amt(3);
-      const v1 = amt(4);
-      sameValue(mt[5]!, v1);
+      const v1 = amt(5);
+      sameValue(mt[4]!, v1);
       const nearest = Math.max(...f.table.filter((r) => r.median < f.own).map((r) => r.median));
       if (f.higher !== 0 || f.ties !== 0 || num(2) !== f.rank) v.push("claims an untied first place that the table does not give");
       if (v1 !== nearest || g !== f.own - nearest) v.push(`nearest lower median is ${usd(nearest)}, ${usd(f.own - nearest)} away`);

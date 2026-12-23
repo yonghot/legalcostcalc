@@ -48,6 +48,12 @@ function middle(values: number[]): number {
   return sorted.length % 2 ? sorted[Math.floor(half)]! : (sorted[half - 1]! + sorted[half]!) / 2;
 }
 
+/** Signed percent from the midpoint, halves away from zero: the one rounding every table and sentence uses. */
+const percentFrom = (value: number, base: number) => {
+  const size = Math.round((Math.abs(value - base) / base) * 100);
+  return value < base && size > 0 ? -size : size;
+};
+
 const usd = (n: number) => `$${Math.round(n).toString().replace(/\B(?=(\d{3})+$)/g, ",")}`;
 
 const text = (html: string) =>
@@ -281,10 +287,13 @@ describe("the midpoint is defined where it is used, and personal injury figures 
     const answer = answerTo(html, /^Which states have the highest and lowest/);
     expect(answer).toMatch(/^By median case-expense estimate at moderate complexity, the highest are /);
     const meta = await categoryMetadata({ params: Promise.resolve({ category: PI }) });
-    expect(String(meta.description)).toContain("median case-expense estimates from");
+    expect(String(meta.description)).toMatch(/^Compare personal injury case expenses across .+: median estimates from \$/);
     for (const c of CATEGORIES.filter((x) => x.slug !== PI)) {
       const other = await renderPage(CategoryHubPage, { category: c.slug });
-      expect(answerTo(other, /^Which states have the highest and lowest/), c.slug).toMatch(/^By median estimate at moderate complexity, /);
+      const measure = c.slug === "real-estate" ? "attorney-fee estimate" : "estimate";
+      expect(answerTo(other, /^Which states have the highest and lowest/), c.slug).toMatch(
+        new RegExp(`^By median ${measure} at moderate complexity, `),
+      );
     }
   });
 
@@ -324,7 +333,7 @@ describe("K37: state hub tables repeat the seed figures", () => {
       ]);
 
       const midpoint = middle(mediansOf(category));
-      const percent = Math.round(((moderate!.cost_median - midpoint) / midpoint) * 100);
+      const percent = percentFrom(moderate!.cost_median, midpoint);
       const rank = 1 + mediansOf(category).filter((m) => m > moderate!.cost_median).length;
       expect(comparison![i]).toEqual([
         category === PI ? `${displayName} *` : displayName,
@@ -388,7 +397,7 @@ describe("K4-a: the sentences on a state hub are true of the seed", () => {
     const compared = answerTo(html, /^Are legal costs in .* higher than in other states\?$/);
     const gaps = categories.map((c) => {
       const midpoint = middle(mediansOf(c));
-      return Math.round(((seed(code, c, "moderate").cost_median - midpoint) / midpoint) * 100);
+      return percentFrom(seed(code, c, "moderate").cost_median, midpoint);
     });
     const above = gaps.filter((g) => g > 0).length;
     const below = gaps.filter((g) => g < 0).length;

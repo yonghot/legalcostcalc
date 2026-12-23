@@ -70,6 +70,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
   const complex = ctx.tiers.complex;
   if (!moderate) return [];
 
+  const { estimate, isTotal, nouns } = ctx.basis;
   const entries: FaqEntry[] = [];
 
   /* 1 — the headline number, placed in the table rather than merely repeated. */
@@ -77,26 +78,26 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
     question: `How much does ${aOrAn(matterLabel)} ${matterLabel} cost in ${stateName}?`,
     answer:
       ctx.direction === "at"
-        ? `The median estimate is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
+        ? `The median ${estimate} is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
             moderate.low,
           )}–${usd(moderate.high)}. That is within a percent of the ${usd(
             ctx.peerMedian,
           )} midpoint of ${ALL_STATES_AND_DC}, and ranks ${stateName} ${ordinal(ctx.rank)}.`
         : ctx.direction === "above"
-          ? `The median estimate is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
+          ? `The median ${estimate} is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
               moderate.low,
             )}–${usd(moderate.high)}. That is ${usd(
               Math.abs(ctx.dollarsFromPeerMedian),
             )} above the ${usd(ctx.peerMedian)} midpoint of ${ALL_STATES_AND_DC}, and ranks ${stateName} ${ordinal(ctx.rank)}, with ${stateTally(
               ctx.statesHigher,
-            )} recording more.`
-          : `The median estimate is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
+            )} above it.`
+          : `The median ${estimate} is ${usd(moderate.median)} for a moderate-complexity matter, inside ${usd(
               moderate.low,
             )}–${usd(moderate.high)}. That is ${usd(
               Math.abs(ctx.dollarsFromPeerMedian),
             )} below the ${usd(ctx.peerMedian)} midpoint of ${ALL_STATES_AND_DC}, ranking ${stateName} ${ordinal(ctx.rank)} with ${stateTally(
               ctx.statesLower,
-            )} recording less.`,
+            )} below it.`,
   });
 
   /* 2 — the rate, with the rank it holds against the total's rank. */
@@ -117,7 +118,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
               ctx.hourlyRank,
             )} of ${ctx.ratedOutOf} on rate against ${ordinal(
               ctx.rank,
-            )} on total cost. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${rateSpread}`
+            )} on ${isTotal ? "total cost" : `total ${nouns}`}. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${rateSpread}`
           : `The moderate-tier band is ${usd(moderate.hourlyLow ?? 0)}–${usd(
               moderate.hourlyHigh ?? 0,
             )}, median ${usd(moderate.hourlyMedian)} — ${ordinal(ctx.hourlyRank)} of ${
@@ -172,11 +173,11 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
       question: `Does the cost of ${aOrAn(matterLabel)} ${matterLabel} vary by complexity in ${stateName}?`,
       answer:
         shift >= 4
-          ? `${stateName} records ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
+          ? `${stateName} has medians of ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
               complex.median,
             )} at complex, and its rank moves from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} up to ${ordinal(complex.rank)}.`
           : shift <= -4
-            ? `The three tiers record ${usd(simple.median)}, ${usd(moderate.median)} and ${usd(
+            ? `The three tier medians are ${usd(simple.median)}, ${usd(moderate.median)} and ${usd(
                 complex.median,
               )}, and the rank falls from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} at the simple tier to ${ordinal(
                 complex.rank,

@@ -1,6 +1,7 @@
 import { formatCurrency, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { sumFeeRanges } from "@/lib/seo/state-faq";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { getNationalMidpoint } from "@/lib/page-index";
 import { isPlainAmount, verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CategoryInfo } from "@/lib/types/category";
@@ -46,12 +47,12 @@ export function CategoryEditorial({
   const tierFigures =
     simpleRow && complexRow
       ? proseStates(
-          `${stateInfo.name} also records a simple-tier median of ${formatCurrency(simpleRow.costRange.median)} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and a complex-tier median of ${formatCurrency(complexRow.costRange.median)} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`,
+          `${stateInfo.name} also has a simple-tier median of ${formatCurrency(simpleRow.costRange.median)} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and a complex-tier median of ${formatCurrency(complexRow.costRange.median)} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`,
         )
       : null;
   const notes = categoryInfo.costFormationNotes ?? [];
-  const hourlyBilled = Boolean(moderate && moderate.hourlyRate.median > 0);
-  const contingencyBilled = Boolean(moderate && !hourlyBilled && moderate.contingencyFee);
+  const contingencyBilled = Boolean(moderate && moderate.hourlyRate.median <= 0 && moderate.contingencyFee);
+  const basis = figureBasis(categoryInfo.slug);
 
   // Fee arithmetic is limited to fee lines with a dated primary source. The
   // seed's fee ranges are identical in every state, so dividing them into a
@@ -82,6 +83,7 @@ export function CategoryEditorial({
   // One national baseline per page: the table midpoint the per-state analysis ranks against, not the average of state medians (r4-truth-R4-W06).
   const benchmarkSynthesis = buildBenchmarkSynthesis({
     categoryDisplayName: categoryInfo.displayName,
+    noun: figureBasis(categoryInfo.slug).noun,
     stateName: stateInfo.name,
     localMedian: moderate?.costRange.median,
     nationalAverage: getNationalMidpoint(categoryInfo.slug),
@@ -116,7 +118,7 @@ export function CategoryEditorial({
             <div className="rounded-lg border border-slate-200 bg-slate-50 p-6 text-sm leading-relaxed text-slate-700 sm:text-base">
               <p>
                 Take a moderate-complexity {lowerKeepAcronyms(categoryInfo.displayName)} matter in{" "}
-                {proseState(stateInfo.name)}. The estimated median {contingencyBilled ? "case expense" : "total"} is{" "}
+                {proseState(stateInfo.name)}. The estimated median {basis.isTotal ? "total" : basis.noun} is{" "}
                 <span className="font-mono font-semibold text-teal-700">
                   {formatCurrency(moderate.costRange.median)}
                 </span>

@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
-import { CASE_EXPENSE_MATTERS, stateWithTies, type CategoryStatRow, type StatState } from "@/lib/seo/statistics";
+import { figureBasis } from "@/lib/constants/matter-basis";
+import { stateWithTies, type CategoryStatRow, type StatState } from "@/lib/seo/statistics";
 
 interface StatisticsTableProps {
   rows: CategoryStatRow[];
@@ -84,8 +85,8 @@ export function StatisticsTable({ rows }: StatisticsTableProps) {
                 >
                   {row.categoryDisplayName}
                 </Link>
-                {CASE_EXPENSE_MATTERS.has(row.categorySlug) && (
-                  <span className="ml-1 font-normal text-slate-600">(case expenses)</span>
+                {!figureBasis(row.categorySlug).isTotal && (
+                  <span className="font-normal text-slate-600">{figureBasis(row.categorySlug).tag}</span>
                 )}
               </td>
               <td className="px-4 py-3 font-mono font-semibold text-slate-800">

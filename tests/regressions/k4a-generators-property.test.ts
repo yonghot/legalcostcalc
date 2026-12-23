@@ -163,9 +163,10 @@ function checkWorkBlock(p: Page, body: string | undefined): string[] {
   const opening = `${usd(m.median)} to ${usd(c.median)} is ${/^\$(?:8|1[18](?!\d))/.test(usd(gap)) ? "an" : "a"} ${usd(gap)} step`;
   if (!body.startsWith(opening)) v.push(`opening is not ${opening}`);
   if (added <= 0) {
-    if (!/carried by price, not work/.test(body)) v.push("hours do not rise but the step is not carried by price");
+    if (!(added === 0 ? /carried mostly by price:/ : /carried by price, not work:/).test(body)) v.push("hours do not rise but the step is not carried by price");
     if (!(c.rate > m.rate)) v.push("carried by price although the rate does not rise");
-    const same = body.match(/implied hours stay at (\d+)/);
+    if (!((c.median / c.rate) * (c.rate - m.rate) > gap / 2)) v.push("called a price step although price is not most of it");
+    const same = body.match(/implied hours round to (\d+) at both tiers/);
     const fall = body.match(/implied hours fall from (\d+) to (\d+)/);
     if (added === 0 ? !same || Number(same[1]) !== cH : !fall || Number(fall[1]) !== mH || Number(fall[2]) !== cH) v.push("stated hour movement is wrong");
     if (!body.includes(`from ${usd(m.rate)} to ${usd(c.rate)}`)) v.push("stated rate movement is wrong");
@@ -316,11 +317,11 @@ describe("K4-a extension: calculationBlocks arithmetic, shares and sums equal th
       hit("simple with duration", simple, /a month/);
       hit("simple without duration", simple, /fewer than the moderate tier/);
       const work = blockBody(blocks, /^Work against price\.$/);
-      hit("carried by price", work, /carried by price, not work/);
+      hit("carried by price", work, /carried (?:by price, not work|mostly by price)/);
       hit("mostly work", work, /mostly work/);
       hit("weighted toward price", work, /weighted toward price/);
       hit("split", work, /split between work and price/);
-      hit("parts equal the step", work && !/the two parts come to/.test(work) && /step, /.test(work) && !/carried by price/.test(work) ? work : undefined, /./);
+      hit("parts equal the step", work && !/the two parts come to/.test(work) && /step, /.test(work) && !/carried (?:mostly )?by price/.test(work) ? work : undefined, /./);
       hit("parts rounded", work, /the two parts come to/);
       const third = blockBody(blocks, /^(Borrowing|What using)/);
       hit("light and heavy", third, /\) is \$[\d,]+ light, .+\) is \$[\d,]+ heavy/);

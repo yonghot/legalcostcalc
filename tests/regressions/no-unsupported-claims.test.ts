@@ -30,6 +30,7 @@ const text = (html: string) =>
 
 const UNSUPPORTED: Array<[string, RegExp]> = [
   ["recorded", /\brecorded\b/i],
+  ["an estimate that records a figure", /(?<!\bmedical )\brecords? (?:the same|exactly|an?\b|\$)|\brecording (?:an?|more|less|the same)\b/i],
   ["real data", /\breal (?:state-level )?data\b|\breal state-level\b/i],
   ["verified, non-duplicate", /verified,? non-duplicate/i],
   ["quarterly", /\bquarterly\b/i],

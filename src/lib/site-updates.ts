@@ -14,9 +14,18 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-23",
     title: "Averages, midpoints and ranks now count all 50 states and DC for every matter type",
     body:
-      "A state whose moderate-complexity figures were identical to another state's used to be left out of the averages, midpoints and ranks. All 50 states and the District of Columbia are now counted for each matter type. The average changed for personal injury, bankruptcy, real estate closings, estate planning and immigration, and the midpoint changed for the first four of those. The state and matter overview pages now list every row. Personal injury figures are case expenses, not attorney fees, so they are no longer put in cost order with the other matter types. The cost estimates did not change.",
+      "A state whose moderate-complexity figures were identical to another state's used to be left out of the averages, midpoints and ranks. All 50 states and the District of Columbia are now counted for each matter type. The average changed for personal injury, bankruptcy, real estate closings, estate planning and immigration, and the midpoint changed for the first four of those. The state and matter overview pages now list every row. Personal injury figures are case expenses, not attorney fees, so sentences that rank matter types by amount now leave personal injury out. Tables and charts still list it, marked as case expenses. The cost estimates did not change.",
     commits: [],
     files: [{ path: "src/lib/page-index.ts", marker: "for (const page of PAGE_INDEX) {" }],
+  },
+  {
+    id: "results-labeled-by-what-they-cover",
+    date: "2026-12-23",
+    title: "Personal injury and real estate closing results are no longer labeled as total costs",
+    body:
+      "The calculator called every result an estimated total cost, and the comparison tool showed a $0 hourly rate for personal injury. Personal injury results are now labeled as case expenses, with the attorney's contingency percentage beside them, and real estate closing results are labeled as attorney fees. The comparison tool no longer computes a difference between a personal injury figure and another matter type. On some pages a table and a sentence rounded the same difference from the midpoint to percentages one point apart; both now use the same rounding. The cost estimates did not change.",
+    commits: [],
+    files: [{ path: "src/lib/constants/matter-basis.ts", marker: "export function figureBasis(" }],
   },
   {
     id: "divorce-filing-fees-and-residency",
@@ -41,7 +50,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-23",
     title: "States with the same estimate are no longer listed as being below",
     body:
-      "On some state matter pages, the sentence listing the nearest states below included states whose estimate is the same as the page's own, so the fall in cost it gave for passing them could be too small. A state with the same estimate is now described as recording the same figure, and only states with a lower or higher estimate are listed as below or above.",
+      "On some state matter pages, the sentence listing the nearest states below included states whose estimate is the same as the page's own, so the fall in cost it gave for passing them could be too small. A state with the same estimate is now described as having the same figure, and only states with a lower or higher estimate are listed as below or above.",
     commits: [],
     files: [{ path: "src/lib/seo/state-context.ts", marker: "function neighborsOf(" }],
   },

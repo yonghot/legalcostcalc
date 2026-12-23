@@ -15,10 +15,19 @@
  * /[state]/[slug] page and the /embed/[state]/[slug] page (CODE-01
  * acceptance criterion: "Wire the same block into app/embed pages").
  */
-import { aOrAn, formatCurrency, labelSources, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
+import {
+  aOrAn,
+  formatCurrency,
+  labelSources,
+  lowerKeepAcronyms,
+  percentDiff,
+  proseState,
+  proseStates,
+} from "@/lib/utils/format";
 import { findVerifiedFee, pageFeeLines, type VerifiedFee } from "@/lib/verified-fees";
+import { FEE_ONLY_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
-import { CLOSING_FEE_NOTE, FEE_ONLY_MATTERS } from "@/lib/seo/statistics";
+import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import type { CostRange, LegalCostData } from "@/lib/types";
@@ -149,10 +158,12 @@ function buildAnswerParagraph(
       ? ` Common related costs include ${fees.slice(0, 2).map((fee) => (/^Chapter/.test(fee) ? fee : lowerKeepAcronyms(fee))).join(" and ")}.`
       : "";
 
+  const { isTotal, nouns } = figureBasis(category.slug);
   const opening = sentence(
-    `${article} ${category.proseLabel} in ${state.name} has a median cost of ${formatCurrency(moderate.costRange.median)}, ` +
+    `${isTotal ? "" : `${nouns} for `}${article} ${category.proseLabel} in ${state.name} ` +
+      `${isTotal ? "has a median cost" : "have a median estimate"} of ${formatCurrency(moderate.costRange.median)}, ` +
       `typically ${formatCurrency(moderate.costRange.low)}-${formatCurrency(moderate.costRange.high)} ` +
-      `for a moderate-complexity case, a modeled estimate from published fee guides.`,
+      `for a moderate-complexity case, ${isTotal ? "a modeled estimate" : "modeled"} from published fee guides.`,
   );
   return `${opening}${feeClause}${duration}${feesClause}`;
 }
@@ -216,12 +227,12 @@ function buildStats(
   const simple = costs.find((c) => c.complexity === "simple");
   const complex = costs.find((c) => c.complexity === "complex");
   const stats: AnswerBlockStat[] = [];
-  const contingency = isContingencyMatter(moderate);
+  const { isTotal, noun, nouns } = figureBasis(category.slug);
 
   if (moderate && moderate.sources.length > 0) {
     stats.push({
-      text: contingency
-        ? `The median estimated case expense for a moderate-complexity ${lowerKeepAcronyms(category.displayName)} case in ${proseState(state.name)} is ` +
+      text: !isTotal
+        ? `The median estimated ${noun} for a moderate-complexity ${category.proseLabel} in ${proseState(state.name)} is ` +
           `${formatCurrency(moderate.costRange.median)}.`
         : `The median ${lowerKeepAcronyms(category.displayName)} cost in ${proseState(state.name)} is ` +
           `${formatCurrency(moderate.costRange.median)} for a moderate-complexity case.`,
@@ -234,8 +245,8 @@ function buildStats(
 
   if (simple && complex && simple.sources.length > 0) {
     stats.push({
-      text: contingency
-        ? `Estimated case expenses run ${formatCurrency(simple.costRange.median)} for a simple case versus ` +
+      text: !isTotal
+        ? `Estimated ${nouns} run ${formatCurrency(simple.costRange.median)} for a simple case versus ` +
           `${formatCurrency(complex.costRange.median)} for a complex case.`
         : `A simple case runs ${formatCurrency(simple.costRange.median)} versus ` +
           `${formatCurrency(complex.costRange.median)} for a complex case.`,
@@ -313,19 +324,21 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
  */
 export function buildBenchmarkSynthesis(params: {
   categoryDisplayName: string;
+  /** What the figures are; "cost" unless given. */
+  noun?: string;
   stateName: string;
   localMedian: number | null | undefined;
   nationalAverage: number | null | undefined;
   /** What nationalAverage holds: the mean of the state medians (default) or their midpoint. */
   baselineKind?: "average" | "midpoint";
 }): string | null {
-  const { categoryDisplayName, stateName, localMedian, nationalAverage, baselineKind = "average" } = params;
+  const { categoryDisplayName, noun = "cost", stateName, localMedian, nationalAverage, baselineKind = "average" } = params;
   const baseline = baselineKind === "midpoint" ? "midpoint of state medians" : "average of state medians";
   if (!localMedian || localMedian <= 0 || !nationalAverage || nationalAverage <= 0) return null;
 
-  const catLower = lowerKeepAcronyms(categoryDisplayName);
-  const diffRatio = (localMedian - nationalAverage) / nationalAverage;
-  const pctAbs = Math.round(Math.abs(diffRatio) * 100);
+  const measure = `${lowerKeepAcronyms(categoryDisplayName)} ${noun}`;
+  const diff = percentDiff(localMedian, nationalAverage);
+  const pctAbs = Math.abs(diff);
   const nationalFormatted = formatCurrency(Math.round(nationalAverage));
   const localFormatted = formatCurrency(localMedian);
 
@@ -333,20 +346,20 @@ export function buildBenchmarkSynthesis(params: {
   // above/below claim on a difference too small to be meaningful.
   if (pctAbs < 3) {
     return (
-      `At ${localFormatted}, the median ${catLower} cost in ${stateName} is in line with the ` +
+      `At ${localFormatted}, the median ${measure} in ${stateName} is in line with the ` +
       `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
     );
   }
 
-  if (diffRatio > 0) {
+  if (diff > 0) {
     return (
-      `At ${localFormatted}, the median ${catLower} cost in ${stateName} runs ${pctAbs}% above the ` +
+      `At ${localFormatted}, the median ${measure} in ${stateName} runs ${pctAbs}% above the ` +
       `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
     );
   }
 
   return (
-    `At ${localFormatted}, the median ${catLower} cost in ${stateName} runs ${pctAbs}% below the ` +
+    `At ${localFormatted}, the median ${measure} in ${stateName} runs ${pctAbs}% below the ` +
     `${nationalFormatted} ${baseline} across ${ALL_STATES_AND_DC}.`
   );
 }

@@ -44,6 +44,12 @@ export function labelSources(urls: string[]): { url: string; label: string }[] {
 
 export const oneDecimal = (value: number): number => Math.round(value * 10) / 10;
 
+/** Rounds the size before applying the sign, so a table cell and a sentence on the same gap print the same percent. */
+export function percentDiff(value: number, base: number): number {
+  const size = Math.round((Math.abs(value - base) / base) * 100);
+  return value < base && size > 0 ? -size : size;
+}
+
 export function joinList(items: readonly string[]): string {
   if (items.length <= 2) return items.join(" and ");
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;

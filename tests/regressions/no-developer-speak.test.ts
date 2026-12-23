@@ -125,6 +125,7 @@ describe("K2: readers never see developer vocabulary or broken generated prose",
     }
     for (const bad of [
       "with 1 states recording",
+      "with 1 states above it",
       "Californiacourt's own schedule",
       "$0 clear of Alabama",
       "$0 over the $2,900 tier midpoint",
@@ -139,6 +140,7 @@ describe("K2: readers never see developer vocabulary or broken generated prose",
       "0 more hours at $220 is $0, but",
       "1 more hours at $220",
       "with 0 states recording less",
+      "with 0 states below it",
       "0 places below its 40th on cost",
       "implies — 0 hours apart.",
     ]) {

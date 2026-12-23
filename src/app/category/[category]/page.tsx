@@ -2,7 +2,6 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
-import { lowerKeepAcronyms } from "@/lib/utils/format";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ArticleSchema } from "@/components/seo/article-schema";
@@ -24,7 +23,9 @@ import {
   categoryHourlyQuestion,
   categoryHubFigures,
   categoryLead,
+  categoryNouns,
   categoryTableAnswer,
+  categoryTableCaption,
   hubLinkRow,
   hubSources,
   proseLabelWithArticle,
@@ -108,7 +109,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
             {categoryInfo.displayName} Cost by State
           </h1>
           <p className="mt-3 max-w-3xl text-lg text-slate-600">
-            Compare estimated {lowerKeepAcronyms(categoryInfo.displayName)} costs across{" "}
+            Compare estimated {categoryNouns(categoryInfo)} across{" "}
             {allOrSomeStates(rows, "the District of Columbia")}. {lead}
           </p>
           <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />
@@ -130,7 +131,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
           <HubLinks
             rows={rows.map((row) => hubLinkRow(row, row.stateName))}
             labelHeader="State"
-            caption={`Estimated cost of ${proseLabelWithArticle(categoryInfo)} by state and complexity`}
+            caption={categoryTableCaption(categoryInfo)}
           />
           {categoryInfo.slug === "real-estate" && (
             <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>

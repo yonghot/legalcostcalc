@@ -149,11 +149,13 @@ describe("CODE-05: the state, matter and divorce charts draw the seed file's med
   };
   const midpoint = (category: string) => middle(STATES.map((s) => median(s.code, category, "moderate")));
 
+  const COVERS: Record<string, string> = { "personal-injury": " (case expenses)", "real-estate": " (attorney fees)" };
+
   it.each(STATES.map((s) => [s.slug, s] as const))("%s: one bar per matter, from zero to its median, with the midpoint marked", (_slug, state) => {
     const chart = stateChart(state)!;
     if (chart.body.kind !== "rows") throw new Error("expected rows");
     const expected = CATEGORIES.map((category) => ({
-      label: category.slug === "personal-injury" ? `${category.displayName} (case expenses)` : category.displayName,
+      label: `${category.displayName}${COVERS[category.slug] ?? ""}`,
       from: 0,
       to: median(state.code, category.slug, "moderate"),
       marker: midpoint(category.slug),

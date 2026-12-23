@@ -55,6 +55,12 @@ export function middle(values: number[]): number {
   return sorted.length % 2 ? sorted[mid]! : Math.round((sorted[mid - 1]! + sorted[mid]!) / 2);
 }
 
+/** Signed percent from a base, halves away from zero: the one rounding every table and sentence uses. */
+export function percentFrom(value: number, base: number): number {
+  const size = Math.round((Math.abs(value - base) / base) * 100);
+  return value < base && size > 0 ? -size : size;
+}
+
 export const impliedHours = (row: { median: number; rate: number }): number | null =>
   row.rate > 0 ? Math.round(row.median / row.rate) : null;
 

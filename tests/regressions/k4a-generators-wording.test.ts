@@ -17,6 +17,7 @@ import {
   middle,
   money,
   monthsOf,
+  percentFrom,
   seedRow,
   seedTable,
   tierRow,
@@ -206,7 +207,7 @@ function premiumOracle(p: Page) {
     if (own <= 0) return [];
     const mid = middle(seedTable(c.slug, "moderate").map((r) => r.median));
     if (!mid) return [];
-    return [{ name: c.displayName, percent: Math.round(((own - mid) / mid) * 100), exact: (own - mid) / mid }];
+    return [{ name: c.displayName, percent: percentFrom(own, mid), exact: (own - mid) / mid }];
   });
 }
 

@@ -223,7 +223,7 @@ describe("lists of states", () => {
     const v = collect((p) =>
       sentences(p).flatMap((text) => {
         const out: string[] = [];
-        if (new RegExp(`${NAME_RE}, ${NAME_RE}(?= records?\\b| also\\b| among them|[).])`).test(text)) out.push(`no 'and': ${text}`);
+        if (new RegExp(`${NAME_RE}, ${NAME_RE}(?= (?:records?|has|have)\\b| also\\b| among them|[).])`).test(text)) out.push(`no 'and': ${text}`);
         for (const m of text.matchAll(/(\d+) (?:other |nearest |tracked |next )*states?[^.]*? among them/g)) {
           partial++;
           if (names(m[0]).length >= Number(m[1])) out.push(`'among them' lists every state: ${text}`);

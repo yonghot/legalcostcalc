@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
 
@@ -34,6 +35,9 @@ export async function GET() {
     "lowest_cost_state_median_usd",
     "high_vs_low_percent",
     "date_updated",
+    "figures_cover",
+    "other_states_at_highest_median",
+    "other_states_at_lowest_median",
   ];
 
   const rows = aggregate.categoryRows.map((row) =>
@@ -50,6 +54,9 @@ export async function GET() {
       row.lowestState.median,
       row.highVsLowPercent,
       dateUpdated,
+      figureBasis(row.categorySlug).covers,
+      row.highestState.tiedWith,
+      row.lowestState.tiedWith,
     ]
       .map(csvEscape)
       .join(","),

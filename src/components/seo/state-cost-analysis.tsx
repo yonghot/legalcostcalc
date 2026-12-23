@@ -31,7 +31,7 @@ import {
 } from "@/lib/seo/state-context";
 import { MethodNote } from "@/components/seo/method-note";
 import { CASE_EXPENSE_NOTE, vsMidpointLabel } from "@/lib/seo/hub-figures";
-import { DC_COUNTED } from "@/lib/seo/statistics";
+import { CLOSING_FEE_NOTE, DC_COUNTED } from "@/lib/seo/statistics";
 import { formatCurrency, labelSources, proseState, proseStates } from "@/lib/utils/format";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
 import type { LegalCostData } from "@/lib/types/cost";
@@ -130,6 +130,7 @@ export function StateCostAnalysis({
 
   const sources = Array.from(new Set(moderate.sources ?? []));
   const rateGroup = rateGroupSentences(ctx, matterLabel).filter(Boolean);
+  const hourly = tierModerate.hourlyMedian ? { rate: tierModerate.hourlyMedian, hours: tierModerate.hours } : null;
 
   const dateRecord = getFamilyDate(costFamilyKey(categorySlug));
 
@@ -215,7 +216,7 @@ export function StateCostAnalysis({
 
         {/* 3. What the figures imply about the underlying work. */}
         <h3 className="mt-8 text-lg font-semibold text-slate-900">
-          Implied workload
+          {hourly ? "Implied workload" : "Range and timeline"}
         </h3>
         <Paragraphs
           sentences={[
@@ -249,12 +250,12 @@ export function StateCostAnalysis({
             <tbody>
               {[
                 { label: "Moderate median", value: usd(tierModerate.median), rank: ctx.rank },
-                {
-                  label: "Hourly median",
-                  value: tierModerate.hourlyMedian ? usd(tierModerate.hourlyMedian) : "—",
-                  rank: ctx.hourlyRank,
-                },
-                { label: "Implied hours", value: String(tierModerate.hours ?? "—"), rank: ctx.hoursRank },
+                ...(hourly
+                  ? [
+                      { label: "Hourly median", value: usd(hourly.rate), rank: ctx.hourlyRank },
+                      { label: "Implied hours", value: String(hourly.hours ?? "—"), rank: ctx.hoursRank },
+                    ]
+                  : []),
                 {
                   label: "Simple median",
                   value: ctx.tiers.simple ? usd(ctx.tiers.simple.median) : "—",
@@ -356,9 +357,11 @@ export function StateCostAnalysis({
                 <th scope="col" className="py-2 pr-4 font-medium">
                   Tier midpoint
                 </th>
-                <th scope="col" className="py-2 font-medium">
-                  Implied hours
-                </th>
+                {hourly && (
+                  <th scope="col" className="py-2 font-medium">
+                    Implied hours
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -373,7 +376,7 @@ export function StateCostAnalysis({
                       {tier.rank === null ? "—" : ordinal(tier.rank)}
                     </td>
                     <td className="py-2 pr-4 font-mono">{usd(tier.peerMedian)}</td>
-                    <td className="py-2 font-mono">{tier.hours ?? "—"}</td>
+                    {hourly && <td className="py-2 font-mono">{tier.hours ?? "—"}</td>}
                   </tr>
                 );
               })}
@@ -519,7 +522,9 @@ export function StateCostAnalysis({
                 ))}
               </tbody>
             </table>
-            <p className="mt-2 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
+            <p className="mt-2 text-xs text-slate-600">
+              * {CASE_EXPENSE_NOTE} {CLOSING_FEE_NOTE}
+            </p>
           </div>
         )}
 

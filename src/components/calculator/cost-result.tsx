@@ -5,6 +5,7 @@ import { Separator } from "@/components/ui/separator";
 import { CostDisplay } from "@/components/shared/cost-display";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { LegalCostData } from "@/lib/types";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { formatCurrency, hostLabel, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { costFamilyKey, dateLabel, getFamilyDate, isOlderThanOneYear } from "@/lib/content-dates";
@@ -60,6 +61,7 @@ export const CostResult = memo(function CostResult({
 
   const safeSourceUrls = cost.sources.filter(isSafeUrl);
   const dateRecord = getFamilyDate(costFamilyKey(cost.category));
+  const basis = figureBasis(cost.category);
 
   // Personal-injury attorneys charge contingency fees, not hourly rates.
   // When all hourly values are 0 and contingency data is available, show the
@@ -75,7 +77,7 @@ export const CostResult = memo(function CostResult({
         <CardHeader className="bg-teal-700 text-white">
           <div className="flex items-center justify-between">
             <CardTitle className="text-lg">
-              {categoryName} Cost in {proseState(stateName)}
+              {categoryName} {basis.heading} in {proseState(stateName)}
             </CardTitle>
             <Badge variant="secondary" className="bg-white/20 text-white hover:bg-white/30">
               {cost.complexity.charAt(0).toUpperCase() + cost.complexity.slice(1)} Case
@@ -85,7 +87,7 @@ export const CostResult = memo(function CostResult({
         <CardContent className="p-6">
           {/* Main cost display */}
           <div className="mb-6">
-            <CostDisplay costRange={cost.costRange} label="Estimated Total Cost" />
+            <CostDisplay costRange={cost.costRange} label={basis.resultLabel} />
           </div>
 
           <Separator className="my-6" />

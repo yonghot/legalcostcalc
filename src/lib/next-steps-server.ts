@@ -1,3 +1,4 @@
+import { getModerateMedianCost } from "@/lib/page-index";
 import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
 import type { NextStep } from "@/lib/next-steps";
@@ -10,6 +11,12 @@ interface PageStepsInput {
   moderateMedian?: number | null;
   moderateLow?: number | null;
   moderateHigh?: number | null;
+}
+
+function medianHint(where: string, own: number | null | undefined, other: string, theirs: number | null): string {
+  if (!own || !theirs) return `The same matter in ${other}, tier by tier.`;
+  if (own === theirs) return `Both have a moderate-case median of ${formatCurrency(own)}.`;
+  return `The moderate-case median is ${formatCurrency(own)} in ${where} and ${formatCurrency(theirs)} in ${other}.`;
 }
 
 export function pageNextSteps(input: PageStepsInput): NextStep[] {
@@ -32,17 +39,19 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
         id: "state_compare",
         href: other.path,
         title: `Compare ${matter} cost in ${proseState(other.stateName)}`,
-        hint:
-          moderateMedian && moderateMedian > 0
-            ? `The moderate-case median in ${where} is ${formatCurrency(moderateMedian)}; see how ${proseState(other.stateName)} differs.`
-            : `See how ${proseState(other.stateName)} differs from ${where}.`,
+        hint: medianHint(
+          where,
+          moderateMedian,
+          proseState(other.stateName),
+          getModerateMedianCost(other.stateCode, categorySlug),
+        ),
       });
     } else {
       steps.push({
         id: "compare_tool",
         href: "/compare",
         title: "Compare two states side by side",
-        hint: `Put ${where} next to any other state for the same matter.`,
+        hint: `Put ${where} next to any ${stateSlug === "district-of-columbia" ? "" : "other "}state for the same matter.`,
       });
     }
   }

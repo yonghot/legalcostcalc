@@ -54,7 +54,7 @@ export function HomePublisherContent() {
           <div className="mt-4 space-y-5 text-slate-600">
             <p className="leading-7">
               <strong className="text-slate-900">Example 1 — California divorce tiers.</strong>{" "}
-              Our cost figures record a simple-tier median of {money(caSimple.median)}, a
+              Our estimates show a simple-tier median of {money(caSimple.median)}, a
               moderate-tier range of {money(caModerate.low)} to {money(caModerate.high)} with a
               {" "}{money(caModerate.median)} median, and a complex-tier median of
               {" "}{money(caComplex.median)}. The calculator reports the selected tier; it does not
@@ -63,7 +63,7 @@ export function HomePublisherContent() {
             </p>
             <p className="leading-7">
               <strong className="text-slate-900">Example 2 — checking the hourly figure.</strong>{" "}
-              The California moderate-tier estimate records a median hourly rate of
+              The California moderate-tier estimate uses a median hourly rate of
               {" "}{caModerate.hourlyMedian ? money(caModerate.hourlyMedian) : "not available"}.
               {caImpliedHours
                 ? ` Dividing the ${money(caModerate.median)} total median by that rate gives roughly ${caImpliedHours} hours.`

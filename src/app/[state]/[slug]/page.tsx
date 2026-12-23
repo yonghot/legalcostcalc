@@ -5,6 +5,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { aOrAn, fillState, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { CostDisplay } from "@/components/shared/cost-display";
@@ -270,7 +271,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
                 <CardContent className="p-6">
                   <CostDisplay
                     costRange={moderateCost.costRange}
-                    label={`Estimated ${categoryInfo.displayName} Cost (Moderate Complexity)`}
+                    label={`Estimated ${categoryInfo.displayName} ${figureBasis(categoryInfo.slug).heading} (Moderate Complexity)`}
                   />
                   {moderateCost.hourlyRate.median > 0 && (
                     <p className="mt-3 text-center font-mono text-sm text-slate-500">

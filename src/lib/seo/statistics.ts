@@ -16,6 +16,7 @@
  */
 import { PAGE_INDEX, getNationalAverage, getModerateMedianCost } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { formatCurrency } from "@/lib/utils/format";
 
@@ -30,11 +31,6 @@ export interface StatState {
   tiedWith: number;
 }
 
-/** Matter types whose seed rows carry a contingency percentage and case expenses, with no hourly rate. */
-export const CASE_EXPENSE_MATTERS: ReadonlySet<string> = new Set(["personal-injury"]);
-
-/** Matter types whose figures are the attorney's fee alone, not a total with other costs in it. */
-export const FEE_ONLY_MATTERS: ReadonlySet<string> = new Set(["real-estate"]);
 
 export const CLOSING_FEE_NOTE =
   "Real estate closing figures are estimated attorney fees for a closing, not total closing costs.";
@@ -63,7 +59,9 @@ export interface CategoryStatRow {
 export interface StatisticsAggregate {
   /** One row per category, sorted by nationalAverage descending (most expensive matter type first). */
   categoryRows: CategoryStatRow[];
-  /** The category with the highest average — the headline stat. */
+  /** categoryRows without the case-expense matters: the only rows a sentence may put in order of amount. */
+  rankedRows: CategoryStatRow[];
+  /** The ranked row with the highest average — the headline stat. */
   headline: CategoryStatRow;
   /** 3-5 one-line, pull-quote-ready findings, each traceable to a categoryRow. */
   findings: string[];
@@ -120,6 +118,13 @@ export function widestSpreadRow(rows: readonly CategoryStatRow[]): CategoryStatR
   return [...rows].sort((a, b) => b.highVsLowPercent - a.highVsLowPercent)[0];
 }
 
+const spreadLead = (row: CategoryStatRow): string => {
+  const basis = figureBasis(row.categorySlug);
+  return basis.isTotal
+    ? `${row.categoryDisplayName} costs ${row.highVsLowPercent}% more`
+    : `${row.categoryDisplayName} ${basis.nouns} run ${row.highVsLowPercent}% higher`;
+};
+
 /**
  * Builds the full statistics aggregate: one row per category, a headline (the
  * category with the highest average), and 3-5 quotable one-line findings
@@ -134,21 +139,23 @@ export function buildStatisticsAggregate(): StatisticsAggregate {
 
   categoryRows.sort((a, b) => b.nationalAverage - a.nationalAverage);
 
-  const headline = categoryRows[0];
+  const rankedRows = categoryRows.filter((row) => !CASE_EXPENSE_MATTERS.has(row.categorySlug));
+  const headline = rankedRows[0];
+  const ranked = `of the ${rankedRows.length} matter types other than personal injury`;
 
   const findings: string[] = [];
 
   if (headline) {
     findings.push(
-      `${headline.categoryDisplayName} has the highest average state median of the ${categoryRows.length} matter types: ` +
+      `${headline.categoryDisplayName} has the highest average state median ${ranked}: ` +
         `${formatCurrency(headline.nationalAverage)} across ${ALL_STATES_AND_DC}.`,
     );
   }
 
-  const cheapest = categoryRows[categoryRows.length - 1];
+  const cheapest = rankedRows[rankedRows.length - 1];
   if (cheapest && cheapest.categorySlug !== headline?.categorySlug) {
     findings.push(
-      `${cheapest.categoryDisplayName} has the lowest average state median of the ${categoryRows.length} matter types: ` +
+      `${cheapest.categoryDisplayName} has the lowest average state median ${ranked}: ` +
         `${formatCurrency(cheapest.nationalAverage)} across ${ALL_STATES_AND_DC}.`,
     );
   }
@@ -157,7 +164,7 @@ export function buildStatisticsAggregate(): StatisticsAggregate {
   const biggestSpread = widestSpreadRow(categoryRows);
   if (biggestSpread) {
     findings.push(
-      `${biggestSpread.categoryDisplayName} costs ${biggestSpread.highVsLowPercent}% more in ` +
+      `${spreadLead(biggestSpread)} in ` +
         `${stateWithTies(biggestSpread.highestState)} than in ${stateWithTies(biggestSpread.lowestState)} — the ` +
         "largest percentage gap between the highest and lowest state of any matter type tracked.",
     );
@@ -166,10 +173,10 @@ export function buildStatisticsAggregate(): StatisticsAggregate {
   // One or two direct cross-entity comparisons (highest-state pull-quotes) for
   // the top 2 categories, matching the CODE-04 "X costs 42% more in cityA than
   // cityB" example format literally.
-  for (const row of categoryRows.slice(0, 2)) {
+  for (const row of rankedRows.slice(0, 2)) {
     if (row.highVsLowPercent <= 0) continue;
     findings.push(
-      `${row.categoryDisplayName} costs ${row.highVsLowPercent}% more in ${stateWithTies(row.highestState)} ` +
+      `${spreadLead(row)} in ${stateWithTies(row.highestState)} ` +
         `(${formatCurrency(row.highestState.median)}) than in ${stateWithTies(row.lowestState)} ` +
         `(${formatCurrency(row.lowestState.median)}).`,
     );
@@ -180,6 +187,7 @@ export function buildStatisticsAggregate(): StatisticsAggregate {
 
   return {
     categoryRows,
+    rankedRows,
     headline,
     findings: uniqueFindings,
     totalDataPoints: categoryRows.reduce((sum, r) => sum + r.stateCount, 0),

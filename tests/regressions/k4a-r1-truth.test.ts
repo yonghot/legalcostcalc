@@ -154,7 +154,7 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
       const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /rate cannot separate them, totals do/.test(s));
       if (!sentence) return [];
       seen++;
-      const names = namesIn(sentence.match(/^(.+?) records? the same /)![1]!);
+      const names = namesIn(sentence.match(/^(.+?) (?:has|have) the same /)![1]!);
       const own = ownMedian(p)!;
       return names.flatMap((name) =>
         seedRow(p.category, "moderate", nameToCode.get(name)!)!.median === own ? [`${name} has the same total ${usd(own)}`] : [],
@@ -168,9 +168,9 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
     let seen = 0;
     const v = collect((p) => {
       const own = ownMedian(p)!;
-      const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /^.+? records? the same \$[\d,]+:/.test(s));
+      const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /^.+? (?:has|have) the same \$[\d,]+:/.test(s));
       if (!sentence) return [];
-      const names = namesIn(sentence.match(/^(.+?) records? the same /)![1]!);
+      const names = namesIn(sentence.match(/^(.+?) (?:has|have) the same /)![1]!);
       const identical = names.filter((name) => seedRow(p.category, "moderate", nameToCode.get(name)!)!.median === own);
       if (identical.length === 0) return [];
       seen++;
@@ -180,15 +180,17 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
     expect(v).toEqual([]);
   });
 
-  it("'not the cost pairing' is printed only when the rate neighbours differ from the cost neighbours", () => {
+  it("the cost neighbours are named only when they differ from the rate neighbours, and are the nearest states on each side", () => {
     let seen = 0;
     const v = collect((p) => {
-      const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /cost pairing/.test(s));
+      const sentence = rateGroupSentences(p.ctx, p.label).find((s) => /cost pairing| it sits between /.test(s));
       if (!sentence) return [];
       seen++;
-      const m = sentence.match(/between (.+?) \(\$[\d,]+\) and (.+?) \(\$[\d,]+\) — not the .+? cost pairing/);
-      if (!m) return [];
-      return isCostPairing(p, m[1]!, m[2]!) ? [`rate neighbours ${m[1]} and ${m[2]} are the cost neighbours`] : [];
+      const m = sentence.match(/between (.+?) \(\$[\d,]+\) and (.+?) \(\$[\d,]+\); by .+? it sits between (.+?) and (.+?)\.$/);
+      if (!m) return [`unrecognised: ${sentence}`];
+      const sides = costSides(p);
+      if (isCostPairing(p, m[1]!, m[2]!)) return [`rate neighbours ${m[1]} and ${m[2]} are the cost neighbours`];
+      return sides.above.includes(m[3]!) && sides.below.includes(m[4]!) ? [] : [`${m[3]} and ${m[4]} are not the nearest states by cost`];
     });
     expect(seen).toBeGreaterThan(0);
     expect(v).toEqual([]);
@@ -203,7 +205,9 @@ describe("r1-truth-TXT-05: the rate-group sentences claim only what the totals a
       const same = isCostPairing(p, m[1]!, m[2]!);
       const saysSame = /the same two states that bracket it on/.test(sentence);
       if (saysSame) paired++;
-      return same === !/not the .+ cost pairing/.test(sentence) && (same || !saysSame) ? [] : [`pairing claim wrong: ${sentence}`];
+      const sides = costSides(p);
+      const wantsCostPair = !same && sides.above.length > 0 && sides.below.length > 0;
+      return wantsCostPair === / it sits between /.test(sentence) && (same || !saysSame) ? [] : [`pairing claim wrong: ${sentence}`];
     });
     expect(paired).toBeGreaterThan(0);
     expect(v).toEqual([]);

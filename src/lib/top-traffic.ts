@@ -4,6 +4,7 @@ import { PAGE_INDEX, type PageIndexEntry } from "@/lib/page-index";
 
 export interface TrafficPage {
   path: string;
+  stateCode: string;
   stateName: string;
   categoryName: string;
   categorySlug: string;
@@ -29,6 +30,7 @@ export function topTrafficPages(options: { categorySlug?: string; limit?: number
       return [
         {
           path: page.path,
+          stateCode: page.state.code,
           stateName: page.state.name,
           categoryName: page.category.displayName,
           categorySlug: page.category.slug,

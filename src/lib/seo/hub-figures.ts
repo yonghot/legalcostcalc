@@ -7,9 +7,17 @@ import {
   type PageIndexEntry,
 } from "@/lib/page-index";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { STATES } from "@/lib/constants/states";
-import { CASE_EXPENSE_MATTERS } from "@/lib/seo/statistics";
-import { aOrAn, formatCurrency, joinList, labelSources, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
+import {
+  aOrAn,
+  formatCurrency,
+  joinList,
+  labelSources,
+  lowerKeepAcronyms,
+  percentDiff,
+  proseState,
+} from "@/lib/utils/format";
 import type { CategoryInfo } from "@/lib/types";
 
 export interface HubFigure {
@@ -57,7 +65,7 @@ function buildFigure(page: PageIndexEntry): HubFigure | null {
         ? { simple: simple.hourlyMedian, moderate: moderate.hourlyMedian, complex: complex.hourlyMedian }
         : null,
     midpoint,
-    vsMidpointPercent: Math.round(((moderate.median - midpoint) / midpoint) * 100),
+    vsMidpointPercent: percentDiff(moderate.median, midpoint),
     rank: 1 + peers.filter((row) => row.median > moderate.median).length,
     rankedOutOf: peers.length,
   };
@@ -251,13 +259,21 @@ export function categoryLead(category: CategoryInfo, rows: readonly HubFigure[])
   const midpoint = `the midpoint (the median of the state medians) is ${formatCurrency(rows[0]!.midpoint)}`;
   return isCaseExpense(category.slug)
     ? `A moderate-complexity ${category.proseLabel} has a median case-expense estimate of ${span} depending on the state; ${midpoint}. The attorney's fee is separate: a contingency percentage of any recovery.`
-    : `A moderate-complexity ${category.proseLabel} has a median cost estimate of ${span} depending on the state; ${midpoint}.`;
+    : `A moderate-complexity ${category.proseLabel} has a median ${figureBasis(category.slug).noun} estimate of ${span} depending on the state; ${midpoint}.`;
 }
 
 export const proseLabelWithArticle = (category: CategoryInfo): string =>
   `${aOrAn(category.proseLabel)} ${category.proseLabel}`;
 
-const estimateWord = (category: CategoryInfo) => (isCaseExpense(category.slug) ? "case-expense estimate" : "estimate");
+const estimateWord = (category: CategoryInfo) => figureBasis(category.slug).estimate;
+
+export const categoryNouns = (category: CategoryInfo): string =>
+  `${lowerKeepAcronyms(category.displayName)} ${figureBasis(category.slug).nouns}`;
+
+export function categoryTableCaption(category: CategoryInfo): string {
+  const { isTotal, nouns } = figureBasis(category.slug);
+  return `Estimated ${isTotal ? "cost of" : `${nouns} for`} ${proseLabelWithArticle(category)} by state and complexity`;
+}
 
 export function categoryTableAnswer(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
@@ -305,7 +321,7 @@ function extremeList(rows: readonly HubFigure[], direction: "highest" | "lowest"
 }
 
 export const categoryExtremesQuestion = (category: CategoryInfo): string =>
-  `Which states have the highest and lowest ${isCaseExpense(category.slug) ? "case expenses" : "costs"} for ${proseLabelWithArticle(category)}?`;
+  `Which states have the highest and lowest ${figureBasis(category.slug).nouns} for ${proseLabelWithArticle(category)}?`;
 
 export function categoryExtremesAnswer(category: CategoryInfo, rows: readonly HubFigure[]): string {
   return (
@@ -325,7 +341,7 @@ export function stateDescription(stateName: string, rows: readonly HubFigure[]):
 
 export function categoryDescription(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
-  const lead = `Compare ${lowerKeepAcronyms(category.displayName)} costs across ${allOrSomeStates(rows)}: median ${estimateWord(category)}s`;
+  const lead = `Compare ${categoryNouns(category)} across ${allOrSomeStates(rows)}: median estimates`;
   return fitDescription([
     `${lead} from ${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}, with ranges and sources.`,
     `${lead} from ${formatCurrency(min)} to ${formatCurrency(max)}, with ranges and sources.`,

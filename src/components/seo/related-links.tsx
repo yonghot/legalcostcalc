@@ -71,7 +71,7 @@ export function RelatedLinks({
           {/* Same category in other states */}
           <div>
             <h3 className="mb-4 text-lg font-semibold text-slate-900">
-              {categoryInfo.displayName} Cost in Other States
+              {categoryInfo.displayName} Cost {stateInfo.code === "DC" ? "by State" : "in Other States"}
             </h3>
             <div className="space-y-2">
               {displayedStates.map((state) => {

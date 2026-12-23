@@ -50,14 +50,14 @@ describe("a state with the same figure is never described as below, above, up or
       const tied = named.filter((n) => medianOf(p, n) >= own);
       if (tied.length) out.push(`${tied.join(", ")} not below ${own}`);
       if (money(m[4]!) !== own - Math.min(...named.map((n) => medianOf(p, n)))) out.push("fall is wrong");
-      if (/below \([^)]*\) (?:all record|records) the same/.test(text)) out.push("a tie is called below");
+      if (/below \([^)]*\) (?:all (?:record|have)|records|has) the same/.test(text)) out.push("a tie is called below");
       return out;
     });
     expect(seen).toBeGreaterThan(300);
     expect(v).toEqual([]);
   });
 
-  it("the neighbour sentence says 'records the same' for a tie, not 'nearest state below' or 'next state down'", () => {
+  it("the neighbour sentence says 'has the same' for a tie, not 'nearest state below' or 'next state down'", () => {
     let ties = 0;
     const v = collect((p) => {
       const own = tierRow(p, "moderate")!.median;
@@ -74,7 +74,7 @@ describe("a state with the same figure is never described as below, above, up or
       for (const m of text.matchAll(new RegExp(`(next state up,?|next state down is|state immediately above is) ${NAME_RE}`, "g"))) side(m[1]!, m[2]!, undefined, /down/.test(m[1]!));
       for (const m of text.matchAll(/(?:next (\d+) states (up|down)|the (\d+) states immediately (above)), (.+?), are/g)) side(`next states ${m[2] ?? m[4]}`, m[5]!, m[1] ?? m[3], m[2] === "down");
       const level = seedTable(p.category, "moderate").filter((r) => r.code !== p.code && r.median === own).map((r) => r.code);
-      const said = text.match(/(?:^|\. )((?:\d+ other tracked states, )?[^.]+?) (?:records|record) the same (\$[\d,]+) as /);
+      const said = text.match(/(?:^|\. )((?:\d+ other tracked states, )?[^.]+?) (?:has|have) the same (\$[\d,]+) as /);
       if (Boolean(said) !== level.length > 0) out.push(`${level.length} states are level but the sentence says: ${text}`);
       if (said) {
         ties++;
@@ -97,7 +97,7 @@ describe("a state with the same figure is never described as below, above, up or
       const between = text.match(new RegExp(`between ${NAME_RE} \\(.+?\\) and ${NAME_RE} \\(`));
       if (between && !(rateOf(p, between[1]!)! > own! && rateOf(p, between[2]!)! < own!)) out.push(`not between: ${text}`);
       const next = text.match(/next (?:state up is (.+?)|one down is (.+?)|(\d+) states (?:up, (.+?)|down, (.+?)), are) at \$/);
-      if (Boolean(next) !== /No tracked state records a lower median rate|is the highest of the tracked states/.test(text)) out.push(`edge without its neighbours: ${text}`);
+      if (Boolean(next) !== /No tracked state has a lower median rate|is the highest of the tracked states/.test(text)) out.push(`edge without its neighbours: ${text}`);
       if (next) {
         const [, oneUp, oneDown, count, severalUp, severalDown] = next;
         const up = oneUp ?? severalUp;

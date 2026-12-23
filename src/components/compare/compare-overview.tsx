@@ -3,8 +3,9 @@ import { ChartFigure } from "@/components/seo/chart-figure";
 import { MethodNote } from "@/components/seo/method-note";
 import { SourceList } from "@/components/seo/source-list";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
-import { CASE_EXPENSE_MATTERS, DC_COUNTED, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
+import { DC_COUNTED, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
 import { matterTypeChart } from "@/lib/seo/charts";
 import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
@@ -57,7 +58,7 @@ export function CompareOverview() {
             <Link href={`/category/${row.categorySlug}`} className={linkClass}>
               {row.categoryDisplayName}
             </Link>
-            {CASE_EXPENSE_MATTERS.has(row.categorySlug) ? " (case expenses)" : ""}: {stateWithTies(row.highestState)}{" "}
+            {figureBasis(row.categorySlug).tag}: {stateWithTies(row.highestState)}{" "}
             {formatCurrency(row.highestState.median)}, {stateWithTies(row.lowestState)}{" "}
             {formatCurrency(row.lowestState.median)}.
           </li>

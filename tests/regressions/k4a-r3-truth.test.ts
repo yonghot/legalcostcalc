@@ -35,7 +35,7 @@ const peerHours = (p: Page) =>
 describe("r3-truth-R3-TXT-01: the hours-rank sentence states the two ranks and makes no workload claim", () => {
   const ordinalRe = "(\\d+)(?:st|nd|rd|th)";
   const PARSE = new RegExp(
-    `^By implied hours .+? is ${ordinalRe} of (\\d+) at (\\d+) hours, (?:(\\d+) places? above its cost rank of ${ordinalRe}|(\\d+) places? below its ${ordinalRe} on cost|the same place it holds on cost)\\.$`,
+    `^By implied hours .+? is ${ordinalRe} of (\\d+) at (\\d+) hours, (?:level with (\\d+) other states?, )?(?:(\\d+) places? above its (?:cost|attorney fee) rank of ${ordinalRe}|(\\d+) places? below its ${ordinalRe} on (?:cost|the attorney fee)|the same place it holds on (?:cost|the attorney fee))\\.$`,
   );
 
   it("no page claims more work, fewer hours or an agreement the hours sentence could contradict", () => {
@@ -59,16 +59,19 @@ describe("r3-truth-R3-TXT-01: the hours-rank sentence states the two ranks and m
       if (!m) return [`unrecognised: ${text}`];
       const rated = seedTable(p.category, "moderate").filter((r) => r.rate > 0);
       const own = rated.find((r) => r.code === p.code)!;
-      const hoursRank = 1 + rated.filter((r) => r.median / r.rate > own.median / own.rate).length;
+      const hoursRank = 1 + rated.filter((r) => hoursOf(r)! > hoursOf(own)!).length;
+      const level = rated.filter((r) => hoursOf(r) === hoursOf(own)).length - 1;
       const costRank = strictRank(seedTable(p.category, "moderate"), own.median);
       const out: string[] = [];
       if (Number(m[1]) !== hoursRank || Number(m[2]) !== rated.length || Number(m[3]) !== hoursOf(own)) out.push(`says ${m[1]}/${m[2]}/${m[3]} hours, seed ${hoursRank}/${rated.length}/${hoursOf(own)}`);
-      if (m[4] !== undefined) {
+      if (Number(m[4] ?? 0) !== level) out.push(`says level with ${m[4] ?? "none"}, seed ${level}`);
+      if (/attorney fee/.test(text) !== (p.category === "real-estate")) out.push(`the ranked figure is misnamed: ${text}`);
+      if (m[5] !== undefined) {
         seen.above++;
-        if (!(hoursRank < costRank && costRank - hoursRank === Number(m[4]) && costRank === Number(m[5]))) out.push(`"above": hours ${hoursRank}, cost ${costRank}, says ${m[4]} places over ${m[5]}`);
-      } else if (m[6] !== undefined) {
+        if (!(hoursRank < costRank && costRank - hoursRank === Number(m[5]) && costRank === Number(m[6]))) out.push(`"above": hours ${hoursRank}, cost ${costRank}, says ${m[5]} places over ${m[6]}`);
+      } else if (m[7] !== undefined) {
         seen.below++;
-        if (!(hoursRank > costRank && hoursRank - costRank === Number(m[6]) && costRank === Number(m[7]))) out.push(`"below": hours ${hoursRank}, cost ${costRank}, says ${m[6]} places under ${m[7]}`);
+        if (!(hoursRank > costRank && hoursRank - costRank === Number(m[7]) && costRank === Number(m[8]))) out.push(`"below": hours ${hoursRank}, cost ${costRank}, says ${m[7]} places under ${m[8]}`);
       } else {
         seen.same++;
         if (hoursRank !== costRank) out.push(`"same place": hours ${hoursRank}, cost ${costRank}`);
@@ -215,8 +218,8 @@ describe("r3-truth-R3-TXT-03 / R3C-01: the tier trajectory sentence prices each 
 describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three prices and the tier ranks and concludes nothing from them", () => {
   const complexityAnswer = (p: Page) => buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
   const O = "(\\d+)(?:st|nd|rd|th)";
-  const CLIMB = new RegExp(`^.+? records (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
-  const FALL = new RegExp(`^The three tiers record (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
+  const CLIMB = new RegExp(`^.+? has medians of (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
+  const FALL = new RegExp(`^The three tier medians are (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
   const FLAT = new RegExp(`^Yes: (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
 
   it("no page draws a conclusion from the ranks or prices: distinctive, concentrated, substantially, similar position", () => {
@@ -484,14 +487,14 @@ describe("r3-truth-R3-W4: the cluster sentence prints the farthest peer's distan
       const text = clusterSentence(p.ctx) ?? "";
       const out: string[] = [];
       if (/few hundred|densest/.test(text)) out.push(`verdict remains: ${text}`);
-      const m = text.match(/^(\d+) tracked states (?:\u2014 .+ among them \u2014|\(.+\)) record a median within three percent of .+?'s (\$[\d,]+)\. The farthest of them sits (\$[\d,]+) from that figure\.$/);
+      const m = text.match(/^(\d+) tracked states (?:\u2014 .+ among them \u2014|\(.+\)) have a median within three percent of .+?'s (\$[\d,]+)\. The farthest of them sits (\$[\d,]+) from that figure\.$/);
       if (!m) return text && Number(text.match(/^(\d+) tracked states/)?.[1] ?? 0) >= 4 ? [...out, `no farthest clause: ${text}`] : out;
       seen++;
       const own = tierRow(p, "moderate")!.median;
       const peers = seedTable(p.category, "moderate").filter((r) => r.code !== p.code && Math.abs(r.median - own) / own <= 0.03);
       const far = Math.max(...peers.map((r) => Math.abs(r.median - own)));
       if (Number(m[1]) !== peers.length) out.push(`says ${m[1]} states, seed has ${peers.length}`);
-      const named = [...text.slice(0, text.indexOf(" record ")).matchAll(new RegExp(NAME_RE, "g"))].map((x) => nameToCode.get(x[1]!)!);
+      const named = [...text.slice(0, text.indexOf(" have a median ")).matchAll(new RegExp(NAME_RE, "g"))].map((x) => nameToCode.get(x[1]!)!);
       if (named.some((code) => !peers.some((r) => r.code === code))) out.push(`names a state outside the group: ${text}`);
       if (/ among them /.test(text) !== named.length < peers.length) out.push(`names ${named.length} of ${peers.length}: ${text}`);
       if (named.length === peers.length) complete++;

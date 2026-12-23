@@ -69,11 +69,14 @@ describe("K3: statistics page, feeds and Dataset JSON-LD agree", () => {
     const csv = await (await getCsv()).text();
     const [header, ...rows] = csv.trim().split("\n");
     const columns = header!.split(",");
-    expect(columns).toContain("date_updated");
     expect(columns).not.toContain("data_verified_date");
-    expect(columns.at(-1)).toBe("date_updated");
+    const at = columns.indexOf("date_updated");
+    expect(at, "existing columns keep their places; new ones go after them").toBe(11);
     expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) expect(row.split(",").at(-1)).toBe(fam.date);
+    for (const row of rows) {
+      expect(row.split(",")).toHaveLength(columns.length);
+      expect(row.split(",")[at]).toBe(fam.date);
+    }
   });
 
   it("the page and its Dataset JSON-LD use the same date", async () => {

@@ -1,6 +1,8 @@
 import { NextResponse } from "next/server";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
-import { DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { CLOSING_FEE_NOTE, DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { CASE_EXPENSE_NOTE } from "@/lib/seo/hub-figures";
 import { getFamilyDate } from "@/lib/content-dates";
 
 /**
@@ -19,12 +21,14 @@ export async function GET() {
     source: "https://legalcostcalc.co/legal-cost-statistics",
     averageDefinition:
       `${DC_COUNTED} ` +
-      `nationalAverageMedianCost is the mean of the moderate-complexity median cost across the stateCount states of that category, which is ${ALL_STATES_AND_DC}.`,
+      `nationalAverageMedianCost is the mean of the moderate-complexity median cost across the stateCount states of that category, which is ${ALL_STATES_AND_DC}. ` +
+      `figuresCover says what the dollar figures of a category are. ${CASE_EXPENSE_NOTE} ${CLOSING_FEE_NOTE}`,
     totalDataPoints: aggregate.totalDataPoints,
     findings: aggregate.findings,
     categories: aggregate.categoryRows.map((row) => ({
       category: row.categorySlug,
       displayName: row.categoryDisplayName,
+      figuresCover: figureBasis(row.categorySlug).covers,
       nationalAverageMedianCost: row.nationalAverage,
       stateCount: row.stateCount,
       highestCostState: {

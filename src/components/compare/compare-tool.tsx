@@ -10,8 +10,9 @@ import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { VALID_COMPLEXITIES } from "@/lib/constants/costs";
+import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { LegalCostData } from "@/lib/types";
-import { formatCurrency, proseState } from "@/lib/utils/format";
+import { formatCurrency, percentDiff, proseState } from "@/lib/utils/format";
 import { useCompareCosts } from "@/lib/hooks/use-compare-costs";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
@@ -189,7 +190,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
         {/* Cross-State Results */}
         {stateResult && stateResult.states.length === 2 && (
           <ComparisonResultSection
-            title={`${CATEGORIES.find((c) => c.slug === stateResult.category)?.displayName} Cost Comparison`}
+            title={`${CATEGORIES.find((c) => c.slug === stateResult.category)?.displayName} ${figureBasis(stateResult.category).heading} Comparison`}
             items={stateResult.states.map((s) => ({
               key: s.stateCode,
               label: s.stateName,
@@ -206,7 +207,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
             title={`Cost Comparison in ${proseState(categoryResult.stateName)}`}
             items={categoryResult.categories.map((c) => ({
               key: c.category,
-              label: c.categoryName,
+              label: `${c.categoryName}${figureBasis(c.category).tag}`,
               costs: c.costs,
               linkSlug: STATES.find((s) => s.code === categoryResult.state)?.slug,
               linkCategory: c.category,
@@ -234,7 +235,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
 function CostDifference({ cost1, cost2 }: { cost1: number; cost2: number }) {
   if (!cost1 || !cost2) return null;
   const diff = cost2 - cost1;
-  const pctDiff = Math.round((diff / cost1) * 100);
+  const pctDiff = percentDiff(cost2, cost1);
   if (diff === 0) {
     return (
       <div className="flex items-center justify-center py-2 text-sm text-slate-500">
@@ -270,6 +271,7 @@ function ComparisonResultSection({
 }) {
   const getCostByComplexity = (costs: LegalCostData[], complexity: string) =>
     costs.find((c) => c.complexity === complexity);
+  const comparable = new Set(items.map((item) => CASE_EXPENSE_MATTERS.has(item.linkCategory))).size === 1;
 
   return (
     <div className="mt-8 space-y-6">
@@ -305,9 +307,18 @@ function ComparisonResultSection({
                           <p className="mt-1 font-mono text-sm text-slate-500">
                             {formatCurrency(cost.costRange.low)} – {formatCurrency(cost.costRange.high)}
                           </p>
-                          <p className="mt-2 font-mono text-xs text-slate-600">
-                            {formatCurrency(cost.hourlyRate.median)}/hr median rate
-                          </p>
+                          {cost.hourlyRate.median > 0 && (
+                            <p className="mt-2 font-mono text-xs text-slate-600">
+                              {formatCurrency(cost.hourlyRate.median)}/hr median rate
+                            </p>
+                          )}
+                          {CASE_EXPENSE_MATTERS.has(item.linkCategory) && (
+                            <p className="mt-2 text-xs text-slate-600">
+                              Case expenses only.
+                              {cost.contingencyFee &&
+                                ` The attorney's fee is separate: ${cost.contingencyFee.low}%–${cost.contingencyFee.high}% of any recovery.`}
+                            </p>
+                          )}
                         </>
                       ) : (
                         <p className="text-sm text-slate-600">No data available</p>
@@ -327,10 +338,16 @@ function ComparisonResultSection({
               {/* Visual difference indicator */}
               {cost0 && cost1 && (
                 <div className="mt-4 border-t border-slate-100 pt-3">
-                  <CostDifference
-                    cost1={cost0.costRange.median}
-                    cost2={cost1.costRange.median}
-                  />
+                  {comparable ? (
+                    <CostDifference
+                      cost1={cost0.costRange.median}
+                      cost2={cost1.costRange.median}
+                    />
+                  ) : (
+                    <p className="py-2 text-center text-sm text-slate-600">
+                      No difference is shown because one figure is case expenses without the attorney&apos;s fee.
+                    </p>
+                  )}
                 </div>
               )}
             </CardContent>

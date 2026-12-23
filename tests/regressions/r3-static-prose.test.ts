@@ -5,6 +5,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import facts from "@/data/divorce-court-facts.json";
 import { getCategoryTierFigures } from "@/lib/page-index";
 
 /*
@@ -61,16 +62,34 @@ describe("convergence: category templates define things and make no claim the ro
   });
 });
 
+// Only the exact court texts are exempt: a claim of ours inside quotation marks still counts.
+const COURT_TEXTS = Object.values(facts as Record<string, Record<string, { text?: string }>>).flatMap((row) =>
+  Object.values(row).flatMap((fact) => (fact.text ? [fact.text.replace(/\s+/g, " ")] : [])),
+);
+const withoutCourtTexts = (body: string) => COURT_TEXTS.reduce((rest, quote) => rest.replaceAll(`“${quote}”`, " "), body);
+
 describe("convergence: the divorce hub names its sources and the tiers it tabulates and draws no conclusion from them", () => {
-  const full = renderToStaticMarkup(createElement(DivorceCostByStatePage)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+  const full = renderToStaticMarkup(createElement(DivorceCostByStatePage))
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
   const withQuotes = full.slice(0, full.indexOf("This tool provides general cost estimates"));
-  const text = withQuotes.replace(/“[^”]*”/g, " ");
+  const text = withoutCourtTexts(withQuotes);
+
+  it("exempts each court text once and nothing else", () => {
+    expect(COURT_TEXTS.length).toBeGreaterThan(70);
+    for (const quote of COURT_TEXTS) expect(withQuotes).toContain(`“${quote}”`);
+    expect(text.match(/“[^”]*”/g)).toEqual(["“Sources”", "“simple”", "“complex”"]);
+    const quote = COURT_TEXTS[0]!;
+    expect(withoutCourtTexts(`a “${quote}” b`)).toBe("a   b");
+    expect(withoutCourtTexts("a “divorce usually costs more” b")).toMatch(UNDECIDABLE);
+    expect(withoutCourtTexts("it usually costs more ” and then")).toMatch(UNDECIDABLE);
+  });
 
   it("no typical, substantial or causal wording remains in the visible text or the intro", () => {
     expect(text).not.toMatch(UNDECIDABLE);
-    expect("it usually costs more ” and then").toMatch(UNDECIDABLE);
-    expect("a “quoted source usually says” and plain prose".replace(/“[^”]*”/g, " ")).not.toMatch(UNDECIDABLE);
-    expect("our prose usually says it").toMatch(UNDECIDABLE);
     expect(text).not.toMatch(/typical (?:total cost|attorney fee)|typically resolved|often expert witnesses|requiring discovery/i);
     expect(text).not.toMatch(/\(typical\)/);
     expect(text).toMatch(/Uncontested \(median\) Contested \(median\)/);

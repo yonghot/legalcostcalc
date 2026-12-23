@@ -68,7 +68,7 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
                   Complex
                 </th>
                 <th scope="col" className={TH}>
-                  Attorney rate
+                  Attorney rate (moderate)
                 </th>
               </>
             )}
@@ -108,7 +108,7 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
                     {formatCurrency(row.detail.complex)}
                   </td>
                   <td className={`${TD} font-mono text-slate-700`}>
-                    <span className={LABEL}>Attorney rate</span>
+                    <span className={LABEL}>Attorney rate (moderate)</span>
                     {row.detail.hourly != null ? `${formatCurrency(row.detail.hourly)}/hr` : "Contingency"}
                   </td>
                 </>

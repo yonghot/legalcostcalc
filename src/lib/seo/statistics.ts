@@ -31,6 +31,8 @@ export interface StatState {
 /** Matter types whose seed rows carry a contingency percentage and case expenses, with no hourly rate. */
 export const CASE_EXPENSE_MATTERS: ReadonlySet<string> = new Set(["personal-injury"]);
 
+export const DC_COUNTED = "Counts of states include the District of Columbia.";
+
 export function stateWithTies(state: Pick<StatState, "name" | "tiedWith">): string {
   return state.tiedWith === 0
     ? state.name

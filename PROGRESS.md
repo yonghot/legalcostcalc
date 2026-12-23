@@ -2,7 +2,7 @@
 
 ## 2026-12-23 — 이혼 사실 자료 재검증, 허브·통계 쪽 본문·표·차트·출처(K42), 브라우저 코드에서 원자료 제거 (AppFarm 3)
 
-- 이혼 자료: `src/data/divorce-court-facts.json`을 요약(100자 이하) + 원문 인용 + 출처 1건 이상 형식으로 바꿨다. 게시 74건(접수비 33 = 금액 30 + 지역별 AZ·NV·VA, 거주 요건 41), 둘 다 없는 9개 주(AL AK AR NC NH NJ RI VT WI). 정본은 `.claude/work/AppFarm3/legal/fill1223/rows.mjs`이고 `build-facts.mjs`가 자료와 기록 `docs/verification/divorce-court-facts-2026-12-23.json`(출처당 1행, 81행)을 만든다. 11/22 기록 파일은 그대로 둔다.
+- 이혼 자료: `src/data/divorce-court-facts.json`을 요약(100자 이하) + 원문 인용 + 출처 1건 이상 형식으로 바꿨다. 게시 74건(접수비 33 = 금액 30 + 지역별 AZ·NV·VA, 거주 요건 41), 둘 다 없는 9개 주(AL AK AR NC NH NJ RI VT WI). 정본은 `.claude/work/AppFarm3/legal/fill1223/rows.mjs`이고 `build-facts.mjs`가 자료와 기록 `docs/verification/divorce-court-facts-2026-12-23.json`(출처당 1행, 84행)을 만든다. 11/22 기록 파일은 그대로 둔다.
 - 11/22 커밋(미배포)에서 뺀 것: 접수비 GA·IL·LA, 거주 요건 AK·IN(인용이 조건을 다 담지 못하거나 원문을 다시 읽지 못함).
 - 대조: 저장 원문 74/74(TN 표 머리글은 원문 배치로 확인), 라이브 재다운로드 자동 일치 62/74. 접속이 막힌 7건(AZ·MD·MA·SC 접수비, MA·NY·SC 거주)은 저장 원문으로만 확인했다. MD 접수비만 checkedOn 2026-11-22.
 - 접수비 줄은 `src/lib/verified-fees.ts`가 위 자료에서 뽑는다(`verified-fees.json` 삭제). 중앙값 대비 비율은 단일 금액·범위일 때만 쓴다.
@@ -10,6 +10,8 @@
 - 브라우저 코드: 계산기 결과의 추천 링크가 `index-policy` → `page-index` → `costs.json`(1.09MB)을 끌어와 817쪽이 932KB 스크립트를 받고 있었다. `src/lib/index-list.ts`(색인 목록만 읽음)로 바꾸고, 날짜 원장의 내부 근거 문장은 `docs/verification/content-dates.json`으로 옮겼다. `tests/regressions/client-bundle-data.test.ts`가 클라이언트 컴포넌트의 import를 따라가 4KB 넘는 데이터 파일을 막는다.
 - 화면 확인(빌드 산출물, 320px·1024px): 차트는 이름을 막대 위에 두어 휴대전화에서도 막대가 먼저 보인다(옛 배치는 320px에서 이름만 보였다). `/compare` 전환 버튼 두 개가 320px에서 넘쳐 생기던 가로 스크롤을 줄바꿈으로 없앴다.
 - 새 검사의 수정 전 실패: `k42-page-standard`·`hub-content` 338건 중 318건이 c3cff46에서 실패(`.claude/work/AppFarm3/legal/impl/k11-k42-before.log`), 이혼 자료 형식 검사 182건(`k11-divorce-before.log`), 브라우저 코드 검사 2건.
+- fresh 리뷰(cf869c6, 에이전트 4개) 지적 반영: 요약문이 조건이나 의무 요금을 빠뜨린 주를 원문과 다시 대조해 고쳤다(접수비 MN +$50, OK +$7, WA 카운티 추가금 2건, DE 부대 사건 $90, MI $25 필수, KS 2개 카운티 +$4, FL 판결 시 최대 $10.50, IN 송달비 별도; 거주 NY TN NE MA CA CO; 출처 표기 MO MS OH). 허브 문구는 DC를 주로 세지 않게 하고, 중간값(midpoint)의 뜻, 개인상해가 사건 비용이라는 점, 목록에 없는 분야와 이유(다른 주와 수치가 같음)를 적었다. "Counts of states include the District of Columbia."를 개수가 나오는 쪽(비용 쪽·통계·비교·주 허브)에 넣었다. /updates 두 항목은 쪽에 실제로 있는 것만 적도록 고쳤다.
+- 요약문 검사 추가: 인용문만 보던 검사로는 요약의 누락을 잡지 못했다. 조건이 있는 14건은 요약에 그 조건이 남아 있는지 직접 확인한다.
 - 날짜: cost 8계열·홈·/compare·통계·/about·주 허브·분류 허브·이혼 비교 = 2026-12-23(본문이 실제로 바뀜). /updates 항목 2건(이혼 자료 다시 씀, 허브 표·차트·출처 추가).
 
 ## 2026-11-22 — 이혼 법원 접수비·거주요건 게재 (AppFarm 3 implement)

@@ -19,7 +19,7 @@
     "filingFee": {
       "status": "set-locally",
       "summary": "State base fee; each county may add local fees",
-      "text": "This chart reflects the current State 'base' fees authorized by A.R.S. § 12-284, Arizona Code of Judicial Administration § 3-404 and Supreme Court Administrative Order 2024-210 plus additional fees determined by Statute, Supreme Court Administrative Order or Board of Supervisors’ Resolution. The County Board of Supervisors may add local fees per A.R.S. § 11-251.08.",
+      "text": "current State 'base' fees authorized by A.R.S. § 12-284 ... plus additional fees determined by Statute, Supreme Court Administrative Order or Board of Supervisors’ Resolution. The County Board of Supervisors may add local fees per A.R.S. § 11-251.08.",
       "sources": [
         {
           "citation": "Clerk of the Superior Court, Maricopa County, Filing Fees",
@@ -64,8 +64,8 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "One spouse: 6 months in California and 3 months in the county; one exception",
-      "text": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months ... Same-sex couples If you: Got married in California, and Now live in a state that doesn’t allow same-sex divorce You can fill out divorce forms and file them in the California county where you got married.",
+      "summary": "One spouse: 6 months in California and 3 months in the county; separate rules for some couples",
+      "text": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months ... Same-sex couples If you: Got married in California, and Now live in a state that doesn’t allow same-sex divorce You can fill out divorce forms and file them in the California county where you got married. ... Domestic partners If your domestic partnership is registered in California, you don’t need to meet the usual residency rules to file for divorce here.",
       "sources": [
         {
           "citation": "California Courts Self-Help Guide, Start a divorce",
@@ -90,8 +90,8 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "One spouse: 91 days in Colorado",
-      "text": "You or your spouse must have lived in Colorado for at least 91 days before you can file a divorce case in Colorado.",
+      "summary": "One spouse: 91 days in Colorado; children: 182 days, or since birth",
+      "text": "You or your spouse must have lived in Colorado for at least 91 days before you can file a divorce case in Colorado. Children must have lived in Colorado for at least 182 days (or since birth).",
       "sources": [
         {
           "citation": "Colorado Judicial Branch, Divorce or Legal Separation",
@@ -130,8 +130,8 @@
   "DE": {
     "filingFee": {
       "status": "verified",
-      "summary": "$165 plus a $10 court security fee",
-      "text": "Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00",
+      "summary": "$165 plus a $10 court security fee; $90 for each added matter such as property division",
+      "text": "Ancillary Matters i.e.: Property division, alimony, separation agreement {Cost Per Matter} 90.00 ... Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00",
       "sources": [
         {
           "citation": "Family Court of Delaware, Schedule of Assessed Costs, effective 7/20/26",
@@ -182,15 +182,15 @@
   "FL": {
     "filingFee": {
       "status": "verified",
-      "summary": "Up to $295, plus charges of $4, $5, $55 and $37.50; $10 for a summons",
-      "text": "The party instituting any civil action, suit, or proceeding in the circuit court under chapter 39, chapter 61, chapter 741, chapter 742, chapter 747, chapter 752, or chapter 753 shall pay to the clerk of that court a filing fee of up to $295 in all cases in which there are not more than five defendants ... An additional filing fee of $4 shall be paid to the clerk. ... The clerk of court shall collect a service charge of $10 for issuing an original, a certified copy, or an electronic certified copy of a summons ... When a party petitions for a dissolution of marriage, in addition to the filing charges in s. 28.241, the clerk shall collect and receive: ... A charge of $5. ... A charge of $55. ... A charge of $37.50.",
+      "summary": "Up to $295, plus $4, $5, $55 and $37.50; $10 for a summons; up to $10.50 at final judgment",
+      "text": "The party instituting any civil action, suit, or proceeding in the circuit court under chapter 39, chapter 61, chapter 741, chapter 742, chapter 747, chapter 752, or chapter 753 shall pay to the clerk of that court a filing fee of up to $295 in all cases in which there are not more than five defendants ... An additional filing fee of $4 shall be paid to the clerk. ... The clerk of court shall collect a service charge of $10 for issuing an original, a certified copy, or an electronic certified copy of a summons ... When a party petitions for a dissolution of marriage, in addition to the filing charges in s. 28.241, the clerk shall collect and receive: ... A charge of $5. ... A charge of $55. ... A charge of $37.50. ... Upon receipt of a final judgment of dissolution of marriage for filing, and in addition to the filing charges in s. 28.241, the clerk may collect and receive a service charge of up to $10.50",
       "sources": [
         {
           "citation": "Fla. Stat. 28.241(1)(a)1.b-c and (1)(d) (2026)",
           "url": "https://www.flsenate.gov/Laws/Statutes/2026/28.241"
         },
         {
-          "citation": "Fla. Stat. 28.101(1) (2026)",
+          "citation": "Fla. Stat. 28.101 (2026)",
           "url": "https://www.flsenate.gov/Laws/Statutes/2026/28.101"
         }
       ],
@@ -298,7 +298,7 @@
   "IN": {
     "filingFee": {
       "status": "verified",
-      "summary": "$157, plus $20 in some counties; service by the sheriff is extra",
+      "summary": "$157, plus $20 in some counties; service of process is extra",
       "text": "FILING FEES BY CASE TYPE COLLECTED BY THE CLERK (JULY 1, 2025) ... $157.00 Total Civil Filing Fee ... $ 185.00 Total Civil Filing Fees (with service of process fee) ... If the county has an approved plan from the Judicial Conference of Indiana, the clerk shall collect from the party filing a petition for legal separation, paternity, or dissolution of marriage a fee of $20.",
       "sources": [
         {
@@ -341,12 +341,16 @@
   "KS": {
     "filingFee": {
       "status": "verified",
-      "summary": "$173, plus a charge of up to $22 through June 30, 2030",
-      "text": "no case shall be filed or docketed in the district court, whether original or appealed, without payment of a docket fee in the amount of $173 to the clerk of the district court. ... On and after July 1, 2026, through June 30, 2030, the supreme court may impose an additional charge, not to exceed $22 per docket fee, to fund the costs of non-judicial personnel.",
+      "summary": "$173, plus up to $22 through June 30, 2030; up to $4 more in Johnson and Sedgwick counties",
+      "text": "no case shall be filed or docketed in the district court, whether original or appealed, without payment of a docket fee in the amount of $173 to the clerk of the district court. ... On and after July 1, 2026, through June 30, 2030, the supreme court may impose an additional charge, not to exceed $22 per docket fee, to fund the costs of non-judicial personnel. ... The clerks of the district courts in Sedgwick county and Johnson county may tax an additional fee in an amount determined by the trustees of the law library in each county for the benefit and account of the law library in each such county. Such additional library fee shall not be more than $4 in all cases. ... The fees provided for by subsection (b) shall be in addition to the docket fees established by law.",
       "sources": [
         {
           "citation": "K.S.A. 60-2001(a)",
           "url": "https://ksrevisor.gov/statutes/chapters/ch60/060_020_0001.html"
+        },
+        {
+          "citation": "K.S.A. 20-3129(b), (d)",
+          "url": "https://ksrevisor.gov/statutes/chapters/ch20/020_031_0029.html"
         }
       ],
       "checkedOn": "2026-12-23"
@@ -465,7 +469,7 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "1 year in the state, or the marriage ended there and the couple lived there",
+      "summary": "Filing spouse: 1 year in the state; or the couple lived there and the reason for divorce arose there",
       "text": "You can file for divorce in Massachusetts if: You've lived in the state for 1 year or; The reason the marriage ended happened in Massachusetts and you've lived in the state as a couple",
       "sources": [
         {
@@ -479,7 +483,7 @@
   "MI": {
     "filingFee": {
       "status": "verified",
-      "summary": "$150 plus $25 e-filing; $80 more if custody is decided, or $40 if only support",
+      "summary": "$150 plus a required $25 electronic filing fee; $80 more if custody is decided, $40 if only support",
       "text": "Civil Filing Fee 600.2529(1)(a) Required $150 ... Electronic Filing System Fee for Civil Actions 600.1986(1)(a) Required $25 ... Custody and Parenting Time Fee ... 600.2529(1)(d)(i) Required $80 ... Support Fee ... 600.2529(1)(d)(ii) Required $40 ... This fee does not apply if Custody and Parenting Time Fee for custody or parenting time is paid. ... If the person filing an action under subsection (1)(d) is a public officer acting in his or her official capacity, if the order is submitted with the initial filing as a consent order, or other good cause is shown, the court shall order the fee under subsection (1)(d) waived or suspended.",
       "sources": [
         {
@@ -505,12 +509,16 @@
   "MN": {
     "filingFee": {
       "status": "verified",
-      "summary": "$340, plus a law library fee that is set locally",
-      "text": "the plaintiff, petitioner, or other moving party shall pay, when the first paper is filed for that party in said action, a fee of $310, except in marriage dissolution actions the fee is $340. ... In counties other than Hennepin and Ramsey, the court administrator shall collect in each civil suit, action or proceeding filed in the district, county or county municipal and conciliation courts of the county, in the manner in which other fees are collected, a law library fee ... The law library board of trustees shall, with the approval of the board of commissioners, set the amount of the law library fee ... In Hennepin and Ramsey Counties, the district administrator or a designee shall collect in each civil suit, action or proceeding filed in the district, municipal and conciliation courts of the district, in the manner in which other fees are collected, a law library fee",
+      "summary": "$340 plus a $50 dissolution filing fee, plus a law library fee that is set locally",
+      "text": "the plaintiff, petitioner, or other moving party shall pay, when the first paper is filed for that party in said action, a fee of $310, except in marriage dissolution actions the fee is $340. ... The first paper filed for a party in all proceedings for dissolution of marriage, legal separation, or annulment or proceedings to establish child support obligations shall be accompanied by a filing fee of $50. The fee is in addition to any other prescribed by law or rule. ... In counties other than Hennepin and Ramsey, the court administrator shall collect in each civil suit, action or proceeding filed in the district, county or county municipal and conciliation courts of the county, in the manner in which other fees are collected, a law library fee ... The law library board of trustees shall, with the approval of the board of commissioners, set the amount of the law library fee ... In Hennepin and Ramsey Counties, the district administrator or a designee shall collect in each civil suit, action or proceeding filed in the district, municipal and conciliation courts of the district, in the manner in which other fees are collected, a law library fee",
       "sources": [
         {
           "citation": "Minn. Stat. 357.021, subd. 2(1)",
           "url": "https://www.revisor.mn.gov/statutes/cite/357.021"
+        },
+        {
+          "citation": "Minn. Stat. 518.005, subd. 6",
+          "url": "https://www.revisor.mn.gov/statutes/cite/518.005"
         },
         {
           "citation": "Minn. Stat. 134A.10",
@@ -559,7 +567,7 @@
       "text": "93-5-5. The jurisdiction of the chancery court in suits for divorce shall be confined to the following cases: (a) Where one (1) of the parties has been an actual bona fide resident within this state for six (6) months next preceding the commencement of the suit. If a member of the Armed Services of the United States is stationed in the state and residing within the state with his spouse, such person and his spouse shall be considered actual bona fide residents of the state for the purposes of this section, provided they were residing within the state at the time of the separation of the parties. (b) In any case where the proof shows that a residence was acquired in this state with a purpose of securing a divorce, the court shall not take jurisdiction thereof, but dismiss the bill at the cost of complainant.",
       "sources": [
         {
-          "citation": "Miss. Code 93-5-5, as printed in House Bill 1388 (2024)",
+          "citation": "Miss. Code 93-5-5, as reprinted in House Bill 1388 (2024, a bill that was not enacted)",
           "url": "https://billstatus.ls.state.ms.us/documents/2024/html/HB/1300-1399/HB1388IN.htm"
         }
       ],
@@ -576,8 +584,8 @@
       "text": "452.305. 1. The court shall enter a judgment of dissolution of marriage if: (1) The court finds that one of the parties has been a resident of this state, or is a member of the armed services who has been stationed in this state, for ninety days immediately preceding the commencement of the proceeding and that thirty days have elapsed since the filing of the petition; and",
       "sources": [
         {
-          "citation": "RSMo 452.305.1(1), as printed in House Bill 1908 (2026)",
-          "url": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5478H.01I.pdf"
+          "citation": "RSMo 452.305.1(1), as enacted in House Bills 1908 & 2337 (2026)",
+          "url": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5478H.02T.pdf"
         }
       ],
       "checkedOn": "2026-12-23"
@@ -624,7 +632,7 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "One spouse: 1 year in Nebraska; one exception for a marriage of under 1 year",
+      "summary": "One spouse: 1 year in Nebraska; or married there under 1 year ago and living there ever since",
       "text": "You or your spouse must be a resident of Nebraska for at least one (1) year before filing your divorce with the court. The one exception is when you were married in Nebraska, have been married less than one (1) year, and have lived in Nebraska the entire time since your marriage.",
       "sources": [
         {
@@ -700,7 +708,7 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "Five routes: for one spouse, 1 year with a listed tie to New York or 2 years without",
+      "summary": "One spouse: 2 years, or 1 year with a listed tie; or both live in New York and the cause arose there",
       "text": "An action to annul a marriage, or to declare the nullity of a void marriage, or for divorce or separation may be maintained only when: 1. The parties were married in the state and either party is a resident thereof when the action is commenced and has been a resident for a continuous period of one year immediately preceding, or 2. The parties have resided in this state as husband and wife and either party is a resident thereof when the action is commenced and has been a resident for a continuous period of one year immediately preceding, or 3. The cause occurred in the state and either party has been a resident thereof for a continuous period of at least one year immediately preceding the commencement of the action, or 4. The cause occurred in the state and both parties are residents thereof at the time of the commencement of the action, or 5. Either party has been a resident of the state for a continuous period of at least two years immediately preceding the commencement of the action.",
       "sources": [
         {
@@ -755,7 +763,7 @@
       "text": "Plaintiff has been a resident of the State of Ohio for at least six (6) months immediately before filing this Complaint. ... County for at least ninety (90) days immediately before filing this Complaint; OR ... Defendant resides in ... County where this Complaint is filed.",
       "sources": [
         {
-          "citation": "Supreme Court of Ohio, Uniform Domestic Relations Form 6, Complaint for Divorce without Children",
+          "citation": "Supreme Court of Ohio, Uniform Domestic Relations Form 6, Complaint for Divorce without Children (Muskingum County copy)",
           "url": "https://www.muskingumcountyoh.gov/Media/Complaint%20for%20Divorce%20without%20Children.pdf"
         }
       ],
@@ -765,12 +773,16 @@
   "OK": {
     "filingFee": {
       "status": "verified",
-      "summary": "$183 flat fee, plus added fees of $6, $25, $10, $2 and $10; up to $10 more by county",
-      "text": "In any civil case filed in a district court, the court clerk shall collect, at the time of filing, the following flat fees, none of which shall ever be refundable, and which shall be the only charge for court costs, except as is otherwise specifically provided for by law: 1. Actions for divorce, alimony without divorce, separate maintenance, custody or support ... $183.00 ... B. In addition to the amounts collected pursuant to paragraphs 1, 3, 7, 8, 9, 10 and 14 of subsection A of this section, the sum of Six Dollars ($6.00) shall be assessed and credited to the Law Library Fund. C. In addition to the amounts collected pursuant to subsections A and B of this section, the sum of Twenty-five Dollars ($25.00) shall be assessed ... D. In addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... E. In addition to the amounts collected pursuant to subsection A of this section, the sum of Two Dollars ($2.00) shall be assessed ... F. In addition to the amounts collected pursuant to paragraphs 1, 3, 8, 9, 10 and 14 of subsection A of this section, each county may assess, upon approval by the board of county commissioners, a sum not to exceed Ten Dollars ($10.00) per case ... G. Until November 1, 2027, in addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed",
+      "summary": "$183 flat fee plus $6, $25, $10, $2, $10 and $7; up to $10 more by county; other charges may apply",
+      "text": "In any civil case filed in a district court, the court clerk shall collect, at the time of filing, the following flat fees, none of which shall ever be refundable, and which shall be the only charge for court costs, except as is otherwise specifically provided for by law: 1. Actions for divorce, alimony without divorce, separate maintenance, custody or support ... $183.00 ... B. In addition to the amounts collected pursuant to paragraphs 1, 3, 7, 8, 9, 10 and 14 of subsection A of this section, the sum of Six Dollars ($6.00) shall be assessed and credited to the Law Library Fund. C. In addition to the amounts collected pursuant to subsections A and B of this section, the sum of Twenty-five Dollars ($25.00) shall be assessed ... D. In addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... E. In addition to the amounts collected pursuant to subsection A of this section, the sum of Two Dollars ($2.00) shall be assessed ... F. In addition to the amounts collected pursuant to paragraphs 1, 3, 8, 9, 10 and 14 of subsection A of this section, each county may assess, upon approval by the board of county commissioners, a sum not to exceed Ten Dollars ($10.00) per case ... G. Until November 1, 2027, in addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... court costs in the amount of Seven Dollars ($7.00) shall be taxed, collected, and paid as other court costs in all civil cases.",
       "sources": [
         {
           "citation": "28 O.S. 152(A)-(G)",
           "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os28.pdf"
+        },
+        {
+          "citation": "12 O.S. 1809(A)",
+          "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os12.pdf"
         }
       ],
       "checkedOn": "2026-12-23"
@@ -906,7 +918,7 @@
     },
     "residency": {
       "status": "verified",
-      "summary": "Resident when the grounds arose; if they arose out of state, 6 months for one spouse",
+      "summary": "Filing spouse resident when the acts occurred; or, for acts out of state, 6 months for one spouse",
       "text": "(a) A divorce may be granted for any of the causes referenced in § 36-4-101 if the acts complained of were committed while the plaintiff was a bona fide resident of this state or if the acts complained of were committed out of this state and the plaintiff resided out of the state at the time, if the plaintiff or the defendant has resided in this state six (6) months next preceding the filing of the complaint. (b) For the purposes of this section, any person in the armed services of the United States, or the spouse of any such person, who has been living in this state for a period of not less than one (1) year shall be presumed to be a resident of this state, and the presumption of residence shall be overcome only by clear and convincing evidence of a domicile elsewhere.",
       "sources": [
         {
@@ -1014,7 +1026,7 @@
   "WA": {
     "filingFee": {
       "status": "verified",
-      "summary": "$200, plus $40, $50 and $54 in added fees; county surcharges of up to $20 may apply",
+      "summary": "$200, plus $40, $50 and $54 in added fees; two county surcharges of up to $20 each may apply",
       "text": "(a) In addition to any other fee required by law, the party filing the first or initial document in any civil action, including, but not limited to an action for restitution, adoption, or change of name, and any party filing a counterclaim, cross-claim, or third-party claim in any such civil action, shall pay, at the time the document is filed, a fee of $200 ... (c) On all filing fees required to be collected under this section, except for fees required under subsection (2)(b), (d), and (h) of this section, a surcharge of $40 must be collected. ... (6) On filing fees required to be collected under subsection (2)(a), (b), (c), (e), (f), and (g) of this section, a surcharge of $50 must be collected ... (b) The party filing the first or initial petition for dissolution, legal separation, or declaration concerning the validity of marriage shall pay, at the time and in addition to the filing fee required under RCW 36.18.020 , a fee of $54. ... (15) A facilitator surcharge of up to $20 must be charged as authorized under RCW 26.12.240 . ... (28) A surcharge of up to $20 may be charged in dissolution and legal separation actions as authorized by RCW 26.12.260 .",
       "sources": [
         {

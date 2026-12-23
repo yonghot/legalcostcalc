@@ -122,6 +122,9 @@ describe("K42 S3: one data chart per page, the same file in the page, the share 
     const images = jsonLd(html).flatMap((node) => (node.image ? [node.image] : []));
     expect(images).toContain(`${CANONICAL_ORIGIN}/charts/${file}`);
 
+    const updated = [...text(html).matchAll(/Updated ([A-Z][a-z]+ \d{1,2}, \d{4})/g)].map((m) => m[1]);
+    expect(new Set(updated), "one update date on the page, the chart included").toEqual(new Set([formatDate(page.date, "day")]));
+
     const og = ogImages(await page.meta());
     if (sharedCard) expect(og.map((image) => image.url)).toEqual(["/opengraph-image"]);
     else expect(og).toEqual([{ url: `/charts/${file}`, width: 1200, height: 630, alt: alt.replace(/&#x27;/g, "'") }]);

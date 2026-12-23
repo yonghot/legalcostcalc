@@ -3,7 +3,7 @@
   "state": "AZ",
   "fact": "filingFee",
   "url": "https://www.clerkofcourt.maricopa.gov/services/filings/filing-fees",
-  "quote": "This chart reflects the current State 'base' fees authorized by A.R.S. § 12-284, Arizona Code of Judicial Administration § 3-404 and Supreme Court Administrative Order 2024-210 plus additional fees determined by Statute, Supreme Court Administrative Order or Board of Supervisors’ Resolution. The County Board of Supervisors may add local fees per A.R.S. § 11-251.08.",
+  "quote": "current State 'base' fees authorized by A.R.S. § 12-284 ... plus additional fees determined by Statute, Supreme Court Administrative Order or Board of Supervisors’ Resolution. The County Board of Supervisors may add local fees per A.R.S. § 11-251.08.",
   "checkedOn": "2026-12-23"
  },
  {
@@ -24,7 +24,7 @@
   "state": "CA",
   "fact": "residency",
   "url": "https://selfhelp.courts.ca.gov/divorce/start-divorce/forms",
-  "quote": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months ... Same-sex couples If you: Got married in California, and Now live in a state that doesn’t allow same-sex divorce You can fill out divorce forms and file them in the California county where you got married.",
+  "quote": "either you or your spouse must have: Lived in California for the past 6 months, and Lived in your current county for the past 3 months ... Same-sex couples If you: Got married in California, and Now live in a state that doesn’t allow same-sex divorce You can fill out divorce forms and file them in the California county where you got married. ... Domestic partners If your domestic partnership is registered in California, you don’t need to meet the usual residency rules to file for divorce here.",
   "checkedOn": "2026-12-23"
  },
  {
@@ -38,7 +38,7 @@
   "state": "CO",
   "fact": "residency",
   "url": "https://www.coloradojudicial.gov/self-help/divorce-and-separation/divorce-or-legal-separation",
-  "quote": "You or your spouse must have lived in Colorado for at least 91 days before you can file a divorce case in Colorado.",
+  "quote": "You or your spouse must have lived in Colorado for at least 91 days before you can file a divorce case in Colorado. Children must have lived in Colorado for at least 182 days (or since birth).",
   "checkedOn": "2026-12-23"
  },
  {
@@ -73,7 +73,7 @@
   "state": "DE",
   "fact": "filingFee",
   "url": "https://courts.delaware.gov/forms/download.aspx?id=116568",
-  "quote": "Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00",
+  "quote": "Ancillary Matters i.e.: Property division, alimony, separation agreement {Cost Per Matter} 90.00 ... Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00",
   "checkedOn": "2026-12-23"
  },
  {
@@ -94,7 +94,7 @@
   "state": "FL",
   "fact": "filingFee",
   "url": "https://www.flsenate.gov/Laws/Statutes/2026/28.101",
-  "quote": "When a party petitions for a dissolution of marriage, in addition to the filing charges in s. 28.241, the clerk shall collect and receive: ... A charge of $5. ... A charge of $55. ... A charge of $37.50.",
+  "quote": "When a party petitions for a dissolution of marriage, in addition to the filing charges in s. 28.241, the clerk shall collect and receive: ... A charge of $5. ... A charge of $55. ... A charge of $37.50. ... Upon receipt of a final judgment of dissolution of marriage for filing, and in addition to the filing charges in s. 28.241, the clerk may collect and receive a service charge of up to $10.50",
   "checkedOn": "2026-12-23"
  },
  {
@@ -172,6 +172,13 @@
   "fact": "filingFee",
   "url": "https://ksrevisor.gov/statutes/chapters/ch60/060_020_0001.html",
   "quote": "no case shall be filed or docketed in the district court, whether original or appealed, without payment of a docket fee in the amount of $173 to the clerk of the district court. ... On and after July 1, 2026, through June 30, 2030, the supreme court may impose an additional charge, not to exceed $22 per docket fee, to fund the costs of non-judicial personnel.",
+  "checkedOn": "2026-12-23"
+ },
+ {
+  "state": "KS",
+  "fact": "filingFee",
+  "url": "https://ksrevisor.gov/statutes/chapters/ch20/020_031_0029.html",
+  "quote": "The clerks of the district courts in Sedgwick county and Johnson county may tax an additional fee in an amount determined by the trustees of the law library in each county for the benefit and account of the law library in each such county. Such additional library fee shall not be more than $4 in all cases. ... The fees provided for by subsection (b) shall be in addition to the docket fees established by law.",
   "checkedOn": "2026-12-23"
  },
  {
@@ -261,6 +268,13 @@
  {
   "state": "MN",
   "fact": "filingFee",
+  "url": "https://www.revisor.mn.gov/statutes/cite/518.005",
+  "quote": "The first paper filed for a party in all proceedings for dissolution of marriage, legal separation, or annulment or proceedings to establish child support obligations shall be accompanied by a filing fee of $50. The fee is in addition to any other prescribed by law or rule.",
+  "checkedOn": "2026-12-23"
+ },
+ {
+  "state": "MN",
+  "fact": "filingFee",
   "url": "https://www.revisor.mn.gov/statutes/cite/134A.10",
   "quote": "In counties other than Hennepin and Ramsey, the court administrator shall collect in each civil suit, action or proceeding filed in the district, county or county municipal and conciliation courts of the county, in the manner in which other fees are collected, a law library fee ... The law library board of trustees shall, with the approval of the board of commissioners, set the amount of the law library fee",
   "checkedOn": "2026-12-23"
@@ -282,7 +296,7 @@
  {
   "state": "MO",
   "fact": "residency",
-  "url": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5478H.01I.pdf",
+  "url": "https://documents.house.mo.gov/billtracking/bills261/hlrbillspdf/5478H.02T.pdf",
   "quote": "452.305. 1. The court shall enter a judgment of dissolution of marriage if: (1) The court finds that one of the parties has been a resident of this state, or is a member of the armed services who has been stationed in this state, for ninety days immediately preceding the commencement of the proceeding and that thirty days have elapsed since the filing of the petition; and",
   "checkedOn": "2026-12-23"
  },
@@ -389,6 +403,13 @@
   "fact": "filingFee",
   "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os28.pdf",
   "quote": "In any civil case filed in a district court, the court clerk shall collect, at the time of filing, the following flat fees, none of which shall ever be refundable, and which shall be the only charge for court costs, except as is otherwise specifically provided for by law: 1. Actions for divorce, alimony without divorce, separate maintenance, custody or support ... $183.00 ... B. In addition to the amounts collected pursuant to paragraphs 1, 3, 7, 8, 9, 10 and 14 of subsection A of this section, the sum of Six Dollars ($6.00) shall be assessed and credited to the Law Library Fund. C. In addition to the amounts collected pursuant to subsections A and B of this section, the sum of Twenty-five Dollars ($25.00) shall be assessed ... D. In addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... E. In addition to the amounts collected pursuant to subsection A of this section, the sum of Two Dollars ($2.00) shall be assessed ... F. In addition to the amounts collected pursuant to paragraphs 1, 3, 8, 9, 10 and 14 of subsection A of this section, each county may assess, upon approval by the board of county commissioners, a sum not to exceed Ten Dollars ($10.00) per case ... G. Until November 1, 2027, in addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed",
+  "checkedOn": "2026-12-23"
+ },
+ {
+  "state": "OK",
+  "fact": "filingFee",
+  "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os12.pdf",
+  "quote": "court costs in the amount of Seven Dollars ($7.00) shall be taxed, collected, and paid as other court costs in all civil cases.",
   "checkedOn": "2026-12-23"
  },
  {

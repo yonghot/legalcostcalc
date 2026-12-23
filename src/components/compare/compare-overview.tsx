@@ -3,7 +3,7 @@ import { ChartFigure } from "@/components/seo/chart-figure";
 import { MethodNote } from "@/components/seo/method-note";
 import { SourceList } from "@/components/seo/source-list";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
-import { CASE_EXPENSE_MATTERS, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
+import { CASE_EXPENSE_MATTERS, DC_COUNTED, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
 import { matterTypeChart } from "@/lib/seo/charts";
 import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
@@ -67,7 +67,7 @@ export function CompareOverview() {
       <h3 className="mt-8 text-lg font-semibold text-slate-900">How to read these figures</h3>
       <p className="mt-2 text-slate-700">
         Each figure is the median estimate for a state at moderate complexity, shown as one number so states
-        can be lined up. States whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted for that matter type.
+        can be lined up. States whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted for that matter type. {DC_COUNTED}
       </p>
       <MethodNote scope="each state" className="mt-3 text-slate-700" />
       <p className="mt-3 text-slate-700">

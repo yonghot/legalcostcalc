@@ -5,6 +5,9 @@ import type { DivorceFact } from "@/lib/services/divorce-court-facts-service";
 
 const INLINE_QUOTE_LIMIT = 160;
 
+export const FILING_FEE_SCOPE =
+  "A filing fee entry covers the charges stated in the source linked with it; charges set out elsewhere, such as service or county fees, are not included unless the entry names them.";
+
 export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
   if (fact.status === "not-verified") {
     return <span className="text-sm text-slate-600">Not verified</span>;

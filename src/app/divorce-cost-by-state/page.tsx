@@ -4,6 +4,7 @@ import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { DivorceHubTable, type DivorceHubRow } from "@/components/seo/divorce-hub-table";
 import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
 import { INDEXABLE_PAGES, getCostByComplexity } from "@/lib/page-index";
@@ -18,7 +19,7 @@ export const revalidate = 604800; // 7 days
 
 const DATE_RECORD = getFamilyDate("page:divorce-cost-by-state");
 const COUNTS = divorceFactCounts();
-const DESCRIPTION = `Estimated divorce costs for 50 states and DC, uncontested vs. contested, plus filing fees for ${COUNTS.filingFee} and residency rules for ${COUNTS.residency} from official pages.`;
+const DESCRIPTION = `Estimated divorce costs for 50 states and DC, uncontested vs. contested, plus filing fee amounts for ${COUNTS.filingFeeStated} and residency rules for ${COUNTS.residency} from official pages.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMeta({
@@ -137,7 +138,7 @@ export default function DivorceCostByStatePage() {
             statewide amount: its source says the fee depends on the county or the location. An
             entry marked{" "}
             <strong className="font-medium text-slate-800">Not verified</strong> has no
-            figure. {COUNTS.filingFee} of {rows.length} jurisdictions have a filing fee entry
+            figure. {FILING_FEE_SCOPE} {COUNTS.filingFee} of {rows.length} jurisdictions have a filing fee entry
             ({COUNTS.filingFeeStated} with an amount in the source and{" "}
             {COUNTS.filingFeeSetLocally} set locally) and {COUNTS.residency} of {rows.length} have
             a residency requirement entry.

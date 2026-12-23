@@ -20,7 +20,8 @@ import { generateMetadata as entityMetadata } from "@/app/[state]/[slug]/page";
 import { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { allCharts, chartPath, matterTypeChart, tierChart } from "@/lib/seo/charts";
+import { allCharts, categoryChart, chartPath, divorceTermsChart, matterTypeChart, stateChart, tierChart } from "@/lib/seo/charts";
+import { INDEXABLE_PAGES } from "@/lib/page-index";
 import { getOgAsOfLabel } from "@/lib/seo/og-freshness";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
@@ -136,6 +137,57 @@ describe("CODE-05: a [state]/[slug] page's share image bakes in the real compute
 
   it("uses brand teal accent, consistent with the rest of the site's OG images", () => {
     expect(readSource(ROUTE)).toMatch(/#0D9488/);
+  });
+});
+
+describe("CODE-05: the state, matter and divorce charts draw the seed file's medians", () => {
+  const median = (state: string, category: string, tier: string) =>
+    SEED.find((r) => r.state_code === state && r.category === category && r.complexity === tier)!.cost_median;
+  const middle = (values: number[]) => {
+    const sorted = [...values].sort((a, b) => a - b);
+    const half = sorted.length / 2;
+    return sorted.length % 2 ? sorted[Math.floor(half)]! : (sorted[half - 1]! + sorted[half]!) / 2;
+  };
+  const listed = (category: string) =>
+    INDEXABLE_PAGES.filter((p) => p.category.slug === category).map((p) => p.state.code);
+  const midpoint = (category: string) => middle(listed(category).map((code) => median(code, category, "moderate")));
+
+  it.each(STATES.map((s) => [s.slug, s] as const))("%s: one bar per listed matter, from zero to its median, with the midpoint marked", (_slug, state) => {
+    const chart = stateChart(state)!;
+    if (chart.body.kind !== "rows") throw new Error("expected rows");
+    const expected = INDEXABLE_PAGES.filter((p) => p.state.code === state.code)
+      .map(({ category }) => ({
+        label: category.slug === "personal-injury" ? `${category.displayName} (case expenses)` : category.displayName,
+        from: 0,
+        to: median(state.code, category.slug, "moderate"),
+        marker: midpoint(category.slug),
+        value: usd(median(state.code, category.slug, "moderate")),
+      }))
+      .sort((a, b) => a.label.localeCompare(b.label));
+    expect([...chart.body.rows].sort((a, b) => a.label.localeCompare(b.label))).toEqual(expected);
+    const drawn = chart.body.rows.map((r) => r.to);
+    expect(drawn).toEqual([...drawn].sort((a, b) => b - a));
+  });
+
+  it.each(CATEGORIES.map((c) => [c.slug, c] as const))("%s: one column per listed state at its median, high to low, with the midpoint line", (slug, category) => {
+    const { body } = categoryChart(category)!;
+    if (body.kind !== "columns") throw new Error("expected columns");
+    expect(Object.fromEntries(body.columns.map((c) => [c.label, [c.from, c.to]]))).toEqual(
+      Object.fromEntries(listed(slug).map((code) => [code, [0, median(code, slug, "moderate")]])),
+    );
+    expect(body.columns).toHaveLength(listed(slug).length);
+    const drawn = body.columns.map((c) => c.to);
+    expect(drawn).toEqual([...drawn].sort((a, b) => b - a));
+    expect(body.reference).toBe(midpoint(slug));
+  });
+
+  it("the divorce chart runs each state from its simple to its complex median", () => {
+    const { body } = divorceTermsChart();
+    if (body.kind !== "columns") throw new Error("expected columns");
+    expect(body.columns).toHaveLength(STATES.length);
+    expect(Object.fromEntries(body.columns.map((c) => [c.label, [c.from, c.to]]))).toEqual(
+      Object.fromEntries(STATES.map((s) => [s.code, [median(s.code, "divorce", "simple"), median(s.code, "divorce", "complex")]])),
+    );
   });
 });
 

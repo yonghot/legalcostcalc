@@ -12,13 +12,14 @@ import { HubSources } from "@/components/seo/hub-sources";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
-import { STATES } from "@/lib/constants/states";
 import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { categoryChart, chartImage, chartPath } from "@/lib/seo/charts";
 import {
+  allOrSomeStates,
   categoryDescription,
   categoryExtremesAnswer,
+  categoryExtremesQuestion,
   categoryHourlyAnswer,
   categoryHourlyQuestion,
   categoryHubFigures,
@@ -105,7 +106,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </h1>
           <p className="mt-3 max-w-3xl text-lg text-slate-600">
             Compare estimated {lowerKeepAcronyms(categoryInfo.displayName)} costs across{" "}
-            {rows.length === STATES.length ? "all 50 states and the District of Columbia" : `${rows.length} states`}. {lead}
+            {allOrSomeStates(rows, "the District of Columbia")}. {lead}
           </p>
           <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />
         </div>
@@ -145,10 +146,8 @@ export default async function CategoryHubPage({ params }: PageProps) {
       <section className="py-8">
         <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
           <div>
-            <h2 className="text-xl font-semibold text-slate-900">
-              Which states have the highest and lowest costs for {proseLabelWithArticle(categoryInfo)}?
-            </h2>
-            <p className="mt-2 text-slate-700">{categoryExtremesAnswer(rows)}</p>
+            <h2 className="text-xl font-semibold text-slate-900">{categoryExtremesQuestion(categoryInfo)}</h2>
+            <p className="mt-2 text-slate-700">{categoryExtremesAnswer(categoryInfo, rows)}</p>
             {chart && <ChartFigure chart={chart} className="mt-6" />}
           </div>
           <div>

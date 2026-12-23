@@ -10,7 +10,7 @@ import { ChartFigure } from "@/components/seo/chart-figure";
 import { HubSources } from "@/components/seo/hub-sources";
 import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
 import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
-import { buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
 import { aOrAn, formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
@@ -65,7 +65,7 @@ export default function LegalCostStatisticsPage() {
         variableMeasured={categoryRows.map((row) => ({
           name: `Average state median ${row.categoryDisplayName} cost`,
           value: row.nationalAverage,
-          description: `Mean of the moderate-complexity state medians across ${row.stateCount} states.`,
+          description: `Mean of the moderate-complexity state medians across ${row.stateCount} states (DC included).`,
         }))}
         distributionUrls={[
           { url: `${canonicalUrl}/data.json`, encodingFormat: "application/json" },
@@ -134,7 +134,7 @@ export default function LegalCostStatisticsPage() {
           <StatisticsTable rows={categoryRows} />
           <p className="mt-3 text-xs text-slate-600">
             Each average is the mean of the moderate-complexity state median estimates for that
-            matter type, taken over the states counted in the &ldquo;States&rdquo; column. States whose
+            matter type, taken over the states counted in the &ldquo;States&rdquo; column. {DC_COUNTED} States whose
             moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted. See each matter type&apos;s individual state
             pages for the sources behind the estimates. Figures are estimates modeled from published
             national fee guides and rate surveys, shown as ranges, not quotes from firms in each state.

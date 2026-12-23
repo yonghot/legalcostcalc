@@ -1,4 +1,5 @@
 import { Fragment } from "react";
+import { FOCUS_RING } from "@/lib/utils/styles";
 import type { DivorceFactSource } from "@/lib/services/divorce-court-facts-service";
 
 export function FactSourceLinks({ sources }: { sources: readonly DivorceFactSource[] }) {
@@ -11,7 +12,7 @@ export function FactSourceLinks({ sources }: { sources: readonly DivorceFactSour
             href={source.url}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-teal-700 underline hover:text-teal-800"
+            className={`rounded-sm text-teal-700 underline hover:text-teal-800 ${FOCUS_RING}`}
           >
             {source.citation}
           </a>

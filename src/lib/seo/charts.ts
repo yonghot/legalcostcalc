@@ -1,6 +1,6 @@
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { categoryHubDateKeys, costFamilyKey, stateHubDateKeys } from "@/lib/content-dates";
+import { allCostFamilyKeys, categoryHubDateKeys, costFamilyKey, stateHubDateKeys } from "@/lib/content-dates";
 import { getTierFigures } from "@/lib/page-index";
 import {
   categoryHubFigures,
@@ -164,7 +164,7 @@ export function matterTypeChart(): Chart {
       `state median, ${formatCurrency(top.nationalAverage)}, and ${lowerKeepAcronyms(bottom.categoryDisplayName)} the lowest, ` +
       `${formatCurrency(bottom.nationalAverage)}.`,
     measure: "Lowest, average and highest state median for a moderate-complexity case",
-    dateKeys: ["page:legal-cost-statistics"],
+    dateKeys: ["page:legal-cost-statistics", ...allCostFamilyKeys()],
     body: {
       kind: "rows",
       markerLabel: "Average of the state medians",
@@ -196,7 +196,7 @@ export function divorceTermsChart(): Chart {
       `Range chart of ${stateScope(rows)}: the median estimate for an uncontested divorce is ${span("simple")} ` +
       `and for a contested one ${span("complex")}, depending on the state.`,
     measure: "Uncontested (simple) and contested (complex) median estimates",
-    dateKeys: ["page:divorce-cost-by-state"],
+    dateKeys: ["page:divorce-cost-by-state", costFamilyKey("divorce")],
     body: {
       kind: "columns",
       columns: rows.map((r) => ({ label: r.stateCode, from: r.simple, to: r.complex })),

@@ -30,6 +30,7 @@ import {
   trajectorySentence,
 } from "@/lib/seo/state-context";
 import { MethodNote } from "@/components/seo/method-note";
+import { DC_COUNTED } from "@/lib/seo/statistics";
 import { formatCurrency, labelSources } from "@/lib/utils/format";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
 import type { LegalCostData } from "@/lib/types/cost";
@@ -155,6 +156,7 @@ export function StateCostAnalysis({
             neighborSentence(ctx, matterLabel),
             clusterSentence(ctx),
             hourlyPositionSentence(ctx, matterLabel),
+            DC_COUNTED,
           ]}
         />
 

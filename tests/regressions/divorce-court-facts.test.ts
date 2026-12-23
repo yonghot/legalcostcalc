@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { renderPage } from "./helpers/render";
-import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
+import DivorceCostByStatePage, { generateMetadata as divorceMetadata } from "@/app/divorce-cost-by-state/page";
 import StateHubPage from "@/app/[state]/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
@@ -166,14 +166,15 @@ describe("divorce court facts: a quote keeps the charges and alternatives its so
   };
 
   it.each([
-    ["DE", ["$10 Court Security Fee"]],
-    ["FL", ["up to $295", "$4", "$5", "$55", "$37.50", "summons"]],
+    ["DE", ["$10 Court Security Fee", "{Cost Per Matter} 90.00"]],
+    ["FL", ["up to $295", "$4", "$5", "$55", "$37.50", "summons", "$10.50"]],
     ["HI", ["$ 265.00", "minor children"]],
-    ["KS", ["not to exceed $22"]],
+    ["KS", ["not to exceed $22", "not be more than $4"]],
     ["MA", ["$15 surcharge", "summons is an additional $5"]],
     ["ME", ["$5 for the packet and summons"]],
     ["MI", ["$25", "$80", "$40"]],
-    ["MN", ["law library fee"]],
+    ["MN", ["law library fee", "filing fee of $50"]],
+    ["OK", ["$183.00", "Seven Dollars ($7.00)"]],
     ["TN", ["$250", "litigation taxes"]],
     ["TX", ["$137", "$213"]],
     ["WA", ["$40", "$50", "$54"]],
@@ -184,7 +185,8 @@ describe("divorce court facts: a quote keeps the charges and alternatives its so
 
   it.each([
     ["AZ", [/stationed in this state/]],
-    ["CA", ["Same-sex couples"]],
+    ["CA", ["Same-sex couples", "Domestic partners"]],
+    ["CO", ["182 days"]],
     ["CT", ["returned to this state", "arose after either party moved"]],
     ["DE", ["stationed in this State", "same-gender marriages"]],
     ["IA", [/^Except where the respondent is a resident/]],
@@ -196,13 +198,32 @@ describe("divorce court facts: a quote keeps the charges and alternatives its so
     ["MN", ["stationed in this state"]],
     ["MT", ["stationed in this state"]],
     ["NM", ["domicile"]],
-    ["NY", ["two years"]],
+    ["NY", ["two years", "both parties are residents thereof at the time"]],
     ["SC", ["only three months"]],
     ["WA", ["is married or in a domestic partnership to a party"]],
     ["WV", ["were married in West Virginia"]],
     ["WY", ["the marriage was solemnized in this state"]],
   ] as const)("%s residency names the alternatives", (code, needles) => {
     has(code, "residency", ...needles);
+  });
+
+  it.each([
+    ["DE", "filingFee", ["$10 court security fee", "$90 for each added matter"]],
+    ["FL", "filingFee", ["$4, $5, $55 and $37.50", "$10 for a summons", "$10.50 at final judgment"]],
+    ["IN", "filingFee", ["$20 in some counties", "service of process is extra"]],
+    ["KS", "filingFee", ["up to $22 through June 30, 2030", "up to $4 more in Johnson and Sedgwick counties"]],
+    ["MI", "filingFee", ["required $25 electronic filing fee", "$80 more if custody", "$40 if only support"]],
+    ["MN", "filingFee", ["$340 plus a $50 dissolution filing fee", "law library fee that is set locally"]],
+    ["OK", "filingFee", ["$6, $25, $10, $2, $10 and $7", "other charges may apply"]],
+    ["WA", "filingFee", ["$40, $50 and $54", "two county surcharges of up to $20 each"]],
+    ["CA", "residency", ["3 months in the county", "separate rules for some couples"]],
+    ["CO", "residency", ["children: 182 days"]],
+    ["MA", "residency", ["Filing spouse: 1 year", "the couple lived there and the reason for divorce arose there"]],
+    ["NE", "residency", ["married there under 1 year ago and living there ever since"]],
+    ["NY", "residency", ["1 year with a listed tie", "both live in New York and the cause arose there"]],
+    ["TN", "residency", ["Filing spouse resident when the acts occurred", "for acts out of state, 6 months for one spouse"]],
+  ] as const)("%s %s: the short summary keeps the conditions and added charges", (code, kind, phrases) => {
+    for (const phrase of phrases) expect(DATA[code]![kind].summary, `${code} ${kind}`).toContain(phrase);
   });
 
   it("a rule whose official text could not be read in full is not published", () => {
@@ -299,7 +320,10 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
   it("stacks under md so the table needs no horizontal page scroll at 320px", async () => {
     const html = await renderPage(DivorceCostByStatePage);
     expect(html).toContain('<table class="block w-full text-sm md:table md:min-w-full">');
-    expect(html).not.toMatch(/<div class="[^"]*(^|\s)overflow-x-auto/);
+    const alwaysScrolls = /<div class="(?:[^"]*\s)?overflow-x-auto/;
+    expect(html).not.toMatch(alwaysScrolls);
+    for (const list of ["overflow-x-auto", "mt-4 overflow-x-auto", "overflow-x-auto rounded-lg"]) expect(`<div class="${list}">`).toMatch(alwaysScrolls);
+    expect('<div class="md:overflow-x-auto">').not.toMatch(alwaysScrolls);
     expect(html).toContain("md:overflow-x-auto");
     expect(html).toMatch(/<tr[^>]*class="block [^"]*md:table-row/);
     expect(html).toMatch(/<td class="block [^"]*md:table-cell/);
@@ -328,6 +352,24 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
     expect(html).toContain("a state marked Not verified has no figure in those columns");
     const prose = html.replace(/“[^”]*”/g, " ");
     expect(prose).not.toMatch(ADVICE);
+  });
+});
+
+describe("the scope of a filing fee entry is stated next to it", () => {
+  const SCOPE = "A filing fee entry covers the charges stated in the source linked with it";
+  it("on the comparison page and on a state page that has one", async () => {
+    expect(plain(await renderPage(DivorceCostByStatePage))).toContain(SCOPE);
+    for (const state of STATES) {
+      const html = plain(await renderPage(StateHubPage, { state: state.slug } as never));
+      expect(html.includes(SCOPE), state.slug).toBe(published(DATA[state.code]!.filingFee));
+    }
+  });
+
+  it("the page description counts only states with an amount", async () => {
+    const stated = Object.values(DATA).filter((r) => r.filingFee.status === "verified").length;
+    const description = String((await divorceMetadata()).description);
+    expect(description).toContain(`filing fee amounts for ${stated} `);
+    expect(description.length).toBeLessThanOrEqual(160);
   });
 });
 
@@ -393,7 +435,9 @@ describe("state divorce cost pages: the filing fee line comes from the same data
     const page = async (slug: string) => plain(await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never));
     expect(await page("colorado")).toMatch(/Court filing fee is \$260, or \d+(\.\d)?% of the Colorado median\./);
     expect(await page("california")).toMatch(/Court filing fee runs \$435–\$450, or /);
-    for (const slug of ["florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama"]) expect(await page(slug), slug).not.toMatch(share);
+    for (const slug of ["florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama", "texas", "minnesota", "delaware"]) {
+      expect(await page(slug), slug).not.toMatch(share);
+    }
   });
 
   it("a single-amount fee prints once, with its source and date, and no zero-width range", async () => {

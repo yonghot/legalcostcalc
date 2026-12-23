@@ -1,4 +1,4 @@
-import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
+import { DivorceFactCell, FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import type { DivorceCourtFacts } from "@/lib/services/divorce-court-facts-service";
 
 export function StateDivorceFacts({ stateName, facts }: { stateName: string; facts: DivorceCourtFacts }) {
@@ -11,6 +11,7 @@ export function StateDivorceFacts({ stateName, facts }: { stateName: string; fac
         <p className="mt-2 text-sm text-slate-600">
           Each entry gives a short summary, the text quoted from the official page linked below
           it, and the date that page was read. An entry marked Not verified has no figure.
+          {facts.filingFee.status !== "not-verified" && ` ${FILING_FEE_SCOPE}`}
         </p>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-white p-4">

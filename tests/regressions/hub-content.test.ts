@@ -1,13 +1,19 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Metadata } from "next";
 import costsSeed from "@/data/seed/costs.json";
 import { renderPage } from "./helpers/render";
 import StateHubPage, { generateMetadata as stateMetadata } from "@/app/[state]/page";
 import CategoryHubPage, { generateMetadata as categoryMetadata } from "@/app/category/[category]/page";
+import StateCategoryPage from "@/app/[state]/[slug]/page";
+import ComparePage from "@/app/compare/page";
+import HomePage from "@/app/page";
+import StatisticsPage from "@/app/legal-cost-statistics/page";
+import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/route";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
-import { INDEXABLE_PAGES } from "@/lib/page-index";
+import { INDEXABLE_PAGES, PAGE_INDEX } from "@/lib/page-index";
+import { categoryChart, matterTypeChart, divorceTermsChart, stateChart } from "@/lib/seo/charts";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 
 interface SeedRow {
@@ -17,7 +23,10 @@ interface SeedRow {
   cost_low: number;
   cost_median: number;
   cost_high: number;
+  hourly_rate_low: number | null;
   hourly_rate_median: number | null;
+  hourly_rate_high: number | null;
+  typical_duration: string | null;
   sources: string[];
 }
 
@@ -152,6 +161,154 @@ describe("S3/S4: each hub shows one data chart and shares it", () => {
     const [og] = ogImages(await metadata());
     expect(og).toMatchObject({ url: attr("src"), width: 1200, height: 630 });
     expect(jsonLd(html).find((n) => n["@type"] === "Article")!.image).toBe(`${CANONICAL_ORIGIN}${attr("src")}`);
+  });
+});
+
+describe("counts of states name DC separately, and a page that lists part of the matters says which are missing and why", () => {
+  const dcListed = (category: string) => listedStates(category).includes("DC");
+
+  it.each(CATEGORIES.map((c) => c.slug))("/category/%s never counts DC as a state", async (category) => {
+    const html = await renderPage(CategoryHubPage, { category });
+    const meta = await categoryMetadata({ params: Promise.resolve({ category }) });
+    const chart = categoryChart(CATEGORIES.find((c) => c.slug === category)!)!;
+    const n = listedStates(category).length;
+    const states = dcListed(category) ? n - 1 : n;
+    const surfaces = [text(html), String(meta.description), chart.subtitle, chart.alt];
+    for (const surface of surfaces) {
+      const counts = [...surface.matchAll(/(\d+) states( and (?:DC|the District of Columbia))?/g)];
+      expect(counts.length, surface.slice(0, 80)).toBeGreaterThan(0);
+      for (const [whole, count, dc] of counts) {
+        expect(Number(count), whole).toBe(states);
+        expect(Boolean(dc), whole).toBe(dcListed(category));
+      }
+      expect(surface).not.toContain("DC included");
+    }
+  });
+
+  const signature = (r: SeedRow) =>
+    [r.cost_low, r.cost_median, r.cost_high, r.hourly_rate_low, r.hourly_rate_median, r.hourly_rate_high, r.typical_duration].join("|");
+  const twins = (state: string, category: string) => {
+    const own = signature(seed(state, category, "moderate"));
+    return SEED.filter(
+      (r) => r.category === category && r.complexity === "moderate" && r.state_code !== state && signature(r) === own,
+    ).length;
+  };
+
+  it.each(STATES.map((s) => [s.slug, s.code] as const))("/%s", async (slug, code) => {
+    const body = text(await renderPage(StateHubPage, { state: slug }));
+    const listed = INDEXABLE_PAGES.filter((p) => p.state.code === code).map((p) => p.category);
+    const missing = CATEGORIES.filter((c) => !listed.includes(c));
+    for (const c of CATEGORIES) expect(twins(code, c.slug) > 0, c.slug).toBe(missing.includes(c));
+    const note = body.match(/Not listed here: ([^.]*)\. The modeled moderate-complexity figures for [^.]* are identical to another state's/);
+    if (missing.length === 0) {
+      expect(note).toBeNull();
+      expect(body).not.toContain("compared here");
+      return;
+    }
+    expect(note, "note on the missing matter types").not.toBeNull();
+    const named = note![1]!.toLowerCase();
+    for (const c of CATEGORIES) expect(named.includes(c.displayName.toLowerCase()), c.slug).toBe(missing.includes(c));
+    expect(body).toContain(`The calculator covers all ${CATEGORIES.length} matter types.`);
+    const compared = answerTo(await renderPage(StateHubPage, { state: slug }), /higher than in other states\?$/);
+    expect(compared).toMatch(new RegExp(`\\b${listed.length} matter types compared here`));
+  });
+
+  it("positive control: the shipped data has states with missing matters and states without", () => {
+    const missing = STATES.filter((s) => PAGE_INDEX.some((p) => p.state.code === s.code && !p.hasUniqueData));
+    expect(missing.length).toBeGreaterThan(0);
+    expect(missing.length).toBeLessThan(STATES.length);
+  });
+});
+
+describe("every page that prints a count of states says the count includes DC", () => {
+  const NOTE = "Counts of states include the District of Columbia.";
+
+  it("DC is one of the counted states for every matter type", () => {
+    for (const c of CATEGORIES) expect(listedStates(c.slug), c.slug).toContain("DC");
+  });
+
+  it.each(CATEGORIES.map((c, i) => [`/${STATES[i * 6]!.slug}/${c.slug}-cost`, STATES[i * 6]!.slug, `${c.slug}-cost`] as const))("%s", async (_path, state, slug) => {
+    expect(text(await renderPage(StateCategoryPage, { state, slug }))).toContain(NOTE);
+  });
+
+  it("the statistics page, its JSON feed, the comparison page and a state hub", async () => {
+    expect(text(await renderPage(StatisticsPage))).toContain(NOTE);
+    expect(((await (await statisticsJson()).json()) as { averageDefinition: string }).averageDefinition).toContain(NOTE);
+    expect(text(await renderPage(ComparePage))).toContain(NOTE);
+    expect(text(await renderPage(StateHubPage, { state: "texas" }))).toContain(NOTE);
+  });
+
+  it("the home page does not call the 51 jurisdictions states", async () => {
+    const body = text(await renderPage(HomePage));
+    expect(body).toContain("View all 50 states and DC");
+    expect(body).not.toMatch(/51 states/);
+  });
+});
+
+describe("the source list covers every row, not only the last state of a matter type", () => {
+  afterEach(() => {
+    vi.doUnmock("@/lib/page-index");
+    vi.resetModules();
+  });
+
+  it("lists a source that a single state cites", async () => {
+    const actual = await vi.importActual<typeof import("@/lib/page-index")>("@/lib/page-index");
+    vi.resetModules();
+    vi.doMock("@/lib/page-index", () => ({
+      ...actual,
+      getCostSources: (state: string, category: string) => [
+        "https://shared.example/guide",
+        ...(state === "AL" && category === "divorce" ? ["https://alabama.example/fees"] : []),
+        ...(category === "dui" ? ["https://dui.example/rates"] : []),
+      ],
+    }));
+    const { allHubFigures, categoryHubFigures, hubSources } = await import("@/lib/seo/hub-figures");
+    const urls = (groups: ReturnType<typeof hubSources>) => groups.map((g) => [g.label, g.links.map((l) => l.url)]);
+    expect(urls(hubSources(categoryHubFigures("divorce")))).toEqual([
+      ["Every state", ["https://shared.example/guide"]],
+      ["Some states", ["https://alabama.example/fees"]],
+    ]);
+    expect(urls(hubSources(allHubFigures()))).toEqual([
+      ["Every matter type", ["https://shared.example/guide"]],
+      ["Divorce", ["https://alabama.example/fees"]],
+      ["DUI / DWI", ["https://dui.example/rates"]],
+    ]);
+  });
+});
+
+describe("the midpoint is defined where it is used, and personal injury figures are called case expenses", () => {
+  it.each(HUBS)("%s defines the midpoint", async (_path, render) => {
+    const body = text(await render());
+    expect(body).toMatch(/midpoint(?: is| \()?(?: is)? ?the median of the state medians/);
+  });
+
+  it("the personal injury hub never presents the figures as the cost of the attorney or the case", async () => {
+    const html = await renderPage(CategoryHubPage, { category: PI });
+    const answer = answerTo(html, /^Which states have the highest and lowest/);
+    expect(answer).toMatch(/^By median case-expense estimate at moderate complexity, the highest are /);
+    const meta = await categoryMetadata({ params: Promise.resolve({ category: PI }) });
+    expect(String(meta.description)).toContain("median case-expense estimates from");
+    for (const c of CATEGORIES.filter((x) => x.slug !== PI)) {
+      const other = await renderPage(CategoryHubPage, { category: c.slug });
+      expect(answerTo(other, /^Which states have the highest and lowest/), c.slug).toMatch(/^By median estimate at moderate complexity, /);
+    }
+  });
+
+  it("the attorney rate column names the tier it belongs to", async () => {
+    for (const html of [await renderPage(StateHubPage, { state: "texas" }), await renderPage(CategoryHubPage, { category: "divorce" })]) {
+      expect(html).toContain(">Attorney rate (moderate)<");
+      expect(html).not.toContain(">Attorney rate<");
+    }
+  });
+});
+
+describe("a chart is dated by every record its figures come from", () => {
+  it("cost charts carry the cost families they draw", () => {
+    const all = CATEGORIES.map((c) => `cost:${c.slug}`);
+    expect(matterTypeChart().dateKeys).toEqual(expect.arrayContaining(all));
+    expect(divorceTermsChart().dateKeys).toContain("cost:divorce");
+    for (const c of CATEGORIES) expect(categoryChart(c)!.dateKeys).toContain(`cost:${c.slug}`);
+    for (const s of STATES) expect(stateChart(s)!.dateKeys).toEqual(expect.arrayContaining(all));
   });
 });
 

@@ -3,6 +3,7 @@ import { renderPage } from "./helpers/render";
 import CategoryHubPage, { generateMetadata } from "@/app/category/[category]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { INDEXABLE_PAGES } from "@/lib/page-index";
 
 describe("UX P1-4: a category hub states how many states its table lists", () => {
   for (const category of CATEGORIES) {
@@ -18,8 +19,9 @@ describe("UX P1-4: a category hub states how many states its table lists", () =>
         expect(intro).toContain("all 50 states and the District of Columbia");
         expect(description).toContain("all 50 states and DC");
       } else {
-        expect(intro).toContain(`across ${rows} states`);
-        expect(description).toContain(`across ${rows} states`);
+        const dc = INDEXABLE_PAGES.some((p) => p.category.slug === category.slug && p.state.code === "DC");
+        expect(intro).toContain(dc ? `across ${rows - 1} states and the District of Columbia.` : `across ${rows} states.`);
+        expect(description).toContain(dc ? `across ${rows - 1} states and DC:` : `across ${rows} states:`);
         expect(intro).not.toContain("all 50 states");
         expect(description).not.toContain("all 50 states");
       }

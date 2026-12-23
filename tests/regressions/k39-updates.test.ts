@@ -4,6 +4,9 @@ import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderPage } from "./helpers/render";
 import UpdatesPage from "@/app/updates/page";
+import StateHubPage from "@/app/[state]/page";
+import CategoryHubPage from "@/app/category/[category]/page";
+import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { GET } from "@/app/updates/feed.xml/route";
 import sitemap from "@/app/sitemap";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
@@ -119,6 +122,46 @@ describe("K39: feed, page and sitemap agree", () => {
     expect(consent).not.toMatch(/Outside the EEA no/);
     expect(byId("forms-and-policy-pages").title).not.toMatch(/footer/i);
     expect(byId("page-dates-follow-changes").body).not.toMatch(/per-page/i);
+  });
+
+  it("the 2026-12-23 entries claim only what the pages show (fresh review 2026-12-23)", async () => {
+    const text = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    const sentences = (id: string) => SITE_UPDATES.find((u) => u.id === id)!.body.split(/(?<=\.) /);
+    const find = (list: string[], start: string) => {
+      const hit = list.find((s) => s.startsWith(start));
+      expect(hit, start).toBeDefined();
+      return hit!;
+    };
+
+    const facts = sentences("divorce-filing-fees-and-residency");
+    const costPage = text(await renderPage(StateCategoryPage, { state: "colorado", slug: "divorce-cost" }));
+    expect(costPage).toMatch(/Court filing fee \(\$260\)/);
+    expect(costPage).not.toMatch(/residency requirement/i);
+    const costClaim = find(facts, "Each state's divorce cost page shows ");
+    expect(costClaim).toMatch(/filing fee/);
+    expect(costClaim).not.toMatch(/residency|quote/i);
+    expect(facts.join(" ")).not.toMatch(/divorce cost page use/);
+
+    const hubs = sentences("hub-tables-charts-and-sources");
+    expect(hubs.join(" ")).not.toMatch(/every (?:matter type|state)|all states/);
+    const stateHtml = await renderPage(StateHubPage, { state: "montana" });
+    const matterHtml = await renderPage(CategoryHubPage, { category: "personal-injury" });
+    const headers = (html: string) => [...html.matchAll(/<th\b[^>]*scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]!).trim()).join(" | ");
+    const stateClaim = find(hubs, "Each state overview page ");
+    const matterClaim = find(hubs, "Each matter overview page ");
+    for (const word of ["Simple", "Moderate", "Complex", "Attorney rate"]) {
+      expect(headers(stateHtml)).toContain(word);
+      expect(headers(matterHtml)).toContain(word);
+      expect(stateClaim.toLowerCase()).toContain(word.toLowerCase());
+      expect(matterClaim.toLowerCase()).toContain(word.toLowerCase());
+    }
+    for (const word of ["Midpoint", "Rank"]) {
+      expect(headers(stateHtml)).toContain(word);
+      expect(stateClaim.toLowerCase()).toContain(word.toLowerCase());
+      expect(matterClaim.toLowerCase()).not.toContain(word.toLowerCase());
+    }
+    expect(stateClaim).toMatch(/it covers/);
+    expect(matterClaim).toMatch(/it covers/);
   });
 
   it("sitemap lists /updates with lastmod equal to the newest entry", () => {

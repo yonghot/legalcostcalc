@@ -19,6 +19,7 @@ import {
   hubLinkRow,
   hubSources,
   isCaseExpense,
+  missingMattersNote,
   proseState,
   stateComparisonAnswer,
   stateDescription,
@@ -27,6 +28,7 @@ import {
   stateLead,
   stateTierAnswer,
 } from "@/lib/seo/hub-figures";
+import { DC_COUNTED } from "@/lib/seo/statistics";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import Link from "next/link";
 import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
@@ -70,6 +72,7 @@ export default async function StateHubPage({ params }: PageProps) {
   const where = proseState(stateInfo.name);
   const lead = stateLead(stateInfo.name, rows);
   const hourly = stateHourlyAnswer(stateInfo.name, rows);
+  const missing = missingMattersNote(stateInfo.code, stateInfo.name);
   const dateRecord = latestFamily(stateHubDateKeys());
   const chart = stateChart(stateInfo);
 
@@ -122,6 +125,7 @@ export default async function StateHubPage({ params }: PageProps) {
           {rows.some((row) => isCaseExpense(row.categorySlug)) && (
             <p className="mt-3 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
           )}
+          {missing && <p className="mt-3 text-xs text-slate-600">{missing}</p>}
 
           <GuideAndCompareLine className="mt-6" />
 
@@ -157,7 +161,7 @@ export default async function StateHubPage({ params }: PageProps) {
             </div>
             <p className="mt-3 text-xs text-slate-600">
               Median estimates at moderate complexity. The midpoint is the median of the state medians for that
-              matter type. Rank 1 is the highest.
+              matter type. Rank 1 is the highest. {DC_COUNTED}
             </p>
           </div>
         </div>

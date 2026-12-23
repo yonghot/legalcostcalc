@@ -1,5 +1,6 @@
 import {
   INDEXABLE_PAGES,
+  PAGE_INDEX,
   getCategoryTierFigures,
   getCostSources,
   getNationalMidpoint,
@@ -129,19 +130,35 @@ export interface HubSourceGroup {
 
 /** Sources every listed row cites come first; the rest are grouped by matter type. */
 export function hubSources(rows: readonly HubFigure[]): HubSourceGroup[] {
-  const cited = new Map(rows.map((r) => [r.matter, getCostSources(r.stateCode, r.categorySlug)]));
-  const labels = new Map(labelSources([...new Set([...cited.values()].flat())]).map((s) => [s.url, s]));
-  const inAll = (url: string) => [...cited.values()].every((urls) => urls.includes(url));
+  const cited = rows.map((r) => ({ matter: r.matter, urls: getCostSources(r.stateCode, r.categorySlug) }));
+  const matters = [...new Set(cited.map((c) => c.matter))];
+  const urlsOf = (list: typeof cited) => [...new Set(list.flatMap((c) => c.urls))];
+  const labels = new Map(labelSources(urlsOf(cited)).map((s) => [s.url, s]));
+  const inAll = (url: string) => cited.every((c) => c.urls.includes(url));
   const links = (urls: readonly string[]) => urls.map((url) => labels.get(url)!);
-  const shared = [...labels.keys()].filter(inAll);
-  const own = [...cited].map(([matter, urls]) => ({ label: matter, links: links(urls.filter((u) => !inAll(u))) }));
+  const single = matters.length === 1;
   return [
-    { label: cited.size > 1 ? "Every matter type" : "Every state", links: links(shared) },
-    ...own,
+    { label: single ? "Every state" : "Every matter type", links: links([...labels.keys()].filter(inAll)) },
+    ...matters.map((matter) => ({
+      label: single ? "Some states" : matter,
+      links: links(urlsOf(cited.filter((c) => c.matter === matter)).filter((url) => !inAll(url))),
+    })),
   ].filter((group) => group.links.length > 0);
 }
 
 const matterTypes = (n: number) => `${n} matter type${n === 1 ? "" : "s"}`;
+
+export function missingMattersNote(stateCode: string, stateName: string): string | null {
+  const missing = PAGE_INDEX.filter((p) => p.state.code === stateCode && !p.hasUniqueData).map((p) =>
+    lowerKeepAcronyms(p.category.displayName),
+  );
+  if (missing.length === 0) return null;
+  const [which, them] = missing.length === 1 ? ["that matter type", "it"] : ["those matter types", "them"];
+  return (
+    `Not listed here: ${joinList(missing)}. The modeled moderate-complexity figures for ${proseState(stateName)} are identical to ` +
+    `another state's for ${which}, so this page leaves ${them} out. The calculator covers all ${matterTypes(CATEGORIES.length)}.`
+  );
+}
 
 type TierKey = "simple" | "moderate" | "complex";
 
@@ -202,14 +219,14 @@ export function midpointCounts(rows: readonly HubFigure[]): { above: number; bel
 export function stateComparisonAnswer(stateName: string, rows: readonly HubFigure[]): string {
   const where = proseState(stateName);
   const { above, below, level } = midpointCounts(rows);
-  const total = matterTypes(rows.length);
+  const total = `${matterTypes(rows.length)}${rows.length < CATEGORIES.length ? " compared here" : ""}`;
   const every = rows.length === 1 ? "the one matter type below" : `all ${total}`;
 
   let verdict: string;
   if (above === rows.length) {
     verdict = `Yes, for ${every}: the median estimate in ${where} is above ${MIDPOINT}.`;
   } else if (below === rows.length) {
-    verdict = `No. For ${every} the median estimate in ${where} is below ${MIDPOINT}.`;
+    verdict = `No. For ${every}, the median estimate in ${where} is below ${MIDPOINT}.`;
   } else {
     const parts: string[] = [];
     const add = (relation: string, count: number) => {
@@ -218,7 +235,7 @@ export function stateComparisonAnswer(stateName: string, rows: readonly HubFigur
     add("above", above);
     add("below", below);
     add("within 1% of", level);
-    verdict = `It depends on the matter. Of ${total}, the median estimate in ${where} is ${joinList(parts)}.`;
+    verdict = `It depends on the matter. Of the ${total}, the median estimate in ${where} is ${joinList(parts)}.`;
   }
 
   const widest = Math.max(...rows.map((r) => Math.abs(r.vsMidpointPercent)));
@@ -234,19 +251,22 @@ export function stateComparisonAnswer(stateName: string, rows: readonly HubFigur
   return `${verdict} The widest gap is ${joinList(gaps)}.`;
 }
 
-export const statesAt = (rows: readonly HubFigure[], tier: TierKey, value: number): string => {
-  const names = rows.filter((r) => r[tier] === value).map((r) => proseState(r.stateName));
-  return names.length > 3 ? `${names.length} states` : joinList(names);
-};
-
-export function stateScope(rows: readonly HubFigure[]): string {
-  if (rows.length === STATES.length) return "50 states and DC";
-  return `${rows.length} states${rows.some((r) => r.stateCode === "DC") ? " (DC included)" : ""}`;
+export function stateScope(rows: readonly HubFigure[], dc = "DC"): string {
+  const states = rows.filter((r) => r.stateCode !== "DC").length;
+  return states === rows.length ? `${states} states` : `${states} states and ${dc}`;
 }
+
+export const allOrSomeStates = (rows: readonly HubFigure[], dc?: string): string =>
+  `${rows.length === STATES.length ? "all " : ""}${stateScope(rows, dc)}`;
+
+export const statesAt = (rows: readonly HubFigure[], tier: TierKey, value: number): string => {
+  const at = rows.filter((r) => r[tier] === value);
+  return at.length > 3 ? stateScope(at) : joinList(at.map((r) => proseState(r.stateName)));
+};
 
 export function categoryLead(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const span = money(tierSpan(rows, "moderate"));
-  const midpoint = `${MIDPOINT} is ${formatCurrency(rows[0]!.midpoint)}`;
+  const midpoint = `the midpoint (the median of the state medians) is ${formatCurrency(rows[0]!.midpoint)}`;
   return isCaseExpense(category.slug)
     ? `A moderate-complexity ${category.proseLabel} has a median case-expense estimate of ${span} depending on the state; ${midpoint}. The attorney's fee is separate: a contingency percentage of any recovery.`
     : `A moderate-complexity ${category.proseLabel} has a median cost estimate of ${span} depending on the state; ${midpoint}.`;
@@ -255,11 +275,12 @@ export function categoryLead(category: CategoryInfo, rows: readonly HubFigure[])
 export const proseLabelWithArticle = (category: CategoryInfo): string =>
   `${aOrAn(category.proseLabel)} ${category.proseLabel}`;
 
+const estimateWord = (category: CategoryInfo) => (isCaseExpense(category.slug) ? "case-expense estimate" : "estimate");
+
 export function categoryTableAnswer(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
-  const what = isCaseExpense(category.slug) ? "case-expense estimate" : "estimate";
   return (
-    `Across ${stateScope(rows)}, the median ${what} for a moderate-complexity ${category.proseLabel} runs from ` +
+    `Across ${stateScope(rows)}, the median ${estimateWord(category)} for a moderate-complexity ${category.proseLabel} runs from ` +
     `${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}. ` +
     `A simple case is estimated at ${money(tierSpan(rows, "simple"))} and a complex one at ${money(tierSpan(rows, "complex"))}.`
   );
@@ -308,9 +329,12 @@ function extremeList(rows: readonly HubFigure[], direction: "highest" | "lowest"
   );
 }
 
-export function categoryExtremesAnswer(rows: readonly HubFigure[]): string {
+export const categoryExtremesQuestion = (category: CategoryInfo): string =>
+  `Which states have the highest and lowest ${isCaseExpense(category.slug) ? "case expenses" : "costs"} for ${proseLabelWithArticle(category)}?`;
+
+export function categoryExtremesAnswer(category: CategoryInfo, rows: readonly HubFigure[]): string {
   return (
-    `By median estimate at moderate complexity, the highest are ${extremeList(rows, "highest")}. ` +
+    `By median ${estimateWord(category)} at moderate complexity, the highest are ${extremeList(rows, "highest")}. ` +
     `The lowest are ${extremeList(rows, "lowest")}.`
   );
 }
@@ -326,11 +350,10 @@ export function stateDescription(stateName: string, rows: readonly HubFigure[]):
 
 export function categoryDescription(category: CategoryInfo, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
-  const scope = rows.length === STATES.length ? "all 50 states and DC" : `${rows.length} states`;
-  const lead = `Compare ${lowerKeepAcronyms(category.displayName)} costs across ${scope}`;
+  const lead = `Compare ${lowerKeepAcronyms(category.displayName)} costs across ${allOrSomeStates(rows)}: median ${estimateWord(category)}s`;
   return fitDescription([
-    `${lead}: median estimates from ${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}, with ranges and sources.`,
-    `${lead}: median estimates from ${formatCurrency(min)} to ${formatCurrency(max)}, with ranges, hourly rates and sources.`,
+    `${lead} from ${formatCurrency(min)} in ${statesAt(rows, "moderate", min)} to ${formatCurrency(max)} in ${statesAt(rows, "moderate", max)}, with ranges and sources.`,
+    `${lead} from ${formatCurrency(min)} to ${formatCurrency(max)}, with ranges and sources.`,
   ]);
 }
 

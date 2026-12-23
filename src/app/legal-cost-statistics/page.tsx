@@ -134,8 +134,8 @@ export default function LegalCostStatisticsPage() {
           <StatisticsTable rows={categoryRows} />
           <p className="mt-3 text-xs text-slate-600">
             Each average is the mean of the moderate-complexity state median estimates for that
-            matter type, taken over the states counted in the &ldquo;States&rdquo; column. {DC_COUNTED} States whose
-            moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted. See each matter type&apos;s individual state
+            matter type, taken over the states counted in the &ldquo;States&rdquo; column. {DC_COUNTED}{" "}
+            States whose moderate-tier figures (the low, median and high estimate, the low, median and high rate, and the duration) are all identical to another state&apos;s figures are not counted. See each matter type&apos;s individual state
             pages for the sources behind the estimates. Figures are estimates modeled from published
             national fee guides and rate surveys, shown as ranges, not quotes from firms in each state.
             Where states tie for the highest or lowest median, the table names one and counts the others.

@@ -23,7 +23,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-23",
     title: "Personal injury and real estate closing results are no longer labeled as total costs",
     body:
-      "The calculator called every result an estimated total cost, and the comparison tool showed a $0 hourly rate for personal injury. Personal injury results are now labeled as case expenses, with the attorney's contingency percentage beside them, and real estate closing results are labeled as attorney fees. The comparison tool no longer computes a difference between a personal injury figure and another matter type. On some pages a table and a sentence rounded the same difference from the midpoint to percentages one point apart; both now use the same rounding. The cost estimates did not change.",
+      "The calculator called every result an estimated total cost, and the comparison tool showed a $0 hourly rate for personal injury. Personal injury results are now labeled as case expenses, with the attorney's contingency percentage beside them, and real estate closing results are labeled as attorney fees. The comparison tool no longer computes a difference between two matter types whose figures cover different things. On some pages a table and a sentence rounded the same difference from the midpoint to percentages one point apart; both now use the same rounding. The cost estimates did not change.",
     commits: [],
     files: [{ path: "src/lib/constants/matter-basis.ts", marker: "export function figureBasis(" }],
   },

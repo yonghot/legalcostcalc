@@ -33,8 +33,10 @@ export function HomePublisherContent() {
             LegalCostCalc is a reference model, not a quote generator. The calculator selects a
             modeled estimate for the chosen state, legal category, and complexity tier rather than
             inventing a number from a visitor profile. Each estimate contains a low, median, and high
-            total cost, an hourly-rate band where the source data supports one, a typical
-            duration, common fee categories, and source links. Showing a range
+            figure, an hourly-rate band where the source data supports one, a typical
+            duration, common fee categories, and source links. The figure is an estimated total cost,
+            except that it covers case expenses for personal injury and attorney fees for a real
+            estate closing. Showing a range
             is deliberate: two matters with the same label can require very different amounts of
             attorney time, filing work, discovery, expert evidence, negotiation, or court activity.
           </p>

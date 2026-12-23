@@ -113,8 +113,6 @@ describe("UX P0-3: clicks reuse related_click with the shared next_step module",
       categorySlug: "bankruptcy",
       categoryName: "Bankruptcy",
       moderateMedian: 4400,
-      moderateLow: 2000,
-      moderateHigh: 9000,
     });
     const links: Array<{ href: string; onClick: () => void }> = [];
     const walk = (node: ReactNode): void => {

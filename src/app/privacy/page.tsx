@@ -307,7 +307,7 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Google consent message</strong> (
-                  <code className="text-sm">fundingchoicesmessages.google.com</code>) —
+                  <code className="text-sm break-all">fundingchoicesmessages.google.com</code>) —
                   Google&apos;s consent management tool, which asks for your choice in
                   the EEA, UK, and Switzerland.
                 </li>

@@ -55,11 +55,22 @@ describe("K4: fee lines that are the same in every state are labeled as nationwi
     expect(between).toContain("The other figures are typical nationwide ranges, not specific to California");
   });
 
+  it("the shorter list under the answer carries the note too, right after its dollar amounts", async () => {
+    for (const category of CATEGORIES) {
+      const html = await renderPage(StateCategoryPage, { state: "california", slug: `${category.slug}-cost` });
+      const after = html.slice(html.indexOf("What affects this cost"));
+      const list = after.slice(0, after.indexOf("</ul>"));
+      const next = after.slice(after.indexOf("</ul>") + 5).match(/^<p[^>]*>([^<]*)<\/p>/)?.[1] ?? "";
+      const fees = category.slug === "divorce" ? "The other fee lines" : "The fee lines";
+      expect(next, category.slug).toBe(/\$\d/.test(list) ? `${fees} are typical nationwide ranges, not specific to California.` : "");
+    }
+  });
+
   it("positive control: the matcher finds nothing when the note is removed", async () => {
     const html = await renderPage(StateCategoryPage, { state: "texas", slug: "dui-cost" });
     const { between } = feeSection(html, "Texas");
     expect(between).toMatch(NOTE);
-    const without = html.replace(/<p[^>]*>[^<]*not specific to Texas[^<]*<\/p>/, "");
+    const without = html.replace(/<p[^>]*>[^<]*not specific to Texas[^<]*<\/p>/g, "");
     expect(feeSection(without, "Texas").between ?? "").not.toMatch(NOTE);
   });
 });

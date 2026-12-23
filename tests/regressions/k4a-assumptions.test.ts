@@ -14,6 +14,8 @@ import {
   tierRow,
   usd,
   valueOfName,
+  wordsOf,
+  type FigureWords,
   type Page,
   type SeedRow,
 } from "./helpers/k4a-oracle";
@@ -26,16 +28,16 @@ import {
 /* ------------------------------------------------------------------ assumptionItems */
 
 const O = "(?:st|nd|rd|th)";
-const ITEM_TEMPLATES: [string, RegExp][] = [
-  ["cluster4", /^(\d+) tracked states have a median within three percent of (\$[\d,]+) — about (\$[\d,]+) either way — so a revision of that size could move (.+?) past as many as (\d+) places\.$/],
-  ["cluster0", /^No other tracked state's median is within three percent of (\$[\d,]+), so the rank would hold under a revision of that size\.$/],
-  ["cluster13", /^(.+?) (?:has a median|have medians) within three percent of (\$[\d,]+)\.$/],
-  ["gap6", new RegExp(`^Rate and total differ by (\\d+) places \\((\\d+)${O} on rate against (\\d+)${O} on total\\): the rate is (\\$[\\d,]+) and the total (\\$[\\d,]+)\\.$`)],
-  ["gap0", new RegExp(`^Rate and total both rank (.+?) (\\d+)${O}: (\\$[\\d,]+) an hour and (\\$[\\d,]+) in total\\.$`)],
-  ["gapSmall", new RegExp(`^Rate and total sit (\\d+) places? apart \\((\\d+)${O} against (\\d+)${O}\\)\\.$`)],
+const itemTemplates = (w: FigureWords): [string, RegExp][] => [
+  ["cluster4", new RegExp(`^(\\d+) tracked states have an? ${w.median} within three percent of (\\$[\\d,]+) — about (\\$[\\d,]+) either way — so a revision of that size could move (.+?) past as many as (\\d+) places\\.$`)],
+  ["cluster0", new RegExp(`^No other tracked state's ${w.median} is within three percent of (\\$[\\d,]+), so the rank would hold under a revision of that size\\.$`)],
+  ["cluster13", new RegExp(`^(.+?) (?:has an? ${w.median}|have ${w.median}s) within three percent of (\\$[\\d,]+)\\.$`)],
+  ["gap6", new RegExp(`^Rate and ${w.amount} differ by (\\d+) places \\((\\d+)${O} on rate against (\\d+)${O} on ${w.amount}\\): the rate is (\\$[\\d,]+) and the ${w.amount} (\\$[\\d,]+)\\.$`)],
+  ["gap0", new RegExp(`^Rate and ${w.amount} both rank (.+?) (\\d+)${O}: (\\$[\\d,]+) an hour and (\\$[\\d,]+) in ${w.tag ? w.nouns : "total"}\\.$`)],
+  ["gapSmall", new RegExp(`^Rate and ${w.amount} sit (\\d+) places? apart \\((\\d+)${O} against (\\d+)${O}\\)\\.$`)],
   ["ov1", /^(\$[\d,]+)–(\$[\d,]+) falls inside both the simple and moderate bands\.$/],
   ["meet1", /^(\$[\d,]+) is both the simple ceiling and the moderate floor\.$/],
-  ["noov1", /^A quote between (\$[\d,]+) and (\$[\d,]+) falls in the gap between two estimated bands, and this page does not describe it\.$/],
+  ["noov1", /^(\$[\d,]+) to (\$[\d,]+) falls between the simple and moderate bands\.$/],
   ["ov2", /^The moderate band reaches (\$[\d,]+) while the complex band starts at (\$[\d,]+)\.$/],
   ["noov2", /^(\$[\d,]+) of clear space separates the moderate ceiling from the complex floor\.$/],
   ["shift", new RegExp(`^The (.+?) rank is (\\d+)${O} at the simple tier, (\\d+)${O} at moderate and (\\d+)${O} at complex, a spread of (\\d+) places\\.$`)],
@@ -43,10 +45,10 @@ const ITEM_TEMPLATES: [string, RegExp][] = [
   ["hoursSmall", /^(\$[\d,]+) ÷ (\$[\d,]+) comes to about (\d+) hours\. That is arithmetic, not a timesheet: it treats the whole estimate for an? .+? as attorney time(, although a total can include costs other than attorney time)?\.$/],
   ["countyHigh", /^The (\$[\d,]+)–(\$[\d,]+) band is a single estimate for all of (.+?), with no figures for smaller areas behind it\.$/],
   ["countyLow", /^The (\$[\d,]+)–(\$[\d,]+) band is one statewide estimate with no county breakdown behind it\.$/],
-  ["rankUp", new RegExp(`^A rise of (\\$[\\d,]+) in the (.+?) median, to (.+?)'s (\\$[\\d,]+), would move it up from (\\d+)${O}\\.$`)],
+  ["rankUp", new RegExp(`^A rise of (\\$[\\d,]+) in the (.+?) ${w.median}, to (.+?)'s (\\$[\\d,]+), would move it up from (\\d+)${O}\\.$`)],
   ["rankTopTie", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it, but (?:another state has|(\\d+) other states have) the same (\\$[\\d,]+), so any fall in its figure would lower its rank\\.$`)],
   ["rankTop", new RegExp(`^(.+?) holds (\\d+)${O} with no state above it; a fall of more than (\\$[\\d,]+), to below (.+?)'s (\\$[\\d,]+), would be needed to lower its rank\\.$`)],
-  ["legal", /^Legal fees change over time, and any change since these estimates were modeled is absent from the (\$[\d,]+) median\.$/],
+  ["legal", new RegExp(`^Legal fees change over time, and any change since these estimates were modeled is absent from the (\\$[\\d,]+) ${w.median}\\.$`)],
 ];
 
 interface AssumptionFacts {
@@ -136,7 +138,7 @@ function checkAssumptionItem(p: Page, f: AssumptionFacts, name: string, mt: RegE
       const said = [...mt[1]!.matchAll(new RegExp(NAME_RE, "g"))].map((x) => x[1]!).sort();
       const real = f.near.map((r) => STATES.find((st) => st.code === r.code)!.name).sort();
       if (said.join() !== real.join()) v.push(`names ${said.join(", ")} but ${real.join(", ")} are within three percent`);
-      if (mt[0]!.includes("has a median") !== (real.length === 1)) v.push("verb does not agree with the number of states");
+      if (/ has an? /.test(mt[0]!) !== (real.length === 1)) v.push("verb does not agree with the number of states");
       if (amt(2) !== f.own) v.push("median differs from the page's");
       break;
     }
@@ -228,8 +230,9 @@ function checkAssumptions(p: Page, items: string[]): string[] {
   const f = assumptionFacts(p);
   const v: string[] = [];
   const found: string[] = [];
+  const templates = itemTemplates(wordsOf(p.category));
   for (const item of items) {
-    const matches = ITEM_TEMPLATES.flatMap(([name, re]) => {
+    const matches = templates.flatMap(([name, re]) => {
       const mt = item.match(re);
       return mt ? [{ name, mt }] : [];
     });
@@ -267,7 +270,7 @@ describe("K4-a extension: assumptionItems state only relations the table has", (
   it("every template occurs, so none of the checks is vacuous", () => {
     const seen = new Map<string, number>();
     for (const p of PAGES) for (const name of expectedTemplates(p, assumptionFacts(p))) seen.set(name, (seen.get(name) ?? 0) + 1);
-    expect(ITEM_TEMPLATES.map(([name]) => name).filter((name) => !seen.get(name))).toEqual([]);
+    expect(itemTemplates(wordsOf("divorce")).map(([name]) => name).filter((name) => !seen.get(name))).toEqual([]);
   });
 
   it("positive control: the checkers flag the earlier universal rank sentence and a one-dollar threshold", () => {

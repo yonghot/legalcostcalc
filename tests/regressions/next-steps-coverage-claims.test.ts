@@ -52,8 +52,6 @@ describe("UX P0-3 / K4: the category tables cover every state, and the Next step
         categorySlug: category.slug,
         categoryName: category.displayName,
         moderateMedian: 4400,
-        moderateLow: 2000,
-        moderateHigh: 9000,
       });
       const client = nextStepsFor(category.slug, category.displayName);
       expect(stepText(server)).not.toMatch(COVERAGE_CLAIM);

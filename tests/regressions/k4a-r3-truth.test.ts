@@ -18,7 +18,7 @@ import {
   trajectorySentence,
 } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
-import { NAME_RE, collect, middle, money, nameToCode, seedTable, strictRank, tierRow, usd, type Page, type Tier } from "./helpers/k4a-oracle";
+import { NAME_RE, collect, middle, money, nameToCode, seedTable, strictRank, tierRow, usd, wordsOf, type Page, type Tier } from "./helpers/k4a-oracle";
 
 /*
  * Adversarial review round 3 (r3-truth-*): sentences whose claim the page's own numbers contradict.
@@ -218,9 +218,9 @@ describe("r3-truth-R3-TXT-03 / R3C-01: the tier trajectory sentence prices each 
 describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three prices and the tier ranks and concludes nothing from them", () => {
   const complexityAnswer = (p: Page) => buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
   const O = "(\\d+)(?:st|nd|rd|th)";
-  const CLIMB = new RegExp(`^.+? has medians of (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
-  const FALL = new RegExp(`^The three tier medians are (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
-  const FLAT = new RegExp(`^Yes: (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
+  const CLIMB = (median: string) => new RegExp(`^.+? has ${median}s of (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
+  const FALL = (median: string) => new RegExp(`^The three tier ${median}s are (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
+  const FLAT = (median: string) => new RegExp(`^Yes: the ${median} is (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
 
   it("no page draws a conclusion from the ranks or prices: distinctive, concentrated, substantially, similar position", () => {
     let seen = 0;
@@ -249,9 +249,10 @@ describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three 
       const prices = (a: string, b: string, c3: string) => {
         if (money(a) !== s.median || money(b) !== m.median || money(c3) !== c.median) out.push(`prices ${a}/${b}/${c3}, seed ${s.median}/${m.median}/${c.median}`);
       };
-      const climb = text.match(CLIMB);
-      const fall = text.match(FALL);
-      const flat = text.match(FLAT);
+      const { median } = wordsOf(p.category);
+      const climb = text.match(CLIMB(median));
+      const fall = text.match(FALL(median));
+      const flat = text.match(FLAT(median));
       if (shift >= 4) {
         seen.climb++;
         if (!climb) return [`expected the climb form: ${text}`];
@@ -338,7 +339,9 @@ describe("r3-truth-R3-TXT-07: one section never gives two counts of the same set
     const v = collect((p) => {
       const { tracked, compared } = counts(p);
       const text = sectionText(p);
-      const reason = /Personal injury is left out of that order because its figures are case expenses, not attorney fees\./.test(text);
+      const reason = text.includes(
+        "Personal injury is left out of that order because its figures are case expenses only. The real estate closing figure is attorney fees only, not total closing costs.",
+      );
       if (reason) explained++;
       const out: string[] = [];
       if (/ compared /.test(text) !== reason) out.push(`${tracked} and ${compared} are both printed, the reason is ${reason ? "" : "not "}given`);
@@ -467,7 +470,8 @@ describe("r3-truth-R3-W6: the consistency sentence does not place one table's or
       const position = `${ordinal(own.filter((r) => r.median > median).length + 1)} of ${own.length}`;
       const ownName = CATEGORIES.find((c) => c.slug === p.category)!.displayName;
       const ends = text.match(/ranges from (\d+\w\w of \d+) for (.+?) to (\d+\w\w of \d+) for (.+?) \u2014/)!;
-      const atEnd = ends[2] === ownName ? ends[1] : ends[4] === ownName ? ends[3] : null;
+      const names = (list: string) => list.split(/, and | and |, /);
+      const atEnd = names(ends[2]!).includes(ownName) ? ends[1] : names(ends[4]!).includes(ownName) ? ends[3] : null;
       const said = text.match(/ For an? .+? it ranks (\d+\w\w of \d+)\.$/)?.[1] ?? null;
       if (atEnd !== null) atEnds++;
       else inside++;
@@ -487,14 +491,17 @@ describe("r3-truth-R3-W4: the cluster sentence prints the farthest peer's distan
       const text = clusterSentence(p.ctx) ?? "";
       const out: string[] = [];
       if (/few hundred|densest/.test(text)) out.push(`verdict remains: ${text}`);
-      const m = text.match(/^(\d+) tracked states (?:\u2014 .+ among them \u2014|\(.+\)) have a median within three percent of .+?'s (\$[\d,]+)\. The farthest of them sits (\$[\d,]+) from that figure\.$/);
+      const { median } = wordsOf(p.category);
+      const m = text.match(
+        new RegExp(`^(\\d+) tracked states (?:\\u2014 .+ among them \\u2014|\\(.+\\)) have an? ${median} within three percent of .+?'s (\\$[\\d,]+)\\. The farthest of them sits (\\$[\\d,]+) from that figure\\.$`),
+      );
       if (!m) return text && Number(text.match(/^(\d+) tracked states/)?.[1] ?? 0) >= 4 ? [...out, `no farthest clause: ${text}`] : out;
       seen++;
       const own = tierRow(p, "moderate")!.median;
       const peers = seedTable(p.category, "moderate").filter((r) => r.code !== p.code && Math.abs(r.median - own) / own <= 0.03);
       const far = Math.max(...peers.map((r) => Math.abs(r.median - own)));
       if (Number(m[1]) !== peers.length) out.push(`says ${m[1]} states, seed has ${peers.length}`);
-      const named = [...text.slice(0, text.indexOf(" have a median ")).matchAll(new RegExp(NAME_RE, "g"))].map((x) => nameToCode.get(x[1]!)!);
+      const named = [...text.slice(0, text.search(new RegExp(` have an? ${median} `))).matchAll(new RegExp(NAME_RE, "g"))].map((x) => nameToCode.get(x[1]!)!);
       if (named.some((code) => !peers.some((r) => r.code === code))) out.push(`names a state outside the group: ${text}`);
       if (/ among them /.test(text) !== named.length < peers.length) out.push(`names ${named.length} of ${peers.length}: ${text}`);
       if (named.length === peers.length) complete++;
@@ -514,7 +521,7 @@ describe("r3-truth-R3-W5: the ten percent counts are stated per direction and ca
     let seen = 0;
     let none = 0;
     const v = collect((p) => {
-      const text = sensitivitySentence(p.ctx, p.label) ?? "";
+      const text = sensitivitySentence(p.ctx) ?? "";
       const out: string[] = [];
       if (/revision|stable fact|propped up|lopsided|room to improve|well separated|in either direction/.test(text)) out.push(`interpretation: ${text}`);
       const own = tierRow(p, "moderate")!.median;
@@ -584,7 +591,7 @@ describe("r3-truth-R3-W7: no practice-area sentence gives a verdict word that an
         premiums++;
         if (!BY_MIDPOINT.test(premium)) out.push(`premium without its metric: ${premium.slice(0, 90)}`);
       }
-      if (/^Among the 7 matter types compared by cost, the largest median in .+ is \d+(?:\.\d+)?x the smallest, against \d+(?:\.\d+)?x for the typical state\./.test(shape)) shapes++;
+      if (/^Among the 7 matter types compared by cost, the largest median in .+ is \d+(?:\.\d+)?x the smallest, (?:against \d+(?:\.\d+)?x for|the same as in) the typical state\./.test(shape)) shapes++;
       if (/^Across practice areas .+ ranges from /.test(consistency)) consistencies++;
       for (const [name, text] of [["premium", premium], ["shape", shape], ["consistency", consistency]] as const) {
         if (VERDICT.test(text)) out.push(`${name} keeps a verdict: ${text.match(VERDICT)![0]}`);

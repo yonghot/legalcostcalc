@@ -208,9 +208,9 @@ export default function HowLegalFeesWorkPage() {
               >
                 legal cost calculator
               </Link>{" "}
-              — it estimates a total cost range by state, matter type, and
-              complexity from the same sourced dataset cited throughout this
-              site.
+              — it gives a modeled estimate by state, matter type, and
+              complexity. Personal injury figures cover case expenses only, and
+              real estate closing figures cover attorney fees only.
             </p>
           </div>
         ) : null}

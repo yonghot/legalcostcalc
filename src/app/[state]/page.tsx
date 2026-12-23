@@ -122,7 +122,7 @@ export default async function StateHubPage({ params }: PageProps) {
             caption={`Estimated legal costs in ${where} by matter type and complexity`}
           />
           {rows.some((row) => isCaseExpense(row.categorySlug)) && (
-            <p className="mt-3 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
+            <p className="mt-3 text-xs text-slate-600">{CASE_EXPENSE_NOTE}</p>
           )}
           <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>
           {unlinked && <p className="mt-3 text-xs text-slate-600">{unlinked}</p>}

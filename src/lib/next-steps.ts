@@ -1,3 +1,5 @@
+import { figureBasis } from "@/lib/constants/matter-basis";
+
 export type NextStepId =
   | "state_compare"
   | "compare_tool"
@@ -21,7 +23,7 @@ export function nextStepsFor(categorySlug: string | undefined, categoryName: str
     steps.push({
       id: "category_hub",
       href: `/category/${categorySlug}`,
-      title: `Compare ${categoryName} cost across states`,
+      title: `Compare ${categoryName} ${figureBasis(categorySlug).inTitles} across states`,
       hint: "Estimates by state in one table.",
     });
   }

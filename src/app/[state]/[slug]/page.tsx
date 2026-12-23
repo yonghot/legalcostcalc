@@ -40,7 +40,7 @@ import { buildAnswerBlock } from "@/lib/seo/geo";
 import { buildStateCostContext } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
 import { chartImage, chartPath, tierChart } from "@/lib/seo/charts";
-import { fitDescription } from "@/lib/seo/hub-figures";
+import { categoryNouns, fitDescription } from "@/lib/seo/hub-figures";
 import { pageFeeLines } from "@/lib/verified-fees";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { pageNextSteps } from "@/lib/next-steps-server";
@@ -191,8 +191,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
     categorySlug: categoryInfo.slug,
     categoryName: categoryInfo.displayName,
     moderateMedian: moderateCost?.costRange.median,
-    moderateLow: moderateCost?.costRange.low,
-    moderateHigh: moderateCost?.costRange.high,
   });
 
   return (
@@ -205,7 +203,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           (root, via OrganizationSchema). */}
       <ArticleSchema
         headline={headline}
-        description={`${categoryInfo.displayName} cost estimates in ${where}.`}
+        description={`Estimated ${categoryNouns(categoryInfo)} in ${where}, with sources.`}
         url={canonicalUrl}
         dateModified={dateRecord?.date ?? null}
         image={chart ? `${CANONICAL_ORIGIN}${chartPath(chart)}` : undefined}
@@ -219,7 +217,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
       />
       <SoftwareApplicationSchema
         name={`${categoryInfo.displayName} Cost Calculator — ${stateInfo.name}`}
-        description={`Free calculator estimating ${lowerKeepAcronyms(categoryInfo.displayName)} costs in ${where}.`}
+        description={`Free calculator estimating ${categoryNouns(categoryInfo)} in ${where}.`}
         url={canonicalUrl}
         dateModified={dateRecord?.date ?? null}
       />

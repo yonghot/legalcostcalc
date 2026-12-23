@@ -67,7 +67,7 @@ export default function LegalCostStatisticsPage() {
         dateModified={DATE_RECORD?.date ?? null}
         image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
         variableMeasured={categoryRows.map((row) => ({
-          name: `Average state median ${row.categoryDisplayName} ${figureBasis(row.categorySlug).isTotal ? "cost" : figureBasis(row.categorySlug).nouns}`,
+          name: `Average state median ${row.categoryDisplayName} ${figureBasis(row.categorySlug).inTitles}`,
           value: row.nationalAverage,
           description: `Mean of the moderate-complexity state medians across ${ALL_STATES_AND_DC}.`,
         }))}

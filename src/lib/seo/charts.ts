@@ -91,12 +91,12 @@ export function categoryChart(category: CategoryInfo): Chart | null {
   const sorted = [...rows].sort((a, b) => b.moderate - a.moderate || a.stateName.localeCompare(b.stateName));
   const max = sorted[0]!.moderate;
   const min = sorted[sorted.length - 1]!.moderate;
-  const { estimate, isTotal, nouns } = figureBasis(category.slug);
+  const { estimate, inTitles } = figureBasis(category.slug);
   const measure = `Median ${estimate} for a moderate-complexity case`;
   const midpoint = rows[0]!.midpoint;
   return {
     file: `${category.slug}-cost-by-state.png`,
-    title: `${category.displayName} ${isTotal ? "cost" : nouns} by state`,
+    title: `${category.displayName} ${inTitles} by state`,
     subtitle: `${measure}, ${stateScope(rows)}, high to low`,
     alt:
       `Column chart of ${stateScope(rows)}: the median ${estimate} for a ` +
@@ -124,13 +124,13 @@ export function tierChart(state: StateInfo, category: CategoryInfo): Chart | nul
   const tiers = TIERS.map(([tier, label]) => ({ label, figures: getTierFigures(state.code, category.slug, tier) }));
   const known = tiers.flatMap(({ label, figures }) => (figures ? [{ label, ...figures }] : []));
   if (known.length !== TIERS.length) return null;
-  const { estimate, isTotal, nouns } = figureBasis(category.slug);
+  const { estimate, inTitles, isTotal, nouns } = figureBasis(category.slug);
   const span = (t: { low: number; high: number; median: number }) =>
     `${formatCurrency(t.low)} to ${formatCurrency(t.high)} (median ${formatCurrency(t.median)})`;
   const [simple, moderate, complex] = known as [(typeof known)[0], (typeof known)[0], (typeof known)[0]];
   return {
     file: `${state.slug}-${category.slug}-cost-by-complexity.png`,
-    title: `${category.displayName} ${isTotal ? "cost" : nouns} in ${proseState(state.name)}`,
+    title: `${category.displayName} ${inTitles} in ${proseState(state.name)}`,
     subtitle: "Low-to-high estimate by case complexity",
     alt:
       `Range chart: in ${proseState(state.name)}, ${isTotal ? "" : `${nouns} for `}a simple ${category.proseLabel} ` +

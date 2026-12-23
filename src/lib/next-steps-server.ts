@@ -1,3 +1,4 @@
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { getModerateMedianCost } from "@/lib/page-index";
 import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
@@ -9,19 +10,24 @@ interface PageStepsInput {
   categorySlug: string;
   categoryName: string;
   moderateMedian?: number | null;
-  moderateLow?: number | null;
-  moderateHigh?: number | null;
 }
 
-function medianHint(where: string, own: number | null | undefined, other: string, theirs: number | null): string {
+function medianHint(
+  categorySlug: string,
+  where: string,
+  own: number | null | undefined,
+  other: string,
+  theirs: number | null,
+): string {
   if (!own || !theirs) return `The same matter in ${other}, tier by tier.`;
-  if (own === theirs) return `Both have a moderate-case median of ${formatCurrency(own)}.`;
-  return `The moderate-case median is ${formatCurrency(own)} in ${where} and ${formatCurrency(theirs)} in ${other}.`;
+  const { median } = figureBasis(categorySlug);
+  if (own === theirs) return `Both have a moderate-case ${median} of ${formatCurrency(own)}.`;
+  return `The moderate-case ${median} is ${formatCurrency(own)} in ${where} and ${formatCurrency(theirs)} in ${other}.`;
 }
 
 export function pageNextSteps(input: PageStepsInput): NextStep[] {
-  const { stateSlug, stateName, categorySlug, categoryName, moderateMedian, moderateLow, moderateHigh } = input;
-  const matter = lowerKeepAcronyms(categoryName);
+  const { stateSlug, stateName, categorySlug, categoryName, moderateMedian } = input;
+  const figures = `${lowerKeepAcronyms(categoryName)} ${figureBasis(categorySlug).inTitles}`;
   const where = proseState(stateName);
   const steps: NextStep[] = [];
 
@@ -38,8 +44,9 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
       steps.push({
         id: "state_compare",
         href: other.path,
-        title: `Compare ${matter} cost in ${proseState(other.stateName)}`,
+        title: `Compare ${figures} in ${proseState(other.stateName)}`,
         hint: medianHint(
+          categorySlug,
           where,
           moderateMedian,
           proseState(other.stateName),
@@ -60,16 +67,13 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
     id: "guide",
     href: "/how-legal-fees-work",
     title: "See how attorney fees are billed",
-    hint:
-      moderateLow && moderateHigh && moderateHigh > moderateLow
-        ? `How hourly, flat and contingency billing shape a range such as ${formatCurrency(moderateLow)} to ${formatCurrency(moderateHigh)}.`
-        : "Hourly, flat, and contingency billing explained.",
+    hint: "Hourly, flat, and contingency billing explained.",
   });
 
   steps.push({
     id: "category_hub",
     href: `/category/${categorySlug}`,
-    title: `Compare ${matter} cost across states`,
+    title: `Compare ${figures} across states`,
     hint: "Estimates by state in one table.",
   });
 
@@ -83,7 +87,7 @@ export function homeNextSteps(): NextStep[] {
     steps.push({
       id: "top_page",
       href: top.path,
-      title: `See ${lowerKeepAcronyms(top.categoryName)} cost in ${proseState(top.stateName)}`,
+      title: `See ${lowerKeepAcronyms(top.categoryName)} ${figureBasis(top.categorySlug).inTitles} in ${proseState(top.stateName)}`,
       hint: "Ranked by page views.",
     });
   }

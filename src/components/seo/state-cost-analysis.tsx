@@ -166,7 +166,7 @@ export function StateCostAnalysis({
           <div className="mt-4 overflow-x-auto">
             <table className="w-full border-collapse text-sm">
               <caption className="pb-2 text-left text-sm text-slate-600">
-                Moderate-tier medians either side of {proseState(stateName)}
+                {`Moderate-tier ${ctx.basis.median}s either side of ${proseState(stateName)}`}
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -211,7 +211,7 @@ export function StateCostAnalysis({
         )}
 
         <Paragraphs
-          sentences={[sensitivitySentence(ctx, matterLabel), ...movementSentences(ctx, matterLabel)]}
+          sentences={[sensitivitySentence(ctx), ...movementSentences(ctx, matterLabel)]}
         />
 
         {/* 3. What the figures imply about the underlying work. */}
@@ -225,7 +225,7 @@ export function StateCostAnalysis({
             bandSentence(ctx),
             tempoSentence(ctx, matterLabel),
             hoursRankSentence(ctx),
-            calibrationSentence(ctx, matterLabel),
+            calibrationSentence(ctx),
           ]}
         />
 
@@ -249,7 +249,7 @@ export function StateCostAnalysis({
             </thead>
             <tbody>
               {[
-                { label: "Moderate median", value: usd(tierModerate.median), rank: ctx.rank },
+                { label: `Moderate ${ctx.basis.median}`, value: usd(tierModerate.median), rank: ctx.rank },
                 ...(hourly
                   ? [
                       { label: "Hourly median", value: usd(hourly.rate), rank: ctx.hourlyRank },
@@ -257,12 +257,12 @@ export function StateCostAnalysis({
                     ]
                   : []),
                 {
-                  label: "Simple median",
+                  label: `Simple ${ctx.basis.median}`,
                   value: ctx.tiers.simple ? usd(ctx.tiers.simple.median) : "—",
                   rank: ctx.tiers.simple?.rank ?? null,
                 },
                 {
-                  label: "Complex median",
+                  label: `Complex ${ctx.basis.median}`,
                   value: ctx.tiers.complex ? usd(ctx.tiers.complex.median) : "—",
                   rank: ctx.tiers.complex?.rank ?? null,
                 },
@@ -341,7 +341,7 @@ export function StateCostAnalysis({
         <div className="mt-4 overflow-x-auto">
           <table className="w-full border-collapse text-sm">
             <caption className="pb-2 text-left text-sm text-slate-600">
-              {stateName}{" "}by tier, against each tier&apos;s midpoint
+              {`${stateName} ${ctx.basis.nouns} by tier, against each tier's midpoint`}
             </caption>
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -412,7 +412,7 @@ export function StateCostAnalysis({
               <div key={key} className="overflow-x-auto">
                 <table className="w-full border-collapse text-sm">
                   <caption className="pb-2 text-left text-sm text-slate-600">
-                    {key} tier
+                    {`At the ${key} tier, by ${ctx.basis.median}`}
                   </caption>
                   <thead>
                     <tr className="border-b border-slate-200 text-left text-slate-500">
@@ -500,8 +500,7 @@ export function StateCostAnalysis({
                 {ctx.categoryTable.map((row) => (
                   <tr key={row.name} className="border-b border-slate-100 text-slate-700">
                     <td className="py-2 pr-4">
-                      {row.name}
-                      {row.caseExpense && " *"}
+                      {`${row.name}${row.tag}`}
                     </td>
                     <td className="py-2 pr-4 font-mono">
                       {row.simpleMedian === null ? "—" : usd(row.simpleMedian)}
@@ -523,7 +522,7 @@ export function StateCostAnalysis({
               </tbody>
             </table>
             <p className="mt-2 text-xs text-slate-600">
-              * {CASE_EXPENSE_NOTE} {CLOSING_FEE_NOTE}
+              {CASE_EXPENSE_NOTE} {CLOSING_FEE_NOTE}
             </p>
           </div>
         )}

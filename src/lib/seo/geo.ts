@@ -83,6 +83,7 @@ export interface AnswerBlock {
   /** What the dollar figures in the table measure, when it is not the whole cost. */
   costBasisNote: string | null;
   /** For a page without the cost-details section: what the fee lines and durations cover, and the source of a state-checked fee. */
+  feeNote: string;
   scopeNote: string;
   checkedFee: VerifiedFee | null;
 }
@@ -286,6 +287,7 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
   const moderate = costs.find((c) => c.complexity === "moderate");
   const freshnessLabel = dateRecord ? dateLabel(dateRecord, "day") : null;
   const checkedFee = findVerifiedFee(state.code, category.slug);
+  const feeNote = `${checkedFee ? "The other fee lines" : "The fee lines"} are typical nationwide ranges, not specific to ${proseState(state.name)}.`;
 
   const rawAnswer = buildAnswerParagraph(category, state, costs, dateRecord);
   const answer = fitAnswerWordRange(proseStates(rawAnswer));
@@ -304,7 +306,8 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
       : FEE_ONLY_MATTERS.has(category.slug)
         ? CLOSING_FEE_NOTE
         : null,
-    scopeNote: `${checkedFee ? "The other fee lines" : "The fee lines"} are typical nationwide ranges, not specific to ${proseState(state.name)}. Durations are a national assumption, the same in every state.`,
+    feeNote,
+    scopeNote: `${feeNote} Durations are a national assumption, the same in every state.`,
     checkedFee,
   };
 }

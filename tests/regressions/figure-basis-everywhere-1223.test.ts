@@ -1,0 +1,181 @@
+import { describe, expect, it } from "vitest";
+import type { Metadata } from "next";
+import { renderPage } from "./helpers/render";
+import EmbedIndexPage from "@/app/embed/page";
+import EmbedPage from "@/app/embed/[state]/[slug]/page";
+import CategoryHubPage, { generateMetadata as categoryMetadata } from "@/app/category/[category]/page";
+import ComparePage from "@/app/compare/page";
+import DivorceByStatePage from "@/app/divorce-cost-by-state/page";
+import GuidePage from "@/app/how-legal-fees-work/page";
+import HomePage from "@/app/page";
+import SettlementPage from "@/app/settlement-estimator/page";
+import StateCategoryPage, { generateMetadata as pageMetadata } from "@/app/[state]/[slug]/page";
+import StateHubPage, { generateMetadata as stateMetadata } from "@/app/[state]/page";
+import StatisticsPage from "@/app/legal-cost-statistics/page";
+import UpdatesPage from "@/app/updates/page";
+import { CATEGORIES } from "@/lib/constants/categories";
+import { STATES } from "@/lib/constants/states";
+
+interface Partial {
+  name: RegExp;
+  covers: RegExp;
+}
+
+const PARTIAL: Record<string, Partial> = {
+  "personal-injury": { name: /personal injury/i, covers: /case[- ]expenses?/i },
+  "real-estate": { name: /real estate/i, covers: /attorney[- ]fees?/i },
+};
+
+const HOURLY = /\$[\d,]+(?:\s*(?:–|to|and)\s*\$[\d,]+)?\s*(?:\/ ?h(?:ou)?r|an hour|per hour)/g;
+const hasFigure = (text: string) => /\$\d/.test(text.replace(HOURLY, ""));
+
+const plain = (html: string) =>
+  html
+    .replace(/<!--[\s\S]*?-->/g, "")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&amp;/g, "&")
+    .replace(/&#x27;/g, "'")
+    .replace(/&quot;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+
+const visibleHtml = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<svg[\s\S]*?<\/svg>/g, "");
+
+const strings = (value: unknown): string[] =>
+  typeof value === "string" ? [value] : value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
+
+const hiddenTexts = (html: string, meta?: Metadata) => [
+  ...[...html.matchAll(/<img\b[^>]*\balt="([^"]*)"/g)].map((m) => plain(m[1]!)),
+  ...[...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].flatMap((m) =>
+    strings(JSON.parse(m[1]!.replace(/\\u003c/g, "<"))),
+  ),
+  ...(meta ? strings([meta.title, meta.description, meta.openGraph, meta.twitter]) : []),
+];
+
+const blocks = (html: string) =>
+  [...visibleHtml(html).matchAll(/<(p|li|dd|dt|figcaption|caption|h[1-6]|tr|a|label)\b[^>]*>([\s\S]*?)<\/\1>/g)].map((m) => ({
+    tag: m[1]!,
+    text: plain(m[2]!),
+  }));
+
+const sections = (html: string) =>
+  visibleHtml(html)
+    .split(/(?=<h[1-4]\b)/)
+    .map((part) => ({ heading: plain(/^<h[1-4][^>]*>([\s\S]*?)<\/h[1-4]>/.exec(part)?.[1] ?? ""), text: plain(part) }));
+
+/** Sections whose dollar amounts are not this page's estimates: hourly rates, and nationwide ranges for single tasks. */
+const OTHER_FIGURES = /charge per hour|^Common .+ Fees\b/;
+
+const callsItATotal = (sentence: string, covers: RegExp) =>
+  /\btotals?\b/i.test(sentence.replace(/total closing costs/gi, "")) ||
+  (/total closing costs/i.test(sentence) && hasFigure(sentence) && !covers.test(sentence));
+
+function ownPageProblems(html: string, meta: Metadata, { covers }: Partial): string[] {
+  const out: string[] = [];
+  for (const text of hiddenTexts(html, meta)) if (hasFigure(text) && !covers.test(text)) out.push(`hidden text: ${text}`);
+  for (const { heading, text } of sections(html)) {
+    if (hasFigure(text) && !OTHER_FIGURES.test(heading) && !covers.test(text)) out.push(`section [${heading}]: ${text}`);
+  }
+  for (const { tag, text } of blocks(html)) {
+    if (tag === "a" && hasFigure(text) && !covers.test(text)) out.push(`link: ${text}`);
+    for (const sentence of text.split(/(?<=[.?!])\s+/)) {
+      if (callsItATotal(sentence, covers)) out.push(`called a total: ${sentence}`);
+    }
+  }
+  return out;
+}
+
+function otherPageProblems(html: string, meta?: Metadata, own?: string): string[] {
+  const texts = [...hiddenTexts(html, meta), ...blocks(html).map((b) => b.text)];
+  return Object.entries(PARTIAL)
+    .filter(([slug]) => slug !== own)
+    .flatMap(([slug, { name, covers }]) =>
+      texts
+        .filter((t) => name.test(t.replace(/other than personal injury/gi, "")) && hasFigure(t) && !covers.test(t))
+        .map((t) => `${slug} figure without its basis: ${t}`),
+    );
+}
+
+const params = <T,>(value: T) => ({ params: Promise.resolve(value) });
+const report = (path: string, problems: string[]) => problems.map((p) => `${path} ${p}`.slice(0, 400));
+
+describe("a personal injury or closing figure says what it covers wherever it appears", () => {
+  it.each(Object.keys(PARTIAL))("on its own state pages: %s", async (category) => {
+    const problems: string[] = [];
+    for (const { slug: state } of STATES) {
+      const slug = `${category}-cost`;
+      const html = await renderPage(StateCategoryPage, { state, slug });
+      const meta = await pageMetadata(params({ state, slug }));
+      problems.push(...report(`/${state}/${slug}`, [...ownPageProblems(html, meta, PARTIAL[category]!), ...otherPageProblems(html, meta, category)]));
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it.each(CATEGORIES.map((c) => c.slug).filter((slug) => !PARTIAL[slug]))("on the state pages of other matters: %s", async (category) => {
+    const problems: string[] = [];
+    for (const { slug: state } of STATES) {
+      const slug = `${category}-cost`;
+      const html = await renderPage(StateCategoryPage, { state, slug });
+      problems.push(...report(`/${state}/${slug}`, otherPageProblems(html, await pageMetadata(params({ state, slug })))));
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("on the state hubs", async () => {
+    const problems: string[] = [];
+    for (const { slug: state } of STATES) {
+      const html = await renderPage(StateHubPage, { state });
+      problems.push(...report(`/${state}`, otherPageProblems(html, await stateMetadata(params({ state })))));
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("on the category hubs", async () => {
+    const problems: string[] = [];
+    for (const { slug: category } of CATEGORIES) {
+      const html = await renderPage(CategoryHubPage, { category });
+      const meta = await categoryMetadata(params({ category }));
+      const own = PARTIAL[category] ? ownPageProblems(html, meta, PARTIAL[category]) : [];
+      problems.push(...report(`/category/${category}`, [...own, ...otherPageProblems(html, meta, category)]));
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("on the home page, the tools, the guide, the statistics and the update log", async () => {
+    const pages = {
+      "/": HomePage,
+      "/compare": ComparePage,
+      "/divorce-cost-by-state": DivorceByStatePage,
+      "/embed": EmbedIndexPage,
+      "/how-legal-fees-work": GuidePage,
+      "/legal-cost-statistics": StatisticsPage,
+      "/settlement-estimator": SettlementPage,
+      "/updates": UpdatesPage,
+    };
+    const problems: string[] = [];
+    for (const [path, Page] of Object.entries(pages)) problems.push(...report(path, otherPageProblems(await renderPage(Page))));
+    expect(problems).toEqual([]);
+  });
+
+  it("in the embedded calculators", async () => {
+    const problems: string[] = [];
+    for (const category of Object.keys(PARTIAL)) {
+      for (const { slug: state } of STATES) {
+        const slug = `${category}-cost`;
+        const html = await renderPage(EmbedPage, { state, slug });
+        problems.push(...report(`/embed/${state}/${slug}`, otherPageProblems(html)));
+      }
+    }
+    expect(problems).toEqual([]);
+  });
+
+  it("positive control: an unlabeled figure, a figure called a total and an unlabeled link are all caught", () => {
+    const html = `<h2>Tiers</h2><p>The $2,050 median is 27th.</p><p>Rate and total differ.</p><a href="/x">Texas $2,100</a>`;
+    expect(ownPageProblems(html, {}, PARTIAL["real-estate"]!)).toHaveLength(3);
+    expect(ownPageProblems("<p>Total closing costs are $2,050.</p>", {}, PARTIAL["real-estate"]!)).toHaveLength(2);
+    expect(ownPageProblems("<p>Attorney fees are one line within total closing costs.</p>", {}, PARTIAL["real-estate"]!)).toEqual([]);
+    expect(otherPageProblems("<p>A personal injury case runs $5,000.</p>")).toHaveLength(1);
+    expect(otherPageProblems("<p>A personal injury case runs $5,000 in case expenses.</p>")).toEqual([]);
+    expect(otherPageProblems("<p>Real estate lawyers bill $250 an hour.</p>")).toEqual([]);
+  });
+});

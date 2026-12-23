@@ -24,7 +24,7 @@ interface AnswerBlockProps {
  * initial HTML response (verifiable via curl with JS disabled).
  */
 export function AnswerBlock({ block, compact = false, standalone = false }: AnswerBlockProps) {
-  const { heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, scopeNote, checkedFee } =
+  const { heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, feeNote, scopeNote, checkedFee } =
     block;
 
   return (
@@ -94,6 +94,9 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
                 <li key={factor}>{factor}</li>
               ))}
             </ul>
+            {!standalone && factors.some((factor) => factor.includes("$")) && (
+              <p className="mt-2 text-xs text-slate-500">{feeNote}</p>
+            )}
             {standalone && (
               <p className="mt-2 text-xs text-slate-500">
                 {checkedFee && (

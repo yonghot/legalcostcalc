@@ -22,6 +22,7 @@ import {
   seedTable,
   tierRow,
   usd,
+  wordsOf,
   type Page,
 } from "./helpers/k4a-oracle";
 
@@ -47,11 +48,12 @@ function checkEscalation(p: Page, text: string | null): string[] {
   for (const [name, n] of [["cost multiple", cm], ["hours multiple", hm], ["rate multiple", rm]] as const) {
     if (!new RegExp(`(?<![\\d.])${String(n).replace(".", "\\.")}x`).test(text)) v.push(`${name} ${n}x missing`);
   }
-  const branch = /multiplies the .+ total by .+x: /.test(text)
+  const { amount, median } = wordsOf(p.category);
+  const branch = new RegExp(`multiplies the .+ ${amount} by .+x: `).test(text)
     ? "a"
     : /comes with .+x the implied hours and /.test(text)
       ? "b"
-      : /The implied hours are .+x and the rate is /.test(text)
+      : new RegExp(`gap between its simple and complex .+ ${median}s\\. The implied hours are .+x and the rate is `).test(text)
         ? "c"
         : /the implied workload rises [\d.]+x, as /.test(text)
           ? "d"
@@ -127,6 +129,7 @@ function checkBand(p: Page, text: string | null): string[] {
   const want = peer <= 0 ? "none" : delta === 0 ? "same" : delta > 0 ? "wider" : "narrower";
   if (said !== want) v.push(`says ${said} but the band is ${usd(width)} against a peer median of ${usd(peer)}`);
   if (/ is wide:|close to the|cluster|tightly/.test(text)) v.push("keeps a verdict on the width");
+  if (!text.includes(` moderate ${wordsOf(p.category).kind}band spans `)) v.push("does not say what the band measures");
   const expected = want === "none" ? [m.low, m.high, width] : want === "same" ? [m.low, m.high, width, peer] : [m.low, m.high, width, Math.abs(delta), peer];
   if (!expected.every((n, i) => got[i] === n)) v.push(`figures ${got.slice(0, expected.length).map(usd)} differ from ${expected.map(usd)}`);
   const extra = m.rate > 0 ? Math.round(width / m.rate) : 0;
@@ -146,12 +149,12 @@ function checkBand(p: Page, text: string | null): string[] {
 function checkCalibration(p: Page, text: string | null): string[] {
   const m = tierRow(p, "moderate")!;
   if (!m.rate || m.high <= m.low) return text === null ? [] : ["a sentence exists without a rate or a band"];
+  const peer = middle(seedTable(p.category, "moderate").map((r) => r.median));
+  if (peer === m.median) return text === null ? [] : ["compares the midpoint with itself"];
   if (text === null) return ["no calibration sentence"];
   const v: string[] = [];
-  const peer = middle(seedTable(p.category, "moderate").map((r) => r.median));
   const position = Math.round(((peer - m.low) / (m.high - m.low)) * 100);
   const hoursAtPeer = Math.round(peer / m.rate);
-  const hoursGap = Math.abs((impliedHours(m) ?? 0) - hoursAtPeer);
   const below = /falls below the .+ floor of the .+ band entirely/.test(text);
   const above = /sits above the .+ ceiling estimated for/.test(text);
   if (below !== position < 0) v.push(`"below the floor" is ${below} at position ${position}%`);
@@ -159,11 +162,15 @@ function checkCalibration(p: Page, text: string | null): string[] {
   if (below && !(peer < m.low)) v.push("midpoint is called below the floor but is not");
   if (above && !(peer > m.high)) v.push("midpoint is called above the ceiling but is not");
   if (!below && !above) {
-    const main = text.match(/^(\d+)% up the (\$[\d,]+)–(\$[\d,]+) band sits the (\$[\d,]+) table midpoint, buying (\d+) hours at (\$[\d,]+) against the (\d+) the local .+ median implies — (the same number of hours|(\d+) hours? apart)\.$/);
+    const main = text.match(
+      /^The (\$[\d,]+) table midpoint sits (at the top of|at the bottom of|\d+% of the way up) the (\$[\d,]+)–(\$[\d,]+) band\. At (\$[\d,]+) an hour it comes to (\d+) hours, (?:the same as|against (\d+) for) the (.+)\.$/,
+    );
     if (!main) return [...v, `unrecognised calibration sentence: ${text.slice(0, 90)}`];
-    if (Number(main[1]) !== position || money(main[2]!) !== m.low || money(main[3]!) !== m.high || money(main[4]!) !== peer) v.push("position or band figures wrong");
-    if (Number(main[5]) !== hoursAtPeer || money(main[6]!) !== m.rate || Number(main[7]) !== impliedHours(m)) v.push("hours or rate wrong");
-    if (main[8]!.startsWith("the same") ? hoursGap !== 0 : Number(main[9]) !== hoursGap || hoursGap === 0) v.push("hours apart is wrong");
+    const height = peer === m.high ? "at the top of" : peer === m.low ? "at the bottom of" : `${position}% of the way up`;
+    if (money(main[1]!) !== peer || main[2] !== height || money(main[3]!) !== m.low || money(main[4]!) !== m.high) v.push("position or band figures wrong");
+    if (money(main[5]!) !== m.rate || Number(main[6]) !== hoursAtPeer) v.push("hours or rate wrong");
+    if (main[7] === undefined ? hoursAtPeer !== impliedHours(m) : Number(main[7]) !== impliedHours(m) || Number(main[7]) === hoursAtPeer) v.push("the comparison with the state's own hours is wrong");
+    if (main[8] !== `${p.state} ${wordsOf(p.category).median}`) v.push(`compares with "${main[8]}"`);
   }
   return v;
 }
@@ -261,7 +268,7 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
   });
 
   it("calibrationSentence positions the midpoint inside, below or above the band as the figures do (every page)", () => {
-    expect(collect((p) => checkCalibration(p, calibrationSentence(p.ctx, p.label)))).toEqual([]);
+    expect(collect((p) => checkCalibration(p, calibrationSentence(p.ctx)))).toEqual([]);
   });
 
   it("extraCalculations states the hours, per-month hours and ratios it computes (every page)", () => {
@@ -275,7 +282,7 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
     };
     for (const p of PAGES) {
       const esc = escalationSentence(p.ctx, p.label);
-      hit("escalation a", esc, /multiplies the .+ total by/);
+      hit("escalation a", esc, /multiplies the .+ by .+x: /);
       hit("escalation b", esc, /comes with .+x the implied hours and /);
       hit("escalation c", esc, /The implied hours are .+x and the rate is /);
       hit("escalation d", esc, /the implied workload rises /);
@@ -290,14 +297,16 @@ describe("K4-a extension: escalation, overlap, band, calibration and extra calcu
       hit("band wider", band, /wider than the peer-median/);
       hit("band narrower", band, /narrower than the peer-median/);
       hit("band hours", band, /End to end/);
-      hit("calibration inside", calibrationSentence(p.ctx, p.label), /% up the/);
+      hit("calibration inside, other hours", calibrationSentence(p.ctx), /% of the way up .+ hours, against /);
+      hit("calibration inside, same hours", calibrationSentence(p.ctx), /% of the way up .+ hours, the same as /);
+      hit("calibration at the top", calibrationSentence(p.ctx), /sits at the top of the /);
       const extra = extraCalculations(p.ctx, p.label).map((b) => b.body).join(" ");
       hit("extra both ends", extra, /hours a month/);
       hit("extra versus", extra, /a factor of/);
     }
     const required = [
       "escalation a", "escalation b", "escalation c", "escalation d", "overlap both", "overlap lower", "overlap lower meet", "overlap upper", "overlap upper meet", "overlap neither",
-      "band wider", "band narrower", "band hours", "calibration inside", "extra both ends", "extra versus",
+      "band wider", "band narrower", "band hours", "calibration inside, other hours", "calibration inside, same hours", "calibration at the top", "extra both ends", "extra versus",
     ];
     expect(required.filter((name) => !seen.get(name))).toEqual([]);
   });

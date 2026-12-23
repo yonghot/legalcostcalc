@@ -3,6 +3,7 @@ import { aOrAn, formatCurrency, oneDecimal, proseState } from "@/lib/utils/forma
 import { formatDate } from "@/lib/content-dates";
 import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
+import { figureBasis } from "@/lib/constants/matter-basis";
 import { verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CostRange, LegalCostData } from "@/lib/types";
 
@@ -49,10 +50,11 @@ export function CostDetailsSection({
   const contingency = !hasHourly ? (moderate?.contingencyFee ?? null) : null;
 
   const levers: string[] = [];
+  const basis = figureBasis(categorySlug ?? "");
   if (simple && complex && simple.costRange.median > 0) {
     const multiple = oneDecimal(complex.costRange.median / simple.costRange.median);
     levers.push(
-      `${contingency ? "Case expenses by tier" : "Complexity tier"}: ${formatCurrency(
+      `${basis.isTotal ? "Complexity tier" : `Estimated ${basis.nouns}`}: ${formatCurrency(
         simple.costRange.median,
       )} at the simple tier to ${formatCurrency(complex.costRange.median)} at the complex tier, ${aOrAn(
         String(multiple),

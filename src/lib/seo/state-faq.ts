@@ -70,7 +70,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
   const complex = ctx.tiers.complex;
   if (!moderate) return [];
 
-  const { estimate, isTotal, nouns } = ctx.basis;
+  const { estimate, isTotal, noun, median } = ctx.basis;
   const entries: FaqEntry[] = [];
 
   /* 1 — the headline number, placed in the table rather than merely repeated. */
@@ -118,12 +118,12 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
               ctx.hourlyRank,
             )} of ${ctx.ratedOutOf} on rate against ${ordinal(
               ctx.rank,
-            )} on ${isTotal ? "total cost" : `total ${nouns}`}. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${rateSpread}`
+            )} on ${isTotal ? "total cost" : `the ${noun}`}. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${rateSpread}`
           : `The moderate-tier band is ${usd(moderate.hourlyLow ?? 0)}–${usd(
               moderate.hourlyHigh ?? 0,
             )}, median ${usd(moderate.hourlyMedian)} — ${ordinal(ctx.hourlyRank)} of ${
               ctx.ratedOutOf
-            }. Dividing the ${usd(moderate.median)} median total by that rate implies about ${
+            }. Dividing the ${usd(moderate.median)} ${median} by that rate implies about ${
               moderate.hours ?? 0
             } billable hours.${rateSpread}`,
     });
@@ -151,7 +151,7 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
       answer: perMonth
         ? `The estimate assumes ${moderate.duration} for a moderate-complexity matter${
             simple?.duration ? ` and ${simple.duration} for a simple one` : ""
-          } — ${nationalNote}. At ${durationBasis(moderate)}, the ${usd(moderate.median)} median is roughly ${usd(
+          } — ${nationalNote}. At ${durationBasis(moderate)}, the ${usd(moderate.median)} ${median} is roughly ${usd(
             perMonth,
           )} a month of elapsed time.${complexClause}`
         : `The estimate assumes ${moderate.duration} for a moderate-complexity matter${
@@ -173,16 +173,16 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
       question: `Does the cost of ${aOrAn(matterLabel)} ${matterLabel} vary by complexity in ${stateName}?`,
       answer:
         shift >= 4
-          ? `${stateName} has medians of ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
+          ? `${stateName} has ${median}s of ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
               complex.median,
             )} at complex, and its rank moves from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} up to ${ordinal(complex.rank)}.`
           : shift <= -4
-            ? `The three tier medians are ${usd(simple.median)}, ${usd(moderate.median)} and ${usd(
+            ? `The three tier ${median}s are ${usd(simple.median)}, ${usd(moderate.median)} and ${usd(
                 complex.median,
               )}, and the rank falls from ${ordinal(simple.rank)} of ${ctx.rankedOutOf} at the simple tier to ${ordinal(
                 complex.rank,
               )} at the complex tier.`
-            : `Yes: ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
+            : `Yes: the ${median} is ${usd(simple.median)} at the simple tier, ${usd(moderate.median)} at moderate and ${usd(
                 complex.median,
               )} at complex, a span of ${ctx.costMultiple ?? 0}x. The rank across the tiers is ${ordinal(
                 simple.rank,

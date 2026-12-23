@@ -97,7 +97,7 @@ export function categoryHubFigures(categorySlug: string): HubFigure[] {
 
 export const hubLinkRow = (row: HubFigure, label: string) => ({
   key: `${row.stateCode}-${row.categorySlug}`,
-  label: isCaseExpense(row.categorySlug) && label !== row.stateName ? `${label} *` : label,
+  label: label === row.stateName ? label : `${label}${figureBasis(row.categorySlug).tag}`,
   href: row.href,
   medianCost: row.moderate,
   detail: {
@@ -163,8 +163,10 @@ function money({ min, max }: { min: number; max: number }): string {
 
 const tierSpan = (rows: readonly HubFigure[], tier: TierKey) => spanOf(rows.map((r) => r[tier]));
 
+const matterWithBasis = (r: HubFigure) => `${lowerKeepAcronyms(r.matter)}${figureBasis(r.categorySlug).tag}`;
+
 export const mattersAt = (rows: readonly HubFigure[], value: number) =>
-  joinList(rows.filter((r) => r.moderate === value).map((r) => lowerKeepAcronyms(r.matter)));
+  joinList(rows.filter((r) => r.moderate === value).map(matterWithBasis));
 
 export function stateLead(stateName: string, rows: readonly HubFigure[]): string {
   const { min, max } = tierSpan(rows, "moderate");
@@ -183,7 +185,7 @@ export function stateTierAnswer(stateName: string, rows: readonly HubFigure[]): 
   const scope =
     billed.length === rows.length
       ? `across the ${matterTypes(rows.length)} below.`
-      : `across ${matterTypes(billed.length)}. Personal injury is left out of those ranges because its figures are case expenses, not attorney fees.`;
+      : `across ${matterTypes(billed.length)}. Personal injury is left out of those ranges because its figures are case expenses only. The real estate closing figures are attorney fees only, not total closing costs.`;
   return `It depends on the matter and how complex it is. In ${proseState(stateName)} the median estimate is ${spans}, ${scope}`;
 }
 
@@ -231,9 +233,7 @@ export function stateComparisonAnswer(stateName: string, rows: readonly HubFigur
   const widest = Math.max(...rows.map((r) => Math.abs(r.vsMidpointPercent)));
   if (widest === 0) return verdict;
   const gapIn = (direction: 1 | -1) => {
-    const names = rows
-      .filter((r) => r.vsMidpointPercent === widest * direction)
-      .map((r) => lowerKeepAcronyms(r.matter));
+    const names = rows.filter((r) => r.vsMidpointPercent === widest * direction).map(matterWithBasis);
     if (names.length === 0) return null;
     return `${widest}% ${direction > 0 ? "above" : "below"} the midpoint for ${joinList(names)}`;
   };
@@ -335,6 +335,7 @@ export function stateDescription(stateName: string, rows: readonly HubFigure[]):
   const lead = `Compare legal costs across ${matterTypes(rows.length)} in ${proseState(stateName)}`;
   return fitDescription([
     `${lead}: median estimates from ${formatCurrency(min)} for ${mattersAt(rows, min)} to ${formatCurrency(max)} for ${mattersAt(rows, max)}, with hourly rates.`,
+    `${lead}: median estimates from ${formatCurrency(min)} for ${mattersAt(rows, min)} to ${formatCurrency(max)} for ${mattersAt(rows, max)}.`,
     `${lead}: median estimates from ${formatCurrency(min)} to ${formatCurrency(max)}, with ranges, hourly rates and sources.`,
   ]);
 }

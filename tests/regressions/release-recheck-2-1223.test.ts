@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import costsSeed from "@/data/seed/costs.json";
 import { renderPage } from "./helpers/render";
-import { PAGES, collect, money, ord, pageKey, usd, type Page } from "./helpers/k4a-oracle";
+import { PAGES, collect, money, ord, pageKey, usd, wordsOf, type Page } from "./helpers/k4a-oracle";
 import type { CostComparisonResult, LegalCostData } from "@/lib/types";
 import type { CategoryComparisonResult } from "@/lib/hooks/use-compare-costs";
 
@@ -137,7 +137,7 @@ describe("the calculator result says what its dollar figures cover", () => {
 });
 
 describe("the comparison tool never shows a zero rate or compares unlike figures", () => {
-  const NO_DIFFERENCE = "No difference is shown because one figure is case expenses without the attorney's fee.";
+  const NO_DIFFERENCE = "No difference is shown because the two figures do not cover the same thing.";
 
   beforeEach(() => {
     compareState.stateResult = null;
@@ -194,13 +194,18 @@ describe("the comparison tool never shows a zero rate or compares unlike figures
     expect(await byState("divorce", ["TX", "CA"])).toContain("Divorce Cost Comparison");
   });
 
-  it.each(CATEGORIES.map((c) => c.slug).filter((slug) => slug !== PI))(
-    "personal injury against %s: both sides are shown, no difference is computed",
-    async (slug) => {
-      for (const pair of [[PI, slug], [slug, PI]] as [string, string][]) {
+  const unlike = CATEGORIES.map((c) => c.slug).flatMap((slug) => [
+    ...(slug === PI ? [] : [[PI, slug]]),
+    ...(slug === PI || slug === RE ? [] : [[RE, slug]]),
+  ]) as [string, string][];
+
+  it.each(unlike)(
+    "%s against %s: both sides are shown, no difference is computed",
+    async (partial, slug) => {
+      for (const pair of [[partial, slug], [slug, partial]] as [string, string][]) {
         const html = await byCategory("TX", pair);
-        expect(html).toContain("Personal Injury (case expenses)");
-        expect(html).toContain(usd(row("TX", PI).cost_median));
+        expect(html).toContain(partial === PI ? "Personal Injury (case expenses)" : "Real Estate Closing (attorney fees)");
+        expect(html).toContain(usd(row("TX", partial).cost_median));
         expect(html).toContain(usd(row("TX", slug).cost_median));
         expect(html.split(NO_DIFFERENCE)).toHaveLength(4);
         expect(html).not.toMatch(/\$0\b/);
@@ -405,12 +410,15 @@ describe("next steps and nearby-state sentences compare real figures", () => {
       if (!step) return [];
       const otherCode = STATES.find((s) => step.href.startsWith(`/${s.slug}/`))!.code;
       const theirs = row(otherCode, p.category).cost_median;
+      const { median } = wordsOf(p.category);
       if (/differs/.test(step.hint)) return [`${pageKey(p)}: ${step.hint}`];
       if (own === theirs) {
         equal += 1;
-        return step.hint === `Both have a moderate-case median of ${usd(own)}.` ? [] : [`${pageKey(p)}: ${step.hint}`];
+        return step.hint === `Both have a moderate-case ${median} of ${usd(own)}.` ? [] : [`${pageKey(p)}: ${step.hint}`];
       }
-      return step.hint.includes(usd(own)) && step.hint.includes(usd(theirs)) ? [] : [`${pageKey(p)}: ${step.hint}`];
+      return step.hint.startsWith(`The moderate-case ${median} is ${usd(own)} in `) && step.hint.includes(usd(theirs))
+        ? []
+        : [`${pageKey(p)}: ${step.hint}`];
     });
     expect(wrong).toEqual([]);
     expect(equal).toBeGreaterThan(0);

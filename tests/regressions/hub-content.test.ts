@@ -32,6 +32,7 @@ interface SeedRow {
 
 const SEED = costsSeed as unknown as SeedRow[];
 const PI = "personal-injury";
+const TAGS: Record<string, string> = { [PI]: " (case expenses)", "real-estate": " (attorney fees)" };
 
 const seed = (state: string, category: string, tier: string) =>
   SEED.find((r) => r.state_code === state && r.category === category && r.complexity === tier)!;
@@ -323,9 +324,8 @@ describe("K37: state hub tables repeat the seed figures", () => {
     expect(comparison).toHaveLength(MATTERS.length);
     MATTERS.forEach(({ slug: category, displayName }, i) => {
       const [simple, moderate, complex] = ["simple", "moderate", "complex"].map((t) => seed(code, category, t));
-      const name = category === PI ? `${displayName} Cost *` : `${displayName} Cost`;
       expect(costs![i]!.slice(0, 5)).toEqual([
-        name,
+        `${displayName} Cost${TAGS[category] ?? ""}`,
         usd(simple!.cost_median),
         `${usd(moderate!.cost_median)} ${usd(moderate!.cost_low)} – ${usd(moderate!.cost_high)}`,
         usd(complex!.cost_median),
@@ -336,14 +336,17 @@ describe("K37: state hub tables repeat the seed figures", () => {
       const percent = percentFrom(moderate!.cost_median, midpoint);
       const rank = 1 + mediansOf(category).filter((m) => m > moderate!.cost_median).length;
       expect(comparison![i]).toEqual([
-        category === PI ? `${displayName} *` : displayName,
+        `${displayName}${TAGS[category] ?? ""}`,
         usd(moderate!.cost_median),
         usd(midpoint),
         percent === 0 ? "within 1%" : `${percent > 0 ? "+" : "−"}${Math.abs(percent)}%`,
         `${rank} of ${mediansOf(category).length}`,
       ]);
     });
-    expect(text(html)).toMatch(/\* Personal injury figures are estimated case expenses/);
+    expect(text(html)).toContain("Personal injury figures are estimated case expenses, not attorney fees");
+    expect(text(html)).toContain("Real estate closing figures are estimated attorney fees for a closing, not total closing costs.");
+    expect([costs, comparison].flat(2).join(" ")).not.toContain("*");
+    expect(text(html)).not.toMatch(/\* ?(?:Personal|Real estate)/);
   });
 });
 

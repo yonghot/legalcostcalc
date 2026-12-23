@@ -239,7 +239,7 @@ function CostDifference({ cost1, cost2 }: { cost1: number; cost2: number }) {
   if (diff === 0) {
     return (
       <div className="flex items-center justify-center py-2 text-sm text-slate-500">
-        Same median cost
+        Same median estimate
       </div>
     );
   }
@@ -271,7 +271,7 @@ function ComparisonResultSection({
 }) {
   const getCostByComplexity = (costs: LegalCostData[], complexity: string) =>
     costs.find((c) => c.complexity === complexity);
-  const comparable = new Set(items.map((item) => CASE_EXPENSE_MATTERS.has(item.linkCategory))).size === 1;
+  const comparable = new Set(items.map((item) => figureBasis(item.linkCategory).covers)).size === 1;
 
   return (
     <div className="mt-8 space-y-6">
@@ -345,7 +345,7 @@ function ComparisonResultSection({
                     />
                   ) : (
                     <p className="py-2 text-center text-sm text-slate-600">
-                      No difference is shown because one figure is case expenses without the attorney&apos;s fee.
+                      No difference is shown because the two figures do not cover the same thing.
                     </p>
                   )}
                 </div>

@@ -88,6 +88,50 @@ export const PAGES: Page[] = STATES.flatMap((s) =>
   }),
 );
 
+export interface FigureWords {
+  noun: string;
+  nouns: string;
+  kind: string;
+  amount: string;
+  median: string;
+  estimate: string;
+  tag: string;
+}
+
+const TOTAL_WORDS: FigureWords = {
+  noun: "cost",
+  nouns: "costs",
+  kind: "",
+  amount: "total",
+  median: "median",
+  estimate: "estimate",
+  tag: "",
+};
+
+/** What a matter type's dollar figures are, written out here so no test asks the code under test what to expect. */
+const PARTIAL_WORDS: Record<string, FigureWords> = {
+  "personal-injury": {
+    noun: "case expense",
+    nouns: "case expenses",
+    kind: "case-expense ",
+    amount: "case expense",
+    median: "case-expense median",
+    estimate: "case-expense estimate",
+    tag: " (case expenses)",
+  },
+  "real-estate": {
+    noun: "attorney fee",
+    nouns: "attorney fees",
+    kind: "attorney-fee ",
+    amount: "attorney fee",
+    median: "attorney-fee median",
+    estimate: "attorney-fee estimate",
+    tag: " (attorney fees)",
+  },
+};
+
+export const wordsOf = (category: string): FigureWords => PARTIAL_WORDS[category] ?? TOTAL_WORDS;
+
 export const pageKey = (p: Page) => `${p.state}/${p.category}`;
 
 export function collect(check: (p: Page) => string[]): string[] {

@@ -153,7 +153,8 @@ describe("hubs list every row and link only the pages the site links", () => {
 });
 
 describe("personal injury case expenses are not put in cost order with attorney fees", () => {
-  const LEFT_OUT = "Personal injury is left out of that order because its figures are case expenses, not attorney fees.";
+  const LEFT_OUT =
+    "Personal injury is left out of that order because its figures are case expenses only. The real estate closing figure is attorney fees only, not total closing costs.";
   const billed = CATEGORIES.filter((c) => c.slug !== PI);
 
   it("the matter-order sentence ranks seven matter types and says why the eighth is missing", () => {
@@ -182,23 +183,26 @@ describe("personal injury case expenses are not put in cost order with attorney 
     const typical = Math.round(middle(STATES.map((s) => ratio(s.code))) * 10) / 10;
     const v = collect((p) => {
       const text = stateShapeSentences(p.ctx, p.label).join(" ");
-      const stated = text.match(/is ([\d.]+)x the smallest, against ([\d.]+)x for the typical state/);
+      const stated = text.match(/is ([\d.]+)x the smallest, (?:against ([\d.]+)x for|the same as in) the typical state/);
       if (p.category === PI) return stated ? ["prints a ratio on a personal injury page"] : [];
       if (!stated) return ["no ratio"];
       const own = Math.round(ratio(p.code) * 10) / 10;
-      return Number(stated[1]) === own && Math.abs(Number(stated[2]) - typical) < 0.051 && text.includes("Among the 7 matter types compared by cost")
+      if (stated[2] === undefined ? own !== typical : Number(stated[2]) === own) return [`own ${own}x, typical ${typical}x: ${stated[0]}`];
+      return Number(stated[1]) === own && Math.abs(Number(stated[2] ?? own) - typical) < 0.051 && text.includes("Among the 7 matter types compared by cost")
         ? []
         : [`${stated[0]} but ${own}x and ${typical}x`];
     });
     expect(v).toEqual([]);
   });
 
-  it("the matter table marks the personal injury row and explains the mark", async () => {
+  it("the matter table says what the personal injury and closing rows cover", async () => {
     for (const [state, slug] of [["alabama", "dui-cost"], ["alabama", "personal-injury-cost"], ["ohio", "divorce-cost"]] as const) {
       const body = visible(await renderPage(StateCategoryPage, { state, slug }));
       const matters = body.slice(body.indexOf("by matter type"));
-      expect(matters, `${state} ${slug}`).toMatch(/Personal Injury \* \$/);
-      expect(matters, `${state} ${slug}`).toContain("* Personal injury figures are estimated case expenses, not attorney fees");
+      expect(matters, `${state} ${slug}`).toMatch(/Personal Injury \(case expenses\) \$/);
+      expect(matters, `${state} ${slug}`).toMatch(/Real Estate Closing \(attorney fees\) \$/);
+      expect(matters, `${state} ${slug}`).toContain("Personal injury figures are estimated case expenses, not attorney fees");
+      expect(matters, `${state} ${slug}`).toContain("Real estate closing figures are estimated attorney fees for a closing, not total closing costs.");
       expect(matters.slice(0, 1500), `${state} ${slug}`).not.toMatch(/\blevel\b/);
     }
   });
@@ -208,7 +212,7 @@ const sentences = (p: Page) =>
   [
     clusterSentence(p.ctx),
     neighborSentence(p.ctx, p.label),
-    sensitivitySentence(p.ctx, p.label),
+    sensitivitySentence(p.ctx),
     overlapSentence(p.ctx),
     ...rateGroupSentences(p.ctx, p.label),
     ...movementSentences(p.ctx, p.label),

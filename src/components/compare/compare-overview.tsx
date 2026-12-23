@@ -20,6 +20,7 @@ export function CompareOverview() {
   if (!widest) return null;
 
   const matter = widest.categoryDisplayName;
+  const basis = figureBasis(widest.categorySlug);
   const gap = widest.highestState.median - widest.lowestState.median;
 
   return (
@@ -37,17 +38,18 @@ export function CompareOverview() {
       </p>
 
       <h3 className="mt-8 text-lg font-semibold text-slate-900">
-        Example: {matter} in {widest.highestState.name} and {widest.lowestState.name}
+        {`Example: ${matter}${basis.tag} in ${widest.highestState.name} and ${widest.lowestState.name}`}
       </h3>
       <p className="mt-2 text-slate-700">
         {matter} has the largest percentage gap between its highest and lowest state of the{" "}
-        {categoryRows.length} matter types. The median estimate is{" "}
+        {categoryRows.length} matter types. The median {basis.estimate} is{" "}
         <span className="font-mono font-semibold">{formatCurrency(widest.highestState.median)}</span> in{" "}
         {stateWithTies(widest.highestState)} and{" "}
         <span className="font-mono font-semibold">{formatCurrency(widest.lowestState.median)}</span> in{" "}
         {stateWithTies(widest.lowestState)}, a difference of {formatCurrency(gap)}, or {widest.highVsLowPercent}% more
-        in {widest.highestState.name} than in {widest.lowestState.name}. The average of state medians for{" "}
-        {lowerKeepAcronyms(matter)} is {formatCurrency(widest.nationalAverage)}, taken over {ALL_STATES_AND_DC}.
+        in {widest.highestState.name} than in {widest.lowestState.name}. The average of the state medians for{" "}
+        {`${lowerKeepAcronyms(matter)} ${basis.nouns}`} is {formatCurrency(widest.nationalAverage)}, taken over{" "}
+        {ALL_STATES_AND_DC}.
       </p>
 
       <h3 className="mt-8 text-lg font-semibold text-slate-900">Highest and lowest state by matter type</h3>

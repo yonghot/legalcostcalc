@@ -1,4 +1,5 @@
-import { isCaseExpense, vsMidpointLabel, type HubFigure } from "@/lib/seo/hub-figures";
+import { figureBasis } from "@/lib/constants/matter-basis";
+import { vsMidpointLabel, type HubFigure } from "@/lib/seo/hub-figures";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 
 interface HubComparisonTableProps {
@@ -39,8 +40,7 @@ export function HubComparisonTable({ stateName, rows }: HubComparisonTableProps)
           {rows.map((row) => (
             <tr key={row.categorySlug} className="grid grid-cols-2 gap-x-4 px-4 py-3 md:table-row md:p-0">
               <th scope="row" className={`${TD} col-span-2 text-left font-medium text-slate-900`}>
-                {row.matter}
-                {isCaseExpense(row.categorySlug) && " *"}
+                {`${row.matter}${figureBasis(row.categorySlug).tag}`}
               </th>
               {columns.map((c) => (
                 <td key={c.label} className={`${TD} font-mono text-slate-700`}>

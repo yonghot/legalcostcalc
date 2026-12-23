@@ -2,13 +2,18 @@ import divorceCourtFacts from "@/data/divorce-court-facts.json";
 
 export type DivorceFactKind = "filingFee" | "residency";
 
+export interface DivorceFactSource {
+  citation: string;
+  url: string;
+}
+
 export type DivorceFact =
   | { status: "not-verified" }
   | {
       status: "verified" | "set-locally";
+      summary: string;
       text: string;
-      citation: string;
-      sourceUrl: string;
+      sources: readonly DivorceFactSource[];
       checkedOn: string;
     };
 

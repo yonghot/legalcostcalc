@@ -1,23 +1,42 @@
 /**
  * tests/code-05-og-images.test.ts
  *
- * CODE-05 (부속P §4) — dynamic OG/result images with the computed answer
- * baked in. Verifies the acceptance criteria:
- *   - the opengraph-image for an entity ([state]/[slug]) page returns a
- *     1200x630 image containing that entity's REAL computed number/range
- *     and a dated "as of" marker
- *   - page <head> has og:image (via Next's file-convention, auto-registered)
- *     + twitter:card=summary_large_image (via buildMeta(), sitewide)
- *   - identical generator/freshness-label pattern reused across all OG
- *     image routes (source audit)
- *   - no fake ratings/superlatives baked into any image
- *   - /legal-cost-statistics gets its own real-data OG image
+ * CODE-05 (부속P §4) — share images with the computed answer baked in. Since 2026-12-23 a data page shares the chart it
+ * shows (src/app/charts/[file]/route.tsx), so these checks read the image's own figures instead of the route's source:
+ *   - a [state]/[slug] page's image is 1200x630 and carries that page's low, median and high for every tier
+ *   - every image is dated from a content-dates record, never `new Date()`
+ *   - twitter:card=summary_large_image (via buildMeta(), sitewide)
+ *   - no fake ratings/superlatives in any image
+ *   - /legal-cost-statistics has its own real-data image
  */
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import path from "node:path";
+import "./regressions/helpers/render";
+import { ogImages, renderChart, usd } from "./regressions/helpers/chart-image";
+import costsSeed from "@/data/seed/costs.json";
+import * as chartRoute from "@/app/charts/[file]/route";
+import { generateMetadata as entityMetadata } from "@/app/[state]/[slug]/page";
+import { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
+import { CATEGORIES } from "@/lib/constants/categories";
+import { STATES } from "@/lib/constants/states";
+import { allCharts, chartPath, matterTypeChart, tierChart } from "@/lib/seo/charts";
 import { getOgAsOfLabel } from "@/lib/seo/og-freshness";
-import { costFamilyKey, getFamilyDate } from "@/lib/content-dates";
+import { buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
+
+interface SeedRow {
+  category: string;
+  state_code: string;
+  complexity: string;
+  cost_low: number;
+  cost_median: number;
+  cost_high: number;
+}
+const SEED = costsSeed as unknown as SeedRow[];
+
+const ROUTE = "src/app/charts/[file]/route.tsx";
+const IMAGE_CODE = [ROUTE, "src/lib/seo/charts.ts", "src/lib/seo/og-freshness.ts", "src/app/opengraph-image.tsx"];
 
 function readSource(relPath: string): string {
   return readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
@@ -32,6 +51,10 @@ function readSource(relPath: string): string {
 function stripComments(src: string): string {
   return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/.*$/gm, "");
 }
+
+const SUPERLATIVE = /rating|stars|#1\b|best in|cheapest|guaranteed/i;
+
+const PAIRS = STATES.flatMap((state) => CATEGORIES.map((category) => ({ state, category })));
 
 describe("CODE-05: getOgAsOfLabel — real, non-fabricated freshness label", () => {
   it("produces a human-readable label from the page family's content-dates record", () => {
@@ -48,79 +71,118 @@ describe("CODE-05: getOgAsOfLabel — real, non-fabricated freshness label", () 
   });
 });
 
-describe("CODE-05: [state]/[slug] entity OG image bakes in the real computed range + freshness", () => {
-  const src = readSource("src/app/[state]/[slug]/opengraph-image.tsx");
-
-  it("is 1200x630", () => {
-    expect(src).toMatch(/width:\s*1200/);
-    expect(src).toMatch(/height:\s*630/);
+describe("CODE-05: a [state]/[slug] page's share image bakes in the real computed range + freshness", () => {
+  it("is a 1200x630 PNG, and every page declares that size", async () => {
+    expect(await renderChart("california-divorce-cost-by-complexity.png")).toEqual({
+      status: 200,
+      format: "PNG",
+      width: 1200,
+      height: 630,
+    });
+    for (const { state, category } of PAIRS) {
+      const meta = await entityMetadata({ params: Promise.resolve({ state: state.slug, slug: `${category.slug}-cost` }) });
+      const images = ogImages(meta);
+      expect(images, `${state.slug}/${category.slug}`).toHaveLength(1);
+      expect(images[0], `${state.slug}/${category.slug}`).toMatchObject({
+        url: `/charts/${state.slug}-${category.slug}-cost-by-complexity.png`,
+        width: 1200,
+        height: 630,
+      });
+    }
   });
 
-  it("uses next/og ImageResponse on the edge runtime", () => {
+  it("is a next/og ImageResponse built ahead of time, never on the edge runtime", () => {
+    const src = readSource(ROUTE);
     expect(src).toMatch(/from ["']next\/og["']/);
     expect(src).toMatch(/ImageResponse/);
-    expect(src).toMatch(/export const runtime = ["']edge["']/);
+    expect(chartRoute.dynamic).toBe("force-static");
+    expect(chartRoute.dynamicParams).toBe(false);
+    expect(chartRoute).not.toHaveProperty("runtime");
   });
 
-  it("pulls the entity's real computed cost range from the seed dataset (not fabricated)", () => {
-    expect(src).toMatch(/getModerateCostRange/);
-    expect(src).toMatch(/formatCurrency/);
+  it("carries the page's low, median and high for every tier exactly as the seed file has them", async () => {
+    for (const { state, category } of PAIRS) {
+      const label = `${state.slug}/${category.slug}`;
+      const chart = tierChart(state, category)!;
+      if (chart.body.kind !== "rows") throw new Error(label);
+      const meta = await entityMetadata({ params: Promise.resolve({ state: state.slug, slug: `${category.slug}-cost` }) });
+      const alt = ogImages(meta)[0]!.alt;
+      const seeds = ["simple", "moderate", "complex"].map(
+        (tier) =>
+          SEED.find((r) => r.state_code === state.code && r.category === category.slug && r.complexity === tier)!,
+      );
+      expect(chart.body.rows.map((r) => [r.from, r.marker, r.to]), label).toEqual(
+        seeds.map((r) => [r.cost_low, r.cost_median, r.cost_high]),
+      );
+      for (const seed of seeds) {
+        expect(alt, label).toContain(`${usd(seed.cost_low)} to ${usd(seed.cost_high)} (median ${usd(seed.cost_median)})`);
+      }
+    }
   });
 
-  it("renders a real dated 'as of' freshness marker (getOgAsOfLabel), never `new Date()`", () => {
-    expect(src).toMatch(/getOgAsOfLabel/);
-    expect(src).not.toMatch(/new Date\(\)/);
+  it("renders a real dated marker from the page family's record, never `new Date()`", () => {
+    expect(readSource(ROUTE)).toMatch(/getOgAsOfLabel\(chart\.dateKeys\)/);
+    for (const { state, category } of PAIRS) {
+      const chart = tierChart(state, category)!;
+      expect(getOgAsOfLabel(chart.dateKeys)).toBe(dateLabel(getFamilyDate(costFamilyKey(category.slug))!));
+    }
   });
 
   it("never bakes in a fabricated rating/superlative", () => {
-    expect(stripComments(src).toLowerCase()).not.toMatch(/rating|stars|#1|best in|cheapest|guaranteed/);
+    for (const file of [ROUTE, "src/lib/seo/charts.ts"]) {
+      expect(stripComments(readSource(file)), file).not.toMatch(SUPERLATIVE);
+    }
   });
 
   it("uses brand teal accent, consistent with the rest of the site's OG images", () => {
-    expect(src).toMatch(/#0D9488/);
+    expect(readSource(ROUTE)).toMatch(/#0D9488/);
   });
 });
 
-describe("CODE-05: freshness marker present + no `new Date()` on every OG image route", () => {
-  const files = [
-    "src/app/[state]/opengraph-image.tsx",
-    "src/app/category/[category]/opengraph-image.tsx",
-    "src/app/divorce-cost-by-state/opengraph-image.tsx",
-    "src/app/[state]/[slug]/opengraph-image.tsx",
-    "src/app/legal-cost-statistics/opengraph-image.tsx",
-  ];
-
-  it("every OG image imports and renders the shared getOgAsOfLabel helper", () => {
-    for (const f of files) {
-      const src = readSource(f);
-      expect(src).toMatch(/getOgAsOfLabel/);
+describe("CODE-05: freshness marker present + no `new Date()` on every share image", () => {
+  it("every chart is dated from a content-dates record", () => {
+    expect(allCharts().size).toBe(PAIRS.length + STATES.length + CATEGORIES.length + 2);
+    for (const chart of allCharts().values()) {
+      expect(getOgAsOfLabel(chart.dateKeys), chart.file).toMatch(/^(?:Updated|Sources checked) [A-Z][a-z]+ \d{4}$/);
     }
   });
 
-  it("no OG image route fabricates a freshness date via `new Date()`", () => {
-    for (const f of files) {
-      const src = readSource(f);
-      expect(src).not.toMatch(/new Date\(\)/);
-    }
+  it("no share-image code fabricates a freshness date via `new Date()`", () => {
+    for (const file of IMAGE_CODE) expect(stripComments(readSource(file)), file).not.toMatch(/new Date\(\)/);
+  });
+
+  it("every chart is prerendered under its own file name, and an unknown name is a 404", async () => {
+    expect(chartRoute.generateStaticParams().map((p) => p.file).sort()).toEqual([...allCharts().keys()].sort());
+    for (const file of allCharts().keys()) expect(file).toMatch(/^[a-z]+(?:-[a-z]+)*\.png$/);
+    expect((await renderChart("atlantis-divorce-cost-by-complexity.png")).status).toBe(404);
   });
 });
 
-describe("CODE-05: /legal-cost-statistics OG image is data-driven, real, dated", () => {
-  const src = readSource("src/app/legal-cost-statistics/opengraph-image.tsx");
-
-  it("is 1200x630 via next/og on the edge runtime", () => {
-    expect(src).toMatch(/width:\s*1200/);
-    expect(src).toMatch(/height:\s*630/);
-    expect(src).toMatch(/export const runtime = ["']edge["']/);
+describe("CODE-05: /legal-cost-statistics share image is data-driven, real, dated", () => {
+  it("is the page's own 1200x630 chart", async () => {
+    const [image] = ogImages(await statisticsMetadata());
+    expect(image).toMatchObject({ url: chartPath(matterTypeChart()), width: 1200, height: 630 });
+    expect(await renderChart(matterTypeChart().file)).toEqual({ status: 200, format: "PNG", width: 1200, height: 630 });
   });
 
-  it("pulls the real headline stat from buildStatisticsAggregate (not fabricated)", () => {
-    expect(src).toMatch(/buildStatisticsAggregate/);
-    expect(src).toMatch(/formatCurrency/);
+  it("plots the lowest, average and highest state median of buildStatisticsAggregate, and states the top and bottom average", async () => {
+    const { categoryRows } = buildStatisticsAggregate();
+    const { body, alt } = matterTypeChart();
+    if (body.kind !== "rows") throw new Error("expected rows");
+    expect(body.rows.map((r) => [r.from, r.marker, r.to])).toEqual(
+      categoryRows.map((r) => [r.lowestState.median, r.nationalAverage, r.highestState.median]),
+    );
+    expect(alt).toContain(usd(categoryRows[0]!.nationalAverage));
+    expect(alt).toContain(usd(categoryRows.at(-1)!.nationalAverage));
   });
 
   it("never bakes in a fabricated rating/superlative", () => {
-    expect(stripComments(src).toLowerCase()).not.toMatch(/rating|stars|#1 |best in|cheapest|guaranteed/);
+    for (const chart of allCharts().values()) {
+      const labels = chart.body.kind === "rows" ? chart.body.rows.map((r) => r.label) : [chart.body.first, chart.body.last];
+      expect([chart.title, chart.subtitle, chart.alt, chart.measure, ...labels].join(" "), chart.file).not.toMatch(
+        SUPERLATIVE,
+      );
+    }
   });
 });
 

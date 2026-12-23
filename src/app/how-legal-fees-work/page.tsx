@@ -36,7 +36,6 @@ export const metadata: Metadata = buildMeta({
   description: DESCRIPTION,
   path: PAGE_PATH,
   skipFit: true,
-  withOgImage: true,
 });
 
 // The first section is the framing intro; the rest are the numbered body
@@ -138,7 +137,7 @@ export default function HowLegalFeesWorkPage() {
           />
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <UpdatedBadge record={getFamilyDate("guide")} />
+            <UpdatedBadge record={getFamilyDate("guide")} style="day" />
           </div>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">

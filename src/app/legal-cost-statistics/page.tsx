@@ -6,6 +6,10 @@ import { AuthorByline } from "@/components/shared/author-byline";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { StatisticsTable } from "@/components/seo/statistics-table";
 import { DatasetSchema } from "@/components/seo/dataset-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
+import { HubSources } from "@/components/seo/hub-sources";
+import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
+import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
@@ -17,13 +21,19 @@ const PAGE_PATH = "/legal-cost-statistics";
 const DATE_RECORD = getFamilyDate("page:legal-cost-statistics");
 
 export async function generateMetadata(): Promise<Metadata> {
+  const { categoryRows } = buildStatisticsAggregate();
+  const top = categoryRows[0]!;
+  const bottom = categoryRows[categoryRows.length - 1]!;
   return buildMeta({
     // Tool/data-intent title, not a pure "what is" informational phrasing —
     // the page IS the citable statistics asset.
     title: "Legal Cost Statistics by State",
     description:
-      "Average state median costs, highest- and lowest-cost states, and cross-state legal cost comparisons across 8 matter types — free, sourced data with downloadable JSON/CSV feeds.",
+      `Average state medians for ${categoryRows.length} legal matter types, from ${formatCurrency(top.nationalAverage)} for ` +
+      `${lowerKeepAcronyms(top.categoryDisplayName)} to ${formatCurrency(bottom.nationalAverage)} for ` +
+      `${lowerKeepAcronyms(bottom.categoryDisplayName)}, with JSON and CSV downloads.`,
     path: PAGE_PATH,
+    image: chartImage(matterTypeChart()),
   });
 }
 
@@ -31,6 +41,7 @@ export default function LegalCostStatisticsPage() {
   const aggregate = buildStatisticsAggregate();
   const { headline, categoryRows, findings, totalDataPoints } = aggregate;
   const canonicalUrl = `${CANONICAL_ORIGIN}${PAGE_PATH}`;
+  const chart = matterTypeChart();
 
   return (
     <div>
@@ -50,6 +61,7 @@ export default function LegalCostStatisticsPage() {
         description="Average of state median legal costs, highest- and lowest-cost states, and cross-state comparisons across 8 legal matter types in the United States."
         url={canonicalUrl}
         dateModified={DATE_RECORD?.date ?? null}
+        image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
         variableMeasured={categoryRows.map((row) => ({
           name: `Average state median ${row.categoryDisplayName} cost`,
           value: row.nationalAverage,
@@ -74,7 +86,7 @@ export default function LegalCostStatisticsPage() {
           />
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <UpdatedBadge record={DATE_RECORD} />
+            <UpdatedBadge record={DATE_RECORD} style="day" />
           </div>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
@@ -118,6 +130,7 @@ export default function LegalCostStatisticsPage() {
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
           <h2 className="mb-4 text-xl font-semibold text-slate-900">Median Cost by Matter Type</h2>
+          <ChartFigure chart={chart} className="mb-6" />
           <StatisticsTable rows={categoryRows} />
           <p className="mt-3 text-xs text-slate-600">
             Each average is the mean of the moderate-complexity state median estimates for that
@@ -156,6 +169,8 @@ export default function LegalCostStatisticsPage() {
           </div>
         </div>
       </section>
+
+      <HubSources groups={hubSources(allHubFigures())} scope="each state" />
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

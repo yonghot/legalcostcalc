@@ -1,6 +1,8 @@
 import { Metadata } from "next";
-import { safeJsonLd } from "@/lib/utils/json-ld";
+import { WebPageSchema } from "@/components/seo/web-page-schema";
+import { getFamilyDate } from "@/lib/content-dates";
 import { buildMeta } from "@/lib/seo";
+import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
 
 export const metadata: Metadata = buildMeta({
   title: "Compare Legal Costs: State vs. State, Category vs. Category",
@@ -8,6 +10,7 @@ export const metadata: Metadata = buildMeta({
     "Compare legal costs between states or across different legal categories. Side-by-side cost comparison for divorce, DUI, bankruptcy, and more.",
   path: "/compare",
   skipFit: true,
+  image: chartImage(matterTypeChart()),
 });
 
 export default function CompareLayout({
@@ -15,25 +18,14 @@ export default function CompareLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    name: "Compare Legal Costs",
-    description:
-      "Compare legal costs between US states or across different legal categories with side-by-side cost breakdowns.",
-    url: "https://legalcostcalc.co/compare",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "LegalCostCalc",
-      url: "https://legalcostcalc.co",
-    },
-  };
-
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+      <WebPageSchema
+        name="Compare Legal Costs"
+        description="Compare legal costs between US states or across different legal categories with side-by-side cost breakdowns."
+        path="/compare"
+        dateModified={getFamilyDate("page:compare")?.date}
+        image={chartPath(matterTypeChart())}
       />
       {children}
     </>

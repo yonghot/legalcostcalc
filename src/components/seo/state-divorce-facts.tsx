@@ -9,8 +9,8 @@ export function StateDivorceFacts({ stateName, facts }: { stateName: string; fac
           Divorce court filing fee and residency in {stateName}
         </h2>
         <p className="mt-2 text-sm text-slate-600">
-          Quoted from the official government page linked in each entry, with the date it was
-          read. An entry marked Not verified has no figure.
+          Each entry gives a short summary, the text quoted from the official page linked below
+          it, and the date that page was read. An entry marked Not verified has no figure.
         </p>
         <dl className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-lg border border-slate-200 bg-white p-4">

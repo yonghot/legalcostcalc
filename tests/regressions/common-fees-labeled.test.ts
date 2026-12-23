@@ -50,7 +50,7 @@ describe("K4: fee lines that are the same in every state are labeled as nationwi
   it("California divorce: the checked court filing fee is state-specific and the note says only that line is", async () => {
     const html = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" });
     const { between, list } = feeSection(html, "California");
-    expect(list).toContain("Court filing fee ($435-$450)");
+    expect(list).toContain("Court filing fee ($435–$450)");
     expect(between).toMatch(/Lines marked Checked are confirmed for California/);
     expect(between).toContain("The other figures are typical nationwide ranges, not specific to California");
   });

@@ -5,13 +5,14 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import sitemap from "@/app/sitemap";
 import contentDates from "@/data/content-dates.json";
+import dateEvidence from "../../docs/verification/content-dates.json";
 import { GUIDE_UPDATED } from "@/app/how-legal-fees-work/content";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import { buildMeta, CANONICAL_ORIGIN, fitTitle } from "@/lib/seo";
 import { generateMetadata } from "@/app/[state]/[slug]/page";
-import { getFamilyDate, maxFamilyDate, costFamilyKey } from "@/lib/content-dates";
+import { getFamilyDate, costFamilyKey } from "@/lib/content-dates";
 
 const read = (rel: string) => readFileSync(join(process.cwd(), rel), "utf8");
 
@@ -28,12 +29,13 @@ afterEach(() => {
 
 describe("K3: content-dates records", () => {
   it("every family has an ISO date, a known basis and evidence", () => {
-    const entries = Object.entries(contentDates as Record<string, { date: string; basis: string; evidence: string }>);
+    const entries = Object.entries(contentDates as Record<string, { date: string; basis: string }>);
     expect(entries.length).toBeGreaterThan(8);
+    expect(Object.keys(dateEvidence).sort()).toEqual(Object.keys(contentDates).sort());
     for (const [key, record] of entries) {
       expect(record.date, key).toMatch(/^\d{4}-\d{2}-\d{2}$/);
       expect(["sources-rechecked", "content-changed"], key).toContain(record.basis);
-      expect(record.evidence.length, key).toBeGreaterThan(20);
+      expect((dateEvidence as Record<string, string>)[key].length, key).toBeGreaterThan(20);
     }
   });
 
@@ -66,14 +68,34 @@ describe("K3: sitemap lastmod comes from per-family dates", () => {
     }
   });
 
-  it("category hubs equal their family and state hubs equal the maximum of their children", () => {
+  const latestOf = (keys: string[]) => keys.map((key) => getFamilyDate(key)!.date).sort().at(-1);
+
+  it("a hub carries the later of its own record and the records of the pages it lists", () => {
     for (const cat of CATEGORIES) {
       const entry = entries.find((e) => e.url === `${CANONICAL_ORIGIN}/category/${cat.slug}`)!;
-      expect(dateOf(entry), cat.slug).toBe(getFamilyDate(costFamilyKey(cat.slug))!.date);
+      expect(dateOf(entry), cat.slug).toBe(latestOf(["page:category-hubs", costFamilyKey(cat.slug)]));
     }
     for (const state of STATES) {
       const entry = entries.find((e) => e.url === `${CANONICAL_ORIGIN}/${state.slug}`)!;
-      expect(dateOf(entry), state.slug).toBe(maxFamilyDate(costKeys));
+      expect(dateOf(entry), state.slug).toBe(latestOf(["page:state-hubs", ...costKeys]));
+    }
+  });
+
+  it("changing a hub record moves only that kind of hub", async () => {
+    const baseline = new Map(entries.map((e) => [e.url, dateOf(e)]));
+    for (const [key, paths] of [
+      ["page:state-hubs", STATES.map((s) => `/${s.slug}`)],
+      ["page:category-hubs", CATEGORIES.map((c) => `/category/${c.slug}`)],
+    ] as const) {
+      vi.resetModules();
+      vi.doMock("@/data/content-dates.json", () => ({
+        default: { ...contentDates, [key]: { ...(contentDates as Record<string, object>)[key], date: "2030-01-01" } },
+      }));
+      const { default: sitemapAfter } = await import("@/app/sitemap");
+      const changed = sitemapAfter()
+        .filter((e) => dateOf(e) !== baseline.get(e.url))
+        .map((e) => e.url.replace(CANONICAL_ORIGIN, ""));
+      expect(changed.sort(), key).toEqual([...paths].sort());
     }
   });
 

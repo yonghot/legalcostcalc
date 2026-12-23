@@ -1,26 +1,40 @@
-import verifiedFeesData from "@/data/verified-fees.json";
+import {
+  getDivorceFacts,
+  type DivorceFactSource,
+} from "@/lib/services/divorce-court-facts-service";
 
 export interface VerifiedFee {
-  state: string;
-  category: string;
   item: string;
-  range: string;
-  sourceUrl: string;
-  fetchedOn: string;
+  amount: string;
+  sources: readonly DivorceFactSource[];
+  checkedOn: string;
 }
 
-export const UNVERIFIED_COURT_FEE_LINE = "Court filing fee (set by the court; varies by county)";
+export const UNVERIFIED_COURT_FEE_LINE = "Court filing fee (depends on the state, court and case type)";
 
 const SEEDED_COURT_FEE_LINE = /^Court filing fee \(\$/;
+const PLAIN_AMOUNT = /^\$[\d,]+(?:–\$[\d,]+)?$/;
 
-const VERIFIED_FEES: readonly VerifiedFee[] = verifiedFeesData;
+const lowerFirst = (value: string) => value.charAt(0).toLowerCase() + value.slice(1);
 
 export function verifiedFeeLine(fee: VerifiedFee): string {
-  return `${fee.item} (${fee.range})`;
+  return `${fee.item} (${fee.amount})`;
+}
+
+export function isPlainAmount(fee: VerifiedFee): boolean {
+  return PLAIN_AMOUNT.test(fee.amount);
 }
 
 export function findVerifiedFee(stateCode: string, categorySlug: string): VerifiedFee | null {
-  return VERIFIED_FEES.find((f) => f.state === stateCode && f.category === categorySlug) ?? null;
+  if (categorySlug !== "divorce") return null;
+  const fact = getDivorceFacts(stateCode).filingFee;
+  if (fact.status === "not-verified") return null;
+  return {
+    item: fact.status === "set-locally" ? "Court filing fee, set locally" : "Court filing fee",
+    amount: lowerFirst(fact.summary),
+    sources: fact.sources,
+    checkedOn: fact.checkedOn,
+  };
 }
 
 export function verifiedFeeForLine(

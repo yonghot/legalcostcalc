@@ -18,7 +18,6 @@ export const metadata: Metadata = buildMeta({
     "Terms of Service for LegalCostCalc — informational cost estimates only, not legal advice.",
   path: "/terms",
   skipFit: true,
-  withOgImage: true,
 });
 
 const EFFECTIVE_DATE = "October 8, 2026";

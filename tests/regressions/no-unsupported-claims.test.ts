@@ -18,6 +18,7 @@ import { metadata } from "@/app/layout";
 import { metadata as aboutMetadata } from "@/app/about/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { allCharts } from "@/lib/seo/charts";
 
 const text = (html: string) =>
   html
@@ -103,13 +104,21 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
     ).toBe(false);
   });
 
+  it("chart titles, subtitles, captions and alt text make no unsupported claim", () => {
+    expect(allCharts().size).toBeGreaterThan(400);
+    for (const chart of allCharts().values()) {
+      const copy = [chart.title, chart.subtitle, chart.alt, chart.measure].join(" ");
+      for (const [name, pattern] of UNSUPPORTED) expect(copy, `${chart.file} ${name}`).not.toMatch(pattern);
+    }
+  });
+
   it("image-card text in opengraph-image routes makes no unsupported claim", () => {
     const files: string[] = [];
     const walk = (dir: string) => {
       for (const entry of readdirSync(dir)) {
         const full = join(dir, entry);
         if (statSync(full).isDirectory()) walk(full);
-        else if (/^opengraph-image\.tsx$/.test(entry)) files.push(full);
+        else if (/^opengraph-image\.tsx$/.test(entry) || /charts.\[file\].route\.tsx$/.test(full)) files.push(full);
       }
     };
     walk(join(process.cwd(), "src", "app"));

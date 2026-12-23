@@ -3,10 +3,13 @@ import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { MethodNote } from "@/components/seo/method-note";
-import { safeJsonLd } from "@/lib/utils/json-ld";
+import { WebPageSchema } from "@/components/seo/web-page-schema";
 import { Shield, Database, Scale, RefreshCw } from "lucide-react";
+import Link from "next/link";
 import { buildMeta } from "@/lib/seo";
 import { PublishedBy } from "@/components/shared/published-by";
+import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { getFamilyDate } from "@/lib/content-dates";
 import { PUBLISHER } from "@/lib/constants/publisher";
 
 export const metadata: Metadata = buildMeta({
@@ -18,25 +21,16 @@ export const metadata: Metadata = buildMeta({
 });
 
 export default function AboutPage() {
-  const schema = {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    name: "About LegalCostCalc",
-    description:
-      "Learn how LegalCostCalc provides transparent legal cost estimates across all 50 US states.",
-    url: "https://legalcostcalc.co/about",
-    isPartOf: {
-      "@type": "WebSite",
-      name: "LegalCostCalc",
-      url: "https://legalcostcalc.co",
-    },
-  };
+  const dateRecord = getFamilyDate("page:about");
 
   return (
     <div>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
+      <WebPageSchema
+        type="AboutPage"
+        name="About LegalCostCalc"
+        description="Learn how LegalCostCalc provides transparent legal cost estimates across all 50 US states."
+        path="/about"
+        dateModified={dateRecord?.date}
       />
       <BreadcrumbSchema
         items={[
@@ -57,6 +51,7 @@ export default function AboutPage() {
           />
 
           <div className="mt-4">
+            <UpdatedBadge record={dateRecord} style="day" className="mb-3" />
             <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
               About LegalCostCalc
             </h1>
@@ -164,6 +159,15 @@ export default function AboutPage() {
                     </span>
                   </li>
                 </ul>
+                <p className="mt-3 text-slate-600">
+                  Divorce court filing fees and residency requirements are not estimates. The{" "}
+                  <Link href="/divorce-cost-by-state" className="underline hover:text-teal-600">
+                    divorce cost by state
+                  </Link>{" "}
+                  table quotes each one from a state court, government or legislature page, with a
+                  link to that page and the date it was read. An entry with no confirmed quote is
+                  marked Not verified.
+                </p>
               </div>
             </div>
 

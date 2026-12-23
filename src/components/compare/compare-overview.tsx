@@ -1,8 +1,12 @@
 import Link from "next/link";
+import { ChartFigure } from "@/components/seo/chart-figure";
 import { MethodNote } from "@/components/seo/method-note";
+import { SourceList } from "@/components/seo/source-list";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { CASE_EXPENSE_MATTERS, buildStatisticsAggregate, stateWithTies, widestSpreadRow } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
+import { matterTypeChart } from "@/lib/seo/charts";
+import { allHubFigures, hubSources } from "@/lib/seo/hub-figures";
 import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
 import { FOCUS_RING } from "@/lib/utils/styles";
 
@@ -22,7 +26,7 @@ export function CompareOverview() {
         <h2 id="compare-overview-heading" className="text-2xl font-bold text-slate-900">
           How far apart state estimates sit
         </h2>
-        <UpdatedBadge record={getFamilyDate("page:compare")} />
+        <UpdatedBadge record={getFamilyDate("page:compare")} style="day" />
       </div>
       <p className="mt-3 text-slate-700">
         The tool above sets two states side by side for one matter type, or two matter types within one
@@ -46,6 +50,7 @@ export function CompareOverview() {
       </p>
 
       <h3 className="mt-8 text-lg font-semibold text-slate-900">Highest and lowest state by matter type</h3>
+      <ChartFigure chart={matterTypeChart()} className="mt-3" />
       <ul className="mt-3 space-y-2 text-slate-700">
         {categoryRows.map((row) => (
           <li key={row.categorySlug}>
@@ -78,6 +83,9 @@ export function CompareOverview() {
         </Link>
         .
       </p>
+
+      <h3 className="mt-8 text-lg font-semibold text-slate-900">Sources</h3>
+      <SourceList groups={hubSources(allHubFigures())} />
     </section>
   );
 }

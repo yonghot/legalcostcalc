@@ -4,7 +4,7 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { NEWEST_UPDATE_DATE } from "@/lib/site-updates";
-import { allCostFamilyKeys, costFamilyKey, getFamilyDate, maxFamilyDate } from "@/lib/content-dates";
+import { categoryHubDateKeys, costFamilyKey, getFamilyDate, maxFamilyDate, stateHubDateKeys } from "@/lib/content-dates";
 
 type SitemapEntry = MetadataRoute.Sitemap[number];
 
@@ -27,11 +27,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry(`${CANONICAL_ORIGIN}/updates`, 0.3, NEWEST_UPDATE_DATE),
   ];
 
-  const allCostDate = maxFamilyDate(allCostFamilyKeys());
+  const stateHubDate = maxFamilyDate(stateHubDateKeys());
   const hubPages: MetadataRoute.Sitemap = [
-    ...STATES.map((state) => entry(`${CANONICAL_ORIGIN}/${state.slug}`, 0.6, allCostDate)),
+    ...STATES.map((state) => entry(`${CANONICAL_ORIGIN}/${state.slug}`, 0.6, stateHubDate)),
     ...CATEGORIES.map((cat) =>
-      entry(`${CANONICAL_ORIGIN}/category/${cat.slug}`, 0.6, familyDate(costFamilyKey(cat.slug))),
+      entry(`${CANONICAL_ORIGIN}/category/${cat.slug}`, 0.6, maxFamilyDate(categoryHubDateKeys(cat.slug))),
     ),
   ];
 

@@ -568,8 +568,8 @@ export function StateCostAnalysis({
           </p>
         )}
         <p className="mt-3 text-xs text-slate-500">
-          {dateRecord && <>{dateLabel(dateRecord)}. </>}Filing fees change on the {stateName}{" "}court&apos;s own
-          schedule; billing models are covered in the{" "}
+          {dateRecord && <>{dateLabel(dateRecord)}. </>}Court and agency
+          filing fees change on their own schedules; billing models are covered in the{" "}
           <Link href="/how-legal-fees-work" className="font-medium text-teal-700 underline hover:text-teal-800">
             legal fees guide
           </Link>

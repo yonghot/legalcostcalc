@@ -18,7 +18,8 @@ import { buildAnswerBlock } from "@/lib/seo/geo";
 import { buildStatisticsAggregate, CASE_EXPENSE_MATTERS, stateWithTies } from "@/lib/seo/statistics";
 import { categoryMixSentence } from "@/lib/seo/state-context";
 import { median } from "@/lib/utils/median";
-import { labelSources } from "@/lib/utils/format";
+import { formatCurrency, labelSources } from "@/lib/utils/format";
+import { allCharts, categoryChart, stateChart } from "@/lib/seo/charts";
 import { GUIDE_FACTS } from "@/app/how-legal-fees-work/content";
 import type { Complexity, LegalCostData } from "@/lib/types";
 import { PAGES } from "./helpers/k4a-oracle";
@@ -302,12 +303,26 @@ describe("R4-W07: the OG images use the same median as the pages", () => {
     }
   });
 
-  it("neither OG route indexes the sorted array at floor(n/2), and both label the statistic they print", () => {
-    for (const rel of [["category", "[category]", "opengraph-image.tsx"], ["[state]", "opengraph-image.tsx"]]) {
-      const src = readFileSync(join(__dirname, "..", "..", "src", "app", ...rel), "utf8");
-      expect(src, rel.join("/")).not.toMatch(/Math\.floor\((?:state|category)Count \/ 2\)/);
-      expect(src, rel.join("/")).toContain("median(");
-      expect(src, rel.join("/")).not.toMatch(/nationwide median|typical median cost/);
+  it("the hub share images mark the true median of the state medians, and label it", () => {
+    const listedMedians = (slug: string) =>
+      INDEXABLE_PAGES.filter((p) => p.category.slug === slug).map((p) => getModerateMedianCost(p.state.code, slug)!);
+    for (const category of CATEGORIES) {
+      const chart = categoryChart(category)!;
+      const expected = median(listedMedians(category.slug));
+      expect(chart.body.kind === "columns" && chart.body.reference, category.slug).toBe(expected);
+      expect(chart.alt, category.slug).toContain(`with a midpoint of ${formatCurrency(expected)}`);
+    }
+    for (const state of STATES) {
+      const { body } = stateChart(state)!;
+      if (body.kind !== "rows") throw new Error(state.slug);
+      expect(body.markerLabel).toBe("Midpoint of the state medians");
+      for (const row of body.rows) {
+        const category = CATEGORIES.find((c) => row.label.startsWith(c.displayName))!;
+        expect(row.marker, `${state.slug} ${row.label}`).toBe(median(listedMedians(category.slug)));
+      }
+    }
+    for (const chart of allCharts().values()) {
+      expect([chart.title, chart.subtitle, chart.alt].join(" "), chart.file).not.toMatch(/nationwide median|typical median cost/);
     }
   });
 });

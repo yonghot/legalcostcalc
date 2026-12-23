@@ -2,7 +2,7 @@ import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { sumFeeRanges } from "@/lib/seo/state-faq";
 import { getNationalAverageStateCount, getNationalMidpoint } from "@/lib/page-index";
-import { verifiedFeeForLine } from "@/lib/verified-fees";
+import { isPlainAmount, verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import type { LegalCostData } from "@/lib/types";
@@ -57,7 +57,8 @@ export function CategoryEditorial({
   const feeShares = (() => {
     if (!moderate || moderate.costRange.median <= 0) return [];
     return moderate.commonFees.flatMap((fee) => {
-      if (!verifiedFeeForLine(fee, stateInfo.code, categoryInfo.slug)) return [];
+      const verified = verifiedFeeForLine(fee, stateInfo.code, categoryInfo.slug);
+      if (!verified || !isPlainAmount(verified)) return [];
       const parsed = sumFeeRanges([fee]);
       if (!parsed) return [];
       const label = fee.replace(/\s*\([^)]*\)\s*$/, "").trim();

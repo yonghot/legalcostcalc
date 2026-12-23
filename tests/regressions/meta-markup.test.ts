@@ -12,6 +12,8 @@ import { metadata as privacyMeta } from "@/app/privacy/page";
 import { metadata as termsMeta } from "@/app/terms/page";
 import { metadata as embedMeta } from "@/app/embed/page";
 import { metadata as guideMeta } from "@/app/how-legal-fees-work/page";
+import { metadata as updatesMeta } from "@/app/updates/page";
+import { metadata as settlementMeta } from "@/app/settlement-estimator/page";
 
 const ROOT = join(__dirname, "..", "..");
 const APP_DIR = join(ROOT, "src", "app");
@@ -21,6 +23,8 @@ const ROUTES: Array<[string, string, Metadata]> = [
   ["/terms", "Terms of Service — LegalCostCalc", termsMeta],
   ["/embed", "Embed the Legal Cost Calculator — LegalCostCalc", embedMeta],
   ["/how-legal-fees-work", "", guideMeta],
+  ["/updates", "Site Updates — LegalCostCalc", updatesMeta],
+  ["/settlement-estimator", "", settlementMeta],
 ];
 
 function walk(dir: string): string[] {

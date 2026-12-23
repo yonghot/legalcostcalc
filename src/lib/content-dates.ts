@@ -5,7 +5,6 @@ export type DateBasis = "sources-rechecked" | "content-changed";
 export interface FamilyDate {
   date: string;
   basis: DateBasis;
-  evidence: string;
 }
 
 const FAMILIES: Readonly<Record<string, FamilyDate>> = contentDates as Record<string, FamilyDate>;
@@ -30,6 +29,11 @@ export function maxFamilyDate(keys: readonly string[]): string | undefined {
 export function allCostFamilyKeys(): string[] {
   return Object.keys(FAMILIES).filter((k) => k.startsWith("cost:"));
 }
+
+/** A hub changes when its own copy does or when a page it lists does. */
+export const stateHubDateKeys = (): string[] => ["page:state-hubs", ...allCostFamilyKeys()];
+
+export const categoryHubDateKeys = (categorySlug: string): string[] => ["page:category-hubs", costFamilyKey(categorySlug)];
 
 export function familyYear(key: string): number | undefined {
   const date = FAMILIES[key]?.date;

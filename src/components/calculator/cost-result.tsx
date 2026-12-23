@@ -238,7 +238,6 @@ export const CostResult = memo(function CostResult({
           white card, "More calculators" label) — never styled like an ad. */}
       {stateCode && stateSlug && categorySlug && (
         <RelatedMatters
-          stateCode={stateCode}
           stateSlug={stateSlug}
           stateName={stateName}
           categorySlug={categorySlug}

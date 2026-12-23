@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { formatCurrency } from "@/lib/utils/format";
 import { formatDate } from "@/lib/content-dates";
+import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { verifiedFeeForLine } from "@/lib/verified-fees";
 import type { CostRange, LegalCostData } from "@/lib/types";
 
@@ -155,15 +156,8 @@ export function CostDetailsSection({
                       {fee}
                       {verified && (
                         <span className="block text-xs text-slate-500">
-                          Checked {formatDate(verified.fetchedOn, "day")} at{" "}
-                          <a
-                            href={verified.sourceUrl}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-teal-700 underline hover:text-teal-800"
-                          >
-                            {new URL(verified.sourceUrl).hostname}
-                          </a>
+                          Checked {formatDate(verified.checkedOn, "day")}:{" "}
+                          <FactSourceLinks sources={verified.sources} />
                         </span>
                       )}
                     </span>

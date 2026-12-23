@@ -102,7 +102,7 @@ function buildAnswerParagraph(
     return (
       `${sentence(`${catLower} cost data for ${state.name} is still being collected on LegalCostCalc.`)} ` +
       `General estimates for this legal matter typically depend on case complexity, attorney ` +
-      `hourly rate, and court filing fees, which vary by county and jurisdiction within the state.`
+      `hourly rate, and court filing fees.`
     );
   }
 

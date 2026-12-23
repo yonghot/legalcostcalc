@@ -7,14 +7,19 @@ import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
 import { STATE_BY_SLUG } from "@/lib/constants/states";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { buildMeta } from "@/lib/seo";
+import { getFamilyDate } from "@/lib/content-dates";
+import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { WebPageSchema } from "@/components/seo/web-page-schema";
+
+const DESCRIPTION =
+  "Add the free LegalCostCalc cost calculator to your own website with a single iframe snippet. Includes a source-attribution link.";
+const DATE_RECORD = getFamilyDate("page:embed");
 
 export const metadata: Metadata = buildMeta({
   title: "Embed the Legal Cost Calculator",
-  description:
-    "Add the free LegalCostCalc cost calculator to your own website with a single iframe snippet. Includes a source-attribution link.",
+  description: DESCRIPTION,
   path: "/embed",
   skipFit: true,
-  withOgImage: true,
 });
 
 export default function EmbedIndexPage() {
@@ -25,6 +30,12 @@ export default function EmbedIndexPage() {
 
   return (
     <div>
+      <WebPageSchema
+        name="Embed the Legal Cost Calculator"
+        description={DESCRIPTION}
+        path="/embed"
+        dateModified={DATE_RECORD?.date}
+      />
       <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
           <DisclaimerNote />
@@ -35,7 +46,8 @@ export default function EmbedIndexPage() {
             <span className="mx-2">/</span>
             <span>Embed</span>
           </nav>
-          <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <UpdatedBadge record={DATE_RECORD} style="day" className="mt-4" />
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Embed the Legal Cost Calculator
           </h1>
           <p className="mt-3 text-lg text-slate-600">

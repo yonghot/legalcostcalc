@@ -309,24 +309,6 @@ export function getCostByComplexity(
 }
 
 /**
- * CODE-05 — moderate-complexity low/median/high range for a (state,
- * category) pair, read directly from the static seed dataset. Used by the
- * dynamic OG image generator (opengraph-image.tsx), which needs the real
- * headline range without a Supabase round-trip (edge runtime). Returns
- * null when no moderate row exists.
- */
-export function getModerateCostRange(
-  stateCode: string,
-  categorySlug: string,
-): { low: number; median: number; high: number } | null {
-  const row = SEED_ROWS.find(
-    (r) => r.state_code === stateCode && r.category === categorySlug && r.complexity === "moderate",
-  );
-  if (!row) return null;
-  return { low: row.cost_low, median: row.cost_median, high: row.cost_high };
-}
-
-/**
  * CODE-05 (deepening pass) — the full seed row for one (state, category,
  * complexity) triple, in a shape components can read without importing the
  * seed JSON themselves (CLAUDE.md layer order: page -> service -> repository;
@@ -361,6 +343,10 @@ function toTierFigures(row: SeedRow): SeedTierFigures {
     duration: row.typical_duration ?? null,
     sourceCount: row.sources?.length ?? 0,
   };
+}
+
+export function getCostSources(stateCode: string, categorySlug: string): readonly string[] {
+  return findRow(rowsFor(stateCode, categorySlug), "moderate")?.sources ?? [];
 }
 
 /** One tier's figures for a (state, category) pair, or null when absent. */

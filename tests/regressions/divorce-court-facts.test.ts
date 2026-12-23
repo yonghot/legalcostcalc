@@ -10,16 +10,24 @@ import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
 import { STATES } from "@/lib/constants/states";
 import facts from "@/data/divorce-court-facts.json";
-import verifiedFees from "@/data/verified-fees.json";
 import { getFamilyDate, formatDate } from "@/lib/content-dates";
+import dateEvidence from "../../docs/verification/content-dates.json";
 import { divorceFactCounts } from "@/lib/services/divorce-court-facts-service";
+import { findVerifiedFee, verifiedFeeLine } from "@/lib/verified-fees";
 
-type Raw = { status: string; text?: string; citation?: string; sourceUrl?: string; checkedOn?: string };
+type Raw = {
+  status: string;
+  summary?: string;
+  text?: string;
+  sources?: Array<{ citation: string; url: string }>;
+  checkedOn?: string;
+};
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
-const CHECKED = "2026-11-22";
+const READ_DAYS = ["2026-11-22", "2026-12-23"];
+const PAGE_DATE = "2026-12-23";
 const RECORD = JSON.parse(
-  readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-11-22.json"), "utf8"),
+  readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-12-23.json"), "utf8"),
 ) as Array<{ state: string; fact: string; url: string; quote: string; checkedOn: string }>;
 
 const norm = (s: string) => s.replace(/\s+/g, " ").trim();
@@ -27,13 +35,43 @@ const esc = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#x27;");
 const plain = (html: string) => html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
 
-const OFFICIAL_EXTRA = new Set(["www.ksrevisor.org", "www.mainelegislature.org"]);
+// Official state hosts outside .gov/.us: Kansas and Maine legislatures, the South Carolina judicial branch, the Tennessee Secretary of State's acts server.
+const OFFICIAL_EXTRA = new Set([
+  "www.ksrevisor.org",
+  "www.mainelegislature.org",
+  "www.sccourts.org",
+  "publications.tnsosfiles.com",
+]);
 const isOfficialHost = (url: string): boolean => {
   const u = new URL(url);
   return u.protocol === "https:" && (/\.(gov|us)$/.test(u.hostname) || OFFICIAL_EXTRA.has(u.hostname));
 };
-const quoteSupports = (text: string, quote: string): boolean =>
-  text.split(" ... ").every((part) => norm(quote).includes(norm(part)));
+const quoteSupports = (text: string, ...quotes: string[]): boolean =>
+  text.split(" ... ").every((part) => quotes.some((quote) => norm(quote).includes(norm(part))));
+
+const UNITS: Record<string, number> = {
+  one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12,
+  twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+};
+const numbersIn = (value: string): Set<number> => {
+  const found = new Set<number>();
+  for (const m of value.matchAll(/\d[\d,]*(?:\.\d+)?|\.\d+/g)) found.add(Number(m[0].replace(/,/g, "")));
+  let run = 0;
+  for (const word of value.toLowerCase().split(/[^a-z]+/)) {
+    if (word === "hundred" && run > 0) run *= 100;
+    else if (word in UNITS) run += UNITS[word]!;
+    else {
+      if (run > 0) found.add(run);
+      run = 0;
+    }
+  }
+  if (run > 0) found.add(run);
+  return found;
+};
+const unsupportedNumbers = (summary: string, text: string): number[] => {
+  const inText = numbersIn(text);
+  return [...numbersIn(summary)].filter((n) => n !== 1 && !inText.has(n));
+};
 
 const ADVICE = /\b(you should|you need to|we recommend|recommended|best|ought to|suitable|right for you)\b/i;
 const published = (f: Raw) => f.status !== "not-verified";
@@ -43,7 +81,7 @@ describe("divorce court facts: data", () => {
     expect(Object.keys(DATA).sort()).toEqual(STATES.map((s) => s.code).sort());
   });
 
-  it("every published fact has a verbatim text, a citation, an official https source and the check date", () => {
+  it("every published fact has a summary, a verbatim text, cited official https sources and the day it was read", () => {
     let n = 0;
     for (const [code, row] of Object.entries(DATA)) {
       for (const kind of KINDS) {
@@ -54,14 +92,20 @@ describe("divorce court facts: data", () => {
           continue;
         }
         n++;
+        expect(Object.keys(f).sort(), `${code} ${kind}`).toEqual(["checkedOn", "sources", "status", "summary", "text"]);
         expect(f.text!.length, `${code} ${kind}`).toBeGreaterThan(5);
-        expect(f.citation!.length, `${code} ${kind}`).toBeGreaterThan(5);
-        expect(isOfficialHost(f.sourceUrl!), `${code} ${kind} ${f.sourceUrl}`).toBe(true);
-        expect(f.checkedOn).toBe(CHECKED);
+        expect(f.summary!, `${code} ${kind}`).toMatch(/^[A-Z$\d]/);
+        expect(f.summary!.length, `${code} ${kind}`).toBeLessThanOrEqual(100);
+        expect(f.sources!.length, `${code} ${kind}`).toBeGreaterThan(0);
+        for (const s of f.sources!) {
+          expect(s.citation.length, `${code} ${kind}`).toBeGreaterThan(5);
+          expect(isOfficialHost(s.url), `${code} ${kind} ${s.url}`).toBe(true);
+        }
+        expect(READ_DAYS, `${code} ${kind}`).toContain(f.checkedOn);
         if (kind === "residency") expect(f.status).toBe("verified");
       }
     }
-    expect(n).toBeGreaterThan(40);
+    expect(n).toBeGreaterThan(70);
     expect(Object.values(DATA).some((r) => r.filingFee.status === "set-locally")).toBe(true);
   });
 
@@ -76,26 +120,115 @@ describe("divorce court facts: data", () => {
     for (const [code, row] of Object.entries(DATA)) {
       for (const kind of KINDS) {
         const f = row[kind];
-        if (published(f)) expect(`${f.text} ${f.citation}`, `${code} ${kind}`).not.toMatch(ADVICE);
+        if (published(f)) {
+          const all = `${f.summary} ${f.text} ${f.sources!.map((s) => s.citation).join(" ")}`;
+          expect(all, `${code} ${kind}`).not.toMatch(ADVICE);
+        }
       }
     }
     expect("you should file in the best county").toMatch(ADVICE);
   });
 });
 
+describe("divorce court facts: the summary states nothing the quote does not", () => {
+  const facts = Object.entries(DATA).flatMap(([code, row]) =>
+    KINDS.filter((k) => published(row[k])).map((k) => [code, k, row[k]] as const),
+  );
+
+  it.each(facts)("%s %s: every number in the summary is in the quoted text", (_code, _kind, f) => {
+    expect(unsupportedNumbers(f.summary!, f.text!)).toEqual([]);
+  });
+
+  it("a set-locally fee summary carries no amount and a stated fee summary carries one", () => {
+    for (const [code, kind, f] of facts) {
+      if (kind !== "filingFee") continue;
+      if (f.status === "set-locally") expect(f.summary, code).not.toMatch(/[$\d]/);
+      else expect(f.summary, code).toMatch(/\$\d/);
+    }
+  });
+
+  it("positive controls: a changed amount, a dropped word-number and a wrong period are caught", () => {
+    expect(unsupportedNumbers("$170", "one hundred sixty dollars")).toEqual([170]);
+    expect(unsupportedNumbers("$160", "one hundred sixty dollars ($160.00)")).toEqual([]);
+    expect(unsupportedNumbers("One spouse: 60 days", "maintained for ninety days before filing")).toEqual([60]);
+    expect(unsupportedNumbers("One spouse: 90 days", "maintained for ninety days before filing")).toEqual([]);
+  });
+});
+
+describe("divorce court facts: a quote keeps the charges and alternatives its source attaches", () => {
+  const has = (code: string, kind: (typeof KINDS)[number], ...needles: Array<string | RegExp>) => {
+    const f = DATA[code]![kind];
+    expect(published(f), `${code} ${kind}`).toBe(true);
+    for (const n of needles) {
+      if (typeof n === "string") expect(f.text, `${code} ${kind}`).toContain(n);
+      else expect(f.text, `${code} ${kind}`).toMatch(n);
+    }
+  };
+
+  it.each([
+    ["DE", ["$10 Court Security Fee"]],
+    ["FL", ["up to $295", "$4", "$5", "$55", "$37.50", "summons"]],
+    ["HI", ["$ 265.00", "minor children"]],
+    ["KS", ["not to exceed $22"]],
+    ["MA", ["$15 surcharge", "summons is an additional $5"]],
+    ["ME", ["$5 for the packet and summons"]],
+    ["MI", ["$25", "$80", "$40"]],
+    ["MN", ["law library fee"]],
+    ["TN", ["$250", "litigation taxes"]],
+    ["TX", ["$137", "$213"]],
+    ["WA", ["$40", "$50", "$54"]],
+    ["WV", ["$25 Parent Education Fee", "$30"]],
+  ] as const)("%s filing fee names the added charges", (code, needles) => {
+    has(code, "filingFee", ...needles);
+  });
+
+  it.each([
+    ["AZ", [/stationed in this state/]],
+    ["CA", ["Same-sex couples"]],
+    ["CT", ["returned to this state", "arose after either party moved"]],
+    ["DE", ["stationed in this State", "same-gender marriages"]],
+    ["IA", [/^Except where the respondent is a resident/]],
+    ["IL", ["stationed in Illinois", "before the final judgement"]],
+    ["KS", ["Military residence"]],
+    ["KY", [/^one \(1\) of the parties/]],
+    ["ME", ["The defendant is a resident of this State"]],
+    ["MI", ["1 year immediately preceding", "10 days immediately preceding"]],
+    ["MN", ["stationed in this state"]],
+    ["MT", ["stationed in this state"]],
+    ["NM", ["domicile"]],
+    ["NY", ["two years"]],
+    ["SC", ["only three months"]],
+    ["WA", ["is married or in a domestic partnership to a party"]],
+    ["WV", ["were married in West Virginia"]],
+    ["WY", ["the marriage was solemnized in this state"]],
+  ] as const)("%s residency names the alternatives", (code, needles) => {
+    has(code, "residency", ...needles);
+  });
+
+  it("a rule whose official text could not be read in full is not published", () => {
+    for (const code of ["AK", "IN"]) expect(DATA[code]!.residency.status, code).toBe("not-verified");
+    for (const code of ["GA", "IL", "LA"]) expect(DATA[code]!.filingFee.status, code).toBe("not-verified");
+  });
+
+  it("a state whose own court or code says the amount depends on the county shows no statewide amount", () => {
+    for (const code of ["AZ", "NV", "VA"]) expect(DATA[code]!.filingFee.status, code).toBe("set-locally");
+  });
+});
+
 describe("divorce court facts: repository record", () => {
-  it("holds one record per published fact, with the quote that supports the published text", () => {
+  it("holds one record per source of every published fact, and the quotes support the published text", () => {
     const publishedFacts = Object.entries(DATA).flatMap(([code, row]) =>
       KINDS.filter((k) => published(row[k])).map((k) => [code, k, row[k]] as const),
     );
-    expect(RECORD.length).toBe(publishedFacts.length);
+    expect(RECORD.length).toBe(publishedFacts.reduce((n, [, , f]) => n + f.sources!.length, 0));
     for (const [code, kind, f] of publishedFacts) {
       const recs = RECORD.filter((r) => r.state === code && r.fact === kind);
-      expect(recs, `${code} ${kind}`).toHaveLength(1);
-      const r = recs[0]!;
-      expect(r.url).toBe(f.sourceUrl);
-      expect(r.checkedOn).toBe(CHECKED);
-      expect(quoteSupports(f.text!, r.quote), `${code} ${kind}`).toBe(true);
+      expect(recs.map((r) => r.url).sort(), `${code} ${kind}`).toEqual(f.sources!.map((s) => s.url).sort());
+      for (const r of recs) {
+        expect(r.checkedOn, `${code} ${kind}`).toBe(f.checkedOn);
+        expect(r.quote.length, `${code} ${kind} ${r.url}`).toBeGreaterThan(5);
+      }
+      expect(quoteSupports(f.text!, ...recs.map((r) => r.quote)), `${code} ${kind}`).toBe(true);
     }
   });
 
@@ -114,12 +247,21 @@ describe("divorce court facts: cell", () => {
     expect(plain(html)).not.toMatch(/[\d$]/);
   });
 
-  it("a published cell shows the text, the source link and the check date", () => {
-    const f = DATA.CO!.filingFee as Required<Raw> & { status: "verified" };
-    const html = renderToStaticMarkup(createElement(DivorceFactCell, { fact: f }));
-    expect(html).toContain(esc(f.text));
-    expect(html).toContain(`href="${f.sourceUrl}"`);
-    expect(html).toContain(`Checked ${formatDate(CHECKED, "day")}`);
+  it("a published cell shows the summary, the quoted text, every source link and the check date", () => {
+    for (const f of [DATA.CO!.filingFee, DATA.FL!.filingFee] as Array<Required<Raw> & { status: "verified" }>) {
+      const html = renderToStaticMarkup(createElement(DivorceFactCell, { fact: f }));
+      expect(html.indexOf(esc(f.summary))).toBeGreaterThan(-1);
+      expect(html.indexOf(esc(f.summary))).toBeLessThan(html.indexOf(`“${esc(f.text)}”`));
+      for (const s of f.sources) expect(html).toContain(`href="${esc(s.url)}"`);
+      expect(html).toContain(`Checked ${formatDate(f.checkedOn, "day")}`);
+    }
+  });
+
+  it("a long quote opens from a keyboard-reachable control, a short one is printed as it is", () => {
+    const long = renderToStaticMarkup(createElement(DivorceFactCell, { fact: DATA.VA!.residency as never }));
+    expect(long).toMatch(/<details[^>]*><summary[^>]*>Read the quoted text<\/summary>/);
+    expect(long.match(/<summary[^>]*class="([^"]*)"/)?.[1]).toContain("min-h-11");
+    expect(renderToStaticMarkup(createElement(DivorceFactCell, { fact: DATA.CO!.filingFee as never }))).not.toContain("<details");
   });
 });
 
@@ -142,10 +284,13 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
           expect(body, `${state.code} ${kind}`).toBe("Not verified");
           expect(body).not.toMatch(/[\d$]/);
         } else {
+          expect(cell).toContain(esc(f.summary!));
           expect(cell).toContain(esc(f.text!));
-          expect(cell).toContain(`href="${esc(f.sourceUrl!)}"`);
+          for (const s of f.sources!) {
+            expect(cell).toContain(`href="${esc(s.url)}"`);
+            expect(cell).toContain(esc(s.citation));
+          }
           expect(cell).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
-          expect(cell).toContain(esc(f.citation!));
         }
       });
     }
@@ -207,8 +352,9 @@ describe("state overview pages", () => {
         expect(plain(dds[i]!)).toBe("Not verified");
         expect(plain(dds[i]!)).not.toMatch(/[\d$]/);
       } else {
+        expect(dds[i]).toContain(esc(f.summary!));
         expect(dds[i]).toContain(esc(f.text!));
-        expect(dds[i]).toContain(`href="${esc(f.sourceUrl!)}"`);
+        for (const s of f.sources!) expect(dds[i]).toContain(`href="${esc(s.url)}"`);
         expect(dds[i]).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
       }
     });
@@ -222,33 +368,39 @@ describe("state overview pages", () => {
   });
 });
 
-describe("state divorce cost pages: verified fee line", () => {
-  const entries = verifiedFees.filter((e) => e.category === "divorce");
-
-  it("each entry matches a verified filing fee statement of that state with the same source and amount", () => {
-    expect(entries.length).toBeGreaterThan(5);
-    for (const e of entries) {
-      if (e.state === "CA") continue;
-      const f = DATA[e.state]!.filingFee;
-      expect(f.status, e.state).toBe("verified");
-      expect(f.sourceUrl).toBe(e.sourceUrl);
-      expect(f.text, e.state).toContain(e.range.replace("$", ""));
-      expect(e.fetchedOn).toBe(CHECKED);
+describe("state divorce cost pages: the filing fee line comes from the same data", () => {
+  it.each(STATES.map((s) => [s.name, s.slug, s.code] as const))("%s", async (_n, slug, code) => {
+    const raw = await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never);
+    const html = plain(raw).replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
+    const f = DATA[code]!.filingFee;
+    const fee = findVerifiedFee(code, "divorce");
+    if (!published(f)) {
+      expect(fee).toBeNull();
+      expect(html).toContain("Court filing fee (depends on the state, court and case type)");
+      expect(html).not.toMatch(/[Cc]ourt filing fee \([^)]*\$/);
+      return;
     }
+    const line = verifiedFeeLine(fee!);
+    expect(line.toLowerCase()).toContain(f.summary!.toLowerCase());
+    expect(html).toContain(line);
+    expect(html).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
+    for (const s of f.sources!) expect(raw).toContain(`href="${esc(s.url)}"`);
+    expect(html).not.toContain("varies by county");
   });
 
-  it("states with conditions, add-ons or a general civil fee stay out of the short line", () => {
-    const out = ["AZ", "DE", "CT", "FL", "GA", "HI", "KS", "MA", "MI", "MT", "WY", "IL", "LA", "NV"];
-    for (const s of out) expect(entries.find((e) => e.state === s), s).toBeUndefined();
+  it("a share of the median is printed only for a single amount or a plain range", async () => {
+    const share = /Court filing fee (?:is|runs) \$[\d,]+(?:–\$[\d,]+)?, or [\d.]+%(?:–[\d.]+%)? of the ([A-Za-z. ]+) median/;
+    const page = async (slug: string) => plain(await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never));
+    expect(await page("colorado")).toMatch(/Court filing fee is \$260, or \d+(\.\d)?% of the Colorado median\./);
+    expect(await page("california")).toMatch(/Court filing fee runs \$435–\$450, or /);
+    for (const slug of ["florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama"]) expect(await page(slug), slug).not.toMatch(share);
   });
 
   it("a single-amount fee prints once, with its source and date, and no zero-width range", async () => {
     const raw = await renderPage(StateCategoryPage, { state: "colorado", slug: "divorce-cost" } as never);
     const text = plain(raw);
     expect(text).toContain("Court filing fee ($260)");
-    expect(text).toMatch(/Court filing fee is \$260, or \d+(\.\d)?% of the Colorado median\./);
     expect(text).not.toMatch(/\$260\s*[–-]\s*\$260/);
-    expect(text).toContain(`Checked ${formatDate(CHECKED, "day")}`);
     expect(raw).toContain('href="https://www.coloradojudicial.gov/self-help/list-fees"');
   });
 });
@@ -256,8 +408,8 @@ describe("state divorce cost pages: verified fee line", () => {
 describe("dates", () => {
   it("the page family date is the day the facts were read", () => {
     const rec = getFamilyDate("page:divorce-cost-by-state")!;
-    expect(rec.date).toBe(CHECKED);
+    expect(rec.date).toBe(PAGE_DATE);
     expect(rec.basis).toBe("content-changed");
-    expect(rec.evidence).toContain("Not verified");
+    expect(dateEvidence["page:divorce-cost-by-state"]).toContain("Not verified");
   });
 });

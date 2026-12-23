@@ -3,12 +3,11 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { isIndexable } from "@/lib/index-policy";
+import { isListedPage } from "@/lib/index-list";
 import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 
 interface RelatedMattersProps {
-  stateCode: string;
   stateSlug: string;
   stateName: string;
   /** Current category slug — excluded from suggestions. */
@@ -36,9 +35,9 @@ function handleRelatedClick(linkUrl: string) {
  * suggestions are keyed only on the current category + state, both of which
  * are non-sensitive route params, never a calculator result value.
  */
-export function RelatedMatters({ stateCode, stateSlug, stateName, categorySlug }: RelatedMattersProps) {
+export function RelatedMatters({ stateSlug, stateName, categorySlug }: RelatedMattersProps) {
   const candidates = CATEGORIES.filter(
-    (c) => c.slug !== categorySlug && isIndexable(stateCode, c.slug),
+    (c) => c.slug !== categorySlug && isListedPage(`/${stateSlug}/${c.slug}-cost`),
   ).slice(0, MAX_LINKS);
 
   if (candidates.length < MIN_LINKS) return null;

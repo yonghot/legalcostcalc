@@ -15,7 +15,6 @@ export const metadata: Metadata = buildMeta({
     "How LegalCostCalc handles data, cookies, analytics (Google Analytics 4), advertising (Google AdSense), GDPR/CCPA rights, and affiliate links.",
   path: "/privacy",
   skipFit: true,
-  withOgImage: true,
 });
 
 const POLICY_EFFECTIVE_DATE = "October 10, 2026";

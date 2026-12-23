@@ -1,26 +1,37 @@
+import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { formatDate } from "@/lib/content-dates";
+import { FOCUS_RING } from "@/lib/utils/styles";
 import type { DivorceFact } from "@/lib/services/divorce-court-facts-service";
+
+const INLINE_QUOTE_LIMIT = 160;
 
 export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
   if (fact.status === "not-verified") {
     return <span className="text-sm text-slate-600">Not verified</span>;
   }
+  const quote = (
+    <p className="break-words text-xs leading-relaxed text-slate-600">&ldquo;{fact.text}&rdquo;</p>
+  );
   return (
     <div className="space-y-1">
       {fact.status === "set-locally" && (
         <p className="text-xs font-semibold text-slate-700">Set locally</p>
       )}
-      <p className="break-words text-sm text-slate-800">&ldquo;{fact.text}&rdquo;</p>
+      <p className="break-words text-sm text-slate-900">{fact.summary}</p>
+      {fact.text.length <= INLINE_QUOTE_LIMIT ? (
+        quote
+      ) : (
+        <details>
+          <summary
+            className={`flex min-h-11 cursor-pointer items-center rounded-md text-xs font-medium text-teal-700 underline hover:text-teal-800 lg:min-h-8 ${FOCUS_RING}`}
+          >
+            Read the quoted text
+          </summary>
+          {quote}
+        </details>
+      )}
       <p className="break-words text-xs text-slate-600">
-        <a
-          href={fact.sourceUrl}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-teal-700 underline hover:text-teal-800"
-        >
-          {fact.citation}
-        </a>
-        . Checked {formatDate(fact.checkedOn, "day")}.
+        <FactSourceLinks sources={fact.sources} />. Checked {formatDate(fact.checkedOn, "day")}.
       </p>
     </div>
   );

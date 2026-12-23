@@ -26,6 +26,9 @@ import { AffiliateSection } from "@/components/shared/affiliate-section";
 import { OrganizationSchema } from "@/components/seo/organization-schema";
 import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
+import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { chartPath, matterTypeChart } from "@/lib/seo/charts";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { POPULAR_STATE_CODES } from "@/lib/constants/popular";
@@ -61,6 +64,7 @@ export default function HomePage() {
     (POPULAR_STATE_CODES as readonly string[]).includes(s.code),
   );
   const popularPages = topTrafficPages({ limit: 6 });
+  const chart = matterTypeChart();
 
   return (
     <div>
@@ -81,6 +85,7 @@ export default function HomePage() {
         description={HOME_DESCRIPTION}
         url={CANONICAL_ORIGIN}
         dateModified={getFamilyDate("page:home")?.date ?? null}
+        image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
       />
       {/* Hero Section */}
       <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
@@ -88,6 +93,7 @@ export default function HomePage() {
           <DisclaimerNote />
 
           <div className="mt-8 text-center">
+            <UpdatedBadge record={getFamilyDate("page:home")} style="day" className="mb-3" />
             <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
               How Much Do Legal Fees{" "}
               <span className="text-teal-600">Really</span> Cost?
@@ -158,6 +164,7 @@ export default function HomePage() {
           <p className="mt-2 text-slate-600">
             Explore estimated costs for common legal matters across the United States.
           </p>
+          <ChartFigure chart={chart} className="mt-6 max-w-4xl" />
 
           <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {CATEGORIES.map((cat) => {

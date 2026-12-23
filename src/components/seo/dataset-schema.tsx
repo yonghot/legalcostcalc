@@ -16,6 +16,8 @@ interface DatasetSchemaProps {
   url: string;
   /** ISO date from the page's content-dates record, never `new Date()`. */
   dateModified: string | null;
+  /** Absolute URL of the page's data chart. */
+  image?: string;
   /** Absolute URLs of the machine-readable feed variants (data.json/data.csv). */
   distributionUrls: { url: string; encodingFormat: "application/json" | "text/csv" }[];
   /** USD figures published on the page, so the structured data states the same numbers. */
@@ -40,6 +42,7 @@ export function DatasetSchema({
   description,
   url,
   dateModified,
+  image,
   distributionUrls,
   variableMeasured,
 }: DatasetSchemaProps) {
@@ -49,6 +52,7 @@ export function DatasetSchema({
     name,
     description,
     url,
+    ...(image ? { image } : {}),
     ...(dateModified ? { dateModified } : {}),
     ...(variableMeasured?.length
       ? {

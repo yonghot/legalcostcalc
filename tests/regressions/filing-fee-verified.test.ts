@@ -5,7 +5,7 @@ import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { getCostForPage } from "@/lib/services/cost-service";
 import costsSeed from "@/data/seed/costs.json";
-import verifiedFees from "@/data/verified-fees.json";
+import { UNVERIFIED_COURT_FEE_LINE, findVerifiedFee, isPlainAmount, verifiedFeeLine } from "@/lib/verified-fees";
 
 const text = (html: string) =>
   html
@@ -18,30 +18,42 @@ const text = (html: string) =>
 const page = async (state: string, category: string) =>
   text(await renderPage(StateCategoryPage, { state, slug: `${category}-cost` } as never));
 
-const FEE_RANGE = /^\$[\d,]+(-\$[\d,]+)?$/;
-const VERIFIED_DIVORCE = new Set(
-  verifiedFees.filter((e) => e.category === "divorce").map((e) => STATES.find((s) => s.code === e.state)!.slug),
-);
+const VERIFIED = STATES.flatMap((s) => {
+  const fee = findVerifiedFee(s.code, "divorce");
+  return fee ? [{ state: s, fee }] : [];
+});
+const VERIFIED_DIVORCE = new Set(VERIFIED.map((e) => e.state.slug));
+const UNVERIFIED_STATES = STATES.filter((s) => !VERIFIED_DIVORCE.has(s.slug));
 const SEED_COURT_FEE =/Court filing fee \(\$[\d,]+/;
 const FEE_SHARE_SENTENCE = /\d+%\s*[–-]\s*\d+% of the [A-Za-z ]+ median/;
 
-describe("K4: verified-fees data file", () => {
-  it("every entry has a state, category, item, dollar range, https source and ISO fetch date", () => {
-    expect(verifiedFees.length).toBeGreaterThanOrEqual(1);
-    for (const entry of verifiedFees) {
-      expect(entry.state).toMatch(/^[A-Z]{2}$/);
-      expect(CATEGORIES.map((c) => c.slug)).toContain(entry.category);
-      expect(entry.item).toBe("Court filing fee");
-      expect(entry.range).toMatch(FEE_RANGE);
-      expect(entry.sourceUrl).toMatch(/^https:\/\//);
-      expect(entry.fetchedOn).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+describe("K4: verified court filing fees", () => {
+  it("every entry has an item, an amount or a set-locally note, https sources and an ISO check date", () => {
+    expect(VERIFIED.length).toBeGreaterThan(25);
+    expect(UNVERIFIED_STATES.length).toBeGreaterThan(0);
+    for (const { state, fee } of VERIFIED) {
+      if (fee.item === "Court filing fee") expect(fee.amount, state.code).toMatch(/\$\d/);
+      else {
+        expect(fee.item, state.code).toBe("Court filing fee, set locally");
+        expect(fee.amount, state.code).not.toMatch(/[$\d]/);
+      }
+      expect(fee.sources.length, state.code).toBeGreaterThan(0);
+      for (const s of fee.sources) expect(s.url, state.code).toMatch(/^https:\/\//);
+      expect(fee.checkedOn, state.code).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     }
   });
 
-  it("carries California divorce at $435-$450 from the California Courts self-help guide", () => {
-    const ca = verifiedFees.find((e) => e.state === "CA" && e.category === "divorce");
-    expect(ca?.range).toBe("$435-$450");
-    expect(new URL(ca!.sourceUrl).hostname).toBe("selfhelp.courts.ca.gov");
+  it("only the divorce category has verified fees", () => {
+    for (const c of CATEGORIES) {
+      if (c.slug === "divorce") continue;
+      for (const s of STATES) expect(findVerifiedFee(s.code, c.slug), `${c.slug} ${s.code}`).toBeNull();
+    }
+  });
+
+  it("carries California divorce at $435–$450 from the California Courts self-help guide", () => {
+    const ca = findVerifiedFee("CA", "divorce")!;
+    expect(ca.amount).toBe("$435–$450");
+    expect(new URL(ca.sources[0]!.url).hostname).toBe("selfhelp.courts.ca.gov");
   });
 });
 
@@ -53,30 +65,37 @@ describe("K4: service output keeps no unsourced per-state court filing fee", () 
         .filter((f) => SEED_COURT_FEE.test(f)),
     );
     expect(seedStrings.size).toBeGreaterThan(0);
-    for (const state of ["TX", "FL", "WY"]) {
-      const rows = await getCostForPage("divorce", state);
+    for (const { code } of UNVERIFIED_STATES) {
+      const rows = await getCostForPage("divorce", code);
       const fees = rows.flatMap((r) => r.commonFees);
-      expect(fees.filter((f) => SEED_COURT_FEE.test(f)), state).toEqual([]);
-      expect(fees).toContain("Court filing fee (set by the court; varies by county)");
+      expect(fees.filter((f) => SEED_COURT_FEE.test(f)), code).toEqual([]);
+      expect(fees, code).toContain(UNVERIFIED_COURT_FEE_LINE);
+      expect(UNVERIFIED_COURT_FEE_LINE).not.toMatch(/[$\d]/);
     }
   });
 
-  it("shows the verified range for California divorce on all three tiers", async () => {
-    const rows = await getCostForPage("divorce", "CA");
-    expect(rows).toHaveLength(3);
-    for (const row of rows) {
-      expect(row.commonFees).toContain("Court filing fee ($435-$450)");
-      expect(row.commonFees.join(" ")).not.toContain("$100-$400");
+  it("shows the verified fee on all three tiers of every verified state", async () => {
+    for (const { state, fee } of VERIFIED) {
+      const rows = await getCostForPage("divorce", state.code);
+      expect(rows, state.code).toHaveLength(3);
+      for (const row of rows) {
+        expect(row.commonFees, state.code).toContain(verifiedFeeLine(fee));
+        expect(row.commonFees.join(" "), state.code).not.toContain("$100-$400");
+      }
     }
+    expect(verifiedFeeLine(findVerifiedFee("CA", "divorce")!)).toBe("Court filing fee ($435–$450)");
   });
 });
 
-describe("K4: the fee pattern", () => {
-  it("accepts a plain amount or a range and rejects an open-ended or negative value (positive control)", () => {
-    expect("$260").toMatch(FEE_RANGE);
-    expect("$435-$450").toMatch(FEE_RANGE);
-    expect("up to $295").not.toMatch(FEE_RANGE);
-    expect("$-5").not.toMatch(FEE_RANGE);
+describe("K4: which amounts can be expressed as a share of the median", () => {
+  it("accepts a plain amount or range and rejects open-ended, conditional and negative values (positive control)", () => {
+    const plain = (amount: string) => isPlainAmount({ item: "Court filing fee", amount, sources: [], checkedOn: "2026-12-23" });
+    expect(plain("$260")).toBe(true);
+    expect(plain("$435–$450")).toBe(true);
+    expect(plain("up to $295")).toBe(false);
+    expect(plain("$165 plus a $10 court security fee")).toBe(false);
+    expect(plain("$207, with or without minor children")).toBe(false);
+    expect(plain("$-5")).toBe(false);
   });
 });
 
@@ -87,19 +106,19 @@ describe("K4: rendered divorce pages", () => {
     if (!VERIFIED_DIVORCE.has(slug)) expect(html).not.toMatch(/[Cc]ourt filing fee \(\$[\d,]+/);
   });
 
-  it.each(["florida", "texas"])("%s divorce page has no percentage-of-median fee sentence, itemised total or implied professional time", async (slug) => {
+  it.each(["florida", "texas", "alabama"])("%s divorce page has no percentage-of-median fee sentence, itemised total or implied professional time", async (slug) => {
     const html = await page(slug, "divorce");
     expect(html).not.toMatch(FEE_SHARE_SENTENCE);
     expect(html).not.toMatch(/itemised lines come to/);
     expect(html).not.toMatch(/as professional time/);
-    expect(html).toContain("Court filing fee (set by the court; varies by county)");
+    if (!VERIFIED_DIVORCE.has(slug)) expect(html).toContain(UNVERIFIED_COURT_FEE_LINE);
   });
 
-  it("California divorce shows $435-$450 with its source domain and the check date", async () => {
+  it("California divorce shows $435–$450 with its source and the check date", async () => {
     const html = await page("california", "divorce");
-    expect(html).toContain("Court filing fee ($435-$450)");
-    expect(html).toContain("selfhelp.courts.ca.gov");
-    expect(html).toMatch(/[Cc]hecked October 7, 2026/);
+    expect(html).toContain("Court filing fee ($435–$450)");
+    expect(html).toContain("California Courts Self-Help Guide, File divorce papers");
+    expect(html).toMatch(/[Cc]hecked December 23, 2026/);
     expect(html).toMatch(/Court filing fee runs \$435–\$450, or \d+%(?:–\d+%)? of the California median/);
     expect(html).not.toMatch(/(\d+)%–\1%/);
     expect(html).not.toMatch(/itemised lines come to/);
@@ -107,8 +126,8 @@ describe("K4: rendered divorce pages", () => {
 
   it("the source link opens the recorded primary page", async () => {
     const raw = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never);
-    const ca = verifiedFees.find((e) => e.state === "CA" && e.category === "divorce")!;
-    expect(raw).toContain(`href="${ca.sourceUrl}"`);
+    const ca = findVerifiedFee("CA", "divorce")!;
+    expect(raw).toContain(`href="${ca.sources[0]!.url}"`);
   });
 });
 

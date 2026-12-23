@@ -4,9 +4,10 @@ import {
   type DivorceCourtFacts,
   type DivorceFact,
   type DivorceFactKind,
+  type DivorceFactSource,
 } from "@/lib/repositories/divorce-court-facts-repository";
 
-export type { DivorceCourtFacts, DivorceFact, DivorceFactKind };
+export type { DivorceCourtFacts, DivorceFact, DivorceFactKind, DivorceFactSource };
 
 const NOT_VERIFIED: DivorceCourtFacts = {
   filingFee: { status: "not-verified" },

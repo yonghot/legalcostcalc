@@ -56,8 +56,8 @@ export interface BuildMetaParams {
   year?: number;
   /** Set true for a hand-written title: used as written, brand appended only when it fits in 60 characters. */
   skipFit?: boolean;
-  /** Pages without their own opengraph-image file: openGraph replaces the layout's, so the shared card must be re-added. */
-  withOgImage?: boolean;
+  /** The page's own chart. Without one the shared card is used: this openGraph replaces the layout's. */
+  image?: typeof DEFAULT_OG_IMAGE;
   /**
    * robots override — e.g. { index: false, follow: true } for thin-gated
    * pages. Object form only (not the string shorthand) so buildMeta() can
@@ -79,7 +79,7 @@ export function buildMeta({
   path,
   year,
   skipFit = false,
-  withOgImage = false,
+  image = DEFAULT_OG_IMAGE,
   robots,
 }: BuildMetaParams): Metadata {
   const finalTitle = skipFit ? fixedTitle(title) : fitTitle(title, year ?? latestContentYear());
@@ -111,7 +111,7 @@ export function buildMeta({
       url: canonicalUrl,
       siteName: SITE_NAME,
       locale: "en_US",
-      ...(withOgImage ? { images: [DEFAULT_OG_IMAGE] } : {}),
+      images: [image],
     },
     twitter: {
       card: "summary_large_image",

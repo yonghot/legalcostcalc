@@ -2,15 +2,32 @@ import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
-import { MethodNote } from "@/components/seo/method-note";
 import { lowerKeepAcronyms } from "@/lib/utils/format";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
-import { HubLinks, type HubLinkRow } from "@/components/seo/hub-links";
+import { ArticleSchema } from "@/components/seo/article-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
+import { HubLinks } from "@/components/seo/hub-links";
+import { HubSources } from "@/components/seo/hub-sources";
+import { AuthorByline } from "@/components/shared/author-byline";
+import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
-import { INDEXABLE_PAGES, getModerateMedianCost } from "@/lib/page-index";
 import { STATES } from "@/lib/constants/states";
-import { buildMeta } from "@/lib/seo";
+import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
+import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
+import { categoryChart, chartImage, chartPath } from "@/lib/seo/charts";
+import {
+  categoryDescription,
+  categoryExtremesAnswer,
+  categoryHourlyAnswer,
+  categoryHourlyQuestion,
+  categoryHubFigures,
+  categoryLead,
+  categoryTableAnswer,
+  hubLinkRow,
+  hubSources,
+  proseLabelWithArticle,
+} from "@/lib/seo/hub-figures";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { GuideAndCompareLine } from "@/components/seo/guide-and-compare-line";
@@ -18,10 +35,6 @@ import { topTrafficPages } from "@/lib/top-traffic";
 
 interface PageProps {
   params: Promise<{ category: string }>;
-}
-
-function listedStateCount(categorySlug: string): number {
-  return INDEXABLE_PAGES.filter((p) => p.category.slug === categorySlug).length;
 }
 
 export async function generateStaticParams() {
@@ -36,12 +49,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const categoryInfo = CATEGORY_MAP.get(categorySlug);
   if (!categoryInfo) return { title: "Not Found", robots: { index: false, follow: false } };
 
+  const chart = categoryChart(categoryInfo);
   return buildMeta({
     title: `${categoryInfo.displayName} Cost by State`,
-    description: `Compare ${lowerKeepAcronyms(categoryInfo.displayName)} costs across ${
-      listedStateCount(categoryInfo.slug) === STATES.length ? "all 50 states and DC" : `${listedStateCount(categoryInfo.slug)} states`
-    }. Free, sourced, and dated cost estimates by state.`,
+    description: categoryDescription(categoryInfo, categoryHubFigures(categoryInfo.slug)),
     path: `/category/${categoryInfo.slug}`,
+    image: chart ? chartImage(chart) : undefined,
   });
 }
 
@@ -51,19 +64,22 @@ export default async function CategoryHubPage({ params }: PageProps) {
   if (!categoryInfo) notFound();
 
   // T09: hub lists ONLY pages that exist and pass hasUniqueData.
-  const rows: HubLinkRow[] = INDEXABLE_PAGES.filter((p) => p.category.slug === categoryInfo.slug)
-    .sort((a, b) => a.state.name.localeCompare(b.state.name))
-    .map((p) => ({
-      key: p.state.code,
-      label: p.state.name,
-      href: p.path,
-      medianCost: getModerateMedianCost(p.state.code, categoryInfo.slug),
-    }));
+  const rows = categoryHubFigures(categoryInfo.slug);
+  const lead = categoryLead(categoryInfo, rows);
+  const dateRecord = latestFamily(categoryHubDateKeys(categoryInfo.slug));
+  const chart = categoryChart(categoryInfo);
 
   const popular = topTrafficPages({ categorySlug: categoryInfo.slug, limit: 3 });
 
   return (
     <div>
+      <ArticleSchema
+        headline={`${categoryInfo.displayName} Cost by State`}
+        description={lead}
+        url={`${CANONICAL_ORIGIN}/category/${categoryInfo.slug}`}
+        dateModified={dateRecord?.date ?? null}
+        image={chart ? `${CANONICAL_ORIGIN}${chartPath(chart)}` : undefined}
+      />
       <BreadcrumbSchema
         items={[
           { name: "Home", href: "/" },
@@ -83,14 +99,15 @@ export default async function CategoryHubPage({ params }: PageProps) {
             ]}
           />
 
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <UpdatedBadge record={dateRecord} style="day" />
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             {categoryInfo.displayName} Cost by State
           </h1>
-          <p className="mt-3 text-lg text-slate-600">
+          <p className="mt-3 max-w-3xl text-lg text-slate-600">
             Compare estimated {lowerKeepAcronyms(categoryInfo.displayName)} costs across{" "}
-            {rows.length === STATES.length ? "all 50 states and the District of Columbia" : `${rows.length} states`}.
+            {rows.length === STATES.length ? "all 50 states and the District of Columbia" : `${rows.length} states`}. {lead}
           </p>
-          <MethodNote scope="each state" />
+          <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />
         </div>
       </section>
 
@@ -102,13 +119,15 @@ export default async function CategoryHubPage({ params }: PageProps) {
             intro={`${categoryInfo.displayName} cost estimates ranked by page views.`}
             pages={popular}
           />
-          {rows.length > 0 ? (
-            <HubLinks rows={rows} labelHeader="State" />
-          ) : (
-            <p className="text-sm text-slate-500">
-              Cost data for {lowerKeepAcronyms(categoryInfo.displayName)} is currently being collected.
-            </p>
-          )}
+          <h2 className="text-xl font-semibold text-slate-900">
+            How much does {proseLabelWithArticle(categoryInfo)} cost in each state?
+          </h2>
+          <p className="mt-2 mb-4 text-slate-700">{categoryTableAnswer(categoryInfo, rows)}</p>
+          <HubLinks
+            rows={rows.map((row) => hubLinkRow(row, row.stateName))}
+            labelHeader="State"
+            caption={`Estimated cost of ${proseLabelWithArticle(categoryInfo)} by state and complexity`}
+          />
 
           <GuideAndCompareLine className="mt-6" />
 
@@ -122,6 +141,24 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </div>
         </div>
       </section>
+
+      <section className="py-8">
+        <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">
+              Which states have the highest and lowest costs for {proseLabelWithArticle(categoryInfo)}?
+            </h2>
+            <p className="mt-2 text-slate-700">{categoryExtremesAnswer(rows)}</p>
+            {chart && <ChartFigure chart={chart} className="mt-6" />}
+          </div>
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">{categoryHourlyQuestion(categoryInfo)}</h2>
+            <p className="mt-2 text-slate-700">{categoryHourlyAnswer(categoryInfo, rows)}</p>
+          </div>
+        </div>
+      </section>
+
+      <HubSources groups={hubSources(rows)} scope="each state" />
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

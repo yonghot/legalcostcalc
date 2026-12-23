@@ -7,20 +7,27 @@ import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { DivorceHubTable, type DivorceHubRow } from "@/components/seo/divorce-hub-table";
 import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
 import { INDEXABLE_PAGES, getCostByComplexity } from "@/lib/page-index";
-import { buildMeta } from "@/lib/seo";
+import { ArticleSchema } from "@/components/seo/article-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
+import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
+import { chartImage, chartPath, divorceTermsChart } from "@/lib/seo/charts";
 import { getFamilyDate } from "@/lib/content-dates";
 import { divorceFactCounts, getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 
 export const revalidate = 604800; // 7 days
+
+const DATE_RECORD = getFamilyDate("page:divorce-cost-by-state");
+const COUNTS = divorceFactCounts();
+const DESCRIPTION = `Estimated divorce costs for 50 states and DC, uncontested vs. contested, plus filing fees for ${COUNTS.filingFee} and residency rules for ${COUNTS.residency} from official pages.`;
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildMeta({
     // Tool-intent, keyword-first title (K07 — never a pure "what is"
     // informational title): the page IS the comparison tool.
     title: "Divorce Cost by State Calculator",
-    description:
-      "Estimated divorce costs for 50 states and DC, uncontested vs. contested, with court filing fees and residency requirements quoted from official pages where verified.",
+    description: DESCRIPTION,
     path: "/divorce-cost-by-state",
+    image: chartImage(divorceTermsChart()),
   });
 }
 
@@ -45,10 +52,17 @@ export default function DivorceCostByStatePage() {
       contested: getCostByComplexity(p.state.code, "divorce", "complex"),
       ...pickFacts(p.state.code),
     }));
-  const counts = divorceFactCounts();
+  const chart = divorceTermsChart();
 
   return (
     <div>
+      <ArticleSchema
+        headline="Divorce Cost by State: Uncontested vs. Contested"
+        description={DESCRIPTION}
+        url={`${CANONICAL_ORIGIN}/divorce-cost-by-state`}
+        dateModified={DATE_RECORD?.date ?? null}
+        image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
+      />
       <BreadcrumbSchema
         items={[
           { name: "Home", href: "/" },
@@ -69,7 +83,7 @@ export default function DivorceCostByStatePage() {
           />
 
           <div className="mt-4 flex flex-wrap items-center gap-3">
-            <UpdatedBadge record={getFamilyDate("page:divorce-cost-by-state")} />
+            <UpdatedBadge record={DATE_RECORD} style="day" />
           </div>
 
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
@@ -81,14 +95,14 @@ export default function DivorceCostByStatePage() {
             <strong className="font-semibold text-slate-800">uncontested</strong> divorce
             (both spouses agree on terms) versus a{" "}
             <strong className="font-semibold text-slate-800">contested</strong>{" "}
-            divorce (disputed terms). Each row also quotes the state&apos;s court filing fee and
-            residency requirement from an official page, with a link and the date it was
-            read.
+            divorce (disputed terms). Each row also shows the state&apos;s court filing fee and
+            residency requirement where an official page stating them was found, with a link
+            and the date it was read.
           </p>
 
           <AuthorByline
-            lastUpdated={getFamilyDate("page:divorce-cost-by-state")?.date ?? null}
-            basis={getFamilyDate("page:divorce-cost-by-state")?.basis}
+            lastUpdated={DATE_RECORD?.date ?? null}
+            basis={DATE_RECORD?.basis}
             className="mt-6"
           />
         </div>
@@ -116,14 +130,16 @@ export default function DivorceCostByStatePage() {
           </p>
           <p className="mt-3 text-sm leading-relaxed text-slate-600">
             The court filing fee and residency requirement columns are not estimates. Each
-            entry is quoted from a state court, government or legislature page, with a link
-            to that page and the date it was read. A filing fee marked{" "}
-            <strong className="font-medium text-slate-800">Set locally</strong> is described
-            by its source as set by the county or parish. An entry marked{" "}
+            entry gives a short summary and the text it comes from, quoted from a state court,
+            government or legislature page, with a link to that page and the date it was read.
+            A filing fee marked{" "}
+            <strong className="font-medium text-slate-800">Set locally</strong> has no single
+            statewide amount: its source says the fee depends on the county or the location. An
+            entry marked{" "}
             <strong className="font-medium text-slate-800">Not verified</strong> has no
-            figure. {counts.filingFee} of {rows.length} jurisdictions have a filing fee entry
-            ({counts.filingFeeStated} with an amount in the source and{" "}
-            {counts.filingFeeSetLocally} set locally) and {counts.residency} of {rows.length} have
+            figure. {COUNTS.filingFee} of {rows.length} jurisdictions have a filing fee entry
+            ({COUNTS.filingFeeStated} with an amount in the source and{" "}
+            {COUNTS.filingFeeSetLocally} set locally) and {COUNTS.residency} of {rows.length} have
             a residency requirement entry.
           </p>
         </div>
@@ -134,6 +150,7 @@ export default function DivorceCostByStatePage() {
           <h2 className="mb-4 text-xl font-semibold text-slate-900">
             Divorce Cost by State
           </h2>
+          <ChartFigure chart={chart} className="mb-6" />
           <DivorceHubTable rows={rows} />
           <p className="mt-3 text-xs text-slate-600">
             Figures shown are median estimated total costs for each complexity tier. See

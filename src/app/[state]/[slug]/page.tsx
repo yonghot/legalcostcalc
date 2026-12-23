@@ -14,6 +14,7 @@ import { AffiliateSection } from "@/components/shared/affiliate-section";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
 import { CostDetailsSection } from "@/components/seo/cost-details-section";
 import { RelatedLinks } from "@/components/seo/related-links";
 import { AuthorByline } from "@/components/shared/author-byline";
@@ -38,6 +39,8 @@ import { EmbedPanel } from "@/components/embed/embed-panel";
 import { buildAnswerBlock } from "@/lib/seo/geo";
 import { buildStateCostContext } from "@/lib/seo/state-context";
 import { buildStateFaq } from "@/lib/seo/state-faq";
+import { chartImage, chartPath, tierChart } from "@/lib/seo/charts";
+import { fitDescription, proseState } from "@/lib/seo/hub-figures";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { rankStatesByTraffic } from "@/lib/top-traffic";
@@ -80,19 +83,22 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const year = familyYear(costFamilyKey(categoryInfo.slug)) ?? latestContentYear();
-  const description = categoryInfo.seoDescriptionTemplate
-    .replace("{state}", stateInfo.name)
+  const full = categoryInfo.seoDescriptionTemplate
+    .replace("{state}", proseState(stateInfo.name))
     .replace("{year}", String(year));
+  const description = fitDescription([full, full.replace(", from simple to complex", "")]);
 
   // T09 thin-page gate + K8 index policy: pages without a real per-page data
   // point (or outside the keep list) are noindex,follow — never removed.
   const indexable = isIndexable(stateInfo.code, categoryInfo.slug);
+  const chart = tierChart(stateInfo, categoryInfo);
 
   return buildMeta({
     title: `${categoryInfo.displayName} Cost in ${stateInfo.name}`,
     description,
     path: `/${stateInfo.slug}/${categorySlug}-cost`,
     year,
+    image: chart ? chartImage(chart) : undefined,
     robots: indexable ? undefined : { index: false, follow: true },
   });
 }
@@ -175,6 +181,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
   });
 
   const canonicalUrl = `${CANONICAL_ORIGIN}/${stateInfo.slug}/${categoryInfo.slug}-cost`;
+  const chart = tierChart(stateInfo, categoryInfo);
 
   const nextSteps = pageNextSteps({
     stateSlug: stateInfo.slug,
@@ -199,6 +206,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
         description={`${categoryInfo.displayName} cost estimates in ${stateInfo.name}.`}
         url={canonicalUrl}
         dateModified={dateRecord?.date ?? null}
+        image={chart ? `${CANONICAL_ORIGIN}${chartPath(chart)}` : undefined}
       />
       <BreadcrumbSchema
         items={[
@@ -310,6 +318,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
               Durations are a national assumption, the same in every state.
             </p>
           )}
+          {chart && <ChartFigure chart={chart} className="mx-auto mt-8 max-w-4xl" />}
 
           {/* Data freshness */}
           {dateRecord && (

@@ -1,5 +1,17 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-23 — 이혼 사실 자료 재검증, 허브·통계 쪽 본문·표·차트·출처(K42), 브라우저 코드에서 원자료 제거 (AppFarm 3)
+
+- 이혼 자료: `src/data/divorce-court-facts.json`을 요약(100자 이하) + 원문 인용 + 출처 1건 이상 형식으로 바꿨다. 게시 74건(접수비 33 = 금액 30 + 지역별 AZ·NV·VA, 거주 요건 41), 둘 다 없는 9개 주(AL AK AR NC NH NJ RI VT WI). 정본은 `.claude/work/AppFarm3/legal/fill1223/rows.mjs`이고 `build-facts.mjs`가 자료와 기록 `docs/verification/divorce-court-facts-2026-12-23.json`(출처당 1행, 81행)을 만든다. 11/22 기록 파일은 그대로 둔다.
+- 11/22 커밋(미배포)에서 뺀 것: 접수비 GA·IL·LA, 거주 요건 AK·IN(인용이 조건을 다 담지 못하거나 원문을 다시 읽지 못함).
+- 대조: 저장 원문 74/74(TN 표 머리글은 원문 배치로 확인), 라이브 재다운로드 자동 일치 62/74. 접속이 막힌 7건(AZ·MD·MA·SC 접수비, MA·NY·SC 거주)은 저장 원문으로만 확인했다. MD 접수비만 checkedOn 2026-11-22.
+- 접수비 줄은 `src/lib/verified-fees.ts`가 위 자료에서 뽑는다(`verified-fees.json` 삭제). 중앙값 대비 비율은 단일 금액·범위일 때만 쓴다.
+- K42(S3·S4·S5·S6·S7·S8): 주 허브 51·분류 허브 8·/compare·/divorce-cost-by-state·/legal-cost-statistics에 표·직답 문단·1차 출처 링크·보이는 날짜·WebPage JSON-LD를 넣고, 데이터 쪽마다 PNG 차트 1장(`/charts/<이름>.png`, 1200x630, 계산 함수에서 직접)을 본문·og:image·JSON-LD image에 같은 주소로 쓴다. 파일 방식 opengraph-image 6개는 차트가 대신해 지웠다. 홈의 og:image는 Next 규칙상 루트 파일이 우선이라 사이트 카드 그대로다.
+- 브라우저 코드: 계산기 결과의 추천 링크가 `index-policy` → `page-index` → `costs.json`(1.09MB)을 끌어와 817쪽이 932KB 스크립트를 받고 있었다. `src/lib/index-list.ts`(색인 목록만 읽음)로 바꾸고, 날짜 원장의 내부 근거 문장은 `docs/verification/content-dates.json`으로 옮겼다. `tests/regressions/client-bundle-data.test.ts`가 클라이언트 컴포넌트의 import를 따라가 4KB 넘는 데이터 파일을 막는다.
+- 화면 확인(빌드 산출물, 320px·1024px): 차트는 이름을 막대 위에 두어 휴대전화에서도 막대가 먼저 보인다(옛 배치는 320px에서 이름만 보였다). `/compare` 전환 버튼 두 개가 320px에서 넘쳐 생기던 가로 스크롤을 줄바꿈으로 없앴다.
+- 새 검사의 수정 전 실패: `k42-page-standard`·`hub-content` 338건 중 318건이 c3cff46에서 실패(`.claude/work/AppFarm3/legal/impl/k11-k42-before.log`), 이혼 자료 형식 검사 182건(`k11-divorce-before.log`), 브라우저 코드 검사 2건.
+- 날짜: cost 8계열·홈·/compare·통계·/about·주 허브·분류 허브·이혼 비교 = 2026-12-23(본문이 실제로 바뀜). /updates 항목 2건(이혼 자료 다시 씀, 허브 표·차트·출처 추가).
+
 ## 2026-11-22 — 이혼 법원 접수비·거주요건 게재 (AppFarm 3 implement)
 
 - 추가: `src/data/divorce-court-facts.json`(주 코드별 filingFee·residency, 상태 verified|set-locally|not-verified, 출처 원문 그대로, 인용, URL, checkedOn 2026-11-22), 증거 기록 `docs/verification/divorce-court-facts-2026-11-22.json`(state·fact·url·quote·checkedOn), 레포지토리·서비스, /divorce-cost-by-state 표 2열(md 미만은 세로 적층), /[state] 허브 섹션(게재 사실 1건 이상인 주만), verified-fees.json 9개 주(CO DC IA ME MD OR UT VA WV; 단일 금액).

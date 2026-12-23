@@ -38,16 +38,16 @@ const record = (key: string) => getFamilyDate(key)!;
 describe("K3: a state page's dates all come from its cost family record", () => {
   const fam = record("cost:divorce");
 
-  it("shows 'Updated October 2026' and no verified or June 29 wording", async () => {
+  it("shows its record's date and no verified or June 29 wording", async () => {
     const raw = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never);
     const html = text(raw);
     expect(fam.basis).toBe("content-changed");
-    expect(fam.date).toBe("2026-10-10");
-    expect(html).toContain("Updated October 2026");
-    expect(html).toContain("Updated October 10, 2026");
+    expect(fam.date).toBe("2026-12-23");
+    expect(html).toContain("Updated December 2026");
+    expect(html).toContain("Updated December 23, 2026");
     expect(html).not.toMatch(OLD_DATE);
-    expect(html).not.toMatch(/Data verified|Last verified|Verified (?:June|October)/);
-    expect(html).not.toMatch(/As of (?:June|October)/);
+    expect(html).not.toMatch(/Data verified|Last verified|Verified (?:June|October|December)/);
+    expect(html).not.toMatch(/As of (?:June|October|December)/);
   });
 
   it("every JSON-LD dateModified equals the family date", async () => {
@@ -80,7 +80,7 @@ describe("K3: statistics page, feeds and Dataset JSON-LD agree", () => {
     const raw = await renderPage(StatisticsPage);
     const dataset = jsonLd(raw).find((n) => n["@type"] === "Dataset")!;
     expect(dataset.dateModified).toBe(fam.date);
-    expect(text(raw)).toContain(dateLabel(fam));
+    expect(text(raw)).toContain(dateLabel(fam, "day"));
     expect(raw).not.toMatch(OLD_DATE);
   });
 });
@@ -126,10 +126,10 @@ describe("K3: a missing record renders no date", () => {
 
   it("UpdatedBadge words the label by basis", () => {
     const changed = renderToStaticMarkup(
-      createElement(UpdatedBadge, { record: { date: "2026-10-07", basis: "content-changed", evidence: "x" } }),
+      createElement(UpdatedBadge, { record: { date: "2026-10-07", basis: "content-changed" } }),
     );
     const checked = renderToStaticMarkup(
-      createElement(UpdatedBadge, { record: { date: "2026-10-07", basis: "sources-rechecked", evidence: "x" } }),
+      createElement(UpdatedBadge, { record: { date: "2026-10-07", basis: "sources-rechecked" } }),
     );
     expect(text(changed)).toContain("Updated October 2026");
     expect(text(checked)).toContain("Sources checked October 2026");
@@ -158,7 +158,7 @@ describe("K3: a missing record renders no date", () => {
     const changed = buildAnswerBlock({ ...base, dateRecord: record("cost:divorce") });
     const checked = buildAnswerBlock({
       ...base,
-      dateRecord: { date: "2026-10-07", basis: "sources-rechecked", evidence: "x" },
+      dateRecord: { date: "2026-10-07", basis: "sources-rechecked" },
     });
     expect(changed.answer).not.toMatch(/^As of /);
     expect(checked.answer).toMatch(/^As of October 7, 2026, /);

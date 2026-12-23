@@ -10,12 +10,21 @@ export interface SiteUpdate {
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
     id: "divorce-filing-fees-and-residency",
-    date: "2026-11-22",
+    date: "2026-12-23",
     title: "Divorce court filing fees and residency requirements added, each quoted from an official page",
     body:
-      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and each state's overview page shows the same entries. Each entry is quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee is set locally, the entry says so. A state with no confirmed quote for an item is marked Not verified and shows no figure. The divorce cost page of a state whose filing fee is a single amount in its source now shows that fee line with its source and check date.",
+      "The divorce cost by state table now has a court filing fee column and a residency requirement column, and each state's overview page and divorce cost page use the same entries. Each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure.",
     commits: [],
-    files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-11-22"' }],
+    files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-12-23"' }],
+  },
+  {
+    id: "hub-tables-charts-and-sources",
+    date: "2026-12-23",
+    title: "State and matter overview pages now show the figures, a chart and the sources",
+    body:
+      "Each state overview page now lists the estimate, the midpoint of all states and the rank for every matter type, and each matter overview page lists the low, median and high estimates by complexity for every state. Both answer the page's question in the opening paragraph and link to the published guides and surveys the estimates are modeled from. The home page, the state and matter overview pages, each state's matter pages, the comparison page, the divorce cost by state page and the statistics page now have a chart drawn from the same figures the page shows. The cost figures did not change.",
+    commits: [],
+    files: [{ path: "src/lib/seo/charts.ts", marker: "export function stateChart" }],
   },
   {
     id: "generated-statements-corrected",
@@ -42,7 +51,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "The California divorce court filing fee is shown as $435-$450, with the source (the California Courts self-help guide) and the date it was checked. The other states' court filing fee line no longer prints a dollar range and says the court sets the fee and it varies by county. Percentages derived from the old range were removed.",
     commits: ["ddff296"],
-    files: [{ path: "src/data/verified-fees.json", marker: "selfhelp.courts.ca.gov" }],
+    files: [{ path: "src/data/divorce-court-facts.json", marker: "selfhelp.courts.ca.gov" }],
   },
   {
     id: "consent-controls",

@@ -17,6 +17,8 @@ interface ArticleSchemaProps {
   datePublished?: string | null;
   /** ISO date from the page family's content-dates record, never `new Date()`. */
   dateModified?: string | null;
+  /** Absolute URL of the page's data chart. */
+  image?: string;
 }
 
 /**
@@ -37,6 +39,7 @@ export function ArticleSchema({
   url,
   datePublished,
   dateModified,
+  image,
 }: ArticleSchemaProps) {
   const reviewer = getReviewerConfig();
 
@@ -54,6 +57,7 @@ export function ArticleSchema({
     headline,
     description,
     url,
+    ...(image ? { image } : {}),
     ...(datePublished ? { datePublished } : {}),
     ...(dateModified ? { dateModified } : {}),
     author,

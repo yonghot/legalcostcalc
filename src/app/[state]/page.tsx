@@ -3,12 +3,31 @@ import { notFound } from "next/navigation";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
-import { HubLinks, type HubLinkRow } from "@/components/seo/hub-links";
+import { ArticleSchema } from "@/components/seo/article-schema";
+import { ChartFigure } from "@/components/seo/chart-figure";
+import { HubComparisonTable } from "@/components/seo/hub-comparison-table";
+import { HubLinks } from "@/components/seo/hub-links";
+import { HubSources } from "@/components/seo/hub-sources";
+import { AuthorByline } from "@/components/shared/author-byline";
+import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
-import { INDEXABLE_PAGES, getModerateMedianCost } from "@/lib/page-index";
-import { buildMeta } from "@/lib/seo";
+import { latestFamily, stateHubDateKeys } from "@/lib/content-dates";
+import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
+import { chartImage, chartPath, stateChart } from "@/lib/seo/charts";
+import {
+  CASE_EXPENSE_NOTE,
+  hubLinkRow,
+  hubSources,
+  isCaseExpense,
+  proseState,
+  stateComparisonAnswer,
+  stateDescription,
+  stateHourlyAnswer,
+  stateHubFigures,
+  stateLead,
+  stateTierAnswer,
+} from "@/lib/seo/hub-figures";
 import { FOCUS_RING } from "@/lib/utils/styles";
-import { lowerKeepAcronyms } from "@/lib/utils/format";
 import Link from "next/link";
 import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
 import { getDivorceFacts, hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
@@ -22,11 +41,6 @@ export async function generateStaticParams() {
   return STATES.map((state) => ({ state: state.slug }));
 }
 
-const matterTypes = (n: number) => `${n} matter type${n === 1 ? "" : "s"}`;
-
-const hubPagesFor = (stateCode: string) =>
-  INDEXABLE_PAGES.filter((p) => p.state.code === stateCode).sort((a, b) => a.category.sortOrder - b.category.sortOrder);
-
 export const revalidate = 604800; // 7 days
 export const dynamicParams = false;
 
@@ -35,12 +49,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const stateInfo = STATE_BY_SLUG.get(stateSlug);
   if (!stateInfo) return { title: "Not Found", robots: { index: false, follow: false } };
 
-  const listed = hubPagesFor(stateInfo.code);
-  const named = listed.slice(0, 3).map((p) => lowerKeepAcronyms(p.category.displayName));
+  const chart = stateChart(stateInfo);
   return buildMeta({
     title: `Legal Costs in ${stateInfo.name}`,
-    description: `Compare legal costs across ${matterTypes(listed.length)} in ${stateInfo.name}${named.length > 0 ? `, including ${named.join(", ")}` : ""}. Free cost estimates, sourced and dated.`,
+    description: stateDescription(stateInfo.name, stateHubFigures(stateInfo.code)),
     path: `/${stateInfo.slug}`,
+    image: chart ? chartImage(chart) : undefined,
   });
 }
 
@@ -52,16 +66,22 @@ export default async function StateHubPage({ params }: PageProps) {
   // T09: hub lists ONLY pages that exist and pass hasUniqueData — draws from
   // the same INDEXABLE_PAGES set that gates the sitemap and generateMetadata
   // robots directive, so this hub never links to a noindexed page.
-  const rows: HubLinkRow[] = hubPagesFor(stateInfo.code)
-    .map((p) => ({
-      key: p.category.slug,
-      label: `${p.category.displayName} Cost`,
-      href: p.path,
-      medianCost: getModerateMedianCost(stateInfo.code, p.category.slug),
-    }));
+  const rows = stateHubFigures(stateInfo.code);
+  const where = proseState(stateInfo.name);
+  const lead = stateLead(stateInfo.name, rows);
+  const hourly = stateHourlyAnswer(stateInfo.name, rows);
+  const dateRecord = latestFamily(stateHubDateKeys());
+  const chart = stateChart(stateInfo);
 
   return (
     <div>
+      <ArticleSchema
+        headline={`Legal Costs in ${stateInfo.name}`}
+        description={lead}
+        url={`${CANONICAL_ORIGIN}/${stateInfo.slug}`}
+        dateModified={dateRecord?.date ?? null}
+        image={chart ? `${CANONICAL_ORIGIN}${chartPath(chart)}` : undefined}
+      />
       <BreadcrumbSchema
         items={[
           { name: "Home", href: "/" },
@@ -81,23 +101,26 @@ export default async function StateHubPage({ params }: PageProps) {
             ]}
           />
 
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
+          <UpdatedBadge record={dateRecord} style="day" />
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
             Legal Costs in {stateInfo.name}
           </h1>
-          <p className="mt-3 text-lg text-slate-600">
-            Compare estimated legal costs for {matterTypes(rows.length)} in {stateInfo.name}: the median estimate for each.
-          </p>
+          <p className="mt-3 max-w-3xl text-lg text-slate-600">{lead}</p>
+          <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />
         </div>
       </section>
 
       <section className="py-12">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          {rows.length > 0 ? (
-            <HubLinks rows={rows} labelHeader="Legal Matter" />
-          ) : (
-            <p className="text-sm text-slate-500">
-              Cost data for {stateInfo.name} is currently being collected.
-            </p>
+          <h2 className="text-xl font-semibold text-slate-900">How much does a lawyer cost in {where}?</h2>
+          <p className="mt-2 mb-4 text-slate-700">{stateTierAnswer(stateInfo.name, rows)}</p>
+          <HubLinks
+            rows={rows.map((row) => hubLinkRow(row, `${row.matter} Cost`))}
+            labelHeader="Legal Matter"
+            caption={`Estimated legal costs in ${where} by matter type and complexity`}
+          />
+          {rows.some((row) => isCaseExpense(row.categorySlug)) && (
+            <p className="mt-3 text-xs text-slate-600">* {CASE_EXPENSE_NOTE}</p>
           )}
 
           <GuideAndCompareLine className="mt-6" />
@@ -113,9 +136,38 @@ export default async function StateHubPage({ params }: PageProps) {
         </div>
       </section>
 
+      <section className="py-8">
+        <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
+          {hourly && (
+            <div>
+              <h2 className="text-xl font-semibold text-slate-900">
+                How much do lawyers charge per hour in {where}?
+              </h2>
+              <p className="mt-2 text-slate-700">{hourly}</p>
+            </div>
+          )}
+          <div>
+            <h2 className="text-xl font-semibold text-slate-900">
+              Are legal costs in {where} higher than in other states?
+            </h2>
+            <p className="mt-2 text-slate-700">{stateComparisonAnswer(stateInfo.name, rows)}</p>
+            {chart && <ChartFigure chart={chart} className="mt-6" />}
+            <div className="mt-6">
+              <HubComparisonTable stateName={stateInfo.name} rows={rows} />
+            </div>
+            <p className="mt-3 text-xs text-slate-600">
+              Median estimates at moderate complexity. The midpoint is the median of the state medians for that
+              matter type. Rank 1 is the highest.
+            </p>
+          </div>
+        </div>
+      </section>
+
       {hasPublishedDivorceFact(stateInfo.code) && (
         <StateDivorceFacts stateName={stateInfo.name} facts={getDivorceFacts(stateInfo.code)} />
       )}
+
+      <HubSources groups={hubSources(rows)} scope={where} />
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

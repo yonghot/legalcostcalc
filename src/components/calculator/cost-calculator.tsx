@@ -325,7 +325,7 @@ export function CostCalculator({
 
       <div aria-live="polite" aria-label="Cost calculation results">
       {results && results.length > 0 && (
-        <div ref={resultRef}>
+        <div ref={resultRef} className="scroll-mt-20">
         <CostResult
           results={results}
           stateName={STATES.find((s) => s.code === stateCode)?.name || stateCode}

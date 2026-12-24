@@ -46,6 +46,12 @@ describe("the three amounts of a result fit a phone", () => {
     expect(over).toEqual([]);
   });
 
+  it("each amount has its own name under it, not the name of a neighbour", () => {
+    const html = renderToStaticMarkup(createElement(CostDisplay, { costRange: { low: 5900, median: 10600, high: 17700 } }));
+    const pairs = [...html.matchAll(/<span class="inline-flex flex-col items-center"><span class="font-mono[^"]*">([^<]+)<\/span> <span[^>]*>(\w+)<\/span><\/span>/g)].map((m) => [m[1], m[2]]);
+    expect(pairs).toEqual([["$5,900", "Low"], ["$10,600", "Median"], ["$17,700", "High"]]);
+  });
+
   it("wraps instead of being cut when the reader's text is larger", () => {
     expect(line((costs as Row[])[0]).box).toMatch(/\bflex-wrap\b/);
   });

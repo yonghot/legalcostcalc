@@ -280,7 +280,7 @@ describe("divorce court facts: cell", () => {
 
   it("a long quote opens from a keyboard-reachable control, a short one is printed as it is", () => {
     const long = renderToStaticMarkup(createElement(DivorceFactCell, { fact: DATA.VA!.residency as never }));
-    expect(long).toMatch(/<details[^>]*><summary[^>]*>Read the quoted text<\/summary>/);
+    expect(long).toMatch(/<details[^>]*><summary[^>]*>Read the quoted text<svg[^>]*aria-hidden="true"[^>]*>.*?<\/svg><\/summary>/);
     expect(long.match(/<summary[^>]*class="([^"]*)"/)?.[1]).toContain("min-h-11");
     expect(renderToStaticMarkup(createElement(DivorceFactCell, { fact: DATA.CO!.filingFee as never }))).not.toContain("<details");
   });

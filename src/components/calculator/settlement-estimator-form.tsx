@@ -271,7 +271,7 @@ export function SettlementEstimatorForm() {
       </Card>
 
       {/* Results */}
-      <div ref={resultRef} aria-live="polite" aria-label="Settlement estimate results" id={resultsId}>
+      <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement estimate results" id={resultsId}>
         {output !== null && (
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="pb-2">

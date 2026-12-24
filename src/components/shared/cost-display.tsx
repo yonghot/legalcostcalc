@@ -13,16 +13,16 @@ export const CostDisplay = memo(function CostDisplay({ costRange, label }: CostD
       {label && (
         <p className="mb-2 text-sm font-medium text-slate-500">{label}</p>
       )}
-      <div className="flex items-baseline justify-center gap-1">
-        <span className="font-mono text-lg text-slate-500">
+      <div className="-mx-4 flex flex-wrap items-baseline justify-center gap-x-1">
+        <span className="font-mono text-sm text-slate-500 min-[360px]:text-lg">
           {formatCurrency(costRange.low)}
         </span>
         <span className="text-slate-500">–</span>
-        <span className="font-mono text-3xl font-bold text-teal-600">
+        <span className="font-mono text-2xl font-bold text-teal-600 min-[360px]:text-3xl">
           {formatCurrency(costRange.median)}
         </span>
         <span className="text-slate-500">–</span>
-        <span className="font-mono text-lg text-slate-500">
+        <span className="font-mono text-sm text-slate-500 min-[360px]:text-lg">
           {formatCurrency(costRange.high)}
         </span>
       </div>

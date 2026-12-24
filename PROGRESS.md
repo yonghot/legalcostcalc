@@ -1,5 +1,11 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-24 — 배포 기록: 43b2de6 (AppFarm 3)
+
+- 라이브 43b2de6 = dpl_DRmqcwjYNQ4bNRu1nH7Pa31tJGtx(19:55 KST, `feature/mvp-prototype` push). 롤백 dpl_CW4fa1qo167pNz17KLuGuB1xkTLN(ab4a3e1).
+- IndexNow 200(바뀐 주소 136개, 빌드 기록). 리더의 라이브 대조 137쪽 = 빌드와 글 같음, 검색용 태그 이상 0, 휴대폰 넘침 0. 결과 금액 세 개는 라이브 `/california/divorce-cost`를 320·360·375px에서 직접 눌러 카드 안에 다 보이는 것을 확인했다.
+- 다음 묶음(가지 `feature/official-state-facts-20261224`): 비슷한 쪽 63% 줄이기(K47). 함께 고칠 것 = 360px에서 화면 밖에 있는 열 두 개(`/massachusetts/dui-cost`의 "Implied hours", `/massachusetts/criminal-defense-cost`의 "Against Massachusetts"), 320px에서 가려지는 단계별 비용 표와 "Moderate-tier medians" 표의 마지막 열.
+
 ## 2026-12-24 — 휴대폰에서 가려지던 차트와 표, 비교 결과 문장 (AppFarm 1, 가지 `leader/legal-next-20261224`)
 
 - 차트: 132쪽의 차트(1200×630)가 360px 화면에서 346px 가려져 있었다. 차트 469개마다 휴대폰용 그림(폭 656px, `-phone.png`)을 하나 더 그리고 640px 아래에서 `<picture>`로 보낸다(`src/lib/seo/phone-chart.ts`, 날짜·출처 줄은 `chart-footer.ts` 한 곳). 원래 PNG의 주소와 내용은 그대로다.

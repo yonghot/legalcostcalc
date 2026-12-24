@@ -69,7 +69,7 @@ describe("UX P0-2d: the compare selects show labels, not raw values", () => {
         onCategoryChange: noop,
         onCategory2Change: noop,
         onCompare: noop,
-        incomplete: false,
+        missing: null,
         consent: null,
         loading: false,
         ...values,

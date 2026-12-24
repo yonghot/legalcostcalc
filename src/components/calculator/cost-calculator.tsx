@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES, STATE_MAP } from "@/lib/constants/states";
 import { CostResult } from "./cost-result";
@@ -74,6 +75,7 @@ export function CostCalculator({
   const [complexity, setComplexity] = useState("moderate");
   const [pressed, setPressed] = useState(false);
   const missing = !category ? "category" : !stateCode ? "state" : null;
+  const asked = pressed ? missing : null;
 
   const { loading, error, results, calculate } = useCalculateCost();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -245,7 +247,7 @@ export function CostCalculator({
                   setCategory(v ?? "");
                 }}
               >
-                <SelectTrigger id="category">
+                <SelectTrigger id="category" {...missingProps("category", asked === "category")}>
                   <SelectValue placeholder="Select category..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -256,6 +258,7 @@ export function CostCalculator({
                   ))}
                 </SelectContent>
               </Select>
+              {asked === "category" && <MissingChoice id="category">Select a legal category first.</MissingChoice>}
             </div>
 
             <div className="space-y-2">
@@ -268,7 +271,7 @@ export function CostCalculator({
                   setStateCode(v ?? "");
                 }}
               >
-                <SelectTrigger id="state">
+                <SelectTrigger id="state" {...missingProps("state", asked === "state")}>
                   <SelectValue placeholder="Select state..." />
                 </SelectTrigger>
                 <SelectContent>
@@ -279,6 +282,7 @@ export function CostCalculator({
                   ))}
                 </SelectContent>
               </Select>
+              {asked === "state" && <MissingChoice id="state">Select a state first.</MissingChoice>}
             </div>
 
             <div className="space-y-2">
@@ -309,11 +313,6 @@ export function CostCalculator({
               {loading ? "Calculating..." : "Calculate Cost"}
             </Button>
           </div>
-          {pressed && missing && (
-            <p className="mt-2 text-sm font-medium text-red-700" role="alert">
-              {missing === "category" ? "Select a legal category first." : "Select a state first."}
-            </p>
-          )}
         </CardContent>
       </Card>
 

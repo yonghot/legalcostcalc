@@ -11,6 +11,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Label } from "@/components/ui/label";
+import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { ArrowLeftRight, BarChart3, MapPin } from "lucide-react";
@@ -32,8 +33,8 @@ interface ComparisonFormProps {
   category2: string;
   onCategory2Change: (value: string) => void;
   onCompare: () => void;
-  /** The button was pressed while a choice was still missing. */
-  incomplete: boolean;
+  /** The list to point at: the button was pressed while its choice was still missing. */
+  missing: string | null;
   consent: ReactNode;
   loading: boolean;
 }
@@ -50,7 +51,7 @@ export function ComparisonForm({
   category2,
   onCategory2Change,
   onCompare,
-  incomplete,
+  missing,
   consent,
   loading,
 }: ComparisonFormProps) {
@@ -78,87 +79,93 @@ export function ComparisonForm({
       <Card className="mt-6 border-slate-200 shadow-sm">
         <CardContent className="p-6">
           {mode === "states" ? (
-            <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_auto_1fr_1fr]">
+            <div className="grid items-start gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_auto_1fr_1fr]">
               <div className="space-y-2">
                 <Label htmlFor="compare-state-1">State 1</Label>
                 <Select items={STATE_LABELS} value={state1} onValueChange={(v) => onState1Change(v ?? "")}>
-                  <SelectTrigger id="compare-state-1"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-state-1" {...missingProps("compare-state-1", missing === "compare-state-1")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {STATES.filter((s) => s.code !== state2).map((s) => (
                       <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-state-1" && <MissingChoice id="compare-state-1">Select the first state.</MissingChoice>}
               </div>
 
-              <div className="hidden lg:flex items-center justify-center" aria-hidden="true">
+              <div className="hidden pt-8.5 lg:block" aria-hidden="true">
                 <ArrowLeftRight className="h-5 w-5 text-slate-400" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="compare-state-2">State 2</Label>
                 <Select items={STATE_LABELS} value={state2} onValueChange={(v) => onState2Change(v ?? "")}>
-                  <SelectTrigger id="compare-state-2"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-state-2" {...missingProps("compare-state-2", missing === "compare-state-2")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {STATES.filter((s) => s.code !== state1).map((s) => (
                       <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-state-2" && <MissingChoice id="compare-state-2">Select a second state.</MissingChoice>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="compare-category">Category</Label>
                 <Select items={CATEGORY_LABELS} value={category} onValueChange={(v) => onCategoryChange(v ?? "")}>
-                  <SelectTrigger id="compare-category"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-category" {...missingProps("compare-category", missing === "compare-category")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {CATEGORIES.map((c) => (
                       <SelectItem key={c.slug} value={c.slug}>{c.displayName}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-category" && <MissingChoice id="compare-category">Select a category.</MissingChoice>}
               </div>
             </div>
           ) : (
-            <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_auto_1fr]">
+            <div className="grid items-start gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_auto_1fr]">
               <div className="space-y-2">
                 <Label htmlFor="compare-state">State</Label>
                 <Select items={STATE_LABELS} value={state1} onValueChange={(v) => onState1Change(v ?? "")}>
-                  <SelectTrigger id="compare-state"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-state" {...missingProps("compare-state", missing === "compare-state")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {STATES.map((s) => (
                       <SelectItem key={s.code} value={s.code}>{s.name}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-state" && <MissingChoice id="compare-state">Select a state.</MissingChoice>}
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="compare-category-1">Category 1</Label>
                 <Select items={CATEGORY_LABELS} value={category} onValueChange={(v) => onCategoryChange(v ?? "")}>
-                  <SelectTrigger id="compare-category-1"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-category-1" {...missingProps("compare-category-1", missing === "compare-category-1")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {CATEGORIES.filter((c) => c.slug !== category2).map((c) => (
                       <SelectItem key={c.slug} value={c.slug}>{c.displayName}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-category-1" && <MissingChoice id="compare-category-1">Select the first category.</MissingChoice>}
               </div>
 
-              <div className="hidden lg:flex items-center justify-center" aria-hidden="true">
+              <div className="hidden pt-8.5 lg:block" aria-hidden="true">
                 <ArrowLeftRight className="h-5 w-5 text-slate-400" />
               </div>
 
               <div className="space-y-2">
                 <Label htmlFor="compare-category-2">Category 2</Label>
                 <Select items={CATEGORY_LABELS} value={category2} onValueChange={(v) => onCategory2Change(v ?? "")}>
-                  <SelectTrigger id="compare-category-2"><SelectValue placeholder="Select..." /></SelectTrigger>
+                  <SelectTrigger id="compare-category-2" {...missingProps("compare-category-2", missing === "compare-category-2")}><SelectValue placeholder="Select..." /></SelectTrigger>
                   <SelectContent>
                     {CATEGORIES.filter((c) => c.slug !== category).map((c) => (
                       <SelectItem key={c.slug} value={c.slug}>{c.displayName}</SelectItem>
                     ))}
                   </SelectContent>
                 </Select>
+                {missing === "compare-category-2" && <MissingChoice id="compare-category-2">Select a second category.</MissingChoice>}
               </div>
             </div>
           )}
@@ -168,13 +175,6 @@ export function ComparisonForm({
               {loading ? "Comparing..." : "Compare"}
             </Button>
           </div>
-          {incomplete && (
-            <p className="mt-2 text-sm font-medium text-red-700" role="alert">
-              {mode === "states"
-                ? "Select two states and a category first."
-                : "Select a state and two different categories first."}
-            </p>
-          )}
         </CardContent>
       </Card>
     </>

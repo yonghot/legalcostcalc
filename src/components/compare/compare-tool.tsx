@@ -51,6 +51,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   // change handlers passed to <ComparisonForm>, never by effects.
   const hasUserInteractedRef = useRef(false);
   const lastCompleteAtRef = useRef(0);
+  const resultRef = useRef<HTMLDivElement>(null);
 
   const markInteracted = useCallback(() => {
     if (hasUserInteractedRef.current) return;
@@ -64,6 +65,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   // null), and is further gated by hasUserInteractedRef.
   useEffect(() => {
     if (!stateResult && !categoryResult) return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
     const now = Date.now();
     if (!shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) return;
     lastCompleteAtRef.current = now;
@@ -84,14 +86,30 @@ export function CompareTool({ children }: { children?: ReactNode }) {
 
   const runCompare = mode === "states" ? handleCompareStates : handleCompareCategories;
 
-  const isFormValid =
+  const missing =
     mode === "states"
-      ? !!(state1 && state2 && category && state1 !== state2)
-      : !!(state1 && category && category2 && category !== category2);
+      ? !state1
+        ? "compare-state-1"
+        : !state2 || state2 === state1
+          ? "compare-state-2"
+          : !category
+            ? "compare-category"
+            : null
+      : !state1
+        ? "compare-state"
+        : !category
+          ? "compare-category-1"
+          : !category2 || category2 === category
+            ? "compare-category-2"
+            : null;
 
   const handleCompare = () => {
     setPressed(true);
-    if (!isFormValid || !termsGate.requireConsent()) return;
+    if (missing) {
+      document.getElementById(missing)?.focus();
+      return;
+    }
+    if (!termsGate.requireConsent()) return;
     runCompare();
   };
 
@@ -161,7 +179,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           category2={category2}
           onCategory2Change={handleCategory2Change}
           onCompare={handleCompare}
-          incomplete={pressed && !isFormValid}
+          missing={pressed ? missing : null}
           consent={<TermsGateRow gate={termsGate} />}
           loading={loading}
         />
@@ -172,7 +190,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           </div>
         )}
 
-        <div aria-live="polite" aria-label="Comparison results">
+        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Comparison results">
         {/* Cross-State Results */}
         {stateResult && stateResult.states.length === 2 && (
           <ComparisonResultSection

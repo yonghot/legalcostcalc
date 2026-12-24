@@ -5,6 +5,7 @@ import { describe, expect, it } from "vitest";
 import { renderPage } from "./helpers/render";
 import SettlementPage from "@/app/settlement-estimator/page";
 import { CompareTool } from "@/components/compare/compare-tool";
+import { ComparisonForm } from "@/components/compare/comparison-form";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
 import { TermsGateRow } from "@/components/compliance/TermsGate";
@@ -38,10 +39,45 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
     expect(between).not.toMatch(/<(?:button|select|h2|h3)\b/);
   });
 
+  it("a result the visitor asked for is brought into view, clear of the sticky header", () => {
+    const code = src(file);
+    expect(code).toContain('resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })');
+    expect(code).toMatch(/<div ref=\{resultRef\} className="scroll-mt-20"/);
+  });
+
   it("nothing is worked out without the visitor's own tick", () => {
     const code = src(file);
     expect(code.match(/termsGate\.requireConsent\(\)/g)!.length).toBeGreaterThanOrEqual(1);
     expect(code).not.toMatch(/setTicked|hasConsented/);
+  });
+});
+
+describe("a list without a choice", () => {
+  const LISTS = { states: ["compare-state-1", "compare-state-2", "compare-category"], categories: ["compare-state", "compare-category-1", "compare-category-2"] } as const;
+  const form = (mode: "states" | "categories", missing: string | null) =>
+    renderToStaticMarkup(
+      createElement(ComparisonForm, {
+        mode, missing, loading: false, consent: null, state1: "", state2: "", category: "", category2: "",
+        onModeChange() {}, onState1Change() {}, onState2Change() {}, onCategoryChange() {}, onCategory2Change() {}, onCompare() {},
+      }),
+    );
+
+  it.each([...LISTS.states.map((id) => ["states", id] as const), ...LISTS.categories.map((id) => ["categories", id] as const)])(
+    "compare by %s: %s is named right under the list itself",
+    (mode, id) => {
+      const html = form(mode, id);
+      expect(html.match(/role="alert"/g)).toHaveLength(1);
+      const list = html.match(new RegExp(`<button(?=[^>]* id="${id}")[^>]*>`))!;
+      expect(list[0]).toContain('aria-invalid="true"');
+      expect(list[0]).toContain(`aria-describedby="${id}-missing"`);
+      const rest = html.slice(list.index! + list[0].length);
+      expect(rest.indexOf(`id="${id}-missing"`)).toBeLessThan(rest.search(/<label\b|role="combobox"|Compare<\/button>/));
+      expect(form(mode, null)).not.toMatch(/role="alert"|aria-invalid="true"/);
+    },
+  );
+
+  it.each(["calculator/cost-calculator", "compare/compare-tool"])("%s puts the cursor on it", (file) => {
+    expect(src(file)).toMatch(/if \(missing\) \{\s*document\.getElementById\(missing\)\?\.focus\(\);\s*return;/);
   });
 });
 

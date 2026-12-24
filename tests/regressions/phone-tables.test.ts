@@ -20,8 +20,18 @@ describe("the cost table of a state and matter page on a phone", () => {
     }
   });
 
-  it("keeps its table roles where the layout is a grid", () => {
-    const code = readFileSync("src/components/seo/answer-block.tsx", "utf8");
+  it("names all eight figures of the matter-type table too", async () => {
+    const html = await renderPage(StateCategoryPage, { state: "alabama", slug: "criminal-defense-cost" });
+    const table = html.match(/<table[\s\S]*?<\/table>/g)!.find((t) => t.includes("Alabama by matter type"))!;
+    const columns = [...table.matchAll(/<th\b[^>]*>([\s\S]*?)<\/th>/g)].map((m) => m[1]!.replace(/<[^>]*>/g, "").trim());
+    expect(columns).toHaveLength(8);
+    const rows = table.slice(table.indexOf("<tbody")).match(/<tr\b[\s\S]*?<\/tr>/g)!;
+    expect(rows).toHaveLength(8);
+    for (const row of rows) expect([...row.matchAll(/data-label="([^"]+)"/g)].map((m) => m[1])).toEqual(columns.slice(1));
+  });
+
+  it.each(["answer-block", "state-cost-analysis"])("%s keeps its table roles where the layout is a grid", (file) => {
+    const code = readFileSync(`src/components/seo/${file}.tsx`, "utf8");
     for (const role of ["table", "rowgroup", "row", "columnheader", "cell"]) expect(code, role).toContain(`role="${role}"`);
   });
 });

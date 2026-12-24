@@ -22,6 +22,7 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { allCharts, categoryChart, chartPath, divorceTermsChart, matterTypeChart, stateChart, tierChart } from "@/lib/seo/charts";
 import { getOgAsOfLabel } from "@/lib/seo/og-freshness";
+import { phoneFile } from "@/lib/seo/phone-chart";
 import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
 
@@ -36,7 +37,8 @@ interface SeedRow {
 const SEED = costsSeed as unknown as SeedRow[];
 
 const ROUTE = "src/app/charts/[file]/route.tsx";
-const IMAGE_CODE = [ROUTE, "src/lib/seo/charts.ts", "src/lib/seo/og-freshness.ts", "src/app/opengraph-image.tsx"];
+const FOOTER = "src/lib/seo/chart-footer.ts";
+const IMAGE_CODE = [ROUTE, FOOTER, "src/lib/seo/phone-chart.ts", "src/lib/seo/charts.ts", "src/lib/seo/og-freshness.ts", "src/app/opengraph-image.tsx"];
 
 function readSource(relPath: string): string {
   return readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
@@ -121,7 +123,9 @@ describe("CODE-05: a [state]/[slug] page's share image bakes in the real compute
   });
 
   it("renders a real dated marker from the page family's record, never `new Date()`", () => {
-    expect(readSource(ROUTE)).toMatch(/getOgAsOfLabel\(chart\.dateKeys\)/);
+    expect(readSource(FOOTER)).toMatch(/getOgAsOfLabel\(chart\.dateKeys\)/);
+    expect(readSource(ROUTE)).toContain("{siteLine(chart)}");
+    expect(readSource(ROUTE)).toContain("phoneChart(chart, phoneFooter(chart))");
     for (const { state, category } of PAIRS) {
       const chart = tierChart(state, category)!;
       expect(getOgAsOfLabel(chart.dateKeys)).toBe(dateLabel(getFamilyDate(costFamilyKey(category.slug))!));
@@ -129,7 +133,7 @@ describe("CODE-05: a [state]/[slug] page's share image bakes in the real compute
   });
 
   it("never bakes in a fabricated rating/superlative", () => {
-    for (const file of [ROUTE, "src/lib/seo/charts.ts"]) {
+    for (const file of [ROUTE, FOOTER, "src/lib/seo/phone-chart.ts", "src/lib/seo/charts.ts"]) {
       expect(stripComments(readSource(file)), file).not.toMatch(SUPERLATIVE);
     }
   });
@@ -201,7 +205,7 @@ describe("CODE-05: freshness marker present + no `new Date()` on every share ima
   });
 
   it("every chart is prerendered under its own file name, and an unknown name is a 404", async () => {
-    expect(chartRoute.generateStaticParams().map((p) => p.file).sort()).toEqual([...allCharts().keys()].sort());
+    expect(chartRoute.generateStaticParams().map((p) => p.file).sort()).toEqual([...allCharts().keys()].flatMap((file) => [file, phoneFile(file)]).sort());
     for (const file of allCharts().keys()) expect(file).toMatch(/^[a-z]+(?:-[a-z]+)*\.png$/);
     expect((await renderChart("atlantis-divorce-cost-by-complexity.png")).status).toBe(404);
   });

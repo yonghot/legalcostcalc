@@ -180,9 +180,8 @@ describe("the comparison tool never shows a zero rate or compares unlike figures
     expect(html).not.toMatch(/\$0\b/);
     expect(html).not.toContain(NO_DIFFERENCE);
     const [a, b] = [row("TX", slug).cost_median, row("CA", slug).cost_median];
-    expect(html).toContain(`${usd(b - a).replace("$-", "-$")}`);
-    const percent = signedPercent(b, a);
-    expect(html).toContain(`${percent > 0 ? "+" : ""}${percent}%`);
+    const word = b > a ? "more" : "less";
+    expect(html).toContain(`California costs ${usd(Math.abs(b - a))} ${word} than Texas (${Math.abs(signedPercent(b, a))}% ${word}).`);
   });
 
   it("names what a personal injury comparison covers and where the attorney's fee is", async () => {
@@ -209,7 +208,7 @@ describe("the comparison tool never shows a zero rate or compares unlike figures
         expect(html).toContain(usd(row("TX", slug).cost_median));
         expect(html.split(NO_DIFFERENCE)).toHaveLength(4);
         expect(html).not.toMatch(/\$0\b/);
-        expect(html).not.toMatch(/[+-]\d+%/);
+        expect(html).not.toMatch(/ costs \$[\d,]+ (more|less) than /);
       }
     },
   );
@@ -217,7 +216,8 @@ describe("the comparison tool never shows a zero rate or compares unlike figures
   it("still computes the difference between two matters billed by the hour", async () => {
     const html = await byCategory("TX", ["divorce", "dui"]);
     expect(html).not.toContain(NO_DIFFERENCE);
-    expect(html).toContain(`${signedPercent(row("TX", "dui").cost_median, row("TX", "divorce").cost_median)}%`);
+    const percent = signedPercent(row("TX", "dui").cost_median, row("TX", "divorce").cost_median);
+    expect(html).toMatch(new RegExp(` costs \\$[\\d,]+ (more|less) than Divorce \\(${Math.abs(percent)}% \\1\\)\\.`));
   });
 });
 

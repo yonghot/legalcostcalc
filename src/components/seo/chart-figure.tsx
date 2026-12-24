@@ -1,7 +1,7 @@
 import { dateLabel, latestFamily } from "@/lib/content-dates";
+import { phoneFooter } from "@/lib/seo/chart-footer";
 import { CHART_SIZE, chartPath, type Chart } from "@/lib/seo/charts";
-import { cn } from "@/lib/utils";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { phoneChart, phonePath } from "@/lib/seo/phone-chart";
 
 interface ChartFigureProps {
   chart: Chart;
@@ -10,15 +10,11 @@ interface ChartFigureProps {
 
 export function ChartFigure({ chart, className }: ChartFigureProps) {
   const record = latestFamily(chart.dateKeys);
+  const phone = phoneChart(chart, phoneFooter(chart));
   return (
     <figure className={className}>
-      <div
-        role="group"
-        aria-label={chart.title}
-        tabIndex={0}
-        className={cn("overflow-x-auto rounded-lg border border-slate-200 bg-white", FOCUS_RING)}
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element -- prebuilt PNG at a fixed URL, nothing to optimize */}
+      <picture>
+        <source media="(max-width: 639px)" srcSet={phonePath(chart)} width={phone.width} height={phone.height} />
         <img
           src={chartPath(chart)}
           width={CHART_SIZE.width}
@@ -26,9 +22,9 @@ export function ChartFigure({ chart, className }: ChartFigureProps) {
           alt={chart.alt}
           loading="lazy"
           decoding="async"
-          className="h-auto w-full min-w-2xl sm:min-w-0"
+          className="h-auto w-full rounded-lg border border-slate-200 bg-white"
         />
-      </div>
+      </picture>
       <figcaption className="mt-2 text-xs text-slate-600">
         {chart.measure}. Source: LegalCostCalc estimates modeled from published national fee guides and rate surveys.
         {record && ` ${dateLabel(record, "day")}.`}

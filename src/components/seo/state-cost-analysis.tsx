@@ -29,6 +29,7 @@ import {
   tierClusterSentence,
   trajectorySentence,
 } from "@/lib/seo/state-context";
+import { PHONE_CELL } from "@/components/seo/answer-block";
 import { MethodNote } from "@/components/seo/method-note";
 import { CASE_EXPENSE_NOTE, vsMidpointLabel } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE, DC_COUNTED } from "@/lib/seo/statistics";
@@ -170,13 +171,13 @@ export function StateCostAnalysis({
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                     Rank
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                     State
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                     Median
                   </th>
                   <th scope="col" className="py-2 font-medium">
@@ -196,9 +197,9 @@ export function StateCostAnalysis({
                           : "border-b border-slate-100 text-slate-700"
                       }
                     >
-                      <td className="py-2 pr-4 font-mono">{row.rank}</td>
-                      <td className="py-2 pr-4">{row.name}</td>
-                      <td className="py-2 pr-4 font-mono">{usd(row.median)}</td>
+                      <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                      <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
+                      <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(row.median)}</td>
                       <td className="py-2 font-mono">
                         {row.isSelf ? "—" : delta === 0 ? "level" : `${delta > 0 ? "+" : "−"}${usd(Math.abs(delta))}`}
                       </td>
@@ -236,10 +237,10 @@ export function StateCostAnalysis({
             </caption>
             <thead>
               <tr className="border-b border-slate-200 text-left text-slate-500">
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   Measure
                 </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   {stateName}
                 </th>
                 <th scope="col" className="py-2 font-medium">
@@ -268,8 +269,8 @@ export function StateCostAnalysis({
                 },
               ].map((row) => (
                 <tr key={row.label} className="border-b border-slate-100 text-slate-700">
-                  <td className="py-2 pr-4">{row.label}</td>
-                  <td className="py-2 pr-4 font-mono">{row.value}</td>
+                  <td className="py-2 pr-2 sm:pr-4">{row.label}</td>
+                  <td className="py-2 pr-2 sm:pr-4 font-mono">{row.value}</td>
                   <td className="py-2 font-mono">{row.rank === null ? "—" : ordinal(row.rank)}</td>
                 </tr>
               ))}
@@ -295,10 +296,10 @@ export function StateCostAnalysis({
               </caption>
               <thead>
                 <tr className="border-b border-slate-200 text-left text-slate-500">
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                     Rank
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                     State
                   </th>
                   <th scope="col" className="py-2 font-medium">
@@ -316,8 +317,8 @@ export function StateCostAnalysis({
                         : "border-b border-slate-100 text-slate-700"
                     }
                   >
-                    <td className="py-2 pr-4 font-mono">{row.rank}</td>
-                    <td className="py-2 pr-4">{row.name}</td>
+                    <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                    <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
                     <td className="py-2 font-mono">{usd(row.rate)}</td>
                   </tr>
                 ))}
@@ -344,17 +345,17 @@ export function StateCostAnalysis({
               {`${stateName} ${ctx.basis.nouns} by tier, against each tier's midpoint`}
             </caption>
             <thead>
-              <tr className="border-b border-slate-200 text-left text-slate-500">
-                <th scope="col" className="py-2 pr-4 font-medium">
+              <tr className="border-b border-slate-200 text-left text-slate-500 max-sm:text-xs">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   Tier
                 </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   {stateName}
                 </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   Rank
                 </th>
-                <th scope="col" className="py-2 pr-4 font-medium">
+                <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                   Tier midpoint
                 </th>
                 {hourly && (
@@ -370,12 +371,12 @@ export function StateCostAnalysis({
                 if (!tier) return null;
                 return (
                   <tr key={key} className="border-b border-slate-100 text-slate-700">
-                    <td className="py-2 pr-4 capitalize">{key}</td>
-                    <td className="py-2 pr-4 font-mono">{usd(tier.median)}</td>
-                    <td className="py-2 pr-4 font-mono">
+                    <td className="py-2 pr-2 sm:pr-4 capitalize">{key}</td>
+                    <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(tier.median)}</td>
+                    <td className="py-2 pr-2 sm:pr-4 font-mono">
                       {tier.rank === null ? "—" : ordinal(tier.rank)}
                     </td>
-                    <td className="py-2 pr-4 font-mono">{usd(tier.peerMedian)}</td>
+                    <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(tier.peerMedian)}</td>
                     {hourly && <td className="py-2 font-mono">{tier.hours ?? "—"}</td>}
                   </tr>
                 );
@@ -416,10 +417,10 @@ export function StateCostAnalysis({
                   </caption>
                   <thead>
                     <tr className="border-b border-slate-200 text-left text-slate-500">
-                      <th scope="col" className="py-2 pr-4 font-medium">
+                      <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                         Rank
                       </th>
-                      <th scope="col" className="py-2 pr-4 font-medium">
+                      <th scope="col" className="py-2 pr-2 sm:pr-4 font-medium">
                         State
                       </th>
                       <th scope="col" className="py-2 font-medium">
@@ -437,8 +438,8 @@ export function StateCostAnalysis({
                             : "border-b border-slate-100 text-slate-700"
                         }
                       >
-                        <td className="py-2 pr-4 font-mono">{row.rank}</td>
-                        <td className="py-2 pr-4">{row.name}</td>
+                        <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                        <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
                         <td className="py-2 font-mono">{usd(row.median)}</td>
                       </tr>
                     ))}
@@ -464,59 +465,65 @@ export function StateCostAnalysis({
 
         {ctx.categoryTable.length > 1 && (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
-              <caption className="pb-2 text-left text-sm text-slate-600">
+            <table role="table" className="w-full border-collapse text-sm max-sm:block">
+              <caption className="pb-2 text-left text-sm text-slate-600 max-sm:block">
                 {stateName} by matter type
               </caption>
-              <thead>
-                <tr className="border-b border-slate-200 text-left text-slate-500">
-                  <th scope="col" className="py-2 pr-4 font-medium">
+              <thead role="rowgroup" className="max-sm:sr-only">
+                <tr role="row" className="border-b border-slate-200 text-left text-slate-500">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Matter
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Simple
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Moderate
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Complex
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Hours
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     Rank
                   </th>
-                  <th scope="col" className="py-2 pr-4 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 font-medium">
                     vs mid
                   </th>
-                  <th scope="col" className="py-2 font-medium">
+                  <th scope="col" role="columnheader" className="py-2 font-medium">
                     Above
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="max-sm:block">
                 {ctx.categoryTable.map((row) => (
-                  <tr key={row.name} className="border-b border-slate-100 text-slate-700">
-                    <td className="py-2 pr-4">
+                  <tr
+                    key={row.name}
+                    role="row"
+                    className="border-b border-slate-100 text-slate-700 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:gap-y-1.5 max-sm:py-3"
+                  >
+                    <td role="cell" className="py-2 pr-4 max-sm:col-span-3 max-sm:p-0 max-sm:font-medium">
                       {`${row.name}${row.tag}`}
                     </td>
-                    <td className="py-2 pr-4 font-mono">
+                    <td role="cell" data-label="Simple" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
                       {row.simpleMedian === null ? "—" : usd(row.simpleMedian)}
                     </td>
-                    <td className="py-2 pr-4 font-mono">{usd(row.median)}</td>
-                    <td className="py-2 pr-4 font-mono">
+                    <td role="cell" data-label="Moderate" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>{usd(row.median)}</td>
+                    <td role="cell" data-label="Complex" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
                       {row.complexMedian === null ? "—" : usd(row.complexMedian)}
                     </td>
-                    <td className="py-2 pr-4 font-mono">{row.hours ?? "—"}</td>
-                    <td className="py-2 pr-4 font-mono">
+                    <td role="cell" data-label="Hours" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>{row.hours ?? "—"}</td>
+                    <td role="cell" data-label="Rank" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
                       {row.rank === null ? "—" : `${ordinal(row.rank)} of ${row.rankedOutOf}`}
                     </td>
-                    <td className="py-2 pr-4 font-mono">
+                    <td role="cell" data-label="vs mid" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
                       {row.vsMidpointPercent === null ? "—" : vsMidpointLabel(row.vsMidpointPercent)}
                     </td>
-                    <td className="py-2">{row.above ?? "—"}</td>
+                    <td role="cell" data-label="Above" className={`py-2 max-sm:col-span-3 ${PHONE_CELL}`}>
+                      {row.above ?? "—"}
+                    </td>
                   </tr>
                 ))}
               </tbody>

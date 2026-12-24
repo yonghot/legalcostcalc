@@ -11,7 +11,7 @@ interface AnswerBlockProps {
   standalone?: boolean;
 }
 
-const PHONE_CELL =
+export const PHONE_CELL =
   "max-sm:p-0 max-sm:before:block max-sm:before:font-sans max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]";
 
 /**

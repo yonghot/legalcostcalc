@@ -236,7 +236,8 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   );
 }
 
-function CostDifference({ cost1, cost2 }: { cost1: number; cost2: number }) {
+/** The second side against the first, in words: a signed amount did not say which side costs more. */
+function CostDifference({ cost1, cost2, name1, name2 }: { cost1: number; cost2: number; name1: string; name2: string }) {
   if (!cost1 || !cost2) return null;
   const diff = cost2 - cost1;
   const pctDiff = percentDiff(cost2, cost1);
@@ -247,16 +248,14 @@ function CostDifference({ cost1, cost2 }: { cost1: number; cost2: number }) {
       </div>
     );
   }
-  const isHigher = diff > 0;
+  const word = diff > 0 ? "more" : "less";
+  const subject = proseState(name2);
   return (
-    <div className="flex items-center justify-center gap-1.5 py-2">
-      <span className={`font-mono text-sm font-semibold ${isHigher ? "text-red-600" : "text-teal-700"}`}>
-        {isHigher ? "+" : ""}{formatCurrency(diff)}
-      </span>{" "}
-      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isHigher ? "bg-red-50 text-red-700" : "bg-teal-50 text-teal-700"}`}>
-        {isHigher ? "+" : ""}{pctDiff}%
-      </span>
-    </div>
+    <p className="py-2 text-center text-sm text-slate-700">
+      {`${subject.charAt(0).toUpperCase()}${subject.slice(1)} costs `}
+      <span className={`font-semibold ${diff > 0 ? "text-red-700" : "text-teal-700"}`}>{`${formatCurrency(Math.abs(diff))} ${word}`}</span>
+      {` than ${proseState(name1)} (${pctDiff === 0 ? "less than 1%" : `${Math.abs(pctDiff)}% ${word}`}).`}
+    </p>
   );
 }
 
@@ -346,6 +345,8 @@ function ComparisonResultSection({
                     <CostDifference
                       cost1={cost0.costRange.median}
                       cost2={cost1.costRange.median}
+                      name1={items[0]!.label}
+                      name2={items[1]!.label}
                     />
                   ) : (
                     <p className="py-2 text-center text-sm text-slate-600">

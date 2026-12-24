@@ -1,13 +1,14 @@
 import { ImageResponse } from "next/og";
 import { CHART_SIZE, allCharts, axisTicks, type Chart } from "@/lib/seo/charts";
-import { getOgAsOfLabel } from "@/lib/seo/og-freshness";
+import { CHART_NOTE, phoneFooter, siteLine } from "@/lib/seo/chart-footer";
+import { phoneChart, phoneFile } from "@/lib/seo/phone-chart";
 import { formatCurrency } from "@/lib/utils/format";
 
 export const dynamic = "force-static";
 export const dynamicParams = false;
 
 export function generateStaticParams() {
-  return [...allCharts().keys()].map((file) => ({ file }));
+  return [...allCharts().keys()].flatMap((file) => [{ file }, { file: phoneFile(file) }]);
 }
 
 const INK = "#0F172A";
@@ -192,11 +193,40 @@ function Columns({ body }: { body: Extract<Chart["body"], { kind: "columns" }> }
   );
 }
 
+const HEADERS = { "Cache-Control": "public, max-age=86400" };
+
+function phoneImage(chart: Chart) {
+  const { width, height, ops } = phoneChart(chart, phoneFooter(chart));
+  return new ImageResponse(
+    (
+      <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", background: "#FFFFFF" }}>
+        {ops.map((op, i) =>
+          op.kind === "text" ? (
+            <Text key={i} left={op.x} top={op.y} width={op.width} size={op.size} color={op.color} align={op.align}>
+              {op.text}
+            </Text>
+          ) : op.kind === "box" ? (
+            <Mark key={i} left={op.x} top={op.y} width={op.width} height={op.height} color={op.color} radius={op.radius} />
+          ) : (
+            <div
+              key={i}
+              style={{ position: "absolute", left: op.x, top: op.y, width: op.width, height: 0, borderTop: `3px dashed ${INK}` }}
+            />
+          ),
+        )}
+      </div>
+    ),
+    { width, height, headers: HEADERS },
+  );
+}
+
 export async function GET(_request: Request, { params }: { params: Promise<{ file: string }> }) {
-  const chart = allCharts().get((await params).file);
+  const { file } = await params;
+  const phone = [...allCharts().values()].find((c) => phoneFile(c.file) === file);
+  if (phone) return phoneImage(phone);
+  const chart = allCharts().get(file);
   if (!chart) return new Response("Not found", { status: 404 });
   const { body } = chart;
-  const asOf = getOgAsOfLabel(chart.dateKeys);
   return new ImageResponse(
     (
       <div style={{ position: "relative", display: "flex", width: "100%", height: "100%", background: "#FFFFFF" }}>
@@ -225,13 +255,13 @@ export async function GET(_request: Request, { params }: { params: Promise<{ fil
         )}
         {body.kind === "rows" ? <Rows body={body} /> : <Columns body={body} />}
         <Text left={MARGIN} top={584} size={18} color={FAINT}>
-          Estimates modeled from published national fee guides and rate surveys
+          {CHART_NOTE}
         </Text>
         <Text left={0} width={RIGHT_EDGE} top={584} align="flex-end" size={18} color={FAINT}>
-          {["legalcostcalc.co", asOf].filter(Boolean).join(" · ")}
+          {siteLine(chart)}
         </Text>
       </div>
     ),
-    { ...CHART_SIZE, headers: { "Cache-Control": "public, max-age=86400" } },
+    { ...CHART_SIZE, headers: HEADERS },
   );
 }

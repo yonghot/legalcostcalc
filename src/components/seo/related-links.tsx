@@ -59,7 +59,7 @@ export function RelatedLinks({
                       className={linkClassName}
                       onClick={() => handleRelatedClick(href)}
                     >
-                      <span className="font-medium text-slate-700">{cat.displayName} Cost</span>
+                      <span className="font-medium text-slate-700">{cat.displayName} Cost</span>{" "}
                       <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
                     </Link>
                   );
@@ -83,7 +83,7 @@ export function RelatedLinks({
                     className={linkClassName}
                     onClick={() => handleRelatedClick(href)}
                   >
-                    <span className="font-medium text-slate-700">{state.name}</span>
+                    <span className="font-medium text-slate-700">{state.name}</span>{" "}
                     <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
                   </Link>
                 );

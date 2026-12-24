@@ -7,6 +7,7 @@ import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { divorceTiming, durationNote } from "@/lib/constants/divorce-timing";
 import { figureBasis } from "@/lib/constants/matter-basis";
+import { FOCUS_RING } from "@/lib/utils/styles";
 import { aOrAn, fillState, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { CostDisplay } from "@/components/shared/cost-display";
@@ -246,9 +247,12 @@ export default async function StateCategoryPage({ params }: PageProps) {
               </h1>
               <UpdatedBadge record={dateRecord} />
             </div>
-            <p className="mt-3 text-lg text-slate-600">
-              {year} cost estimates for {lowerKeepAcronyms(categoryInfo.displayName)} in {where}.
-            </p>
+            <a
+              href="#calculator"
+              className={`mt-4 inline-flex min-h-11 items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
+            >
+              Estimate your own case
+            </a>
 
             {/* CODE-01 — GEO answer block: rendered immediately after the H1
                 (server-rendered HTML, visible via curl with JS disabled),
@@ -295,7 +299,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
                     <div className="mb-3 flex items-center justify-between">
                       <Badge variant="outline" className="capitalize">
                         {cost.complexity}
-                      </Badge>
+                      </Badge>{" "}
                       <span className="text-xs text-slate-600">{cost.typicalDuration}</span>
                     </div>
                     <p className="font-mono text-2xl font-bold text-teal-600">
@@ -376,7 +380,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
       {/* Interactive Calculator — ResultMonetization is injected inside CostResult
           (via cost-result.tsx) so it appears directly below each result card.
           Email capture and result-area ad are handled there; no duplicate here. */}
-      <section className="py-16">
+      <section id="calculator" className="scroll-mt-4 py-16">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <h2 className="mb-6 text-2xl font-bold text-slate-900">
             Calculate Your Estimated Cost

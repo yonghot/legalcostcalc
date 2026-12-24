@@ -1,5 +1,6 @@
 "use client";
 
+import type { ReactNode } from "react";
 import {
   Select,
   SelectContent,
@@ -31,7 +32,9 @@ interface ComparisonFormProps {
   category2: string;
   onCategory2Change: (value: string) => void;
   onCompare: () => void;
-  isFormValid: boolean;
+  /** The button was pressed while a choice was still missing. */
+  incomplete: boolean;
+  consent: ReactNode;
   loading: boolean;
 }
 
@@ -47,7 +50,8 @@ export function ComparisonForm({
   category2,
   onCategory2Change,
   onCompare,
-  isFormValid,
+  incomplete,
+  consent,
   loading,
 }: ComparisonFormProps) {
   return (
@@ -74,7 +78,7 @@ export function ComparisonForm({
       <Card className="mt-6 border-slate-200 shadow-sm">
         <CardContent className="p-6">
           {mode === "states" ? (
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 items-end">
+            <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_auto_1fr_1fr]">
               <div className="space-y-2">
                 <Label htmlFor="compare-state-1">State 1</Label>
                 <Select items={STATE_LABELS} value={state1} onValueChange={(v) => onState1Change(v ?? "")}>
@@ -114,17 +118,9 @@ export function ComparisonForm({
                   </SelectContent>
                 </Select>
               </div>
-
-              <Button
-                onClick={onCompare}
-                disabled={!isFormValid || loading}
-                className="w-full"
-              >
-                {loading ? "Comparing..." : "Compare"}
-              </Button>
             </div>
           ) : (
-            <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5 items-end">
+            <div className="grid items-end gap-4 sm:grid-cols-3 lg:grid-cols-[1fr_1fr_auto_1fr]">
               <div className="space-y-2">
                 <Label htmlFor="compare-state">State</Label>
                 <Select items={STATE_LABELS} value={state1} onValueChange={(v) => onState1Change(v ?? "")}>
@@ -164,15 +160,20 @@ export function ComparisonForm({
                   </SelectContent>
                 </Select>
               </div>
-
-              <Button
-                onClick={onCompare}
-                disabled={!isFormValid || loading}
-                className="w-full"
-              >
-                {loading ? "Comparing..." : "Compare"}
-              </Button>
             </div>
+          )}
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            {consent}
+            <Button onClick={onCompare} disabled={loading} className="h-11 w-full px-6 sm:w-auto">
+              {loading ? "Comparing..." : "Compare"}
+            </Button>
+          </div>
+          {incomplete && (
+            <p className="mt-2 text-sm font-medium text-red-700" role="alert">
+              {mode === "states"
+                ? "Select two states and a category first."
+                : "Select a state and two different categories first."}
+            </p>
           )}
         </CardContent>
       </Card>

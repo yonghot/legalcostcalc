@@ -38,7 +38,7 @@ export function AuthorByline({ lastUpdated, basis, className }: AuthorBylineProp
         >
           {PUBLISHER.name}
         </a>
-      </span>
+      </span>{" "}
       {reviewer ? (
         <span className="inline-flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-slate-400" aria-hidden="true" />
@@ -53,7 +53,7 @@ export function AuthorByline({ lastUpdated, basis, className }: AuthorBylineProp
           <Info className="h-4 w-4 text-slate-400" aria-hidden="true" />
           Not reviewed by a licensed attorney.
         </span>
-      )}
+      )}{" "}
       {updatedLabel && (
         <span className="inline-flex items-center gap-1.5">
           <CalendarClock className="h-4 w-4 text-slate-400" aria-hidden="true" />

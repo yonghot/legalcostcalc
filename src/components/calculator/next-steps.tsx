@@ -49,7 +49,7 @@ export function NextSteps({
               className={`flex min-h-11 items-center justify-between gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm transition-colors hover:border-teal-200 ${FOCUS_RING}`}
             >
               <span>
-                <span className="block font-medium text-slate-800">{step.title}</span>
+                <span className="block font-medium text-slate-800">{step.title}</span>{" "}
                 <span className="mt-0.5 block text-slate-600">{step.hint}</span>
               </span>
               <ArrowRight className="h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />

@@ -11,6 +11,9 @@ interface AnswerBlockProps {
   standalone?: boolean;
 }
 
+const PHONE_CELL =
+  "max-sm:p-0 max-sm:before:block max-sm:before:font-sans max-sm:before:text-xs max-sm:before:font-normal max-sm:before:text-slate-500 max-sm:before:content-[attr(data-label)]";
+
 /**
  * CODE-01 — server-rendered GEO answer block: query-phrased H2, a 40-60 word
  * answer paragraph with real computed numbers, a compact cost-breakdown
@@ -44,39 +47,51 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
 
         {tableRows.length > 0 && (
           <div className="mt-6 overflow-x-auto">
-            <table className="w-full min-w-[420px] border-collapse text-sm">
+            <table role="table" className="w-full border-collapse text-sm max-sm:block sm:min-w-[420px]">
               <caption className="sr-only">
                 {heading} Estimates by case complexity
               </caption>
-              <thead>
-                <tr className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
-                  <th scope="col" className="py-2 pr-4">
+              <thead role="rowgroup" className="max-sm:sr-only">
+                <tr role="row" className="border-b border-slate-200 text-left text-xs font-semibold uppercase tracking-wide text-slate-500">
+                  <th role="columnheader" scope="col" className="py-2 pr-4">
                     Complexity
                   </th>
-                  <th scope="col" className="py-2 pr-4">
+                  <th role="columnheader" scope="col" className="py-2 pr-4">
                     Low
                   </th>
-                  <th scope="col" className="py-2 pr-4">
+                  <th role="columnheader" scope="col" className="py-2 pr-4">
                     Median
                   </th>
-                  <th scope="col" className="py-2 pr-4">
+                  <th role="columnheader" scope="col" className="py-2 pr-4">
                     High
                   </th>
-                  <th scope="col" className="py-2">
+                  <th role="columnheader" scope="col" className="py-2">
                     Typical Duration
                   </th>
                 </tr>
               </thead>
-              <tbody>
+              <tbody role="rowgroup" className="max-sm:block">
                 {tableRows.map((row) => (
-                  <tr key={row.complexity} className="border-b border-slate-100">
-                    <td className="py-2 pr-4 font-medium text-slate-800">{row.complexity}</td>
-                    <td className="py-2 pr-4 font-mono text-slate-600">{row.costLow}</td>
-                    <td className="py-2 pr-4 font-mono font-semibold text-teal-700">
+                  <tr
+                    key={row.complexity}
+                    role="row"
+                    className="border-b border-slate-100 max-sm:grid max-sm:grid-cols-3 max-sm:gap-x-3 max-sm:gap-y-1.5 max-sm:py-3"
+                  >
+                    <td role="cell" className="py-2 pr-4 font-medium text-slate-800 max-sm:col-span-3 max-sm:p-0">
+                      {row.complexity}
+                    </td>
+                    <td role="cell" data-label="Low" className={`py-2 pr-4 font-mono text-slate-600 ${PHONE_CELL}`}>
+                      {row.costLow}
+                    </td>
+                    <td role="cell" data-label="Median" className={`py-2 pr-4 font-mono font-semibold text-teal-700 ${PHONE_CELL}`}>
                       {row.costMedian}
                     </td>
-                    <td className="py-2 pr-4 font-mono text-slate-600">{row.costHigh}</td>
-                    <td className="py-2 text-slate-600">{row.duration}</td>
+                    <td role="cell" data-label="High" className={`py-2 pr-4 font-mono text-slate-600 ${PHONE_CELL}`}>
+                      {row.costHigh}
+                    </td>
+                    <td role="cell" data-label="Typical Duration" className={`py-2 text-slate-600 max-sm:col-span-3 ${PHONE_CELL}`}>
+                      {row.duration}
+                    </td>
                   </tr>
                 ))}
               </tbody>

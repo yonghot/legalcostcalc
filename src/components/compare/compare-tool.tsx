@@ -18,7 +18,7 @@ import { FOCUS_RING } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
 import { getActivePartners } from "@/lib/constants/affiliates";
 import { isSafeUrl } from "@/lib/utils/sanitize";
-import { useTermsGate, TermsGateInline } from "@/components/compliance/TermsGate";
+import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import Link from "next/link";
@@ -32,6 +32,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   const [state2, setState2] = useState("");
   const [category, setCategory] = useState("");
   const [category2, setCategory2] = useState("");
+  const [pressed, setPressed] = useState(false);
 
   const {
     loading,
@@ -83,25 +84,20 @@ export function CompareTool({ children }: { children?: ReactNode }) {
 
   const runCompare = mode === "states" ? handleCompareStates : handleCompareCategories;
 
-  // Clickwrap gate: before the FIRST calculation, require active consent.
-  const handleCompare = useCallback(() => {
-    if (!termsGate.hasConsented) return;
-    runCompare();
-  }, [termsGate.hasConsented, runCompare]);
-
-  const handleGateAccept = useCallback(() => {
-    const accepted = termsGate.accept();
-    if (accepted) runCompare();
-  }, [termsGate, runCompare]);
-
   const isFormValid =
-    (mode === "states"
+    mode === "states"
       ? !!(state1 && state2 && category && state1 !== state2)
-      : !!(state1 && category && category2 && category !== category2)) &&
-    Boolean(termsGate.hasConsented);
+      : !!(state1 && category && category2 && category !== category2);
+
+  const handleCompare = () => {
+    setPressed(true);
+    if (!isFormValid || !termsGate.requireConsent()) return;
+    runCompare();
+  };
 
   const handleModeChange = (newMode: CompareMode) => {
     setMode(newMode);
+    setPressed(false);
     reset();
   };
 
@@ -165,20 +161,10 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           category2={category2}
           onCategory2Change={handleCategory2Change}
           onCompare={handleCompare}
-          isFormValid={isFormValid}
+          incomplete={pressed && !isFormValid}
+          consent={<TermsGateRow gate={termsGate} />}
           loading={loading}
         />
-
-        {/* Clickwrap gate — shown until consent is recorded, then never again. */}
-        {termsGate.hasConsented === false && (
-          <div className="mt-4">
-            <TermsGateInline
-              checked={termsGate.checked}
-              onCheckedChange={termsGate.setChecked}
-              onAccept={handleGateAccept}
-            />
-          </div>
-        )}
 
         {error && (
           <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
@@ -248,7 +234,7 @@ function CostDifference({ cost1, cost2 }: { cost1: number; cost2: number }) {
     <div className="flex items-center justify-center gap-1.5 py-2">
       <span className={`font-mono text-sm font-semibold ${isHigher ? "text-red-600" : "text-teal-700"}`}>
         {isHigher ? "+" : ""}{formatCurrency(diff)}
-      </span>
+      </span>{" "}
       <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${isHigher ? "bg-red-50 text-red-700" : "bg-teal-50 text-teal-700"}`}>
         {isHigher ? "+" : ""}{pctDiff}%
       </span>

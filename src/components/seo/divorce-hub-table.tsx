@@ -77,19 +77,19 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
                 </Link>
               </td>
               <td className={`${TD} font-mono text-slate-700`}>
-                <span className={LABEL}>Uncontested (median)</span>
+                <span className={LABEL}>Uncontested (median)</span>{" "}
                 {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
               </td>
               <td className={`${TD} font-mono text-slate-700`}>
-                <span className={LABEL}>Contested (median)</span>
+                <span className={LABEL}>Contested (median)</span>{" "}
                 {row.contested != null ? formatCurrency(row.contested) : "—"}
               </td>
               <td className={`${TD} md:max-w-64`}>
-                <span className={LABEL}>Court filing fee</span>
+                <span className={LABEL}>Court filing fee</span>{" "}
                 <DivorceFactCell fact={row.filingFee} />
               </td>
               <td className={`${TD} md:max-w-64`}>
-                <span className={LABEL}>Residency requirement</span>
+                <span className={LABEL}>Residency requirement</span>{" "}
                 <DivorceFactCell fact={row.residency} />
               </td>
             </tr>

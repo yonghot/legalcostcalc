@@ -120,8 +120,8 @@ export function CostDetailsSection({
                   Attorney Contingency Fee
                 </h3>
                 <p className="mt-1 font-mono text-lg font-bold text-slate-900">
-                  {contingency.low}% – {contingency.high}%
-                  <span className="ml-2 text-sm font-normal text-slate-500">
+                  {contingency.low}% – {contingency.high}%{" "}
+                  <span className="text-sm font-normal text-slate-500">
                     of any recovery
                   </span>
                 </p>
@@ -167,6 +167,7 @@ export function CostDetailsSection({
                     <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-500" />
                     <span>
                       {fee}
+                      {verified && " "}
                       {verified && (
                         <span className="block text-xs text-slate-500">
                           Checked {formatDate(verified.checkedOn, "day")}:{" "}

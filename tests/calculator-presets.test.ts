@@ -148,13 +148,12 @@ describe("U-01 — TermsGate is never bypassed by a preset click (source audit)"
     expect(handlerMatch).not.toBeNull();
   });
 
-  it("never calls termsGate.accept() or writes consent directly — the only gated path to a computed result is runCalculate(), invoked conditionally on termsGate.hasConsented", () => {
+  it("never ticks the consent box — a result comes only from runCalculate(), and only when termsGate.requireConsent() allows it", () => {
     const body = handlerMatch![0];
-    expect(body).not.toMatch(/termsGate\.accept\(/);
-    expect(body).not.toMatch(/writeStoredConsent/);
+    expect(body).not.toMatch(/setTicked|writeStoredConsent/);
     expect(body).not.toMatch(/localStorage/);
-    expect(body).toMatch(/if \(termsGate\.hasConsented\)/);
-    expect(body).toMatch(/runCalculate\(/);
+    expect(body).toMatch(/if \(termsGate\.requireConsent\(\)\) \{\s+void runCalculate\(/);
+    expect(body.match(/runCalculate\(/g)).toHaveLength(1);
   });
 
   it("marks interacted (T03 guard) before injecting the preset's input values — same order as a real dropdown edit", () => {

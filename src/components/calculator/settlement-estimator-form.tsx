@@ -11,8 +11,9 @@ import {
   DEFAULT_CONTINGENCY_PCT,
   type SettlementEstimatorOutput,
 } from "@/lib/utils/settlement-estimator";
+import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { FOCUS_RING } from "@/lib/utils/styles";
-import { useTermsGate, TermsGateInline } from "@/components/compliance/TermsGate";
+import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { trackEvent } from "@/lib/analytics";
@@ -96,9 +97,10 @@ function NumberField({
           inputMode="decimal"
           autoComplete="off"
           value={value}
+          onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full flex-1 rounded-md bg-transparent py-2 text-sm text-slate-900 placeholder-slate-400 outline-none ${prefix ? "" : "px-3"}`}
+          className={`w-full flex-1 rounded-md bg-transparent py-2 text-base text-slate-900 placeholder-slate-400 outline-none ${prefix ? "" : "px-3"}`}
           aria-describedby={hint ? `${id}-hint` : undefined}
         />
         {suffix && (
@@ -123,7 +125,7 @@ function ResultRow({ label, value, highlight, muted }: ResultRowProps) {
         highlight ? "bg-teal-50" : muted ? "bg-slate-50" : ""
       }`}
     >
-      <span className={`text-sm ${muted ? "text-slate-500" : "text-slate-700"}`}>{label}</span>
+      <span className={`text-sm ${muted ? "text-slate-500" : "text-slate-700"}`}>{label}</span>{" "}
       <span
         className={`font-mono text-sm font-semibold ${
           highlight ? "text-teal-700" : muted ? "text-slate-500" : "text-slate-900"
@@ -148,6 +150,9 @@ export function SettlementEstimatorForm() {
   const [output, setOutput] = useState<SettlementEstimatorOutput | null>(null);
   const [touched, setTouched] = useState(false);
   const termsGate = useTermsGate();
+  const fields = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
+  useEarlyInput(fields);
 
   // T03 guard: calculator_complete must NEVER fire on default/SSR render —
   // only after a REAL user-driven input change. `hasUserInteractedRef` is set
@@ -178,9 +183,9 @@ export function SettlementEstimatorForm() {
   }
 
   function runCalculate() {
-    setTouched(true);
     const result = estimateSettlementNet(amounts);
     setOutput(result);
+    setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
 
     if (result.ok) {
       const now = Date.now();
@@ -194,17 +199,13 @@ export function SettlementEstimatorForm() {
   }
 
   function handleCalculate() {
-    // Clickwrap gate: before the FIRST calculation, require active consent.
-    if (!termsGate.hasConsented) return;
-    runCalculate();
+    setTouched(true);
+    if (!gross.trim()) {
+      document.getElementById(grossId)?.focus();
+      return;
+    }
+    if (termsGate.requireConsent()) runCalculate();
   }
-
-  function handleGateAccept() {
-    const accepted = termsGate.accept();
-    if (accepted) runCalculate();
-  }
-
-  const isDisabled = !gross || amounts.grossSettlement <= 0 || !termsGate.hasConsented;
 
   return (
     <div className="space-y-6">
@@ -220,16 +221,11 @@ export function SettlementEstimatorForm() {
         <CardHeader className="pb-4">
           <CardTitle className="flex items-center gap-2 text-xl">
             <Calculator className="h-5 w-5 text-teal-600" aria-hidden="true" />
-            Settlement Net Estimator
+            Your settlement figures
           </CardTitle>
-          <p className="text-sm text-slate-500">
-            Enter the gross settlement amount, your attorney&apos;s contingency fee percentage, and
-            anticipated case costs to see an illustrative breakdown.
-          </p>
         </CardHeader>
         <CardContent className="space-y-5">
-          {/* Inputs */}
-          <div className="grid gap-5 sm:grid-cols-3">
+          <div ref={fields} className="grid gap-5 sm:grid-cols-3">
             <NumberField
               id={grossId}
               label="Gross Settlement Amount"
@@ -259,63 +255,23 @@ export function SettlementEstimatorForm() {
             />
           </div>
 
-          {/* Source citation */}
-          <div className="flex items-start gap-2 rounded-md bg-slate-50 p-3">
-            <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
-            <p className="text-xs text-slate-500">
-              The one-third (33.33%) default is the share a lawyer receives in the majority of
-              personal injury cases, according to{" "}
-              <a
-                href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
-                className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
-              >
-                AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
-              </a>
-              . The signed agreement states the percentage that applies:{" "}
-              <a
-                href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => trackEvent("outbound_click", { link_domain: "www.americanbar.org", link_type: "citation" })}
-                className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
-              >
-                ABA Model Rule 1.5 (Fees)
-              </a>
-              .
-            </p>
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <TermsGateRow gate={termsGate} />
+            <Button onClick={handleCalculate} className="h-11 w-full px-6 sm:w-auto">
+              Estimate My Net
+            </Button>
           </div>
 
-          <Button
-            onClick={handleCalculate}
-            disabled={isDisabled}
-            className="w-full sm:w-auto"
-          >
-            Estimate My Net
-          </Button>
-
-          {/* Validation error for empty gross */}
-          {touched && !gross && (
-            <p className="text-sm text-red-600" role="alert">
+          {touched && !gross.trim() && (
+            <p className="text-sm font-medium text-red-700" role="alert">
               Please enter a gross settlement amount.
             </p>
-          )}
-
-          {/* Clickwrap gate — shown until consent is recorded, then never again. */}
-          {termsGate.hasConsented === false && (
-            <TermsGateInline
-              checked={termsGate.checked}
-              onCheckedChange={termsGate.setChecked}
-              onAccept={handleGateAccept}
-            />
           )}
         </CardContent>
       </Card>
 
       {/* Results */}
-      <div aria-live="polite" aria-label="Settlement estimate results" id={resultsId}>
+      <div ref={resultRef} aria-live="polite" aria-label="Settlement estimate results" id={resultsId}>
         {output !== null && (
           <Card className="border-slate-200 shadow-sm">
             <CardHeader className="pb-2">
@@ -422,6 +378,35 @@ export function SettlementEstimatorForm() {
             />
           </div>
         )}
+      </div>
+
+      {/* Source citation */}
+      <div className="flex items-start gap-2 rounded-md bg-slate-50 p-3">
+        <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
+        <p className="text-xs text-slate-500">
+          The one-third (33.33%) default is the share a lawyer receives in the majority of
+          personal injury cases, according to{" "}
+          <a
+            href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
+            className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
+          >
+            AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
+          </a>
+          . The signed agreement states the percentage that applies:{" "}
+          <a
+            href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => trackEvent("outbound_click", { link_domain: "www.americanbar.org", link_type: "citation" })}
+            className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
+          >
+            ABA Model Rule 1.5 (Fees)
+          </a>
+          .
+        </p>
       </div>
 
       {/* Bottom disclaimer — product invariant */}

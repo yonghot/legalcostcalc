@@ -10,7 +10,7 @@ import PrivacyPage from "@/app/privacy/page";
 import TermsPage from "@/app/terms/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
-import { TermsGateCheckbox } from "@/components/compliance/TermsGate";
+import { TermsGateRow } from "@/components/compliance/TermsGate";
 
 const ROOT = join(__dirname, "..", "..");
 
@@ -107,7 +107,7 @@ describe("K5: one name for the Terms document", () => {
   it("the clickwrap checkbox links to the Terms of Service", () => {
     const html = text(
       renderToStaticMarkup(
-        createElement(TermsGateCheckbox, { checked: false, onCheckedChange: () => {}, onAccept: () => {} }),
+        createElement(TermsGateRow, { gate: { hasConsented: false, attempts: 0, setTicked: () => {} } }),
       ),
     );
     expect(html).toMatch(/I agree to the Terms of Service/);

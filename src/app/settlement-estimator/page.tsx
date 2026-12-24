@@ -61,9 +61,13 @@ export default function SettlementEstimatorPage() {
           </h1>
           <p className="mt-3 text-lg text-slate-600">
             Estimate how much of a personal-injury settlement you may receive after attorney
-            contingency fees and case costs are deducted. This is an illustrative tool
-            only — your actual net will be determined by your signed attorney agreement.
+            contingency fees and case costs are deducted.
           </p>
+        </div>
+
+        {/* Interactive estimator */}
+        <div className="mt-8">
+          <SettlementEstimatorForm />
         </div>
 
         {/* How it works */}
@@ -111,11 +115,6 @@ export default function SettlementEstimatorPage() {
               ABA Model Rule 1.5 (Fees)
             </a>
           </p>
-        </div>
-
-        {/* Interactive estimator */}
-        <div className="mt-8">
-          <SettlementEstimatorForm />
         </div>
 
         {/* Affiliate CTA (env-gated) */}

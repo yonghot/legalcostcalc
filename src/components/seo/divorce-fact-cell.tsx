@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { formatDate } from "@/lib/content-dates";
 import { FOCUS_RING } from "@/lib/utils/styles";
@@ -24,11 +25,12 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
       {fact.text.length <= INLINE_QUOTE_LIMIT ? (
         quote
       ) : (
-        <details>
+        <details className="group">
           <summary
-            className={`flex min-h-11 cursor-pointer items-center rounded-md text-xs font-medium text-teal-700 underline hover:text-teal-800 lg:min-h-8 ${FOCUS_RING}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-md text-xs font-medium text-teal-700 underline hover:text-teal-800 lg:min-h-8 ${FOCUS_RING}`}
           >
             Read the quoted text
+            <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
           </summary>
           {quote}
         </details>

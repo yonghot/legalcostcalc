@@ -122,15 +122,15 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
               </td>
               {row.detail && (
                 <td className={`${TD} font-mono text-slate-700`}>
-                  <span className={LABEL}>Simple</span>
+                  <span className={LABEL}>Simple</span>{" "}
                   {formatCurrency(row.detail.simple)}
                 </td>
               )}
               <td className={`${TD} font-mono text-slate-700`}>
-                {row.detail && <span className={LABEL}>Moderate, with range</span>}
+                {row.detail && <span className={LABEL}>Moderate, with range</span>}{" "}
                 <span className={row.detail ? "block font-semibold text-teal-700" : undefined}>
                   {row.medianCost != null ? formatCurrency(row.medianCost) : "—"}
-                </span>
+                </span>{" "}
                 {row.detail && (
                   <span className="block text-xs text-slate-600">
                     {formatCurrencyRange(row.detail.low, row.detail.high)}
@@ -140,11 +140,11 @@ export function HubLinks({ rows, labelHeader, caption = "Cost comparison table" 
               {row.detail && (
                 <>
                   <td className={`${TD} font-mono text-slate-700`}>
-                    <span className={LABEL}>Complex</span>
+                    <span className={LABEL}>Complex</span>{" "}
                     {formatCurrency(row.detail.complex)}
                   </td>
                   <td className={`${TD} font-mono text-slate-700`}>
-                    <span className={LABEL}>Attorney rate (moderate)</span>
+                    <span className={LABEL}>Attorney rate (moderate)</span>{" "}
                     {row.detail.hourly != null ? `${formatCurrency(row.detail.hourly)}/hr` : "Contingency"}
                   </td>
                 </>

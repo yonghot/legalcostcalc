@@ -71,7 +71,7 @@ export function AffiliateCTA({ categorySlug, stateName }: AffiliateCTAProps) {
             className={`flex flex-col gap-3 rounded-lg border border-slate-200 p-4 ${CARD_HOVER} ${FOCUS_RING} sm:flex-row sm:items-center sm:justify-between`}
           >
             <div>
-              <span className="font-medium text-slate-900">{partner.name}</span>
+              <span className="font-medium text-slate-900">{partner.name}</span>{" "}
               <p className="mt-0.5 text-sm text-slate-500">{partner.description}</p>
             </div>
             <div className="flex flex-shrink-0 items-center justify-center gap-2 rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800">

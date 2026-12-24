@@ -1,31 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { ShieldAlert } from "lucide-react";
+import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { FOCUS_RING } from "@/lib/utils/styles";
-
-/**
- * TermsGate — clickwrap consent gate shown before the FIRST calculation.
- *
- * Requires an ACTIVE affirmative action (checkbox, unchecked by default —
- * never pre-checked, never browse-wrap). Persists consent in localStorage
- * with an ISO timestamp; once accepted, the gate never shows again on this
- * device/browser.
- *
- * Two integration modes:
- *   - `useTermsGate()` hook — for button-triggered calculators. Wrap the
- *     calculate/submit handler with `guard(fn)`; if consent hasn't been
- *     given yet, the inline checkbox card renders instead of running `fn`,
- *     and `fn` runs automatically once the box is checked and accepted.
- *   - `<TermsGateOverlay>` — for LIVE (slider-driven) calculators. Renders a
- *     non-dismissable overlay/inline card OVER the results area only; the
- *     inputs above/around it remain usable. Disappears permanently once
- *     agreed.
- *
- * SSR-safe: localStorage is only read/written inside effects/handlers, never
- * during render, so this never throws during server rendering.
- */
 
 const STORAGE_KEY = "terms_gate_consent";
 
@@ -35,11 +13,8 @@ interface StoredConsent {
 }
 
 function readStoredConsent(): StoredConsent | null {
-  if (typeof window === "undefined") return null;
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as Partial<StoredConsent>;
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) ?? "null") as Partial<StoredConsent> | null;
     return parsed && parsed.accepted === true && typeof parsed.acceptedAt === "string"
       ? (parsed as StoredConsent)
       : null;
@@ -48,174 +23,88 @@ function readStoredConsent(): StoredConsent | null {
   }
 }
 
-function writeStoredConsent(): void {
-  if (typeof window === "undefined") return;
+function writeStoredConsent(ticked: boolean): void {
   try {
-    const record: StoredConsent = {
-      accepted: true,
-      acceptedAt: new Date().toISOString(),
-    };
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(record));
+    if (!ticked) window.localStorage.removeItem(STORAGE_KEY);
+    else window.localStorage.setItem(STORAGE_KEY, JSON.stringify({ accepted: true, acceptedAt: new Date().toISOString() } satisfies StoredConsent));
   } catch {
-    // localStorage unavailable (private mode, quota, etc.) — consent will be
-    // re-asked next time. Non-fatal; never throw from a compliance gate.
+    // Private mode or quota: the box stays ticked for this visit only.
   }
 }
 
-/**
- * Hook for button-triggered calculators. Returns whether consent has been
- * recorded, a `checked` state for the inline checkbox UI, and a `guard()`
- * wrapper to gate the actual calculate handler.
- */
+/** Consent is the visitor's own tick: no calculation runs before it, and `requireConsent` never ticks the box. */
 export function useTermsGate() {
-  const [hasConsented, setHasConsented] = useState<boolean | null>(null); // null = not yet resolved (SSR)
-  const [checked, setChecked] = useState(false);
+  const [hasConsented, setHasConsented] = useState<boolean | null>(null); // null until storage has been read
+  const [attempts, setAttempts] = useState(0);
 
   useEffect(() => {
-    // Intentional: consent state depends on localStorage, which is only
-    // readable on the client, so it must be resolved post-mount (avoids an
-    // SSR/CSR hydration mismatch). Runs once ([] deps); no cascading-render
-    // concern — mirrors the pattern in cookie-consent-banner.tsx.
+    // A box ticked before hydration has already set this; storage must not undo it.
     // eslint-disable-next-line react-hooks/set-state-in-effect
-    setHasConsented(Boolean(readStoredConsent()));
+    setHasConsented((now) => now ?? Boolean(readStoredConsent()));
   }, []);
 
-  const accept = useCallback(() => {
-    if (!checked) return false;
-    writeStoredConsent();
-    setHasConsented(true);
-    return true;
-  }, [checked]);
+  const setTicked = useCallback((ticked: boolean) => {
+    writeStoredConsent(ticked);
+    setHasConsented(ticked);
+  }, []);
 
-  /**
-   * Wrap a calculate/submit handler: if consent already exists, calls `fn`
-   * immediately. If not, does nothing (the caller should render
-   * <TermsGateInline> and let the user accept, then retry).
-   */
-  const guard = useCallback(
-    <T extends unknown[]>(fn: (...args: T) => void) =>
-      (...args: T) => {
-        if (hasConsented) fn(...args);
-      },
-    [hasConsented],
-  );
+  /** True when a calculation may run. Otherwise the row says what is missing and takes the cursor. */
+  const requireConsent = useCallback(() => {
+    if (hasConsented) return true;
+    setAttempts((n) => n + 1);
+    return false;
+  }, [hasConsented]);
 
-  return {
-    /** true = accepted, false = not yet accepted, null = not resolved (SSR/first paint) */
-    hasConsented,
-    checked,
-    setChecked,
-    accept,
-    guard,
-  };
+  return { hasConsented, attempts, setTicked, requireConsent };
 }
 
-interface TermsGateCheckboxProps {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  onAccept: () => void;
-  /** Disable the accept action until checked=true (caller may also disable button directly). */
-  className?: string;
-}
-
-/**
- * Shared checkbox + label + "Continue" affordance. Used both inline (button-
- * triggered calculators) and inside the overlay (live calculators).
- */
-export function TermsGateCheckbox({
-  checked,
-  onCheckedChange,
-  onAccept,
+export function TermsGateRow({
+  gate,
   className,
-}: TermsGateCheckboxProps) {
-  const inputId = useId();
+}: {
+  gate: Pick<ReturnType<typeof useTermsGate>, "hasConsented" | "attempts" | "setTicked">;
+  className?: string;
+}) {
+  const { hasConsented, attempts, setTicked } = gate;
+  const row = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLInputElement>(null);
+  const blocked = attempts > 0 && !hasConsented;
+  useEarlyInput(row);
+
+  useEffect(() => {
+    if (attempts > 0) box.current?.focus();
+  }, [attempts]);
 
   return (
-    <div className={`rounded-lg border border-slate-200 bg-white p-4 ${className ?? ""}`}>
-      <div className="flex items-start gap-3">
+    <div ref={row} data-compliance="terms-gate" className={className}>
+      <label htmlFor="terms-gate-checkbox" className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-sm text-slate-700">
         <input
-          id={inputId}
+          ref={box}
+          id="terms-gate-checkbox"
           type="checkbox"
-          checked={checked}
-          onChange={(e) => onCheckedChange(e.target.checked)}
-          className={`mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-300 text-teal-600 ${FOCUS_RING}`}
+          checked={hasConsented === true}
+          aria-describedby={blocked ? "terms-gate-alert" : undefined}
+          onChange={(e) => setTicked(e.target.checked)}
+          className={`mt-0.5 h-5 w-5 flex-shrink-0 rounded border-slate-300 accent-teal-700 ${FOCUS_RING}`}
         />
-        <label htmlFor={inputId} className="text-sm text-slate-700">
+        <span>
           I agree to the{" "}
           <Link
             href="/terms"
             target="_blank"
             rel="noopener noreferrer"
-            className={`text-teal-700 underline ${FOCUS_RING} rounded-sm`}
+            className={`rounded-sm text-teal-700 underline ${FOCUS_RING}`}
           >
             Terms of Service
           </Link>{" "}
           and understand results are estimates, not professional advice.
-        </label>
-      </div>
-      <button
-        type="button"
-        onClick={onAccept}
-        disabled={!checked}
-        className={`mt-3 w-full rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-teal-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto ${FOCUS_RING}`}
-      >
-        Continue
-      </button>
-    </div>
-  );
-}
-
-/**
- * Inline variant — rendered in place of (or above) the calculate button on
- * button-triggered calculators until consent is recorded.
- */
-export function TermsGateInline({
-  checked,
-  onCheckedChange,
-  onAccept,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  onAccept: () => void;
-}) {
-  return (
-    <TermsGateCheckbox
-      checked={checked}
-      onCheckedChange={onCheckedChange}
-      onAccept={onAccept}
-    />
-  );
-}
-
-/**
- * Overlay variant — for LIVE (slider-driven) calculators. Renders a
- * non-dismissable card positioned over the RESULTS area only (pass the
- * results container as `children` alongside this, or render this as a sibling
- * absolutely positioned over the results region). Inputs stay usable; only
- * the results are obscured until the user agrees.
- */
-export function TermsGateOverlay({
-  checked,
-  onCheckedChange,
-  onAccept,
-}: {
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  onAccept: () => void;
-}) {
-  return (
-    <div className="absolute inset-0 z-10 flex items-center justify-center rounded-lg bg-white/95 p-4 backdrop-blur-[2px]">
-      <div className="w-full max-w-md">
-        <div className="mb-3 flex items-center gap-2 text-slate-700">
-          <ShieldAlert className="h-5 w-5 text-teal-600" aria-hidden="true" />
-          <p className="text-sm font-medium">Before you see results</p>
-        </div>
-        <TermsGateCheckbox
-          checked={checked}
-          onCheckedChange={onCheckedChange}
-          onAccept={onAccept}
-        />
-      </div>
+        </span>
+      </label>
+      {blocked && (
+        <p id="terms-gate-alert" role="alert" className="mt-1 text-sm font-medium text-red-700">
+          Tick the box above to see the estimate.
+        </p>
+      )}
     </div>
   );
 }

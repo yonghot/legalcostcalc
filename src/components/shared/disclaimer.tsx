@@ -8,7 +8,7 @@ export function DisclaimerNote({ className }: { className?: string }) {
       className={`flex flex-wrap items-center gap-x-2 gap-y-1 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm text-amber-700 ${className ?? ""}`}
     >
       <AlertTriangle className="h-4 w-4 flex-shrink-0" aria-hidden="true" />
-      <span>{DISCLAIMER_SHORT}</span>
+      <span>{DISCLAIMER_SHORT}</span>{" "}
       <a
         href="#disclaimer"
         className={`-my-3 inline-block rounded-sm py-3 font-medium text-amber-800 underline hover:text-amber-900 ${FOCUS_RING}`}

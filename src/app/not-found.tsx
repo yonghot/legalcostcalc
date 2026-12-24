@@ -54,7 +54,7 @@ export default function NotFound() {
               >
                 <span className="font-medium text-slate-700">
                   Legal Costs in {proseState(state.name)}
-                </span>
+                </span>{" "}
                 <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
               </Link>
             ))}
@@ -74,7 +74,7 @@ export default function NotFound() {
               >
                 <span className="font-medium text-slate-700">
                   {cat.displayName} Cost by State
-                </span>
+                </span>{" "}
                 <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
               </Link>
             ))}

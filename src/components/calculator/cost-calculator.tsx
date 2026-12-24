@@ -16,7 +16,7 @@ import { STATES, STATE_MAP } from "@/lib/constants/states";
 import { CostResult } from "./cost-result";
 import { Calculator } from "lucide-react";
 import { useCalculateCost } from "@/lib/hooks/use-calculate-cost";
-import { useTermsGate, TermsGateInline } from "@/components/compliance/TermsGate";
+import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence";
@@ -72,6 +72,8 @@ export function CostCalculator({
   const [category, setCategory] = useState(initialCategory || "");
   const [stateCode, setStateCode] = useState(initialState || "");
   const [complexity, setComplexity] = useState("moderate");
+  const [pressed, setPressed] = useState(false);
+  const missing = !category ? "category" : !stateCode ? "state" : null;
 
   const { loading, error, results, calculate } = useCalculateCost();
   const resultRef = useRef<HTMLDivElement>(null);
@@ -144,28 +146,28 @@ export function CostCalculator({
   );
 
   const handleCalculate = useCallback(async () => {
-    // Clickwrap gate: before the FIRST calculation, require active consent.
-    if (!termsGate.hasConsented) return;
+    setPressed(true);
+    if (missing) {
+      document.getElementById(missing)?.focus();
+      return;
+    }
+    if (!termsGate.requireConsent()) return;
     await runCalculate();
-  }, [termsGate.hasConsented, runCalculate]);
+  }, [missing, termsGate, runCalculate]);
 
   // U-01 — preset one-click scenario. Injects all three inputs through the
   // SAME path a real dropdown edit takes: markInteracted() first (so the
   // existing T03 hasUserInteractedRef/calc_input_start guard fires exactly
   // as it would for a human-driven change), then the three setState calls.
-  // Compliance: this NEVER touches TermsGate's consent state directly (no
-  // call to termsGate.accept()/localStorage) — it only ever invokes the
-  // already-gated runCalculate(), and only when consent was already
-  // recorded. If consent has not been given yet, the fields fill in and the
-  // existing clickwrap TermsGateInline below still requires an explicit,
-  // separate accept before any calculation runs — presets never bypass it.
+  // Compliance: a preset never ticks the consent box. Without consent the
+  // fields fill in and the row under them asks for the tick.
   const handlePresetClick = useCallback(
     (preset: CalculatorPreset) => {
       markInteracted();
       setCategory(preset.category);
       setStateCode(preset.stateCode);
       setComplexity(preset.complexity);
-      if (termsGate.hasConsented) {
+      if (termsGate.requireConsent()) {
         void runCalculate({
           category: preset.category,
           stateCode: preset.stateCode,
@@ -173,13 +175,8 @@ export function CostCalculator({
         });
       }
     },
-    [markInteracted, termsGate.hasConsented, runCalculate],
+    [markInteracted, termsGate, runCalculate],
   );
-
-  const handleGateAccept = useCallback(() => {
-    const accepted = termsGate.accept();
-    if (accepted) void runCalculate();
-  }, [termsGate, runCalculate]);
 
   // T16 — apply a saved calculator state onto this component's own input
   // state. Marks interacted (a restored session is user-driven context, but
@@ -237,7 +234,7 @@ export function CostCalculator({
             ))}
           </div>
 
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="grid gap-4 sm:grid-cols-3">
             <div className="space-y-2">
               <Label htmlFor="category">Legal Category</Label>
               <Select
@@ -304,27 +301,18 @@ export function CostCalculator({
                 </SelectContent>
               </Select>
             </div>
-
-            <div className="flex items-end">
-              <Button
-                onClick={handleCalculate}
-                disabled={!category || !stateCode || loading || !termsGate.hasConsented}
-                className="w-full"
-              >
-                {loading ? "Calculating..." : "Calculate Cost"}
-              </Button>
-            </div>
           </div>
 
-          {/* Clickwrap gate — shown until consent is recorded, then never again. */}
-          {termsGate.hasConsented === false && (
-            <div className="mt-4">
-              <TermsGateInline
-                checked={termsGate.checked}
-                onCheckedChange={termsGate.setChecked}
-                onAccept={handleGateAccept}
-              />
-            </div>
+          <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+            <TermsGateRow gate={termsGate} />
+            <Button onClick={handleCalculate} disabled={loading} className="h-11 w-full px-6 sm:w-auto">
+              {loading ? "Calculating..." : "Calculate Cost"}
+            </Button>
+          </div>
+          {pressed && missing && (
+            <p className="mt-2 text-sm font-medium text-red-700" role="alert">
+              {missing === "category" ? "Select a legal category first." : "Select a state first."}
+            </p>
           )}
         </CardContent>
       </Card>

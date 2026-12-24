@@ -41,7 +41,7 @@ export function HubLinksBar({ stateSlug, stateName, categorySlug, categoryName }
             className={`inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 ${CARD_HOVER} ${FOCUS_RING}`}
           >
             <LayoutGrid className="h-4 w-4 text-teal-600" aria-hidden="true" />
-            All legal costs in {proseState(stateName)}
+            All legal costs in {proseState(stateName)}{" "}
           </Link>
           <Link
             href={categoryHubHref}
@@ -49,7 +49,7 @@ export function HubLinksBar({ stateSlug, stateName, categorySlug, categoryName }
             className={`inline-flex min-h-11 items-center gap-2 rounded-md border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 ${CARD_HOVER} ${FOCUS_RING}`}
           >
             <LayoutGrid className="h-4 w-4 text-teal-600" aria-hidden="true" />
-            {categoryName} cost by state
+            {categoryName} cost by state{" "}
           </Link>
           {isDivorce && (
             <Link

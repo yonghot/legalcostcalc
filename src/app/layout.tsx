@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono } from "next/font/google";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { ConsentedAnalytics } from "@/components/consent/consented-analytics";
 import { AnalyticsInit } from "@/components/consent/analytics-init";
+import { BackAfterAnchor } from "@/components/shared/back-after-anchor";
 import { FeedbackWidget } from "@/components/shared/feedback-widget";
 import { WebVitalsReporter } from "@/components/shared/web-vitals-reporter";
 import { AdsenseLoader } from "@/components/ads/adsense-loader";
@@ -101,6 +102,7 @@ export default function RootLayout({
           <SiteChrome>{children}</SiteChrome>
           <ConsentedAnalytics />
           <AnalyticsInit />
+          <BackAfterAnchor />
           <WebVitalsReporter />
           <FeedbackWidget />
         </div>

@@ -1,4 +1,3 @@
-#!/usr/bin/env node
 // K19-D changed-URL IndexNow postbuild (contracts.md K19/K19-D/K22). Template from D:\ClaudeCode\AppFarm\scripts\templates.
 // Copy unchanged to scripts/indexnow.mjs; package.json "postbuild": "node scripts/indexnow.mjs". Google does not consume IndexNow.
 // Runs before promotion: a crawl in the seconds until the new deployment is live still sees the old one.
@@ -41,8 +40,8 @@ export function parseSitemap(raw) {
 
 const sameLastmod = (a, b) => a === b || (a !== "" && b !== "" && Date.parse(a) === Date.parse(b) && !Number.isNaN(Date.parse(a)));
 
-// A day-only date hides a second release on the same day, so a date less than 24 h old counts as changed.
-const recent = (d, now) => now - Date.parse(d) < 86_400_000;
+// A day-only date hides a change made after that day's release, which goes out the same day or the next, so a date less than 48 h old counts as changed.
+const recent = (d, now) => now - Date.parse(d) < 2 * 86_400_000;
 
 export function diffSitemaps(prev, next, now = Date.now()) {
   const before = new Map(prev.map((e) => [e.loc, e.lastmod]));

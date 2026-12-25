@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-const POLICY_EFFECTIVE_DATE = "October 10, 2026";
+const POLICY_EFFECTIVE_DATE = "December 25, 2026";
 
 const ADS_SETTINGS_URL = "https://adssettings.google.com";
 
@@ -157,6 +157,10 @@ export default function PrivacyPage() {
                   .
                 </li>
               </ul>
+              <p className="mt-3 leading-relaxed">
+                While analytics storage is off, including after you decline, Google Analytics
+                still receives measurements without cookies, and your IP address with them.
+              </p>
               <p className="mt-3 leading-relaxed">
                 Apart from cookies set by Google, the site keeps the following on your device, in
                 cookies or browser storage:
@@ -301,9 +305,23 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Google Analytics 4</strong> (
-                  <code className="text-sm">googletagmanager.com</code>) —
+                  <code className="text-sm">www.googletagmanager.com</code>) —
                   aggregate traffic measurement, subject to the consent settings
-                  described above.
+                  described above. Measurements go to{" "}
+                  <code className="text-sm">www.google-analytics.com</code>, or{" "}
+                  <code className="text-sm">www.google.com</code> if that address cannot be
+                  reached. Google Analytics also records your browser, device and approximate
+                  location, and where analytics storage is on it sets{" "}
+                  <code className="text-sm">_ga</code> cookies that tell repeat visits apart. See{" "}
+                  <a
+                    href="https://policies.google.com/technologies/partner-sites"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-teal-700 underline"
+                  >
+                    how Google uses information from sites that use its services
+                  </a>
+                  .
                 </li>
                 <li>
                   <strong>Google consent message</strong> (
@@ -406,12 +424,22 @@ export default function PrivacyPage() {
                 </li>
               </ul>
               <p className="mt-3 leading-relaxed">
-                <strong>Legal bases for processing.</strong> For Google Analytics 4
-                and Google AdSense personalized advertising, the legal basis for
-                EEA, UK, and Switzerland residents is <strong>consent</strong>,
-                collected through Google&apos;s consent message; storage for
-                analytics and advertising is denied by default until you accept.
-                Server logs are processed on the basis of our legitimate interest
+                <strong>Legal bases for processing.</strong> For the cookies of Google
+                Analytics 4 and of Google AdSense personalized advertising, and for the
+                data collected with them, the legal basis for EEA, UK, and Switzerland
+                residents is <strong>consent</strong>, collected through Google&apos;s
+                consent message; storage for analytics and advertising is denied by
+                default until you accept. The measurements without cookies described
+                above do not wait for that consent;{" "}
+                <a
+                  href="https://tools.google.com/dlpage/gaoptout"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-teal-700 underline"
+                >
+                  Google&apos;s browser add-on
+                </a>{" "}
+                prevents them. Server logs are processed on the basis of our legitimate interest
                 in delivering and securing the site, and messages you send us on
                 the basis of our legitimate interest in responding to you.
                 Withdrawing consent at any time does not affect the lawfulness of

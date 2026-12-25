@@ -10,12 +10,21 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "privacy-measurements-without-cookies",
+    date: "2026-12-25",
+    title: "The privacy policy says what Google still receives after you decline",
+    body:
+      "Google Analytics receives measurements without cookies, and your IP address with them, before you make a choice in Europe and after you decline anywhere. The policy said so only for visitors in the EEA, the UK and Switzerland. It now says it for everyone, lists the addresses the measurements go to, and gives consent as the legal basis for cookies and the data collected with them only.",
+    commits: [],
+    files: [{ path: "src/app/privacy/page.tsx", marker: "While analytics storage is off" }],
+  },
+  {
     id: "settlement-result-follows-the-fields",
     date: "2026-12-24",
     title: "The settlement estimator no longer keeps an old result beside changed amounts",
     body:
       "After a result was shown, changing the gross settlement or the fee percentage changed those two rows of the result but not the fee, the case costs or the net, so the rows no longer added up. The result is now removed when a field changes and is worked out again when the button is pressed. A case cost entry that could not be read as a number was counted as $0; it now shows an error. Amounts typed with a comma, such as 10,000, are read.",
-    commits: [],
+    commits: ["29b3673"],
     files: [
       { path: "src/components/calculator/settlement-estimator-form.tsx", marker: "setOutput(null);" },
       { path: "src/lib/utils/settlement-estimator.ts", marker: "export function readTypedNumber(" },
@@ -27,7 +36,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "California and South Carolina divorce pages now state the wait their law sets",
     body:
       "The California divorce page and calculator showed national month ranges starting at one month. California law sets a minimum of six months and one day, so that minimum is shown instead, with the change that lets a judge shorten it from January 1, 2027. The South Carolina page now says a no-fault divorce requires one year of living apart, which the national month ranges leave out. The other divorce pages say the ranges leave out any wait their state sets. The filing fee for a California joint petition was added, and the Tennessee entry now lists the 2027 fees first.",
-    commits: [],
+    commits: ["f4e3f64"],
     files: [{ path: "src/lib/constants/divorce-timing.ts", marker: "At least 6 months and 1 day" }],
     links: [
       {
@@ -43,7 +52,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "Averages, midpoints and ranks now count all 50 states and DC for every matter type",
     body:
       "A state whose moderate-complexity figures were identical to another state's used to be left out of the averages, midpoints and ranks. All 50 states and the District of Columbia are now counted for each matter type. The average changed for personal injury, bankruptcy, real estate closings, estate planning and immigration, and the midpoint changed for the first four of those. The state and matter overview pages now list every row. Personal injury figures are case expenses, not attorney fees, so sentences that rank matter types by amount now leave personal injury out. Tables and charts still list it, marked as case expenses. The cost estimates did not change.",
-    commits: [],
+    commits: ["37abc2c"],
     files: [{ path: "src/lib/page-index.ts", marker: "for (const page of PAGE_INDEX) {" }],
   },
   {
@@ -52,7 +61,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "Personal injury and real estate closing results are no longer labeled as total costs",
     body:
       "The calculator called every result an estimated total cost, and the comparison tool showed a $0 hourly rate for personal injury. Personal injury results are now labeled as case expenses, with the attorney's contingency percentage beside them, and real estate closing results are labeled as attorney fees. The comparison tool no longer computes a difference between two matter types whose figures cover different things. On some pages a table and a sentence rounded the same difference from the midpoint to percentages one point apart; both now use the same rounding. The cost estimates did not change.",
-    commits: [],
+    commits: ["b8b6749"],
     files: [{ path: "src/lib/constants/matter-basis.ts", marker: "export function figureBasis(" }],
   },
   {
@@ -61,7 +70,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "Divorce court filing fees and residency requirements added, each quoted from an official page",
     body:
       "The divorce cost by state table now has a court filing fee column and a residency requirement column, and a state's overview page shows the same two entries when at least one of them was found. Each state's divorce cost page shows the filing fee summary, its source links and the date it was read, where one was found. In the table and on the overview pages each entry gives a short summary and the text it comes from, quoted from a state court, government or legislature page, with a link to that page and the date it was read. Where the source says the fee depends on the county or location, the entry is marked Set locally. Where no official text stating the whole rule was found, the entry is marked Not verified and shows no figure. Where that entry is the filing fee, the state's divorce cost page says the fee depends on the state, court and case type.",
-    commits: [],
+    commits: ["cf869c6"],
     files: [{ path: "src/data/divorce-court-facts.json", marker: '"checkedOn": "2026-12-23"' }],
   },
   {
@@ -70,7 +79,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "State and matter overview pages now show the figures, a chart and the sources",
     body:
       "Each state overview page now lists the simple, moderate and complex estimates, the attorney rate, the midpoint of the state medians and the rank for each matter type it covers. Each matter overview page lists the simple, moderate and complex estimates and the attorney rate for each state it covers, with a low-to-high range for the moderate one. Both answer the page's question in the opening paragraph and link to the published guides and surveys the estimates are modeled from. The home page, the state and matter overview pages, each state's matter pages, the comparison page, the divorce cost by state page and the statistics page now have a chart drawn from the same cost estimates. The cost figures did not change.",
-    commits: [],
+    commits: ["cf869c6"],
     files: [{ path: "src/lib/seo/charts.ts", marker: "export function stateChart" }],
   },
   {
@@ -79,7 +88,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "States with the same estimate are no longer listed as being below",
     body:
       "On some state matter pages, the sentence listing the nearest states below included states whose estimate is the same as the page's own, so the fall in cost it gave for passing them could be too small. A state with the same estimate is now described as having the same figure, and only states with a lower or higher estimate are listed as below or above.",
-    commits: [],
+    commits: ["1565744"],
     files: [{ path: "src/lib/seo/state-context.ts", marker: "function neighborsOf(" }],
   },
   {

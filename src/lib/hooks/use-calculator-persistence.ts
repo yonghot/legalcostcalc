@@ -36,7 +36,7 @@ const RECENT_CALCULATIONS_KEY = "cc_recent_calculations";
 const MAX_RECENT = 5;
 const DATA_CLEARED = "legalcostcalc:data-cleared";
 
-/** Runs when "Clear my data" is pressed, for parts of the page that still show what was saved. */
+/** Runs when "Clear my data" is pressed. */
 export function onDataCleared(run: () => void): () => void {
   window.addEventListener(DATA_CLEARED, run);
   return () => window.removeEventListener(DATA_CLEARED, run);
@@ -120,7 +120,6 @@ export function getRecentCalculations(): RecentCalculationEntry[] {
  */
 export function clearAllCalculatorData(): void {
   if (typeof window === "undefined") return;
-  forgetKept();
   try {
     const keys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -130,10 +129,37 @@ export function clearAllCalculatorData(): void {
     for (const key of keys) {
       window.localStorage.removeItem(key);
     }
-    window.dispatchEvent(new Event(DATA_CLEARED));
   } catch {
     // Non-fatal — storage unavailable.
   }
+  forgetHere();
+}
+
+function forgetHere(): void {
+  forgetKept();
+  window.dispatchEvent(new Event(DATA_CLEARED));
+}
+
+/** Only "Clear my data" removes the recent list, so its removal reaches the pages open in other tabs, and one that Back brings back whole. */
+export function forgetWhenClearedElsewhere(): () => void {
+  let listed = false;
+  const inOtherTab = (e: StorageEvent) => {
+    if (e.key === RECENT_CALCULATIONS_KEY && e.newValue === null) forgetHere();
+  };
+  const leaving = () => {
+    listed = getRecentCalculations().length > 0;
+  };
+  const back = (e: PageTransitionEvent) => {
+    if (e.persisted && listed && getRecentCalculations().length === 0) forgetHere();
+  };
+  window.addEventListener("storage", inOtherTab);
+  window.addEventListener("pagehide", leaving);
+  window.addEventListener("pageshow", back);
+  return () => {
+    window.removeEventListener("storage", inOtherTab);
+    window.removeEventListener("pagehide", leaving);
+    window.removeEventListener("pageshow", back);
+  };
 }
 
 interface UseCalculatorPersistenceOptions<T extends object> {
@@ -165,8 +191,6 @@ export function useCalculatorPersistence<T extends object>({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
-
-  useEffect(() => onDataCleared(() => setBannerDismissed(true)), []);
 
   /** Auto-saves the given fields (filtered through allowedFields) for this calc_type. Call on every real input change. */
   const save = useCallback(

@@ -99,7 +99,7 @@ describe("K65-13: a link and Back do not lose the answer", () => {
 
   it("is forgotten with the saved data, and never leaves the page's memory", () => {
     keepSettlement();
-    vi.stubGlobal("window", { localStorage: { length: 0, key: () => null, removeItem: () => {} } });
+    vi.stubGlobal("window", { localStorage: { length: 0, key: () => null, removeItem: () => {} }, dispatchEvent: () => true });
     clearAllCalculatorData();
     vi.unstubAllGlobals();
     expect(shown(createElement(SettlementEstimatorForm))).toContain("Example: ");

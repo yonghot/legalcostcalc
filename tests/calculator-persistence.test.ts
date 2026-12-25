@@ -10,6 +10,10 @@
  * (getRecentCalculations, clearAllCalculatorData) and on the field-filtering
  * contract.
  */
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 interface FakeStorage {
@@ -39,11 +43,17 @@ function makeFakeStorage(): FakeStorage {
   };
 }
 
-let fakeWindow: { localStorage: FakeStorage };
+let fakeWindow: { localStorage: FakeStorage } & Pick<EventTarget, "addEventListener" | "removeEventListener" | "dispatchEvent">;
 
 beforeEach(() => {
   vi.resetModules();
-  fakeWindow = { localStorage: makeFakeStorage() };
+  const target = new EventTarget();
+  fakeWindow = {
+    localStorage: makeFakeStorage(),
+    addEventListener: target.addEventListener.bind(target),
+    removeEventListener: target.removeEventListener.bind(target),
+    dispatchEvent: target.dispatchEvent.bind(target),
+  };
   vi.stubGlobal("window", fakeWindow);
 });
 
@@ -95,12 +105,6 @@ describe("getRecentCalculations / clearAllCalculatorData (T16)", () => {
   });
 
   it("clearAllCalculatorData tells the page, so nothing saved stays on the screen", async () => {
-    const target = new EventTarget();
-    Object.assign(fakeWindow, {
-      addEventListener: target.addEventListener.bind(target),
-      removeEventListener: target.removeEventListener.bind(target),
-      dispatchEvent: target.dispatchEvent.bind(target),
-    });
     const { clearAllCalculatorData, onDataCleared } = await import("@/lib/hooks/use-calculator-persistence");
     const hide = vi.fn();
     const stop = onDataCleared(hide);
@@ -109,6 +113,59 @@ describe("getRecentCalculations / clearAllCalculatorData (T16)", () => {
     stop();
     clearAllCalculatorData();
     expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it("a browser that blocks storage still empties the page", async () => {
+    Object.defineProperty(fakeWindow, "localStorage", { get: () => { throw new Error("blocked"); } });
+    const { clearAllCalculatorData, onDataCleared } = await import("@/lib/hooks/use-calculator-persistence");
+    const hide = vi.fn();
+    onDataCleared(hide);
+    clearAllCalculatorData();
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
+  it("a page in another tab, or brought back whole by Back, notices the clearing and nothing else", async () => {
+    const { forgetWhenClearedElsewhere, onDataCleared } = await import("@/lib/hooks/use-calculator-persistence");
+    const { remember, useKept } = await import("@/lib/hooks/use-kept");
+    const Field = () => createElement("i", null, useKept("settlement|gross", "example")[0]);
+    const shown = () => renderToStaticMarkup(createElement(Field)).replace(/<[^>]+>/g, "");
+    const hide = vi.fn();
+    onDataCleared(hide);
+    const stop = forgetWhenClearedElsewhere();
+    const tell = (type: string, more: object) => fakeWindow.dispatchEvent(Object.assign(new Event(type), more));
+    const list = JSON.stringify([{ calcType: "divorce", date: "2026-06-01T00:00:00.000Z" }]);
+
+    remember("settlement|gross", "250,000");
+    tell("storage", { key: "cc_recent_calculations", newValue: list });
+    tell("storage", { key: "cc_state_cost_calculator", newValue: null });
+    tell("storage", { key: "terms_gate_consent", newValue: null });
+    fakeWindow.localStorage.setItem("cc_recent_calculations", list);
+    tell("pagehide", {});
+    tell("pageshow", { persisted: true });
+    expect([hide.mock.calls.length, shown()]).toEqual([0, "250,000"]);
+
+    tell("storage", { key: "cc_recent_calculations", newValue: null });
+    expect([hide.mock.calls.length, shown()]).toEqual([1, "example"]);
+
+    remember("settlement|gross", "250,000");
+    tell("pagehide", {});
+    fakeWindow.localStorage.removeItem("cc_recent_calculations");
+    tell("pageshow", { persisted: false });
+    expect(hide).toHaveBeenCalledTimes(1);
+    tell("pageshow", { persisted: true });
+    expect([hide.mock.calls.length, shown()]).toEqual([2, "example"]);
+
+    stop();
+    tell("storage", { key: "cc_recent_calculations", newValue: null });
+    expect(hide).toHaveBeenCalledTimes(2);
+  });
+
+  it("every page's content stands inside the part that is built anew", () => {
+    const layout = readFileSync(join(process.cwd(), "src/app/layout.tsx"), "utf8");
+    expect(layout).toMatch(/<StartsOverOnClear>\{children\}<\/StartsOverOnClear>/);
+    const part = readFileSync(join(process.cwd(), "src/components/shared/starts-over-on-clear.tsx"), "utf8");
+    expect(part).toContain("onDataCleared(() => setTimes((n) => n + 1))");
+    expect(part).toContain("<Fragment key={times}>{children}</Fragment>");
   });
 
   it("clearAllCalculatorData does not throw when localStorage is empty", async () => {

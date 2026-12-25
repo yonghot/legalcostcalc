@@ -5,6 +5,7 @@ import { ConsentedAnalytics } from "@/components/consent/consented-analytics";
 import { AnalyticsInit } from "@/components/consent/analytics-init";
 import { BackAfterAnchor } from "@/components/shared/back-after-anchor";
 import { FeedbackWidget } from "@/components/shared/feedback-widget";
+import { StartsOverOnClear } from "@/components/shared/starts-over-on-clear";
 import { WebVitalsReporter } from "@/components/shared/web-vitals-reporter";
 import { AdsenseLoader } from "@/components/ads/adsense-loader";
 import { resolveAdsenseClient } from "@/lib/env";
@@ -94,7 +95,9 @@ export default function RootLayout({
           Skip to main content
         </a>
         <div className="flex min-h-screen flex-col">
-          <SiteChrome>{children}</SiteChrome>
+          <SiteChrome>
+            <StartsOverOnClear>{children}</StartsOverOnClear>
+          </SiteChrome>
           <ConsentedAnalytics />
           <AnalyticsInit />
           <BackAfterAnchor />

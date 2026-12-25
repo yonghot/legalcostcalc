@@ -165,7 +165,7 @@ export function StateCostAnalysis({
 
         {ctx.peerWindow.length > 1 && (
           <div className="mt-4 overflow-x-auto">
-            <table className="w-full border-collapse text-sm">
+            <table className="w-full border-collapse text-sm max-[360px]:text-xs max-[360px]:[&_:is(th,td)]:pr-1">
               <caption className="pb-2 text-left text-sm text-slate-600">
                 {`Moderate-tier ${ctx.basis.median}s either side of ${proseState(stateName)}`}
               </caption>
@@ -340,7 +340,7 @@ export function StateCostAnalysis({
         />
 
         <div className="mt-4 overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
+          <table className="w-full border-collapse text-sm max-[360px]:text-xs max-[360px]:[&_:is(th,td)]:pr-1">
             <caption className="pb-2 text-left text-sm text-slate-600">
               {`${stateName} ${ctx.basis.nouns} by tier, against each tier's midpoint`}
             </caption>

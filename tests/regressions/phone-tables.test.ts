@@ -30,6 +30,12 @@ describe("the cost table of a state and matter page on a phone", () => {
     for (const row of rows) expect([...row.matchAll(/data-label="([^"]+)"/g)].map((m) => m[1])).toEqual(columns.slice(1));
   });
 
+  it("the two tables headed by the state's name use smaller text on a 320px phone", async () => {
+    const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "criminal-defense-cost" });
+    const tables = html.match(/<table[\s\S]*?<\/table>/g)!.filter((t) => /either side of Massachusetts<|by tier, against/.test(t));
+    expect(tables.map((t) => /^<table[^>]*max-\[360px\]:text-xs/.test(t))).toEqual([true, false, true]);
+  });
+
   it.each(["answer-block", "state-cost-analysis"])("%s keeps its table roles where the layout is a grid", (file) => {
     const code = readFileSync(`src/components/seo/${file}.tsx`, "utf8");
     for (const role of ["table", "rowgroup", "row", "columnheader", "cell"]) expect(code, role).toContain(`role="${role}"`);

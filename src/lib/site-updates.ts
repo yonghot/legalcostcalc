@@ -14,7 +14,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-25",
     title: "The privacy policy says what Google still receives after you decline",
     body:
-      "Google Analytics receives measurements without cookies, and your IP address with them, before you make a choice in Europe and after you decline anywhere. The policy said so only for visitors in the EEA, the UK and Switzerland. It now says it for everyone, lists the addresses the measurements go to, and gives consent as the legal basis for cookies and the data collected with them only.",
+      "Google Analytics receives measurements without cookies, and your IP address with them, before you make a choice in Europe and after you decline anywhere. The policy said so only for visitors in the EEA, the UK and Switzerland. It now says it for everyone, lists the addresses the measurements go to, and gives consent as the legal basis for cookies and the data collected with them only. It also now says that the category you choose in the cost calculator goes to Google Analytics.",
     commits: [],
     files: [{ path: "src/app/privacy/page.tsx", marker: "While analytics storage is off" }],
   },

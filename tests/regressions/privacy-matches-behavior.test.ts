@@ -51,6 +51,15 @@ describe("K5/K2: the privacy policy describes the site as it runs", () => {
     expect(html).not.toMatch(/retained (?:only )?(?:for|as long as)|\b\d+\s+(?:days|months|years)\b/i);
   });
 
+  it("says that the chosen category goes to Google Analytics, and the calculator events send nothing else a visitor enters", async () => {
+    for (const file of ["calculator/cost-calculator", "calculator/settlement-estimator-form", "compare/compare-tool"]) {
+      const src = readFileSync(join(ROOT, "src/components", `${file}.tsx`), "utf8");
+      const params = [...src.matchAll(/trackEvent\("(calc_input_start|calculator_complete)", ([^)]*)\)/g)].map((m) => [m[1], /^\{ calc_type: [^,]+ \}$/.test(m[2])]);
+      expect(params, file).toEqual([["calc_input_start", true], ["calculator_complete", true]]);
+    }
+    expect(visible(await renderPage(PrivacyPage))).toContain("The category you choose is also sent to Google Analytics");
+  });
+
   it("explains the visitor_country cookie", async () => {
     const html = visible(await renderPage(PrivacyPage));
     expect(html).toMatch(/visitor_country/);

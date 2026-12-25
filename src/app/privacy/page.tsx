@@ -69,8 +69,9 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Calculator inputs.</strong>{" "}The category, state, and case-complexity
-                  selections you make in the cost calculator are sent to our servers only to
-                  request matching cost ranges. The Settlement Net Estimator&apos;s gross
+                  selections you make in the cost calculator are sent to our servers to
+                  request matching cost ranges. The category you choose is also sent to Google
+                  Analytics when you use the calculator. The Settlement Net Estimator&apos;s gross
                   settlement, contingency percentage, and case-cost figures are processed
                   entirely in your browser and are not transmitted to or stored on our servers.
                 </li>

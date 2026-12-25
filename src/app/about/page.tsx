@@ -6,8 +6,7 @@ import { MethodNote } from "@/components/seo/method-note";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 import { Shield, Database, Scale, RefreshCw } from "lucide-react";
 import Link from "next/link";
-import { buildMeta } from "@/lib/seo";
-import { PublishedBy } from "@/components/shared/published-by";
+import { SITE_NAME, buildMeta } from "@/lib/seo";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { getFamilyDate } from "@/lib/content-dates";
 import { PUBLISHER } from "@/lib/constants/publisher";
@@ -219,7 +218,14 @@ export default function AboutPage() {
 
           <div className="mt-12 rounded-lg border border-slate-200 bg-white p-6">
             <h2 className="text-lg font-semibold text-slate-900">Publisher</h2>
-            <PublishedBy className="mt-2 text-sm text-slate-600" linkClassName="underline hover:text-teal-600" />
+            <p className="mt-2 text-sm text-slate-600">
+              {SITE_NAME} is published by{" "}
+              <a href={PUBLISHER.url} className="underline hover:text-teal-600" rel="noopener">
+                {PUBLISHER.name}
+              </a>
+              , an AI training and consulting company in Seoul, South Korea, opened in May 2022. The
+              publisher is not a law firm.
+            </p>
             <p className="mt-2 text-sm text-slate-600">{PUBLISHER.correctionText}</p>
             <p className="mt-2 text-sm text-slate-600">
               LegalCostCalc is free to use and may be funded by advertising, including Google

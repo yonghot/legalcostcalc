@@ -4,7 +4,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getRecentCalculations } from "@/lib/hooks/use-calculator-persistence";
+import { getRecentCalculations, onDataCleared } from "@/lib/hooks/use-calculator-persistence";
 import { CATEGORY_MAP } from "@/lib/constants/categories";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
 
@@ -40,6 +40,7 @@ export function RecentCalculations() {
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
     setEntries(getRecentCalculations());
+    return onDataCleared(() => setEntries([]));
   }, []);
 
   if (entries.length === 0) return null;

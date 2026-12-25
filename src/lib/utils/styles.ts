@@ -19,8 +19,8 @@ export const PAGE_WIDTH = "mx-auto w-full max-w-6xl px-4 sm:px-6 lg:px-8";
 
 export const TEXT_LINK = `rounded-sm text-teal-700 underline underline-offset-2 hover:text-teal-800 ${FOCUS_RING}`;
 
-/** A link alone on its line: a 44px target. */
-export const STANDALONE_LINK = `inline-flex min-h-11 items-center ${TEXT_LINK}`;
+/** A link alone on its line: a 44px target. The padding keeps two-line links as far apart as one-line ones. */
+export const STANDALONE_LINK = `inline-flex min-h-11 items-center py-2 ${TEXT_LINK}`;
 
 export const BUTTON_OUTLINE = `inline-flex min-h-11 items-center justify-center rounded-md border border-slate-300 bg-white px-4 py-2 text-base font-medium text-slate-900 transition-colors hover:border-slate-400 hover:bg-slate-50 ${FOCUS_RING}`;
 

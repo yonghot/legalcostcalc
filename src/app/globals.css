@@ -149,6 +149,11 @@
   html {
     @apply font-sans;
   }
+  h1,
+  h2,
+  h3 {
+    text-wrap: balance;
+  }
   /* DESIGN.md §11: Lucide icons default stroke-width 1.5 */
   svg.lucide {
     stroke-width: 1.5;

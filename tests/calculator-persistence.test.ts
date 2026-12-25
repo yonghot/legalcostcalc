@@ -94,6 +94,23 @@ describe("getRecentCalculations / clearAllCalculatorData (T16)", () => {
     expect(fakeWindow.localStorage.getItem("unrelated_key")).toBe("should-survive-too");
   });
 
+  it("clearAllCalculatorData tells the page, so nothing saved stays on the screen", async () => {
+    const target = new EventTarget();
+    Object.assign(fakeWindow, {
+      addEventListener: target.addEventListener.bind(target),
+      removeEventListener: target.removeEventListener.bind(target),
+      dispatchEvent: target.dispatchEvent.bind(target),
+    });
+    const { clearAllCalculatorData, onDataCleared } = await import("@/lib/hooks/use-calculator-persistence");
+    const hide = vi.fn();
+    const stop = onDataCleared(hide);
+    clearAllCalculatorData();
+    expect(hide).toHaveBeenCalledTimes(1);
+    stop();
+    clearAllCalculatorData();
+    expect(hide).toHaveBeenCalledTimes(1);
+  });
+
   it("clearAllCalculatorData does not throw when localStorage is empty", async () => {
     const { clearAllCalculatorData } = await import("@/lib/hooks/use-calculator-persistence");
     expect(() => clearAllCalculatorData()).not.toThrow();

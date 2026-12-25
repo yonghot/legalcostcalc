@@ -9,7 +9,7 @@ import { PublishedBy } from "@/components/shared/published-by";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { latestContentYear } from "@/lib/content-dates";
 
-const footerLink = `inline-flex min-h-11 items-center rounded-sm text-sm text-slate-300 hover:text-teal-400 lg:min-h-8 ${FOCUS_RING_DARK}`;
+const footerLink = `inline-flex min-h-11 items-center py-3 lg:py-1.5 rounded-sm text-sm text-slate-300 hover:text-teal-400 lg:min-h-8 ${FOCUS_RING_DARK}`;
 const textLink = `rounded-sm text-slate-300 underline hover:text-teal-400 ${FOCUS_RING_DARK}`;
 const heading = "mb-3 text-base font-semibold text-white";
 

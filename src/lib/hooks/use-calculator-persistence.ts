@@ -34,6 +34,13 @@ const SCHEMA_VERSION = 1;
 const STORAGE_PREFIX = "cc_state_";
 const RECENT_CALCULATIONS_KEY = "cc_recent_calculations";
 const MAX_RECENT = 5;
+const DATA_CLEARED = "legalcostcalc:data-cleared";
+
+/** Runs when "Clear my data" is pressed, for parts of the page that still show what was saved. */
+export function onDataCleared(run: () => void): () => void {
+  window.addEventListener(DATA_CLEARED, run);
+  return () => window.removeEventListener(DATA_CLEARED, run);
+}
 
 export interface PersistedCalculatorState<T extends object> {
   schemaVersion: number;
@@ -123,6 +130,7 @@ export function clearAllCalculatorData(): void {
     for (const key of keys) {
       window.localStorage.removeItem(key);
     }
+    window.dispatchEvent(new Event(DATA_CLEARED));
   } catch {
     // Non-fatal — storage unavailable.
   }
@@ -157,6 +165,8 @@ export function useCalculatorPersistence<T extends object>({
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storageKey]);
+
+  useEffect(() => onDataCleared(() => setBannerDismissed(true)), []);
 
   /** Auto-saves the given fields (filtered through allowedFields) for this calc_type. Call on every real input change. */
   const save = useCallback(

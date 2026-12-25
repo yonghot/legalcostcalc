@@ -1,6 +1,9 @@
 import { Fragment, useId, type ReactNode } from "react";
 import Link from "next/link";
+import { rangeText } from "@/lib/fee-lines";
 import { FOCUS_RING } from "@/lib/utils/styles";
+
+const LEADER = "mb-1.5 min-w-0 flex-1 border-b-2 border-dotted border-slate-300";
 
 export interface FeeScheduleRow {
   name: string;
@@ -55,7 +58,8 @@ export function FeeSchedule({
         {rows.map((row, index) => {
           const nameId = `${base}-${index}`;
           const figures = columns.length > 0 ? row.figures : undefined;
-          const second = Boolean(row.detail) || Boolean(figures);
+          const onPhone = figures?.flatMap((figure, i) => (figure === "—" ? [] : [`${columns[i]} ${figure}`])).join(". ");
+          const second = Boolean(row.detail) || Boolean(onPhone);
           const space = `${row.href ? "pt-2.5" : "pt-1.5"} ${second ? "pb-0" : row.href ? "pb-2.5" : "pb-1.5"}`;
           return (
             <Fragment key={`${row.name}-${index}`}>
@@ -78,16 +82,17 @@ export function FeeSchedule({
                     ) : (
                       <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
                     )}
-                    {row.amount && <span aria-hidden="true" className="mb-1.5 min-w-0 flex-1 border-b-2 border-dotted border-slate-300" />}
+                    {row.amount && <span aria-hidden="true" className={LEADER} />}
                   </span>
                 </th>
                 {row.amount && (
-                  <td className={`pl-2 text-right align-bottom tabular-nums ${row.chosen ? "font-semibold" : ""} ${space}`}>
-                    {row.amount.length > 14 ? (
-                      <span className="block w-36 sm:w-auto sm:whitespace-nowrap">{row.amount}</span>
-                    ) : (
-                      <span className="whitespace-nowrap">{row.amount}</span>
-                    )}
+                  <td className={`text-right align-bottom tabular-nums ${row.chosen ? "font-semibold" : ""} ${space}`}>
+                    <span className="flex items-end gap-2">
+                      <span aria-hidden="true" className={`ml-0.5 ${LEADER}`} />
+                      <span className={row.amount.length > 14 ? "w-36 sm:w-auto sm:whitespace-nowrap" : "whitespace-nowrap"}>
+                        {rangeText(row.amount)}
+                      </span>
+                    </span>
                   </td>
                 )}
                 {figures?.map((figure, i) => (
@@ -99,9 +104,7 @@ export function FeeSchedule({
               {second && (
                 <tr className={row.detail ? undefined : "md:hidden"}>
                   <td colSpan={2 + columns.length} headers={nameId} className="pb-2 align-top text-sm text-slate-600">
-                    {figures && (
-                      <span className="block md:hidden">{figures.map((figure, i) => `${columns[i]} ${figure}`).join(". ")}</span>
-                    )}{" "}
+                    {onPhone && <span className="block md:hidden">{onPhone}</span>}{" "}
                     {row.detail}
                   </td>
                 </tr>

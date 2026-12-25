@@ -144,11 +144,11 @@ export default async function CategoryHubPage({ params }: PageProps) {
 
         <HubSources groups={hubSources(rows)} scope="each state" />
 
-        <HubNextStep className="mt-16" />
-
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
+
+        <HubNextStep className="mt-16" />
       </div>
     </div>
   );

@@ -28,7 +28,7 @@ function attorneyRow(cost: LegalCostData, stateName: string): FeeScheduleRow {
   if (hourlyRate.low !== 0 || hourlyRate.median !== 0 || hourlyRate.high !== 0) {
     return {
       name: "Hourly Rate",
-      amount: `${formatCurrency(hourlyRate.low)} to ${formatCurrency(hourlyRate.high)}`,
+      amount: `${formatCurrency(hourlyRate.low)}-${formatCurrency(hourlyRate.high)}`,
       detail: `Median: ${formatCurrency(hourlyRate.median)}/hr`,
     };
   }

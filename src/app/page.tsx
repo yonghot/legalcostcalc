@@ -125,6 +125,10 @@ export default async function HomePage() {
           <ChartFigure chart={chart} dated={false} className="mt-8 max-w-4xl" />
         </Section>
 
+        <div className="mt-16">
+          <Disclaimer id="disclaimer" />
+        </div>
+
         <PopularPages
           className="mt-16"
           heading="Popular legal cost estimates"
@@ -234,10 +238,6 @@ export default async function HomePage() {
         </Section>
 
         <NextSteps steps={homeNextSteps()} placement="home" className="mt-16" />
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </div>
   );

@@ -148,11 +148,11 @@ export default async function StateHubPage({ params }: PageProps) {
 
         <HubSources groups={hubSources(rows)} scope={where} />
 
-        <HubNextStep className="mt-16" />
-
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
+
+        <HubNextStep className="mt-16" />
       </div>
     </div>
   );

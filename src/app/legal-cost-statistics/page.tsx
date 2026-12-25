@@ -135,11 +135,11 @@ export default function LegalCostStatisticsPage() {
 
         <HubSources groups={hubSources(allHubFigures())} scope="each state" ranges={false} />
 
-        <HubNextStep className="mt-16" />
-
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
+
+        <HubNextStep className="mt-16" />
       </div>
     </div>
   );

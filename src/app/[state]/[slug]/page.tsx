@@ -284,6 +284,10 @@ export default async function StateCategoryPage({ params }: PageProps) {
         )}
 
         <NextSteps steps={nextSteps} placement="answer" className="mt-16" />
+
+        <div className="mt-16">
+          <Disclaimer id="disclaimer" />
+        </div>
       </div>
 
       <AffiliateSection className="mt-16" categorySlug={categoryInfo.slug} stateName={stateInfo.name} />
@@ -327,10 +331,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
           embedPath={`/embed/${stateInfo.slug}/${categoryInfo.slug}-cost`}
           label={`${stateInfo.name} ${categoryInfo.displayName} Cost Calculator`}
         />
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </div>
   );

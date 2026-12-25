@@ -27,6 +27,9 @@ export function splitFeeLine(line: string): FeeLineParts {
   return { name: line, amount: null };
 }
 
+/** "$50-$100" and "33% – 40%" as one kind of range: "$50–$100", "33%–40%". */
+export const rangeText = (amount: string): string => amount.replace(/(\d%?) ?[-–] ?(?=\$?\d)/g, "$1–");
+
 /** A fee line as a row of a fee schedule: words that are not a plain amount go under the name. */
 export function feeRow(line: string): FeeRow {
   const { name, amount } = splitFeeLine(line);

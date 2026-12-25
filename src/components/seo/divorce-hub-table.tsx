@@ -69,33 +69,36 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
           </tr>
         </thead>
         <tbody role="rowgroup" className="block divide-y divide-slate-200 md:table-row-group">
-          {rows.map((row) => (
-            <tr key={row.key} role="row" className={`${ROW} py-2`}>
-              <td role="cell" className={`${TD} font-medium max-md:text-base`}>
-                <Link
-                  href={row.href}
-                  onClick={() => handleRowClick(row.href)}
-                  className={`inline-flex items-center rounded-sm text-teal-700 underline-offset-2 hover:underline max-md:min-h-11 ${FOCUS_RING}`}
-                >
-                  {row.stateName}
-                </Link>
-              </td>
-              <td role="cell" className={NUMBER}>
-                {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
-              </td>
-              <td role="cell" className={NUMBER}>
-                {row.contested != null ? formatCurrency(row.contested) : "—"}
-              </td>
-              <td role="cell" className={`${FACT} md:pl-6`}>
-                <span className={LABEL}>Court filing fee:</span>{" "}
-                <DivorceFactCell fact={row.filingFee} />
-              </td>
-              <td role="cell" className={FACT}>
-                <span className={LABEL}>Residency requirement:</span>{" "}
-                <DivorceFactCell fact={row.residency} />
-              </td>
-            </tr>
-          ))}
+          {rows.map((row) => {
+            const neither = row.filingFee.status === "not-verified" && row.residency.status === "not-verified";
+            return (
+              <tr key={row.key} role="row" className={`${ROW} py-2`}>
+                <td role="cell" className={`${TD} font-medium max-md:text-base`}>
+                  <Link
+                    href={row.href}
+                    onClick={() => handleRowClick(row.href)}
+                    className={`inline-flex items-center rounded-sm text-teal-700 underline-offset-2 hover:underline max-md:min-h-11 ${FOCUS_RING}`}
+                  >
+                    {row.stateName}
+                  </Link>
+                </td>
+                <td role="cell" className={NUMBER}>
+                  {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
+                </td>
+                <td role="cell" className={NUMBER}>
+                  {row.contested != null ? formatCurrency(row.contested) : "—"}
+                </td>
+                <td role="cell" className={`${FACT} md:pl-6`}>
+                  <span className={LABEL}>{neither ? "Court filing fee and residency requirement:" : "Court filing fee:"}</span>{" "}
+                  <DivorceFactCell fact={row.filingFee} />
+                </td>
+                <td role="cell" className={`${FACT} ${neither ? "max-md:hidden" : ""}`}>
+                  <span className={LABEL}>Residency requirement:</span>{" "}
+                  <DivorceFactCell fact={row.residency} />
+                </td>
+              </tr>
+            );
+          })}
         </tbody>
       </table>
     </div>

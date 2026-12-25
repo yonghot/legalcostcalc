@@ -84,8 +84,7 @@ export default function DivorceCostByStatePage() {
               median estimated total cost for an <strong className="font-semibold text-slate-900">uncontested</strong>{" "}
               divorce (both spouses agree on terms) versus a{" "}
               <strong className="font-semibold text-slate-900">contested</strong>{" "}
-              divorce (disputed terms). Each row also shows the state&apos;s court filing fee and residency requirement
-              where an official page stating them was found, with a link and the date it was read.
+              divorce (disputed terms).
             </>
           }
           updated={DATE_RECORD}
@@ -95,6 +94,10 @@ export default function DivorceCostByStatePage() {
 
         <Section heading="Divorce Cost by State">
           <ChartFigure chart={chart} className="mb-6 max-w-4xl" />
+          <p className="mb-4 max-w-note text-sm text-slate-600">
+            Each row also shows the state&apos;s court filing fee and residency requirement where an official page stating
+            them was found, with a link and the date it was read.
+          </p>
           <DivorceHubTable rows={rows} />
           <p className="mt-4 max-w-note text-sm text-slate-600">
             Figures shown are median estimated total costs for each complexity tier. See an individual state page for the
@@ -160,11 +163,11 @@ export default function DivorceCostByStatePage() {
           </div>
         </Section>
 
-        <HubNextStep className="mt-16" />
-
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
+
+        <HubNextStep className="mt-16" />
       </div>
     </div>
   );

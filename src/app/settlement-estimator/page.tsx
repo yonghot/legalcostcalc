@@ -58,6 +58,10 @@ export default function SettlementEstimatorPage() {
 
         <PageMeta updated={DATE_RECORD} style="day" className="mt-8" />
 
+        <div className="mt-10">
+          <Disclaimer id="disclaimer" />
+        </div>
+
         <Section heading="How the estimate works">
           <p className="max-w-read text-base text-slate-700">The calculator applies a simple formula:</p>
           <p className="mt-3 text-base font-semibold tabular-nums text-slate-900">
@@ -107,11 +111,6 @@ export default function SettlementEstimatorPage() {
             <AffiliateCTA categorySlug="personal-injury" />
           </div>
         )}
-
-        {/* Site-level bottom disclaimer */}
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </div>
   );

@@ -212,11 +212,11 @@ export default function HowLegalFeesWorkPage() {
           </p>
         </Section>
 
-        <NextSteps steps={RELATED} placement="guide" className="mt-16" />
-
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
+
+        <NextSteps steps={RELATED} placement="guide" className="mt-16" />
       </div>
     </div>
   );

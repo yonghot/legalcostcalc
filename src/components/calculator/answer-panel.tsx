@@ -115,7 +115,7 @@ export function AnswerPanel({
         </p>
       )}
       {sources.length > 0 && (
-        <p className="mt-3 text-sm text-slate-600 [overflow-wrap:anywhere]">
+        <p className="mt-3 text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">
           Data Sources:{" "}
           {labelSources(sources).map(({ url: source, label }, i) => (
             <span key={source}>

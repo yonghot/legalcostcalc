@@ -139,6 +139,22 @@ describe("the answer leads to the next question", () => {
   });
 });
 
+describe("every calculator is counted when a visitor uses it, and only then", () => {
+  const source = readFileSync(join(process.cwd(), "src/components/calculator/cost-calculator.tsx"), "utf8");
+
+  it("a press on the button is a use, although the example's choices were left as they are", () => {
+    const press = source.slice(source.indexOf("const handleCalculate"), source.indexOf("const apply"));
+    expect(press.indexOf("requireConsent()")).toBeGreaterThan(-1);
+    expect(press.indexOf("markInteracted();")).toBeGreaterThan(press.indexOf("requireConsent()"));
+    expect(press.indexOf("await runCalculate")).toBeGreaterThan(press.indexOf("markInteracted();"));
+  });
+
+  it("neither an effect nor values that come back count", () => {
+    expect(source.match(/markInteracted\(\);/g)).toHaveLength(2);
+    expect(source).not.toMatch(/useEffect/);
+  });
+});
+
 describe("a link names the question, not the tool", () => {
   it("settlement tool", () => {
     const step = nextStepsFor("personal-injury", "Personal Injury").find((s) => s.id === "settlement_estimator");

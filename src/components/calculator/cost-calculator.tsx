@@ -141,8 +141,9 @@ export function CostCalculator({
     }
     if (!termsGate.requireConsent()) return;
     armedRef.current = true;
+    markInteracted();
     await runCalculate({ category, stateCode, complexity }, true);
-  }, [missing, termsGate, runCalculate, category, stateCode, complexity]);
+  }, [missing, termsGate, markInteracted, runCalculate, category, stateCode, complexity]);
 
   const apply = useCallback(
     (next: Partial<Choice>) => {

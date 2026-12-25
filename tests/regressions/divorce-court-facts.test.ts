@@ -297,10 +297,11 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
       expect(row, state.name).toBeDefined();
       const cells = row.split("<td").slice(1);
       expect(cells).toHaveLength(5);
+      const neither = KINDS.every((kind) => !published(DATA[state.code]![kind]));
       KINDS.forEach((kind, i) => {
         const cell = cells[3 + i]!;
         const f = DATA[state.code]![kind];
-        const label = kind === "filingFee" ? "Court filing fee:" : "Residency requirement:";
+        const label = kind === "residency" ? "Residency requirement:" : neither ? "Court filing fee and residency requirement:" : "Court filing fee:";
         const body = plain(cell.replace(/^[^>]*>/, "")).replace(label, "").trim();
         if (!published(f)) {
           expect(body, `${state.code} ${kind}`).toBe("Not verified");

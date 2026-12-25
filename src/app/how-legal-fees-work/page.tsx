@@ -190,7 +190,7 @@ export default function HowLegalFeesWorkPage() {
           <h2 id="verify-notes" className="text-base font-semibold text-amber-800">
             Rates, caps, and dollar thresholds change — verify before relying on them
           </h2>
-          <ul className="mt-3 max-w-read list-disc space-y-2 pl-5 text-sm text-slate-700 [overflow-wrap:anywhere]">
+          <ul className="mt-3 max-w-note list-disc space-y-2 pl-5 text-sm text-slate-700 [overflow-wrap:anywhere]">
             {GUIDE_VERIFY_NOTES.map((note) => (
               <li key={note}>{note}</li>
             ))}
@@ -198,7 +198,7 @@ export default function HowLegalFeesWorkPage() {
         </section>
 
         <Section id="sources" heading="Sources">
-          <ul className="max-w-read space-y-2 text-sm text-slate-600">
+          <ul className="max-w-note space-y-2 text-sm leading-6 text-slate-600">
             {GUIDE_SOURCES.map((src) => (
               <li key={src.url}>
                 <a href={src.url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>

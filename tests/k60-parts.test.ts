@@ -99,8 +99,19 @@ describe("FeeSchedule", () => {
   it("is a table whose dots readers do not hear, with none where there is no amount", () => {
     expect(html).toContain("<caption");
     expect(html.match(/<th [^>]*scope="row"/g)).toHaveLength(2);
-    expect(html.match(/border-dotted/g)).toHaveLength(1);
-    expect(html).toMatch(/aria-hidden="true"[^>]*border-dotted|border-dotted[^>]*aria-hidden="true"/);
+    expect(html.match(/aria-hidden="true"[^>]*border-dotted/g)).toHaveLength(2);
+    expect(html.match(/border-dotted/g)).toHaveLength(2);
+  });
+
+  it("carries the dots on to a short amount, and writes every range the same way", () => {
+    const list = renderToStaticMarkup(
+      createElement(FeeSchedule, {
+        caption: "Fees",
+        rows: ["$50-$100", "33% – 40%", "6-12+ months", "3-10% of payments", "$435", "At least 6 months and 1 day"].map((amount) => ({ name: "Fee", amount })),
+      }),
+    );
+    const amounts = [...list.matchAll(/<td[^>]*><span class="flex items-end gap-2"><span aria-hidden="true" class="ml-0\.5 [^"]*border-dotted[^"]*"><\/span><span[^>]*>([^<]*)<\/span>/g)].map((m) => m[1]);
+    expect(amounts).toEqual(["$50–$100", "33%–40%", "6–12+ months", "3–10% of payments", "$435", "At least 6 months and 1 day"]);
   });
 
   it("gives the three cases in order, with range, tier and duration under each", async () => {

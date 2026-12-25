@@ -298,22 +298,22 @@ export function StateCostAnalysis({
                   <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
                     Matter
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     Simple
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     Moderate
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     Complex
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     Hours
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     Rank
                   </th>
-                  <th scope="col" role="columnheader" className="py-2 pr-4 font-normal">
+                  <th scope="col" role="columnheader" className="py-2 pr-4 text-right font-normal">
                     vs mid
                   </th>
                   <th scope="col" role="columnheader" className="py-2 font-normal">
@@ -331,18 +331,18 @@ export function StateCostAnalysis({
                     <td role="cell" className="py-2 pr-4 max-sm:col-span-3 max-sm:p-0 max-sm:font-semibold">
                       {`${row.name}${row.tag}`}
                     </td>
-                    <td role="cell" data-label="Simple" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Simple" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>
                       {row.simpleMedian === null ? "—" : usd(row.simpleMedian)}
                     </td>
-                    <td role="cell" data-label="Moderate" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>{usd(row.median)}</td>
-                    <td role="cell" data-label="Complex" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Moderate" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>{usd(row.median)}</td>
+                    <td role="cell" data-label="Complex" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>
                       {row.complexMedian === null ? "—" : usd(row.complexMedian)}
                     </td>
-                    <td role="cell" data-label="Hours" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>{row.hours ?? "—"}</td>
-                    <td role="cell" data-label="Rank" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Hours" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>{row.hours ?? "—"}</td>
+                    <td role="cell" data-label="Rank" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>
                       {row.rank === null ? "—" : `${ordinal(row.rank)} of ${row.rankedOutOf}`}
                     </td>
-                    <td role="cell" data-label="vs mid" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
+                    <td role="cell" data-label="vs mid" className={`py-2 pr-4 tabular-nums sm:text-right ${PHONE_CELL}`}>
                       {row.vsMidpointPercent === null ? "—" : vsMidpointLabel(row.vsMidpointPercent)}
                     </td>
                     <td role="cell" data-label="Above" className={`py-2 max-sm:col-span-3 ${PHONE_CELL}`}>

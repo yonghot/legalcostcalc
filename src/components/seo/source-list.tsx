@@ -3,7 +3,7 @@ import { FOCUS_RING } from "@/lib/utils/styles";
 
 export function SourceList({ groups }: { groups: readonly HubSourceGroup[] }) {
   return (
-    <dl className="mt-4 space-y-2 text-sm text-slate-600">
+    <dl className="mt-4 space-y-2 text-sm leading-6 text-slate-600">
       {groups.map((group) => (
         <div key={group.label}>
           <dt className="inline font-medium text-slate-800">{group.label}: </dt>

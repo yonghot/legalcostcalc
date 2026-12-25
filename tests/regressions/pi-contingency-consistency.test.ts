@@ -57,7 +57,7 @@ describe("K4: personal injury fee text never contradicts the numeric contingency
       (r) => r.complexity === "moderate",
     )!;
     const { low, high } = moderate.contingencyFee!;
-    expect(html).toContain(`${low}% – ${high}%`);
+    expect(html).toContain(`${low}%–${high}%`);
     expect(html).toContain(`${low}-${high}%`);
   });
 
@@ -78,7 +78,7 @@ describe("K4: personal injury fee text never contradicts the numeric contingency
       ),
     );
     const { low, high } = moderate.contingencyFee!;
-    expect(html).toContain(`${low}% – ${high}%`);
+    expect(html).toContain(`${low}%–${high}%`);
     expect(html).toMatch(/Typical nationwide range, not specific to New York/);
     expect(html).not.toMatch(TEXT_CONTINGENCY_LINE);
   });

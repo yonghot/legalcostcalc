@@ -179,7 +179,7 @@ export default async function HomePage() {
                 contingency arrangements. Use our free calculator to get cost estimates specific
                 to your legal matter and state.
               </dd>
-              <dd className="mt-2 text-sm text-slate-600">
+              <dd className="mt-2 text-sm leading-6 text-slate-600">
                 Sources:{" "}
                 <a
                   href="https://www.clio.com/resources/legal-trends/compare-lawyer-rates/"

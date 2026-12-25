@@ -71,7 +71,15 @@ describe("the state list on /divorce-cost-by-state on a phone", () => {
     expect(heads).toEqual([["State", false], ["Uncontested (median)", false], ["Contested (median)", false], ["Court filing fee", true], ["Residency requirement", true]]);
     const rows = table.slice(table.indexOf("<tbody")).match(/<tr\b[\s\S]*?<\/tr>/g)!;
     expect(rows).toHaveLength(51);
-    for (const row of rows) expect([...row.matchAll(/<span class="[^"]*md:hidden">([^<]+):<\/span>/g)].map((m) => m[1])).toEqual(["Court filing fee", "Residency requirement"]);
+    let once = 0;
+    for (const row of rows) {
+      const named = [...row.matchAll(/<span class="[^"]*md:hidden">([^<]+):<\/span>/g)].map((m) => m[1]);
+      const both = row.match(/Not verified/g)?.length === 2;
+      expect(named).toEqual([both ? "Court filing fee and residency requirement" : "Court filing fee", "Residency requirement"]);
+      expect(/<td[^>]*max-md:hidden/.test(row)).toBe(both);
+      if (both) once++;
+    }
+    expect(once).toBeGreaterThan(0);
   });
 });
 

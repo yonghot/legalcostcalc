@@ -13,7 +13,7 @@ interface HubSourcesProps {
 export function HubSources({ groups, scope, ranges }: HubSourcesProps) {
   return (
     <Section id="hub-sources" heading="Sources">
-      <div className="max-w-read">
+      <div className="max-w-note">
         <MethodNote scope={scope} ranges={ranges} />
         <SourceList groups={groups} />
       </div>

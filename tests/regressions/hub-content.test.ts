@@ -13,6 +13,8 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
 import { isIndexable } from "@/lib/index-policy";
+import { hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
+import { proseState } from "@/lib/utils/format";
 import { PAGE_INDEX } from "@/lib/page-index";
 import { categoryChart, matterTypeChart, divorceTermsChart, stateChart } from "@/lib/seo/charts";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
@@ -325,7 +327,7 @@ describe("a chart is dated by every record its figures come from", () => {
 });
 
 describe("K37: state hub tables repeat the seed figures", () => {
-  it.each(STATES.map((s) => [s.slug, s.code] as const))("%s", async (slug, code) => {
+  it.each(STATES.map((s) => [s.slug, s.code, s.name] as const))("%s", async (slug, code, name) => {
     const html = await renderPage(StateHubPage, { state: slug });
     const [costs, comparison] = tables(html);
     expect(costs).toHaveLength(MATTERS.length);
@@ -338,7 +340,8 @@ describe("K37: state hub tables repeat the seed figures", () => {
         usd(simple!.cost_median),
         usd(complex!.cost_median),
         category === PI ? "Contingency" : `${usd(moderate!.hourly_rate_median!)}/hr`,
-        `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}`,
+        `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}` +
+          (category === "divorce" && hasPublishedDivorceFact(code) ? ` Court filing fee and residency rule in ${proseState(name)}` : ""),
       ]);
 
       const midpoint = middle(mediansOf(category));

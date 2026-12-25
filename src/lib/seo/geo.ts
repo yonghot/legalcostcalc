@@ -27,6 +27,7 @@ import {
 import { divorceTiming, durationNote } from "@/lib/constants/divorce-timing";
 import type { DivorceFactSource } from "@/lib/services/divorce-court-facts-service";
 import { findVerifiedFee, pageFeeLines, type VerifiedFee } from "@/lib/verified-fees";
+import { casePhrase } from "@/lib/constants/case-words";
 import { FEE_ONLY_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { ALL_STATES_AND_DC } from "@/lib/constants/states";
 import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
@@ -121,6 +122,7 @@ function buildAnswerParagraph(
   const asOf = dateRecord?.basis === "sources-rechecked" ? `As of ${formatDate(dateRecord.date, "day")}, ` : "";
   const sentence = (lead: string) => (asOf ? `${asOf}${lead}` : lead.charAt(0).toUpperCase() + lead.slice(1));
   const article = aOrAn(category.proseLabel);
+  const inCase = casePhrase(category.slug, "moderate");
 
   if (!moderate) {
     return (
@@ -135,7 +137,7 @@ function buildAnswerParagraph(
     const lead = `${catLower} attorneys typically work on contingency, commonly ${low}-${high}% of any recovery (a typical nationwide range, not specific to ${state.name}).`;
     return (
       `${sentence(lead)} ` +
-      `Estimated case expenses for a moderate-complexity case in ${state.name} run ` +
+      `In ${state.name}, estimated case expenses ${inCase} run ` +
       `${formatCurrency(moderate.costRange.low)}-${formatCurrency(moderate.costRange.high)}, ` +
       `median ${formatCurrency(moderate.costRange.median)}, covering filing fees, records and experts ` +
       "that the attorney may advance."
@@ -164,7 +166,7 @@ function buildAnswerParagraph(
   const duration = timing?.minimum
     ? ` ${timing.answer}`
     : moderate.typicalDuration
-      ? ` The duration assumed for a moderate-complexity case is ${moderate.typicalDuration} (${durationScope}).`
+      ? ` The duration assumed ${inCase} is ${moderate.typicalDuration} (${durationScope}).`
       : "";
 
   const feesClause =
@@ -173,11 +175,15 @@ function buildAnswerParagraph(
       : "";
 
   const { isTotal, nouns } = figureBasis(category.slug);
+  const range = `typically ${formatCurrency(moderate.costRange.low)}-${formatCurrency(moderate.costRange.high)}`;
+  const chapter7 = category.slug === "bankruptcy" && costs.find((c) => c.complexity === "simple");
   const opening = sentence(
-    `${isTotal ? "" : `${nouns} for `}${article} ${category.proseLabel} in ${state.name} ` +
-      `${isTotal ? "has a median cost" : "have a median estimate"} of ${formatCurrency(moderate.costRange.median)}, ` +
-      `typically ${formatCurrency(moderate.costRange.low)}-${formatCurrency(moderate.costRange.high)} ` +
-      `for a moderate-complexity case, ${isTotal ? "a modeled estimate" : "modeled"} from published fee guides.`,
+    chapter7
+      ? `in ${state.name}, a Chapter 13 bankruptcy has a median cost of ${formatCurrency(moderate.costRange.median)}, ${range}, ` +
+          `and a Chapter 7 has a median of ${formatCurrency(chapter7.costRange.median)}, both modeled estimates from published fee guides.`
+      : `${isTotal ? "" : `${nouns} for `}${article} ${category.proseLabel} in ${state.name} ` +
+          `${isTotal ? "has a median cost" : "have a median estimate"} of ${formatCurrency(moderate.costRange.median)}, ` +
+          `${range} ${inCase}, ${isTotal ? "a modeled estimate" : "modeled"} from published fee guides.`,
   );
   return `${opening}${feeClause}${duration}${feesClause}`;
 }

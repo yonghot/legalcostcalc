@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
@@ -10,6 +11,7 @@ import { AuthorByline } from "@/components/shared/author-byline";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
+import { tierKey } from "@/lib/constants/case-words";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -31,9 +33,10 @@ import {
   proseLabelWithArticle,
 } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
-import { PAGE_WIDTH } from "@/lib/utils/styles";
+import { PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
+import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
 import { topTrafficPages } from "@/lib/top-traffic";
 
 interface PageProps {
@@ -101,15 +104,23 @@ export default async function CategoryHubPage({ params }: PageProps) {
           lead={lead}
         />
 
+        {categoryInfo.slug === "divorce" && (
+          <p className="mt-3">
+            <Link href={DIVORCE_COURT_FACTS.href} className={STANDALONE_LINK}>
+              {DIVORCE_COURT_FACTS.title}
+            </Link>
+          </p>
+        )}
+
         <div className="mt-6 max-w-4xl">
           <HubLinks
             rows={rows.map((row) => ({ ...hubLinkRow(row, row.stateName), labelHref: row.href ?? row.stateHref }))}
             labelHeader="State"
             caption={`${categoryTableCaption(categoryInfo)}. States in alphabetical order; the amount on each row is the moderate-complexity median.`}
           />
-          {categoryInfo.slug === "real-estate" && (
-            <p className="mt-3 max-w-note text-sm text-slate-600">{CLOSING_FEE_NOTE}</p>
-          )}
+          <p className="mt-3 max-w-note text-sm text-slate-600">
+            {`In this table, ${tierKey(categoryInfo.slug)}${categoryInfo.slug === "real-estate" ? ` ${CLOSING_FEE_NOTE}` : ""}`}
+          </p>
         </div>
 
         <p className="mt-8 max-w-read text-base text-slate-700">

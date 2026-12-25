@@ -48,9 +48,9 @@ export function HomePublisherContent() {
           <p>
             The three complexity choices are descriptive buckets. “Simple” represents the lower
             part of the typical workload, “moderate” is the central comparison case, and “complex”
-            represents a matter with more procedural steps or professional time. The calculator also keeps attorney
-            fees and common additional charges conceptually separate: filing fees, service costs,
-            mediation, experts, translations, or records can be included differently by different
+            represents a matter with more procedural steps or professional time. Each estimate is one modeled figure
+            with no split between lawyer and court costs. The common fees listed beside it, such as filing fees,
+            service costs, mediation, experts, translations, or records, can be included differently by different
             providers. A written engagement agreement is the document that determines a real fee.
           </p>
         </div>
@@ -72,10 +72,10 @@ export function HomePublisherContent() {
               The California moderate-tier estimate uses a median hourly rate of
               {" "}{caModerate.hourlyMedian ? money(caModerate.hourlyMedian) : "not available"}.
               {caImpliedHours
-                ? ` Dividing the ${money(caModerate.median)} total median by that rate gives roughly ${caImpliedHours} hours.`
+                ? ` If the whole ${money(caModerate.median)} median were lawyer time at that rate, it would be roughly ${caImpliedHours} hours.`
                 : " That estimate does not support an implied-hours comparison."}
               {" "}That division is a transparency check, not a forecast of billable hours, because
-              the total range can also reflect non-hourly charges. For comparison, the Texas
+              the figure stands for the whole matter, not for lawyer time alone. For comparison, the Texas
               moderate immigration estimate spans {money(txModerate.low)} to {money(txModerate.high)}.
               Changing both jurisdiction and matter changes the underlying estimate itself; no claim is made
               that one state or category is universally more expensive.

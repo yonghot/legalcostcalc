@@ -36,14 +36,15 @@ function checkHours(p: Page, text: string | null): string[] {
   if (text === null) return ["no hours sentence although a rate and implied hours exist"];
   const v: string[] = [];
   const peer = peerStats(p);
-  const first = text.match(/(?:about|roughly) (\d+)(?: billable)? hours?\b/);
+  const first = text.match(/(?:about|roughly) (\d+) hours?\b/);
+  if (/billable/.test(text) || !/lawyer time/.test(text)) v.push("states the hours of a whole estimate as hours billed");
   if (!first || Number(first[1]) !== h) v.push(`states ${first?.[1] ?? "no"} hours but median / rate rounds to ${h}`);
   const w = wordsOf(p.category);
   if (!text.includes(`${usd(own.median)} ${w.median} `) || !text.includes(usd(own.rate))) v.push(`${w.median} or rate missing`);
   if (/\b1 hours\b/.test(text)) v.push("1 hours");
   if (/full working week|days of work, not weeks|indistinguishable/.test(text)) v.push(`keeps a duration or similarity verdict the data does not decide at ${h} hours`);
   if (/retainer|flat-fee|limited-scope|tend to|normally staged/.test(text)) v.push("states a billing practice the seed does not contain");
-  const added = text.match(new RegExp(`a single added hour moves the ${w.amount} by (\\d+)%`));
+  const added = text.match(new RegExp(`a single added hour would move the ${w.amount} by (\\d+)%`));
   if (!!added !== h < 12) v.push(`single-hour claim is ${!!added} at ${h} hours`);
   if (added && Number(added[1]) !== Math.round((100 * own.rate) / own.median)) v.push(`one hour is ${Math.round((100 * own.rate) / own.median)}% of the median, not ${added[1]}%`);
 

@@ -125,14 +125,14 @@ describe("a state with the same figure is never described as below, above, up or
 describe("one figure, one wording", () => {
   it("a page prints the same complexity multiple wherever it states one", async () => {
     for (const [state, slug, multiple] of [
-      ["florida", "real-estate-cost", "4.1x"],
-      ["georgia", "real-estate-cost", "4.1x"],
-      ["west-virginia", "criminal-defense-cost", "7.9x"],
+      ["florida", "real-estate-cost", "4.1"],
+      ["georgia", "real-estate-cost", "4.1"],
+      ["west-virginia", "criminal-defense-cost", "7.9"],
     ] as const) {
       const text = await page(state, slug);
-      const spans = [...text.matchAll(/(?:a|an) ([\d.]+x) span|a span of ([\d.]+x)|costs ([\d.]+x) a simple one/g)].map((m) => m[1] ?? m[2] ?? m[3]);
-      expect(spans.length, state).toBeGreaterThan(0);
-      expect(new Set(spans), state).toEqual(new Set([multiple]));
+      const multiples = [...text.matchAll(/last is ([\d.]+) times the first|(?:costs|is) ([\d.]+)x (?:a simple one|that of a simple one)/g)].map((m) => m[1] ?? m[2]);
+      expect(multiples.length, state).toBeGreaterThan(0);
+      expect(new Set(multiples), state).toEqual(new Set([multiple]));
     }
   });
 

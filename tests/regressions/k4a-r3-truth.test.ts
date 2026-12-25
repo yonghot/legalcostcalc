@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { perCase } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { getModerateMedianCost } from "@/lib/page-index";
 import {
@@ -218,9 +219,10 @@ describe("r3-truth-R3-TXT-03 / R3C-01: the tier trajectory sentence prices each 
 describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three prices and the tier ranks and concludes nothing from them", () => {
   const complexityAnswer = (p: Page) => buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
   const O = "(\\d+)(?:st|nd|rd|th)";
-  const CLIMB = (median: string) => new RegExp(`^.+? has ${median}s of (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
-  const FALL = (median: string) => new RegExp(`^The three tier ${median}s are (\\$[\\d,]+), (\\$[\\d,]+) and (\\$[\\d,]+), and the rank falls from ${O} of (\\d+) at the simple tier to ${O} at the complex tier\\.$`);
-  const FLAT = (median: string) => new RegExp(`^Yes: the ${median} is (\\$[\\d,]+) at the simple tier, (\\$[\\d,]+) at moderate and (\\$[\\d,]+) at complex, a span of ([\\d.]+)x\\. The rank across the tiers is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank at all three tiers)\\.$`);
+  const CASES = (category: string) => perCase(category, { simple: "(\\$[\\d,]+)", moderate: "(\\$[\\d,]+)", complex: "(\\$[\\d,]+)" });
+  const CLIMB = (median: string, category: string) => new RegExp(`^.+? has ${median}s of ${CASES(category)}, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
+  const FALL = (median: string, category: string) => new RegExp(`^The three ${median}s are ${CASES(category)}, and the rank falls from ${O} of (\\d+) for the first to ${O} for the last\\.$`);
+  const FLAT = (median: string, category: string) => new RegExp(`^Yes: the ${median} is ${CASES(category)}, so the last is ([\\d.]+) times the first\\. The rank across the three is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank for all three)\\.$`);
 
   it("no page draws a conclusion from the ranks or prices: distinctive, concentrated, substantially, similar position", () => {
     let seen = 0;
@@ -250,9 +252,9 @@ describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three 
         if (money(a) !== s.median || money(b) !== m.median || money(c3) !== c.median) out.push(`prices ${a}/${b}/${c3}, seed ${s.median}/${m.median}/${c.median}`);
       };
       const { median } = wordsOf(p.category);
-      const climb = text.match(CLIMB(median));
-      const fall = text.match(FALL(median));
-      const flat = text.match(FLAT(median));
+      const climb = text.match(CLIMB(median, p.category));
+      const fall = text.match(FALL(median, p.category));
+      const flat = text.match(FLAT(median, p.category));
       if (shift >= 4) {
         seen.climb++;
         if (!climb) return [`expected the climb form: ${text}`];

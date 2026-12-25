@@ -106,7 +106,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Bankruptcy estimates cover the two common filing types. Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period, during which attorney fees can be split into an upfront portion plus amounts paid through the repayment plan itself.",
-      "On top of the attorney fee, a filer pays a federal court filing fee, the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours.",
+      "A filer pays a federal court filing fee as well as the attorney fee. The court fee is the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours.",
     ],
   },
   {
@@ -187,7 +187,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Criminal defense work depends on the charge and on how the case resolves, whether through a plea negotiation or at trial. A criminal case can include an arraignment, pretrial motions, plea negotiations, a trial, and sentencing. Misdemeanor charges and felony charges are classified separately under state law. An attorney's work at each stage can include evidence review, witness preparation, and court appearances, and a case with multiple counts, or one that proceeds to trial, can involve all of these stages.",
-      "Court-appointed public defenders are available at no direct cost to defendants who qualify financially. A public defender is an attorney appointed by the court to represent such a defendant. The figures on this page reflect private attorney costs.",
+      "Court-appointed public defenders are available at no direct cost to defendants who qualify financially. A public defender is an attorney appointed by the court to represent such a defendant. The figures on this page are for a case with a private attorney.",
     ],
   },
   {

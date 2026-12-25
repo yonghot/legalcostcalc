@@ -33,6 +33,7 @@ import { GET as statisticsCsv } from "@/app/legal-cost-statistics/data.csv/route
 import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/route";
 import { CostResult } from "@/components/calculator/cost-result";
 import { CompareTool } from "@/components/compare/compare-tool";
+import { casePhrase } from "@/lib/constants/case-words";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { pageNextSteps } from "@/lib/next-steps-server";
@@ -400,6 +401,7 @@ describe("next steps and nearby-state sentences compare real figures", () => {
     const wrong = PAGES.flatMap((p) => {
       const own = row(p.code, p.category).cost_median;
       const step = pageNextSteps({
+        stateCode: p.code,
         stateSlug: slugOf(p.code),
         stateName: p.state,
         categorySlug: p.category,
@@ -410,12 +412,13 @@ describe("next steps and nearby-state sentences compare real figures", () => {
       const otherCode = STATES.find((s) => step.href.startsWith(`/${s.slug}/`))!.code;
       const theirs = row(otherCode, p.category).cost_median;
       const { median } = wordsOf(p.category);
+      const inCase = casePhrase(p.category, "moderate");
       if (/differs/.test(step.hint)) return [`${pageKey(p)}: ${step.hint}`];
       if (own === theirs) {
         equal += 1;
-        return step.hint === `Both have a moderate-case ${median} of ${usd(own)}.` ? [] : [`${pageKey(p)}: ${step.hint}`];
+        return step.hint === `Both have ${/^[aeiou]/.test(median) ? "an" : "a"} ${median} of ${usd(own)} ${inCase}.` ? [] : [`${pageKey(p)}: ${step.hint}`];
       }
-      return step.hint.startsWith(`The moderate-case ${median} is ${usd(own)} in `) && step.hint.includes(usd(theirs))
+      return step.hint.startsWith(`The ${median} ${inCase} is ${usd(own)} in `) && step.hint.includes(usd(theirs))
         ? []
         : [`${pageKey(p)}: ${step.hint}`];
     });
@@ -460,9 +463,9 @@ describe("page details that depend on the state or the matter", () => {
   it("a personal injury page has no hourly rows or columns to leave blank", async () => {
     const injury = await pageText({ code: "TX", category: PI });
     expect(injury).toContain("Range and timeline");
-    expect(injury).not.toMatch(/Implied workload|Hourly median|Implied hours/);
+    expect(injury).not.toMatch(/Hours, range and timeline|Hourly median|lawyer time \d/);
     const divorce = await pageText({ code: "TX", category: "divorce" });
-    expect(divorce).toContain("Implied workload");
+    expect(divorce).toContain("Hours, range and timeline");
     expect(divorce).toMatch(/Hourly median \$/);
   });
 

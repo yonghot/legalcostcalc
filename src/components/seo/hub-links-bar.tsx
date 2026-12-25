@@ -20,7 +20,6 @@ export function HubLinksBar({ stateSlug, stateName, categorySlug, categoryName }
   const links = [
     { href: `/${stateSlug}`, label: `All legal costs in ${proseState(stateName)}` },
     { href: `/category/${categorySlug}`, label: `${categoryName} cost by state` },
-    ...(categorySlug === "divorce" ? [{ href: "/divorce-cost-by-state", label: "Uncontested vs. contested divorce cost" }] : []),
     ...(categorySlug === "personal-injury" ? [{ href: "/settlement-estimator", label: "How much of a settlement is left after fees" }] : []),
   ];
 

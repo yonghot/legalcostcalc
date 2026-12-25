@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
+import Link from "next/link";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { ComparisonForm, CompareMode } from "@/components/compare/comparison-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
@@ -16,7 +17,8 @@ import { formatCurrency, lowerKeepAcronyms, percentDiff, proseState } from "@/li
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { useCompareCosts } from "@/lib/hooks/use-compare-costs";
 import { useKept } from "@/lib/hooks/use-kept";
-import { PAGE_WIDTH } from "@/lib/utils/styles";
+import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
+import { PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
 import { getActivePartners } from "@/lib/constants/affiliates";
 import { isSafeUrl } from "@/lib/utils/sanitize";
@@ -200,6 +202,11 @@ export function CompareTool({ children }: { children?: ReactNode }) {
                 category: stateResult.category,
               }))}
             />
+          )}
+          {stateResult?.category === "divorce" && (
+            <Link href={DIVORCE_COURT_FACTS.href} className={`mt-4 ${STANDALONE_LINK}`}>
+              {DIVORCE_COURT_FACTS.title}
+            </Link>
           )}
           {categoryResult && categoryResult.categories.length === 2 && (
             <ComparisonResult

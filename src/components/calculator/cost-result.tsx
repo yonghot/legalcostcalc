@@ -27,6 +27,7 @@ interface CostResultProps {
   pending?: boolean;
   namePlace?: boolean;
   causesHref?: string;
+  timingHref?: string;
   panelRef?: Ref<HTMLDivElement>;
 }
 
@@ -44,6 +45,7 @@ export const CostResult = memo(function CostResult({
   pending,
   namePlace,
   causesHref,
+  timingHref,
   panelRef,
 }: CostResultProps) {
   // Show the first result (filtered by complexity)
@@ -64,6 +66,7 @@ export const CostResult = memo(function CostResult({
               pending={pending}
               namePlace={namePlace}
               causesHref={causesHref}
+              timingHref={timingHref}
             />
           </div>
         </div>
@@ -76,7 +79,11 @@ export const CostResult = memo(function CostResult({
 
           <ResultDisclaimer />
 
-          <NextSteps categorySlug={categorySlug} categoryName={categoryName} />
+          <NextSteps
+            categorySlug={categorySlug}
+            categoryName={categoryName}
+            state={stateCode ? { code: stateCode, name: stateName } : undefined}
+          />
 
           {stateCode && stateSlug && categorySlug && (
             <RelatedMatters

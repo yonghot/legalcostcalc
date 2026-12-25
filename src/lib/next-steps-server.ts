@@ -1,10 +1,12 @@
+import { casePhrase } from "@/lib/constants/case-words";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { getModerateMedianCost } from "@/lib/page-index";
-import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
-import type { NextStep } from "@/lib/next-steps";
+import { compareWithAnother, DIVORCE_COURT_FACTS, type NextStep } from "@/lib/next-steps";
 
 interface PageStepsInput {
+  stateCode: string;
   stateSlug: string;
   stateName: string;
   categorySlug: string;
@@ -21,12 +23,13 @@ function medianHint(
 ): string {
   if (!own || !theirs) return `The same matter in ${other}, tier by tier.`;
   const { median } = figureBasis(categorySlug);
-  if (own === theirs) return `Both have a moderate-case ${median} of ${formatCurrency(own)}.`;
-  return `The moderate-case ${median} is ${formatCurrency(own)} in ${where} and ${formatCurrency(theirs)} in ${other}.`;
+  const inCase = casePhrase(categorySlug, "moderate");
+  if (own === theirs) return `Both have ${aOrAn(median)} ${median} of ${formatCurrency(own)} ${inCase}.`;
+  return `The ${median} ${inCase} is ${formatCurrency(own)} in ${where} and ${formatCurrency(theirs)} in ${other}.`;
 }
 
 export function pageNextSteps(input: PageStepsInput): NextStep[] {
-  const { stateSlug, stateName, categorySlug, categoryName, moderateMedian } = input;
+  const { stateCode, stateSlug, stateName, categorySlug, categoryName, moderateMedian } = input;
   const figures = `${lowerKeepAcronyms(categoryName)} ${figureBasis(categorySlug).inTitles}`;
   const where = proseState(stateName);
   const steps: NextStep[] = [];
@@ -54,14 +57,11 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
         ),
       });
     } else {
-      steps.push({
-        id: "compare_tool",
-        href: "/compare",
-        title: "Compare two states side by side",
-        hint: `Put ${where} next to any ${stateSlug === "district-of-columbia" ? "" : "other "}state for the same matter.`,
-      });
+      steps.push(compareWithAnother(stateCode, stateName, categorySlug));
     }
   }
+
+  if (categorySlug === "divorce") steps.push(DIVORCE_COURT_FACTS);
 
   steps.push({
     id: "guide",

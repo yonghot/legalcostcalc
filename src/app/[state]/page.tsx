@@ -103,7 +103,13 @@ export default async function StateHubPage({ params }: PageProps) {
 
         <div className="mt-6 max-w-4xl">
           <HubLinks
-            rows={rows.map((row) => hubLinkRow(row, `${row.matter} Cost`))}
+            rows={rows.map((row) => ({
+              ...hubLinkRow(row, `${row.matter} Cost`),
+              ...(row.categorySlug === "divorce" &&
+                hasPublishedDivorceFact(stateInfo.code) && {
+                  below: { href: "#divorce-court-facts", label: `Court filing fee and residency rule in ${where}` },
+                }),
+            }))}
             labelHeader="Legal Matter"
             caption={`Estimated legal costs in ${where} by matter type and complexity. The amount on each row is the moderate-complexity median.`}
           />

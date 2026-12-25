@@ -3,6 +3,7 @@
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { trackEvent } from "@/lib/analytics";
 import { formatCurrency } from "@/lib/utils/format";
+import { STANDALONE_LINK } from "@/lib/utils/styles";
 
 export interface HubLinkRow {
   key: string;
@@ -13,6 +14,8 @@ export interface HubLinkRow {
   labelHref?: string;
   medianCost: number | null;
   detail?: HubLinkDetail;
+  /** A second link under the row, to a part of the same page. */
+  below?: { href: string; label: string };
 }
 
 export interface HubLinkDetail {
@@ -38,12 +41,22 @@ function handleHubClick(linkUrl: string) {
   trackEvent("related_click", { link_module: "hub", link_url: linkUrl });
 }
 
-function scheduleRow({ label, href, labelHref, medianCost, detail }: HubLinkRow): FeeScheduleRow {
+function scheduleRow({ label, href, labelHref, medianCost, detail, below }: HubLinkRow): FeeScheduleRow {
+  const range = detail && `Moderate range ${formatCurrency(detail.low)} to ${formatCurrency(detail.high)}`;
   return {
     name: label,
     amount: medianCost != null ? formatCurrency(medianCost) : null,
     href: labelHref ?? href ?? undefined,
-    detail: detail && `Moderate range ${formatCurrency(detail.low)} to ${formatCurrency(detail.high)}`,
+    detail: below ? (
+      <>
+        <span className="block">{range}</span>{" "}
+        <a href={below.href} className={STANDALONE_LINK}>
+          {below.label}
+        </a>
+      </>
+    ) : (
+      range
+    ),
     figures: detail && [
       formatCurrency(detail.simple),
       formatCurrency(detail.complex),

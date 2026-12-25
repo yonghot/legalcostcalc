@@ -67,8 +67,7 @@ describe("UX P0-3: a server-rendered Next steps block follows the answer on ever
     for (const page of onePerMatter) {
       const html = await renderPage(StateCategoryPage, { state: page.state.slug, slug: `${page.category.slug}-cost` });
       const links = hrefs(block(html, "answer"));
-      expect(links.length, page.path).toBeGreaterThanOrEqual(2);
-      expect(links.length, page.path).toBeLessThanOrEqual(3);
+      expect(links.length, page.path).toBe(page.category.slug === "divorce" ? 4 : 3);
       for (const href of links) {
         expect(href.startsWith("/"), `${page.path} -> ${href}`).toBe(true);
         expect(listed.has(href), `${page.path} -> ${href}`).toBe(true);
@@ -108,6 +107,7 @@ describe("UX P0-3: clicks reuse related_click with the shared next_step module",
     const { NextSteps } = await import("@/components/calculator/next-steps");
     const { pageNextSteps } = await import("@/lib/next-steps-server");
     const steps = pageNextSteps({
+      stateCode: "MA",
       stateSlug: "massachusetts",
       stateName: "Massachusetts",
       categorySlug: "bankruptcy",

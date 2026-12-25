@@ -1,7 +1,9 @@
-import { formatCurrency, lowerKeepAcronyms, proseState, proseStates } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, proseState, proseStates } from "@/lib/utils/format";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
 import { sumFeeRanges } from "@/lib/seo/state-faq";
-import { figureBasis } from "@/lib/constants/matter-basis";
+import { titleInSentence } from "@/lib/case-caption";
+import { casePhrase, CASE_WORDS } from "@/lib/constants/case-words";
+import { figureBasis, ONE_FIGURE } from "@/lib/constants/matter-basis";
 import { getNationalMidpoint } from "@/lib/page-index";
 import { isPlainAmount, verifiedFeeForLine } from "@/lib/verified-fees";
 import { Section } from "@/components/shared/section";
@@ -24,9 +26,7 @@ export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions
   const complexRow = costs.find((c) => c.complexity === "complex");
   const tierFigures =
     simpleRow && complexRow
-      ? proseStates(
-          `${stateInfo.name} also has a simple-tier median of ${formatCurrency(simpleRow.costRange.median)} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and a complex-tier median of ${formatCurrency(complexRow.costRange.median)} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`,
-        )
+      ? `The other two cases have medians of ${formatCurrency(simpleRow.costRange.median)} ${casePhrase(categoryInfo.slug, "simple")} (range ${formatCurrency(simpleRow.costRange.low)}–${formatCurrency(simpleRow.costRange.high)}) and ${formatCurrency(complexRow.costRange.median)} ${casePhrase(categoryInfo.slug, "complex")} (range ${formatCurrency(complexRow.costRange.low)}–${formatCurrency(complexRow.costRange.high)}).`
       : null;
   const notes = categoryInfo.costFormationNotes ?? [];
   const contingencyBilled = Boolean(moderate && moderate.hourlyRate.median <= 0 && moderate.contingencyFee);
@@ -77,6 +77,7 @@ export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions
             {notes.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
+            {basis.isTotal && <p>{ONE_FIGURE}</p>}
           </div>
         </Section>
       )}
@@ -85,8 +86,8 @@ export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions
         <Section id="worked-example" heading={`Worked Example: ${categoryInfo.displayName} in ${proseState(stateInfo.name)}`}>
           <div className="max-w-read text-base text-slate-700">
             <p>
-              Take a moderate-complexity {lowerKeepAcronyms(categoryInfo.displayName)} matter in{" "}
-              {proseState(stateInfo.name)}. The estimated median {basis.isTotal ? "total" : basis.noun} is{" "}
+              {`Take ${aOrAn(categoryInfo.proseLabel)} ${categoryInfo.proseLabel} in ${proseState(stateInfo.name)}: ${titleInSentence(CASE_WORDS[categoryInfo.slug]!.moderate.title)}.`}{" "}
+              The estimated median {basis.isTotal ? "total" : basis.noun} is{" "}
               <span className="tabular-nums">{formatCurrency(moderate.costRange.median)}</span>, with the estimated range
               running from <span className="tabular-nums">{formatCurrency(moderate.costRange.low)}</span> to{" "}
               <span className="tabular-nums">{formatCurrency(moderate.costRange.high)}</span>.

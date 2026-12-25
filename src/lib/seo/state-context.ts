@@ -991,21 +991,21 @@ export function hoursSentence(ctx: StateCostContext): string | null {
   if (hours >= 45) {
     return `Divide the ${usd(moderate.median)} ${medianNoun} by the ${usd(
       moderate.hourlyMedian,
-    )} median rate and the implied workload is about ${hours} billable hours.${comparison}`;
+    )} median rate and the result is about ${hours} hours, as if the whole estimate were lawyer time.${comparison}`;
   }
   if (hours >= 25) {
-    return `The ${usd(moderate.median)} ${medianNoun} divided by the ${usd(
+    return `If the whole ${usd(moderate.median)} ${medianNoun} were lawyer time at the ${usd(
       moderate.hourlyMedian,
-    )} median rate implies roughly ${hours} billable hours.${comparison}`;
+    )} median rate, it would be roughly ${hours} hours.${comparison}`;
   }
   if (hours >= 12) {
     return `At ${usd(moderate.hourlyMedian)} an hour, the ${usd(
       moderate.median,
-    )} ${medianNoun} represents about ${hours} hours of attorney time.${comparison}`;
+    )} ${medianNoun} would be about ${hours} hours if all of it were lawyer time.${comparison}`;
   }
-  return `The ${usd(moderate.median)} ${medianNoun} covers about ${hours} ${hourWord(hours)} at the ${usd(
+  return `If the whole ${usd(moderate.median)} ${medianNoun} were lawyer time, it would be about ${hours} ${hourWord(hours)} at the ${usd(
     moderate.hourlyMedian,
-  )} median rate, so a single added hour moves the ${amount} by ${Math.round((moderate.hourlyMedian / moderate.median) * 100)}%.${comparison}`;
+  )} median rate, and a single added hour would move the ${amount} by ${Math.round((moderate.hourlyMedian / moderate.median) * 100)}%.${comparison}`;
 }
 
 /**
@@ -1833,9 +1833,7 @@ export function tierAnalysisSentences(
         ? `${tier.hours} implied hours at ${usd(tier.hourlyMedian)}: ${share}% of the moderate tier's ${
             moderate.hours
           }${tier.duration ? `, over ${tier.duration}` : ""}.`
-        : `The tier implies ${tier.hours} billable hours at its own ${usd(
-            tier.hourlyMedian,
-          )} median rate.`,
+        : `As lawyer time at its own ${usd(tier.hourlyMedian)} median rate, the figure would be ${tier.hours} hours.`,
     );
   }
 

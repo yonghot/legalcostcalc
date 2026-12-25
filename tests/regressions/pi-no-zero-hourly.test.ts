@@ -44,21 +44,21 @@ describe("K4: personal injury pages never print a zero hourly rate", () => {
 });
 
 describe("K4: hourly matters keep their hourly sentences", () => {
-  it("California divorce still shows the hourly band and the implied billed hours", async () => {
+  it("California divorce still shows the hourly band and what the estimate would be in hours", async () => {
     const page = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never));
-    expect(page).toMatch(/Attorney rate: \$\d[\d,]*–\$\d[\d,]* an hour across the three tiers/);
-    expect(page).toMatch(/Hourly Rate[^$]*\$\d[\d,]* to \$\d[\d,]*/);
+    expect(page).toMatch(/Attorney rate: \$\d[\d,]*–\$\d[\d,]* an hour across the three cases/);
+    expect(page).toMatch(/Hourly Rate[^$]*\$\d[\d,]*–\$\d[\d,]*/);
     expect(page).toMatch(/Attorney rate: \$\d[\d,]* to \$\d[\d,]*\/hr/);
     // The assumed months give way to the wait California law sets, so no "over 6-12 months" follows the rate.
     expect(page).toMatch(/moderate, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr; complex, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr/);
-    expect(page).toMatch(/Billed hours: about/);
+    expect(page).toMatch(/if the whole estimate were lawyer time, it would be about \d/);
     expect(page).not.toMatch(/as professional time/);
   });
 
   it("a state whose law sets no wait keeps the assumed months beside the rate", async () => {
     const page = text(await renderPage(StateCategoryPage, { state: "texas", slug: "divorce-cost" } as never));
     expect(page).toMatch(/at \$\d[\d,]*–\$\d[\d,]*\/hr over \d/);
-    expect(page).toMatch(/Billed hours: about/);
+    expect(page).toMatch(/if the whole estimate were lawyer time, it would be about \d/);
   });
 });
 
@@ -142,8 +142,8 @@ describe("K4: cost details section for a contingency matter", () => {
     expect(html).toContain(`${high}%`);
     expect(html).toMatch(/case expenses/);
     expect(html).not.toMatch(/Attorney rate|Hourly Rate/);
-    expect(html).not.toMatch(/an hour across the three tiers/);
-    expect(html).not.toMatch(/Billed hours/);
+    expect(html).not.toMatch(/an hour across the three cases/);
+    expect(html).not.toMatch(/lawyer time/);
     expect(html).not.toMatch(/\$0\b/);
   });
 });

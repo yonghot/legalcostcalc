@@ -105,7 +105,7 @@ export default function LegalCostStatisticsPage() {
         </Section>
 
         <Section heading="Median Cost by Matter Type">
-          <ChartFigure chart={chart} className="mb-6 max-w-4xl" />
+          <ChartFigure chart={chart} pageRecord={DATE_RECORD} className="mb-6 max-w-4xl" />
           <StatisticsTable rows={categoryRows} />
           <p className="mt-4 max-w-read text-sm text-slate-600">
             Each average is the mean of the moderate-complexity state median estimates for that matter type, taken over{" "}

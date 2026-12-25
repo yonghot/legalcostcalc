@@ -1,4 +1,4 @@
-import { dateLabel, latestFamily } from "@/lib/content-dates";
+import { dateLabel, latestFamily, type FamilyDate } from "@/lib/content-dates";
 import { phoneFooter } from "@/lib/seo/chart-footer";
 import { CHART_SIZE, chartPath, type Chart } from "@/lib/seo/charts";
 import { phoneChart, phonePath } from "@/lib/seo/phone-chart";
@@ -7,11 +7,13 @@ interface ChartFigureProps {
   chart: Chart;
   /** Off where the page shows a later date of its own; the picture still carries its month. */
   dated?: boolean;
+  /** The page's own date, on pages that stay as they are when the text of the cost pages changes. */
+  pageRecord?: FamilyDate;
   className?: string;
 }
 
-export function ChartFigure({ chart, dated = true, className }: ChartFigureProps) {
-  const record = dated && latestFamily(chart.dateKeys);
+export function ChartFigure({ chart, dated = true, pageRecord, className }: ChartFigureProps) {
+  const record = pageRecord ?? (dated && latestFamily(chart.dateKeys));
   const phone = phoneChart(chart, phoneFooter(chart));
   return (
     <figure className={className}>

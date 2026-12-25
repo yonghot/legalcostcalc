@@ -100,11 +100,15 @@ describe("R4-C01: the tier names are the seed's own, simple and complex, in ever
     }
   });
 
-  it("the cost-details lever list names the tiers, not 'contested'", async () => {
+  it("the cost-details lever list names the three cases of the matter", async () => {
     const html = await renderPage(StateCategoryPage, { state: "california", slug: "bankruptcy-cost" });
     const body = text(html);
-    expect(body).toMatch(/Complexity tier: \$[\d,]+ at the simple tier to \$[\d,]+ at the complex tier, a [\d.]+x span/);
-    expect(body).toMatch(/Billed hours: about \d+ implied at the simple tier, \d+ at moderate and \d+ at the complex tier\./);
+    expect(body).toMatch(
+      /Kind of case: \$[\d,]+ for Chapter 7, \$[\d,]+ for Chapter 13, and \$[\d,]+ for Chapter 13 with business assets\. The last is [\d.]+ times the first\./,
+    );
+    expect(body).toMatch(
+      /Hours: if the whole estimate were lawyer time, it would be about \d+ hours for Chapter 7, \d+ for Chapter 13, and \d+ for Chapter 13 with business assets, each at its own median rate\./,
+    );
   });
 });
 
@@ -278,7 +282,7 @@ describe("R4-W05: the duration is labelled as the national assumption it is", ()
 
   it("the answer paragraph and the note under the three cases say so", async () => {
     const body = text(await renderPage(StateCategoryPage, { state: "california", slug: "dui-cost" }));
-    expect(body).toMatch(/The duration assumed for a moderate-complexity case is .+ \(a national assumption, the same in every state\)/);
+    expect(body).toMatch(/The duration assumed with an interlock device and an expert is .+ \(a national assumption, the same in every state\)/);
     expect(body).toContain("Durations are a national assumption, the same in every state.");
     expect(body).not.toMatch(/typically takes .+ to resolve/);
   });

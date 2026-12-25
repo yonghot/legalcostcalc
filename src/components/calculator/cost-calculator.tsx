@@ -190,6 +190,7 @@ export function CostCalculator({
     : ofThisPage && example?.commonFees.length
       ? "#cost-factors"
       : "/how-legal-fees-work";
+  const timingHref = causesHref?.startsWith("#") && row?.category === "bankruptcy" ? "#when-costs-come-up" : undefined;
 
   const chooser = <CaseChooser category={category} value={complexity} onChange={(tier) => choose({ complexity: tier })} />;
 
@@ -292,6 +293,7 @@ export function CostCalculator({
           pending={pending}
           namePlace={namePlace}
           causesHref={causesHref}
+          timingHref={timingHref}
           panelRef={resultRef}
           stateName={STATE_MAP.get(row.stateCode)?.name ?? row.stateCode}
           categoryName={CATEGORY_LABELS[row.category] ?? row.category}

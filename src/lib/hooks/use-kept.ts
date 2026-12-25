@@ -4,7 +4,7 @@ import { useEffect, useState, type Dispatch, type SetStateAction } from "react";
 
 const kept = new Map<string, unknown>();
 
-/** Called from effects only, so the server never keeps one visitor's choices for the next. */
+/** Called from effects and clicks only, so the server never keeps one visitor's choices for the next. */
 export function remember(key: string, value: unknown): void {
   kept.set(key, value);
 }

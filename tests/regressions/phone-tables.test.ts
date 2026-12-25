@@ -26,7 +26,7 @@ describe("the cost table of a state and matter page on a phone", () => {
 
   it("the two tables headed by the state's name put their other figures under the name on a phone", async () => {
     const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "criminal-defense-cost" });
-    const tables = html.match(/<table[\s\S]*?<\/table>/g)!.filter((t) => /either side of Massachusetts<|by tier, against/.test(t));
+    const tables = html.match(/<table[\s\S]*?<\/table>/g)!.filter((t) => /either side of Massachusetts<|by case, against/.test(t));
     expect(tables).toHaveLength(3);
     for (const table of [tables[0]!, tables[2]!]) {
       expect(table).not.toMatch(/min-w-\[|<table[^>]*\smin-w-/);

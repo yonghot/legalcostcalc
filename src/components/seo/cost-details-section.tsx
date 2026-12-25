@@ -1,10 +1,11 @@
 import { Fragment } from "react";
-import { aOrAn, formatCurrency, oneDecimal, proseState } from "@/lib/utils/format";
+import { formatCurrency, oneDecimal, proseState } from "@/lib/utils/format";
 import { formatDate } from "@/lib/content-dates";
 import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
+import { casePhrase, perCase } from "@/lib/constants/case-words";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { feeRow } from "@/lib/fee-lines";
 import { verifiedFeeForLine } from "@/lib/verified-fees";
@@ -45,29 +46,29 @@ export function CostDetailsSection({
   const contingency = moderate && moderate.hourlyRate.median <= 0 ? moderate.contingencyFee : null;
 
   const levers: string[] = [];
-  const basis = figureBasis(categorySlug ?? "");
-  if (simple && complex && simple.costRange.median > 0) {
-    const multiple = oneDecimal(complex.costRange.median / simple.costRange.median);
+  const matter = categorySlug ?? "";
+  const basis = figureBasis(matter);
+  if (simple && moderate && complex && simple.costRange.median > 0) {
     levers.push(
-      `${basis.isTotal ? "Complexity tier" : `Estimated ${basis.nouns}`}: ${formatCurrency(
-        simple.costRange.median,
-      )} at the simple tier to ${formatCurrency(complex.costRange.median)} at the complex tier, ${aOrAn(
-        String(multiple),
-      )} ${multiple}x span.`,
+      `${basis.isTotal ? "Kind of case" : `Estimated ${basis.nouns}`}: ${perCase(matter, {
+        simple: formatCurrency(simple.costRange.median),
+        moderate: formatCurrency(moderate.costRange.median),
+        complex: formatCurrency(complex.costRange.median),
+      })}. The last is ${oneDecimal(complex.costRange.median / simple.costRange.median)} times the first.`,
     );
   }
   if (contingency) {
     levers.push(
-      `Fee arrangement: contingency, ${contingency.low}%–${contingency.high}% of any recovery at moderate complexity (a typical nationwide range, not specific to ${where}).`,
+      `Fee arrangement: contingency, ${contingency.low}%–${contingency.high}% of any recovery ${casePhrase(matter, "moderate")} (a typical nationwide range, not specific to ${where}).`,
     );
   }
   if (simple && complex && moderate && [simple, moderate, complex].every((row) => row.hourlyRate.median > 0)) {
     levers.push(
       `Attorney rate: ${formatCurrency(simple.hourlyRate.low)}–${formatCurrency(
         complex.hourlyRate.high,
-      )} an hour across the three tiers, median ${formatCurrency(
+      )} an hour across the three cases, median ${formatCurrency(
         moderate.hourlyRate.median,
-      )} at moderate complexity.`,
+      )} ${casePhrase(matter, "moderate")}.`,
     );
   }
   const hoursSimple = impliedHours(simple);
@@ -75,7 +76,11 @@ export function CostDetailsSection({
   const hoursComplex = impliedHours(complex);
   if (hoursSimple && hoursModerate && hoursComplex) {
     levers.push(
-      `Billed hours: about ${hoursSimple} implied at the simple tier, ${hoursModerate} at moderate and ${hoursComplex} at the complex tier.`,
+      `Hours: if the whole estimate were lawyer time, it would be about ${perCase(matter, {
+        simple: `${hoursSimple} hours`,
+        moderate: hoursModerate,
+        complex: hoursComplex,
+      })}, each at its own median rate.`,
     );
   }
 
@@ -119,7 +124,7 @@ export function CostDetailsSection({
             ))}
           </ul>
         ) : (
-          <p className="max-w-read text-base text-slate-700">Tier-by-tier figures for {where} are still being collected.</p>
+          <p className="max-w-read text-base text-slate-700">Figures for {where} are still being collected.</p>
         )}
         <p className="mt-4 max-w-note text-sm text-slate-600">
           New to how attorney fees work?{" "}

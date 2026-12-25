@@ -106,6 +106,13 @@ export default function AboutPage() {
               complexity, attorney experience, and local market conditions.
             </p>
             <MethodNote scope="each state" className="" />
+            <p>
+              Each estimate is one modeled figure for the whole matter. We have no split between lawyer and court costs, so
+              we cannot say how much of an estimate is court fees. Where a page turns an estimate into hours, it treats the
+              whole figure as lawyer time, which is arithmetic and not a count of hours billed. Two matters differ: personal
+              injury figures are case expenses without the attorney&apos;s fee, and real estate figures are the attorney&apos;s
+              fee without the other closing costs.
+            </p>
             <ol className="list-decimal space-y-2 pl-5">
               <li>Start from published national fee guides and rate surveys</li>
               <li>Segment by case complexity (simple, moderate, complex)</li>

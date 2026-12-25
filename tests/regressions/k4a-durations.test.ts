@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { casePhrase } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { divorceTiming, legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { getCategoryTierFigures } from "@/lib/page-index";
@@ -47,9 +48,10 @@ function checkDurationFaq(p: Page, faq: { question: string; answer: string }[]):
   const v: string[] = [];
   const a = entry.answer;
   if (/sources record|recorded/.test(a)) v.push("attributes a national duration to the sources");
-  if (!a.startsWith(`The estimate assumes ${m.duration} for a moderate-complexity matter`)) v.push("does not open with the duration the estimate assumes");
+  const { categorySlug } = p.ctx;
+  if (!a.startsWith(`The estimate assumes ${m.duration} ${casePhrase(categorySlug, "moderate")}`)) v.push("does not open with the duration the estimate assumes");
   if (!/national figures? for this matter and complexity, not specific to/.test(a)) v.push("does not say the durations are national, not state-specific");
-  if (s?.duration && !a.includes(`and ${s.duration} for a simple one`)) v.push("simple duration missing");
+  if (s?.duration && !a.includes(`, and ${s.duration} ${casePhrase(categorySlug, "simple")}`)) v.push("simple duration missing");
   const mm = monthsOf(m.duration);
   if (mm && !a.includes(`roughly ${usd(m.median / mm)} a month`)) v.push("per-month figure wrong");
   if (mm && /\d-\d/.test(m.duration) && !a.includes(`the ${mm}-month midpoint of the ${m.duration}`)) v.push("the midpoint behind the per-month figure is not named");

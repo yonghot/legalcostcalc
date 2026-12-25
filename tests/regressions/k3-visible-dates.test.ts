@@ -42,9 +42,9 @@ describe("K3: a state page's dates all come from its cost family record", () => 
     const raw = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never);
     const html = text(raw);
     expect(fam.basis).toBe("content-changed");
-    expect(fam.date).toBe("2026-12-24");
+    expect(fam.date).toBe("2026-12-25");
     expect(html).toContain("Updated December 2026");
-    expect(html).toContain("Updated December 24, 2026");
+    expect(html).toContain("Updated December 25, 2026");
     expect(html).not.toMatch(OLD_DATE);
     expect(html).not.toMatch(/Data verified|Last verified|Verified (?:June|October|December)/);
     expect(html).not.toMatch(/As of (?:June|October|December)/);

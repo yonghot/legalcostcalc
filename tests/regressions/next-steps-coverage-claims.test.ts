@@ -47,13 +47,14 @@ describe("UX P0-3 / K4: the category tables cover every state, and the Next step
 
     it(`${category.slug}: the server and client step builders make no all-states claim`, () => {
       const server = pageNextSteps({
+        stateCode: "MA",
         stateSlug: "massachusetts",
         stateName: "Massachusetts",
         categorySlug: category.slug,
         categoryName: category.displayName,
         moderateMedian: 4400,
       });
-      const client = nextStepsFor(category.slug, category.displayName);
+      const client = nextStepsFor(category.slug, category.displayName, { code: "MA", name: "Massachusetts" });
       expect(stepText(server)).not.toMatch(COVERAGE_CLAIM);
       expect(stepText(client)).not.toMatch(COVERAGE_CLAIM);
       expect(server.some((s) => s.href === `/category/${category.slug}`)).toBe(true);

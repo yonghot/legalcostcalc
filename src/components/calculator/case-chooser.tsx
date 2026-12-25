@@ -42,7 +42,9 @@ export function CaseChooser({ category, value, onChange }: CaseChooserProps) {
                 <span className="text-base font-semibold text-slate-900">{words[tier].title}</span>{" "}
                 <span className="shrink-0 text-sm text-slate-600">{TIER_NAMES[tier]}</span>
               </span>{" "}
-              <span className="block text-sm text-slate-600">{words[tier].includes}</span>
+              <span className="block text-sm text-slate-600">
+                {words[tier].kind ? `${words[tier].kind}. ${words[tier].includes}` : words[tier].includes}
+              </span>
             </span>
           </label>
         ))}

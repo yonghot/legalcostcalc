@@ -21,6 +21,7 @@ import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
+import { BankruptcyTiming } from "@/components/seo/bankruptcy-timing";
 import { CostDetailsSection } from "@/components/seo/cost-details-section";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { RelatedLinks } from "@/components/seo/related-links";
@@ -35,7 +36,7 @@ import {
   latestContentYear,
 } from "@/lib/content-dates";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
-import { StateCostAnalysis } from "@/components/seo/state-cost-analysis";
+import { rankHeading, StateCostAnalysis } from "@/components/seo/state-cost-analysis";
 import { CategoryEditorial } from "@/components/seo/category-editorial";
 import { EmbedPanel } from "@/components/embed/embed-panel";
 import { buildAnswerBlock } from "@/lib/seo/geo";
@@ -178,11 +179,13 @@ export default async function StateCategoryPage({ params }: PageProps) {
     (categoryInfo.costFormationNotes?.length ?? 0) > 0 && { id: "how-costs-work", label: `How ${lowerName} costs work` },
     moderateCost && { id: "worked-example", label: "Worked example" },
     faqQuestions.length > 0 && { id: "faq", label: "Questions and answers" },
-    moderateCost && { id: "figures", label: `Reading the ${stateInfo.name} ${categoryInfo.proseLabel} figures` },
+    moderateCost && { id: "how-built", label: "How these figures are built" },
+    moderateCost && { id: "figures", label: rankHeading(stateInfo.name) },
     { id: "other-costs", label: "Other costs and states" },
   ].filter((item): item is { id: string; label: string } => Boolean(item));
 
   const nextSteps = pageNextSteps({
+    stateCode: stateInfo.code,
     stateSlug: stateInfo.slug,
     stateName: stateInfo.name,
     categorySlug: categoryInfo.slug,
@@ -271,6 +274,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
           )}
           {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
         </Section>
+
+        {categoryInfo.slug === "bankruptcy" && moderateCost && <BankruptcyTiming feeLines={pageFeeLines(costs)} />}
 
         {moderateCost && moderateCost.commonFees.length > 0 && (
           <CostDetailsSection

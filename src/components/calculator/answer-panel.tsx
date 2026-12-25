@@ -3,7 +3,7 @@ import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedu
 import { caseCaption } from "@/lib/case-caption";
 import { costFamilyKey, dateLabel, getFamilyDate, isOlderThanOneYear } from "@/lib/content-dates";
 import { durationCaveat } from "@/lib/constants/divorce-timing";
-import { figureBasis } from "@/lib/constants/matter-basis";
+import { coverageLine, figureBasis } from "@/lib/constants/matter-basis";
 import { feeRow } from "@/lib/fee-lines";
 import type { LegalCostData } from "@/lib/types";
 import { formatCurrency, labelSources, proseState } from "@/lib/utils/format";
@@ -52,6 +52,8 @@ interface AnswerPanelProps {
   namePlace?: boolean;
   /** Where "what makes it cost more or less" is answered: an id on this page, or the guide. */
   causesHref?: string;
+  /** Where a bankruptcy page says what is paid before, with and after the filing. */
+  timingHref?: string;
 }
 
 export function AnswerPanel({
@@ -62,6 +64,7 @@ export function AnswerPanel({
   pending = false,
   namePlace = false,
   causesHref,
+  timingHref,
 }: AnswerPanelProps) {
   const basis = figureBasis(cost.category);
   const sources = cost.sources.filter(isSafeUrl);
@@ -94,19 +97,27 @@ export function AnswerPanel({
       <p className="mt-1 text-base tabular-nums text-slate-700">
         Range {formatCurrency(cost.costRange.low)} to {formatCurrency(cost.costRange.high)}
       </p>
-      {causesHref?.startsWith("#") ? (
-        <a href={causesHref} className={STANDALONE_LINK}>
-          What makes it cost more or less
-        </a>
-      ) : (
-        causesHref && (
-          <Link href={causesHref} className={STANDALONE_LINK}>
-            Why two similar cases can cost different amounts
-          </Link>
-        )
-      )}
+      <p className="mt-2 max-w-note text-sm text-slate-700">{coverageLine(cost.category, cost.complexity)}</p>
+      <div className="flex flex-wrap gap-x-5">
+        {timingHref && (
+          <a href={timingHref} className={STANDALONE_LINK}>
+            What is paid before filing
+          </a>
+        )}
+        {causesHref?.startsWith("#") ? (
+          <a href={causesHref} className={STANDALONE_LINK}>
+            What makes it cost more or less
+          </a>
+        ) : (
+          causesHref && (
+            <Link href={causesHref} className={STANDALONE_LINK}>
+              Why two similar cases can cost different amounts
+            </Link>
+          )
+        )}
+      </div>
 
-      <FeeSchedule caption="Fees and duration behind this estimate" rows={rows} className="mt-4" />
+      <FeeSchedule caption="Attorney fee, common fees and duration for this kind of case" rows={rows} className="mt-4" />
 
       {sources.length < 2 && <p className="mt-3 text-sm text-slate-600">Estimated range (single source)</p>}
       {dateRecord && isOlderThanOneYear(dateRecord.date) && (
@@ -135,7 +146,7 @@ export function AnswerPanel({
       )}
       {dateRecord && <p className="mt-1 text-sm text-slate-600">{dateLabel(dateRecord)}</p>}
       <p className="mt-3 max-w-note text-sm text-slate-600">
-        Simple, Moderate and Complex describe what each estimate includes. They do not decide whether a real matter is legally
+        Simple, Moderate and Complex are our names for three kinds of case. They do not decide whether a real matter is legally
         simple or complex.
       </p>
     </div>

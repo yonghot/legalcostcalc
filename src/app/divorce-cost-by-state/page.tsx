@@ -100,7 +100,8 @@ export default function DivorceCostByStatePage() {
           </p>
           <DivorceHubTable rows={rows} />
           <p className="mt-4 max-w-note text-sm text-slate-600">
-            Figures shown are median estimated total costs for each complexity tier. See an individual state page for the
+            Figures shown are median estimated total costs for each complexity tier. Each is one modeled figure, with no split
+            between lawyer and court costs. See an individual state page for the
             full range, hourly rate, assumed duration, and cited sources.
           </p>
         </Section>

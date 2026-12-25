@@ -1,4 +1,6 @@
+import type { ReactNode } from "react";
 import Link from "next/link";
+import { ChevronDown } from "lucide-react";
 import {
   assumptionItems,
   bandSentence,
@@ -32,11 +34,13 @@ import {
 import { PHONE_CELL } from "@/components/seo/answer-block";
 import { MethodNote } from "@/components/seo/method-note";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
-import { TIER_NAMES } from "@/lib/constants/case-words";
-import { STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
+import { CASE_WORDS, tierKey } from "@/lib/constants/case-words";
+import { hoursNote } from "@/lib/constants/matter-basis";
+import { titleInSentence } from "@/lib/case-caption";
+import { FOCUS_RING, STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
 import { CASE_EXPENSE_NOTE, vsMidpointLabel } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE, DC_COUNTED } from "@/lib/seo/statistics";
-import { formatCurrency, labelSources, proseState, proseStates } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, labelSources, proseState, proseStates } from "@/lib/utils/format";
 import { costFamilyKey, dateLabel, getFamilyDate } from "@/lib/content-dates";
 import type { LegalCostData } from "@/lib/types/cost";
 
@@ -54,7 +58,9 @@ interface Props {
   complex: LegalCostData | undefined;
 }
 
-function Paragraphs({ sentences }: { sentences: (string | null)[] }) {
+const ALL_LAWYER_TIME = "Hours if all lawyer time";
+
+function Paragraphs({ sentences }: { sentences: (string | null | false)[] }) {
   const kept = sentences.filter((s): s is string => Boolean(s));
   if (kept.length === 0) return null;
   return (
@@ -65,6 +71,21 @@ function Paragraphs({ sentences }: { sentences: (string | null)[] }) {
         </p>
       ))}
     </div>
+  );
+}
+
+export const rankHeading = (stateName: string): string =>
+  `How ${proseState(stateName)} ranks against ${stateName === "District of Columbia" ? "the" : "other"} states`;
+
+function Fold({ heading, children }: { heading: string; children: ReactNode }) {
+  return (
+    <details className="group mt-8">
+      <summary className={`flex min-h-11 cursor-pointer items-center gap-2 rounded-md text-teal-700 hover:text-teal-800 ${FOCUS_RING}`}>
+        <h3 className="text-xl font-semibold text-slate-900">{heading}</h3>
+        <ChevronDown className="size-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
+      </summary>
+      {children}
+    </details>
   );
 }
 
@@ -85,6 +106,9 @@ export function StateCostAnalysis({
   const tierModerate = ctx.tiers.moderate!;
 
   const usd = (value: number) => formatCurrency(Math.round(value));
+  const words = CASE_WORDS[categorySlug]!;
+  const medianOf = (key: keyof typeof words) =>
+    `${ctx.basis.median.charAt(0).toUpperCase()}${ctx.basis.median.slice(1)}, ${titleInSentence(words[key].title)}`;
 
   const sources = Array.from(new Set([simple, moderate, complex].flatMap((row) => row?.sources ?? [])));
   const rateGroup = rateGroupSentences(ctx, matterLabel).filter(Boolean);
@@ -93,22 +117,22 @@ export function StateCostAnalysis({
   const dateRecord = getFamilyDate(costFamilyKey(categorySlug));
 
   return (
-    <section className="mt-16 scroll-mt-20" id="figures" aria-labelledby="cost-analysis-heading">
-        <h2 id="cost-analysis-heading" className="text-2xl font-bold text-slate-900">
-          Reading the {stateName} {matterLabel} figures
+    <>
+    <section className="mt-16 scroll-mt-20" id="how-built" aria-labelledby="how-built-heading">
+        <h2 id="how-built-heading" className="text-2xl font-bold text-slate-900">
+          How these figures are built
         </h2>
-
-        <h3 className="mt-6 text-xl font-semibold text-slate-900">
-          {stateName}: how these figures are built
-        </h3>
         <MethodNote scope={proseState(stateName)} className="mt-3 max-w-read text-base text-slate-700" />
         <Paragraphs sentences={datasetSentences(ctx)} />
+    </section>
 
-        <h3 className="mt-8 text-xl font-semibold text-slate-900">
-          {stateName} against the table
-        </h3>
+    <section className="mt-16 scroll-mt-20" id="figures" aria-labelledby="cost-analysis-heading">
+        <h2 id="cost-analysis-heading" className="text-2xl font-bold text-slate-900">
+          {rankHeading(stateName)}
+        </h2>
         <Paragraphs
           sentences={[
+            `For ${aOrAn(matterLabel)} ${matterLabel}, ${tierKey(categorySlug)}`,
             rankSentence(ctx, matterLabel),
             neighborSentence(ctx, matterLabel),
             clusterSentence(ctx),
@@ -120,7 +144,7 @@ export function StateCostAnalysis({
         {ctx.peerWindow.length > 1 && (
           <FeeSchedule
             showCaption
-            caption={`Moderate-tier ${ctx.basis.median}s either side of ${proseState(stateName)}`}
+            caption={`${words.moderate.title}: ${ctx.basis.median}s either side of ${proseState(stateName)}`}
             nameLabel="Rank and state"
             amountLabel="Median"
             columns={[`Against ${stateName}`]}
@@ -142,10 +166,11 @@ export function StateCostAnalysis({
         />
 
         <h3 className="mt-8 text-xl font-semibold text-slate-900">
-          {hourly ? "Implied workload" : "Range and timeline"}
+          {hourly ? "Hours, range and timeline" : "Range and timeline"}
         </h3>
         <Paragraphs
           sentences={[
+            hourly && hoursNote(categorySlug),
             hoursSentence(ctx),
             escalationSentence(ctx, matterLabel),
             bandSentence(ctx),
@@ -162,20 +187,20 @@ export function StateCostAnalysis({
           amountLabel={stateName}
           columns={["Rank"]}
           rows={[
-            { label: `Moderate ${ctx.basis.median}`, value: usd(tierModerate.median), rank: ctx.rank },
+            { label: medianOf("moderate"), value: usd(tierModerate.median), rank: ctx.rank },
             ...(hourly
               ? [
                   { label: "Hourly median", value: usd(hourly.rate), rank: ctx.hourlyRank },
-                  { label: "Implied hours", value: String(hourly.hours ?? "—"), rank: ctx.hoursRank },
+                  { label: ALL_LAWYER_TIME, value: String(hourly.hours ?? "—"), rank: ctx.hoursRank },
                 ]
               : []),
             {
-              label: `Simple ${ctx.basis.median}`,
+              label: medianOf("simple"),
               value: ctx.tiers.simple ? usd(ctx.tiers.simple.median) : "—",
               rank: ctx.tiers.simple?.rank ?? null,
             },
             {
-              label: `Complex ${ctx.basis.median}`,
+              label: medianOf("complex"),
               value: ctx.tiers.complex ? usd(ctx.tiers.complex.median) : "—",
               rank: ctx.tiers.complex?.rank ?? null,
             },
@@ -205,9 +230,7 @@ export function StateCostAnalysis({
           />
         )}
 
-        <h3 className="mt-8 text-xl font-semibold text-slate-900">
-          Tier by tier
-        </h3>
+        <Fold heading="Tier by tier">
         <Paragraphs
           sentences={[
             trajectorySentence(ctx),
@@ -218,16 +241,16 @@ export function StateCostAnalysis({
 
         <FeeSchedule
           showCaption
-          caption={`${stateName} ${ctx.basis.nouns} by tier, against each tier's midpoint`}
-          nameLabel="Tier"
+          caption={`${stateName} ${ctx.basis.nouns} by case, against the table midpoint for each`}
+          nameLabel="Case"
           amountLabel={stateName}
-          columns={["Rank", "Tier midpoint", ...(hourly ? ["Implied hours"] : [])]}
+          columns={["Rank", "Table midpoint", ...(hourly ? [ALL_LAWYER_TIME] : [])]}
           rows={(["simple", "moderate", "complex"] as const).flatMap((key) => {
             const tier = ctx.tiers[key];
             if (!tier) return [];
             return [
               {
-                name: TIER_NAMES[key],
+                name: words[key].title,
                 amount: usd(tier.median),
                 figures: [
                   tier.rank === null ? "—" : ordinal(tier.rank),
@@ -241,7 +264,7 @@ export function StateCostAnalysis({
         />
 
         <h4 className="mt-6 text-base font-semibold text-slate-900">
-          Simple tier
+          {`Simple tier: ${titleInSentence(words.simple.title)}`}
         </h4>
         <Paragraphs
           sentences={[
@@ -251,7 +274,7 @@ export function StateCostAnalysis({
         />
 
         <h4 className="mt-6 text-base font-semibold text-slate-900">
-          Complex tier
+          {`Complex tier: ${titleInSentence(words.complex.title)}`}
         </h4>
         <Paragraphs
           sentences={[
@@ -268,12 +291,13 @@ export function StateCostAnalysis({
               <FeeSchedule
                 key={key}
                 showCaption
-                caption={`At the ${key} tier, by ${ctx.basis.median}`}
+                caption={`${words[key].title}, by ${ctx.basis.median}`}
                 rows={tier.window.map((row) => ({ name: `${row.rank}. ${row.name}`, amount: usd(row.median), chosen: row.isSelf }))}
               />
             );
           })}
         </div>
+        </Fold>
 
         <h3 className="mt-8 text-xl font-semibold text-slate-900">
           Against {proseState(stateName)}&apos;s other matters
@@ -353,14 +377,12 @@ export function StateCostAnalysis({
               </tbody>
             </table>
             <p className="mt-2 max-w-note text-sm text-slate-600">
-              {CASE_EXPENSE_NOTE} {CLOSING_FEE_NOTE}
+              Hours are what the moderate figure would be if all of it were lawyer time. {CASE_EXPENSE_NOTE} {CLOSING_FEE_NOTE}
             </p>
           </div>
         )}
 
-        <h3 className="mt-8 text-xl font-semibold text-slate-900">
-          Worked calculations
-        </h3>
+        <Fold heading="Worked calculations">
         <div className="mt-3 space-y-4">
           {[...calculationBlocks(ctx, matterLabel), ...extraCalculations(ctx, matterLabel)].map((block) => (
             <p key={block.lead} className="max-w-read text-base text-slate-700">
@@ -368,6 +390,7 @@ export function StateCostAnalysis({
             </p>
           ))}
         </div>
+        </Fold>
 
         <h3 className="mt-8 text-xl font-semibold text-slate-900">
           Where these figures break
@@ -416,6 +439,7 @@ export function StateCostAnalysis({
           .
         </p>
     </section>
+    </>
   );
 }
 

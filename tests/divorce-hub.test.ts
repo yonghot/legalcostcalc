@@ -57,6 +57,7 @@ import DivorceCostByStatePage, {
   generateMetadata,
 } from "@/app/divorce-cost-by-state/page";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
+import { pageNextSteps } from "@/lib/next-steps-server";
 import { STATES } from "@/lib/constants/states";
 import { PAGE_INDEX, getCostByComplexity } from "@/lib/page-index";
 import { isIndexable } from "@/lib/index-policy";
@@ -157,27 +158,23 @@ describe("sitemap — /divorce-cost-by-state is included", () => {
   });
 });
 
-describe("HubLinksBar — divorce-only cross-link to the dedicated hub", () => {
-  it("shows the divorce-cost-by-state link on divorce spoke pages", () => {
-    const html = renderToStaticMarkup(
-      createElement(HubLinksBar, {
-        stateSlug: "california",
-        stateName: "California",
-        categorySlug: "divorce",
-        categoryName: "Divorce",
-      }),
-    );
-    expect(html).toContain('href="/divorce-cost-by-state"');
+describe("the table of court filing fees and residency rules is named in the next steps of divorce pages only", () => {
+  const steps = (categorySlug: string, categoryName: string) =>
+    pageNextSteps({ stateCode: "CA", stateSlug: "california", stateName: "California", categorySlug, categoryName, moderateMedian: 10600 });
+
+  it("divorce pages have it, under the words for what is in it", () => {
+    expect(steps("divorce", "Divorce").filter((s) => s.href === "/divorce-cost-by-state").map((s) => s.title)).toEqual([
+      "Court filing fee and residency rule in each state",
+    ]);
   });
 
-  it("does NOT show the divorce-cost-by-state link on non-divorce spoke pages", () => {
+  it("other matters do not", () => {
+    expect(steps("dui", "DUI / DWI").some((s) => s.href === "/divorce-cost-by-state")).toBe(false);
+  });
+
+  it("the row of links at the end of the page does not repeat it", () => {
     const html = renderToStaticMarkup(
-      createElement(HubLinksBar, {
-        stateSlug: "california",
-        stateName: "California",
-        categorySlug: "dui",
-        categoryName: "DUI / DWI",
-      }),
+      createElement(HubLinksBar, { stateSlug: "california", stateName: "California", categorySlug: "divorce", categoryName: "Divorce" }),
     );
     expect(html).not.toContain('href="/divorce-cost-by-state"');
   });

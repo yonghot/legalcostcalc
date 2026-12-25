@@ -3,11 +3,13 @@
 import Link from "next/link";
 import { BUTTON_OUTLINE, STANDALONE_LINK } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
+import { presetComparison } from "@/lib/compare-preset";
 import { nextStepsFor, type NextStep, type NextStepPlacement } from "@/lib/next-steps";
 
 export { nextStepsFor };
 
-function trackNextStep(placement: NextStepPlacement, step: NextStep) {
+function openNextStep(placement: NextStepPlacement, step: NextStep) {
+  if (step.preset) presetComparison(step.preset);
   trackEvent("related_click", {
     link_module: "next_step",
     link_context: `${placement}_${step.id}`,
@@ -19,6 +21,8 @@ interface NextStepsProps {
   steps?: NextStep[];
   categorySlug?: string;
   categoryName?: string;
+  /** The state of the shown result. */
+  state?: { code: string; name: string };
   placement?: NextStepPlacement;
   className?: string;
 }
@@ -28,10 +32,11 @@ export function NextSteps({
   steps,
   categorySlug,
   categoryName = "",
+  state,
   placement = "result",
   className,
 }: NextStepsProps) {
-  const items = (steps ?? nextStepsFor(categorySlug, categoryName)).slice(0, 4);
+  const items = (steps ?? nextStepsFor(categorySlug, categoryName, state)).slice(0, 4);
   if (items.length === 0) return null;
   const headingId = `next-steps-${placement}`;
 
@@ -45,7 +50,7 @@ export function NextSteps({
           <li key={step.id}>
             <Link
               href={step.href}
-              onClick={() => trackNextStep(placement, step)}
+              onClick={() => openNextStep(placement, step)}
               className={index === 0 ? BUTTON_OUTLINE : STANDALONE_LINK}
             >
               {step.title}

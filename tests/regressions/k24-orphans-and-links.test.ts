@@ -129,10 +129,16 @@ describe("K26: next steps right after the result", () => {
     expect(hrefs.has("/how-legal-fees-work")).toBe(true);
   });
 
-  it("the block holds two or three steps", async () => {
+  it("the block holds three or four steps under a calculated result", async () => {
     const { nextStepsFor } = await import("@/components/calculator/next-steps");
-    expect(nextStepsFor("personal-injury", "Personal Injury").length).toBe(3);
-    expect(nextStepsFor("divorce", "Divorce").length).toBe(2);
+    const texas = { code: "TX", name: "Texas" };
+    expect(nextStepsFor("personal-injury", "Personal Injury", texas).map((s) => s.id)).toEqual([
+      "category_hub", "compare_tool", "guide", "settlement_estimator",
+    ]);
+    expect(nextStepsFor("divorce", "Divorce", texas).map((s) => s.id)).toEqual([
+      "category_hub", "compare_tool", "divorce_court_facts", "guide",
+    ]);
+    expect(nextStepsFor("dui", "DUI / DWI", texas).map((s) => s.id)).toEqual(["category_hub", "compare_tool", "guide"]);
   });
 
   it("each click emits related_click for the next_step module with the step slot and target, and nothing derived from inputs", async () => {

@@ -5,7 +5,7 @@ import { durationCaveat } from "@/lib/constants/divorce-timing";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { feeRow } from "@/lib/fee-lines";
 import type { LegalCostData } from "@/lib/types";
-import { formatCurrency, hostLabel, proseState } from "@/lib/utils/format";
+import { formatCurrency, labelSources, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { TEXT_LINK } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
@@ -84,7 +84,7 @@ export function AnswerPanel({ cost, categoryName, stateName, example = false, na
       {sources.length > 0 && (
         <p className="mt-3 text-sm text-slate-600 [overflow-wrap:anywhere]">
           Data Sources:{" "}
-          {sources.map((source, i) => (
+          {labelSources(sources).map(({ url: source, label }, i) => (
             <span key={source}>
               {i > 0 && ", "}
               <a
@@ -94,7 +94,7 @@ export function AnswerPanel({ cost, categoryName, stateName, example = false, na
                 onClick={() => handleSourceClick(source)}
                 className={TEXT_LINK}
               >
-                {hostLabel(source)}
+                {label}
               </a>
             </span>
           ))}

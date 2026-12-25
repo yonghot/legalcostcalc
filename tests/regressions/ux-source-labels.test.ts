@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import "./helpers/render";
 import { CostResult } from "@/components/calculator/cost-result";
-import { hostLabel } from "@/lib/utils/format";
+import { labelSources } from "@/lib/utils/format";
 import type { LegalCostData } from "@/lib/types";
 
 const COST: LegalCostData = {
@@ -33,9 +33,9 @@ describe("UX P1-3: result sources are named by their site, not by position", () 
     expect(html).not.toMatch(/Source \d/);
   });
 
-  it("hostLabel drops only a leading www and survives bad input", () => {
-    expect(hostLabel("https://www.bls.gov/ooh/legal/lawyers.htm")).toBe("bls.gov");
-    expect(hostLabel("https://wwwx.example.com/a")).toBe("wwwx.example.com");
-    expect(hostLabel("not a url")).toBe("not a url");
+  it("drops only a leading www, survives bad input and tells two pages of one site apart", () => {
+    const labels = (...urls: string[]) => labelSources(urls).map(({ label }) => label);
+    expect(labels("https://www.bls.gov/ooh/legal/lawyers.htm", "https://wwwx.example.com/a", "not a url")).toEqual(["bls.gov", "wwwx.example.com", "cited source"]);
+    expect(labels("https://www.uscis.gov/g-1055", "https://www.uscis.gov/forms/filing-fees")).toEqual(["uscis.gov/g-1055", "uscis.gov/forms/filing-fees"]);
   });
 });

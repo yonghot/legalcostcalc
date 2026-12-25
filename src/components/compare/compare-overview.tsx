@@ -24,7 +24,7 @@ export function CompareOverview() {
   const gap = widest.highestState.median - widest.lowestState.median;
 
   return (
-    <section aria-labelledby="compare-overview-heading" className="mt-12 border-t border-slate-200 pt-10">
+    <section aria-labelledby="compare-overview-heading" className="mt-16 text-base [&_p]:max-w-read [&_ul]:max-w-read">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="compare-overview-heading" className="text-2xl font-bold text-slate-900">
           How far apart state estimates sit
@@ -53,7 +53,7 @@ export function CompareOverview() {
       </p>
 
       <h3 className="mt-8 text-lg font-semibold text-slate-900">Highest and lowest state by matter type</h3>
-      <ChartFigure chart={matterTypeChart()} className="mt-3" />
+      <ChartFigure chart={matterTypeChart()} className="mt-3 max-w-4xl" />
       <ul className="mt-3 space-y-2 text-slate-700">
         {categoryRows.map((row) => (
           <li key={row.categorySlug}>

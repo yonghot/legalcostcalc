@@ -206,7 +206,7 @@ describe("the comparison tool never shows a zero rate or compares unlike figures
         expect(html).toContain(partial === PI ? "Personal Injury (case expenses)" : "Real Estate Closing (attorney fees)");
         expect(html).toContain(usd(row("TX", partial).cost_median));
         expect(html).toContain(usd(row("TX", slug).cost_median));
-        expect(html.split(NO_DIFFERENCE)).toHaveLength(4);
+        expect(html.split(NO_DIFFERENCE)).toHaveLength(2);
         expect(html).not.toMatch(/\$0\b/);
         expect(html).not.toMatch(/ costs \$[\d,]+ (more|less) than /);
       }

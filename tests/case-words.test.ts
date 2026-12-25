@@ -1,3 +1,4 @@
+import { readFileSync, readdirSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import rows from "@/data/seed/costs.json";
 import { CATEGORIES } from "@/lib/constants/categories";
@@ -76,6 +77,14 @@ describe("K60: the words of the case chooser say only what the cost data of that
 
   it("leaves the choice of a bankruptcy chapter to a lawyer", () => {
     expect(CASE_NOTES.bankruptcy).toBe("Which chapter fits you is a legal question. This page only shows what each one costs.");
+  });
+
+  it("no file of the site tells visitors which case they have", () => {
+    const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((file) => /\.tsx?$/.test(file));
+    expect(files.length).toBeGreaterThan(100);
+    const judges = /\byour (?:case|matter|divorce|claim) (?:is|looks|seems|appears|falls|counts)\b|\byou have an? (?:simple|moderate|complex)\b/i;
+    expect(files.filter((file) => judges.test(readFileSync(`src/${file}`, "utf8")))).toEqual([]);
+    expect("Your case is moderate.").toMatch(judges);
   });
 
   it.each(CATEGORIES.flatMap((c) => TIERS.map((tier) => [c.slug, tier] as const)))("%s, %s", (category, tier) => {

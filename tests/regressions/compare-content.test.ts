@@ -78,7 +78,7 @@ describe("K8 non-target: /compare is a tool page with a real server-rendered com
   it("keeps the interactive tool", () => {
     const html = compareHtml();
     expect(html).toContain("Compare Legal Costs");
-    expect(html).toContain("Compare States");
-    expect(html).toContain("Compare Categories");
+    expect(html).toContain(">Two states</button>");
+    expect(html).toContain(">Two legal matters</button>");
   });
 });

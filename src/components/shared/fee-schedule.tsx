@@ -78,7 +78,7 @@ export function FeeSchedule({
                     ) : (
                       <span className="min-w-0 [overflow-wrap:anywhere]">{row.name}</span>
                     )}
-                    {row.amount && <span aria-hidden="true" className="mb-1.5 min-w-4 flex-1 border-b-2 border-dotted border-slate-300" />}
+                    {row.amount && <span aria-hidden="true" className="mb-1.5 min-w-0 flex-1 border-b-2 border-dotted border-slate-300" />}
                   </span>
                 </th>
                 {row.amount && (

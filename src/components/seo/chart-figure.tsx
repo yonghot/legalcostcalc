@@ -5,11 +5,13 @@ import { phoneChart, phonePath } from "@/lib/seo/phone-chart";
 
 interface ChartFigureProps {
   chart: Chart;
+  /** Off where the page shows a later date of its own; the picture still carries its month. */
+  dated?: boolean;
   className?: string;
 }
 
-export function ChartFigure({ chart, className }: ChartFigureProps) {
-  const record = latestFamily(chart.dateKeys);
+export function ChartFigure({ chart, dated = true, className }: ChartFigureProps) {
+  const record = dated && latestFamily(chart.dateKeys);
   const phone = phoneChart(chart, phoneFooter(chart));
   return (
     <figure className={className}>

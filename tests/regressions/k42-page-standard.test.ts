@@ -116,7 +116,7 @@ describe("K42 S3: one data chart per page, the same file in the page, the share 
     expect(alt.match(/\$[\d,]+/g)!.length).toBeGreaterThanOrEqual(2);
     expect(alt.trim()).toMatch(/\.$/);
     expect(text(figures[0]!.match(/<figcaption[\s\S]*?<\/figcaption>/)![0])).toMatch(
-      /Source: .+ Updated [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
+      path === "/" ? /Source: .+\.$/ : /Source: .+ Updated [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
     );
 
     const images = jsonLd(html).flatMap((node) => (node.image ? [node.image] : []));

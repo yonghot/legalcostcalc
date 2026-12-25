@@ -25,6 +25,7 @@ import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence
 import { ContinueBanner } from "@/components/shared/continue-banner";
 import { caseCaption, collectingSentence } from "@/lib/case-caption";
 import { formatCurrency } from "@/lib/utils/format";
+import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { BUTTON_TEXT } from "@/lib/utils/styles";
 import type { FeaturedPartner } from "@/lib/monetization";
 import type { Complexity, LegalCostData } from "@/lib/types";
@@ -109,20 +110,10 @@ export function CostCalculator({
     trackEvent("calc_input_start", { calc_type: category || "unset" });
   }, [category]);
 
-  // Phones: the panel comes to the top under the header. Wide screens: it is beside the form and nothing moves while the number is in view.
-  const reveal = useCallback(() => {
-    setTimeout(() => {
-      const top = resultRef.current?.getBoundingClientRect().top ?? 0;
-      if (window.matchMedia("(min-width: 1024px)").matches && top >= 0 && top + 200 <= window.innerHeight) return;
-      const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      resultRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    }, 100);
-  }, []);
-
   const runCalculate = useCallback(
     async (choice: Choice, show: boolean) => {
       const outcome = await calculate({ category: choice.category, state: choice.stateCode, complexity: choice.complexity });
-      if (show && !outcome.stale && !outcome.failed) reveal();
+      if (show && !outcome.stale && !outcome.failed) revealAnswer(resultRef);
       if (outcome.hasResults) {
         const effCategory = choice.category;
         const now = Date.now();
@@ -136,7 +127,7 @@ export function CostCalculator({
         persistence.recordRecent(effCategory);
       }
     },
-    [calculate, persistence, reveal],
+    [calculate, persistence],
   );
 
   const handleCalculate = useCallback(async () => {

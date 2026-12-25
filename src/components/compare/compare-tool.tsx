@@ -1,27 +1,27 @@
 "use client";
 
 import { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { ComparisonForm, CompareMode } from "@/components/compare/comparison-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
-import { CATEGORIES } from "@/lib/constants/categories";
-import { STATES } from "@/lib/constants/states";
+import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
+import { PageHeader } from "@/components/shared/page-header";
+import { CASE_WORDS, TIER_NAMES } from "@/lib/constants/case-words";
+import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { STATE_MAP } from "@/lib/constants/states";
 import { VALID_COMPLEXITIES } from "@/lib/constants/costs";
 import { CASE_EXPENSE_MATTERS, figureBasis } from "@/lib/constants/matter-basis";
 import { LegalCostData } from "@/lib/types";
-import { formatCurrency, percentDiff, proseState } from "@/lib/utils/format";
+import { formatCurrency, lowerKeepAcronyms, percentDiff, proseState } from "@/lib/utils/format";
+import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { useCompareCosts } from "@/lib/hooks/use-compare-costs";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { PAGE_WIDTH } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
 import { getActivePartners } from "@/lib/constants/affiliates";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
-import Link from "next/link";
 
 // calc_type slug for this page's analytics events.
 const CALC_TYPE = "compare";
@@ -65,7 +65,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   // null), and is further gated by hasUserInteractedRef.
   useEffect(() => {
     if (!stateResult && !categoryResult) return;
-    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    revealAnswer(resultRef);
     const now = Date.now();
     if (!shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) return;
     lastCompleteAtRef.current = now;
@@ -95,12 +95,12 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           : !category
             ? "compare-category"
             : null
-      : !state1
-        ? "compare-state"
-        : !category
-          ? "compare-category-1"
-          : !category2 || category2 === category
-            ? "compare-category-2"
+      : !category
+        ? "compare-category-1"
+        : !category2 || category2 === category
+          ? "compare-category-2"
+          : !state1
+            ? "compare-state"
             : null;
 
   const handleCompare = () => {
@@ -148,23 +148,15 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           { name: "Compare Costs", href: "/compare" },
         ]}
       />
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <Breadcrumbs
-          className="mt-4 sm:mt-6"
-          items={[
+      <div className={PAGE_WIDTH}>
+        <PageHeader
+          breadcrumbs={[
             { name: "Home", href: "/" },
             { name: "Compare Costs", href: "/compare" },
           ]}
+          title="Compare Legal Costs"
+          lead="Compare legal costs between states or across different legal categories."
         />
-
-        <div className="mt-4 text-center">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            Compare Legal Costs
-          </h1>
-          <p className="mt-3 text-lg text-slate-600">
-            Compare legal costs between states or across different legal categories.
-          </p>
-        </div>
 
         <ComparisonForm
           mode={mode}
@@ -184,39 +176,41 @@ export function CompareTool({ children }: { children?: ReactNode }) {
         />
 
         {error && (
-          <div className="mt-4 rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700" role="alert">
+          <p className="mt-4 text-sm font-medium text-red-700" role="alert">
             {error}
-          </div>
+          </p>
         )}
 
         <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Comparison results">
-        {/* Cross-State Results */}
-        {stateResult && stateResult.states.length === 2 && (
-          <ComparisonResultSection
-            title={`${CATEGORIES.find((c) => c.slug === stateResult.category)?.displayName} ${figureBasis(stateResult.category).heading} Comparison`}
-            items={stateResult.states.map((s) => ({
-              key: s.stateCode,
-              label: s.stateName,
-              costs: s.costs,
-              linkSlug: STATES.find((st) => st.code === s.stateCode)?.slug,
-              linkCategory: stateResult.category,
-            }))}
-          />
-        )}
-
-        {/* Cross-Category Results */}
-        {categoryResult && categoryResult.categories.length === 2 && (
-          <ComparisonResultSection
-            title={`Cost Comparison in ${proseState(categoryResult.stateName)}`}
-            items={categoryResult.categories.map((c) => ({
-              key: c.category,
-              label: `${c.categoryName}${figureBasis(c.category).tag}`,
-              costs: c.costs,
-              linkSlug: STATES.find((s) => s.code === categoryResult.state)?.slug,
-              linkCategory: c.category,
-            }))}
-          />
-        )}
+          {stateResult && stateResult.states.length === 2 && (
+            <ComparisonResult
+              title={`${CATEGORY_MAP.get(stateResult.category)?.displayName} ${figureBasis(stateResult.category).heading} Comparison`}
+              choice={`${matterName(stateResult.category)} in ${stateResult.states.map((s) => proseState(s.stateName)).join(" and ")}`}
+              words={CASE_WORDS[stateResult.category]}
+              against={(b, a) => `in ${proseState(b)} than in ${proseState(a)}`}
+              sides={stateResult.states.map((s) => ({
+                key: s.stateCode,
+                label: s.stateName,
+                costs: s.costs,
+                stateSlug: STATE_MAP.get(s.stateCode)?.slug,
+                category: stateResult.category,
+              }))}
+            />
+          )}
+          {categoryResult && categoryResult.categories.length === 2 && (
+            <ComparisonResult
+              title={`Cost Comparison in ${proseState(categoryResult.stateName)}`}
+              choice={`${categoryResult.categories.map((c) => matterName(c.category)).join(" and ")} in ${proseState(categoryResult.stateName)}`}
+              against={(b, a) => `for ${lowerKeepAcronyms(b)} than for ${lowerKeepAcronyms(a)}`}
+              sides={categoryResult.categories.map((c) => ({
+                key: c.category,
+                label: `${c.categoryName}${figureBasis(c.category).tag}`,
+                costs: c.costs,
+                stateSlug: STATE_MAP.get(categoryResult.state)?.slug,
+                category: c.category,
+              }))}
+            />
+          )}
         </div>
 
         {getActivePartners(category || undefined, isSafeUrl).length > 0 && (
@@ -227,7 +221,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
 
         {children}
 
-        <div className="mt-12">
+        <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
       </div>
@@ -235,129 +229,100 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   );
 }
 
+const matterName = (slug: string) => lowerKeepAcronyms(CATEGORY_MAP.get(slug)?.displayName ?? slug);
+
 /** The second side against the first, in words: a signed amount did not say which side costs more. */
-function CostDifference({ cost1, cost2, name1, name2 }: { cost1: number; cost2: number; name1: string; name2: string }) {
-  if (!cost1 || !cost2) return null;
-  const diff = cost2 - cost1;
-  const pctDiff = percentDiff(cost2, cost1);
-  if (diff === 0) {
-    return (
-      <div className="flex items-center justify-center py-2 text-sm text-slate-500">
-        Same median estimate
-      </div>
-    );
-  }
-  const word = diff > 0 ? "more" : "less";
+function differenceSentence(cost1: number, cost2: number, name1: string, name2: string): string {
+  if (cost1 === cost2) return "Same median estimate.";
+  const word = cost2 > cost1 ? "more" : "less";
+  const percent = Math.abs(percentDiff(cost2, cost1));
   const subject = proseState(name2);
-  return (
-    <p className="py-2 text-center text-sm text-slate-700">
-      {`${subject.charAt(0).toUpperCase()}${subject.slice(1)} costs `}
-      <span className={`font-semibold ${diff > 0 ? "text-red-700" : "text-teal-700"}`}>{`${formatCurrency(Math.abs(diff))} ${word}`}</span>
-      {` than ${proseState(name1)} (${pctDiff === 0 ? "less than 1%" : `${Math.abs(pctDiff)}% ${word}`}).`}
-    </p>
-  );
+  return `${subject.charAt(0).toUpperCase()}${subject.slice(1)} costs ${formatCurrency(Math.abs(cost2 - cost1))} ${word} than ${proseState(name1)} (${percent === 0 ? "less than 1%" : `${percent}% ${word}`}).`;
 }
 
-function ComparisonResultSection({
-  title,
-  items,
-}: {
+interface Side {
+  key: string;
+  label: string;
+  costs: LegalCostData[];
+  stateSlug?: string;
+  category: string;
+}
+
+function sideRow(side: Side, cost: LegalCostData | undefined): FeeScheduleRow {
+  const href = side.stateSlug && `/${side.stateSlug}/${side.category}-cost`;
+  if (!cost) return { name: side.label, href, detail: "No data available" };
+  const { costRange, hourlyRate, contingencyFee } = cost;
+  return {
+    name: side.label,
+    href,
+    amount: formatCurrency(costRange.median),
+    detail: [
+      `Range ${formatCurrency(costRange.low)} to ${formatCurrency(costRange.high)}.`,
+      hourlyRate.median > 0 && `${formatCurrency(hourlyRate.median)}/hr median rate.`,
+      CASE_EXPENSE_MATTERS.has(side.category) && "Case expenses only.",
+      CASE_EXPENSE_MATTERS.has(side.category) &&
+        contingencyFee &&
+        `The attorney's fee is separate: ${contingencyFee.low}%–${contingencyFee.high}% of any recovery.`,
+    ]
+      .filter(Boolean)
+      .join(" "),
+  };
+}
+
+interface ComparisonResultProps {
   title: string;
-  items: {
-    key: string;
-    label: string;
-    costs: LegalCostData[];
-    linkSlug?: string;
-    linkCategory: string;
-  }[];
-}) {
-  const getCostByComplexity = (costs: LegalCostData[], complexity: string) =>
-    costs.find((c) => c.complexity === complexity);
-  const comparable = new Set(items.map((item) => figureBasis(item.linkCategory).covers)).size === 1;
+  choice: string;
+  sides: Side[];
+  against: (second: string, first: string) => string;
+  /** The matter's own words for the three cases; none when two matters are compared. */
+  words?: (typeof CASE_WORDS)[string];
+}
+
+function ComparisonResult({ title, choice, sides, against, words }: ComparisonResultProps) {
+  const [first, second] = sides as [Side, Side];
+  const costAt = (side: Side, tier: string) => side.costs.find((c) => c.complexity === tier);
+  const medians = (tier: string) => [first, second].map((side) => costAt(side, tier)?.costRange.median ?? 0) as [number, number];
+  const comparable = figureBasis(first.category).covers === figureBasis(second.category).covers;
+  const [a, b] = medians("moderate");
+  const known = comparable && a > 0 && b > 0;
 
   return (
-    <div className="mt-8 space-y-6">
-      <h2 className="text-xl font-bold text-slate-900">{title}</h2>
-
-      {VALID_COMPLEXITIES.map((complexity) => {
-        const hasData = items.some((item) => getCostByComplexity(item.costs, complexity));
-        if (!hasData) return null;
-
-        const cost0 = getCostByComplexity(items[0]?.costs ?? [], complexity);
-        const cost1 = getCostByComplexity(items[1]?.costs ?? [], complexity);
-
-        return (
-          <Card key={complexity} className="border-slate-200">
-            <CardHeader className="pb-3">
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Badge variant="outline" className="capitalize">{complexity}</Badge>
-                Complexity
-              </CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2">
-                {items.map((item, i) => {
-                  const cost = getCostByComplexity(item.costs, complexity);
-                  return (
-                    <div key={item.key || i} className="text-center">
-                      <h3 className="mb-3 font-semibold text-slate-700">{item.label}</h3>
-                      {cost ? (
-                        <>
-                          <p className="tabular-nums text-2xl font-bold text-teal-600">
-                            {formatCurrency(cost.costRange.median)}
-                          </p>
-                          <p className="mt-1 tabular-nums text-sm text-slate-500">
-                            {formatCurrency(cost.costRange.low)} – {formatCurrency(cost.costRange.high)}
-                          </p>
-                          {cost.hourlyRate.median > 0 && (
-                            <p className="mt-2 tabular-nums text-xs text-slate-600">
-                              {formatCurrency(cost.hourlyRate.median)}/hr median rate
-                            </p>
-                          )}
-                          {CASE_EXPENSE_MATTERS.has(item.linkCategory) && (
-                            <p className="mt-2 text-xs text-slate-600">
-                              Case expenses only.
-                              {cost.contingencyFee &&
-                                ` The attorney's fee is separate: ${cost.contingencyFee.low}%–${cost.contingencyFee.high}% of any recovery.`}
-                            </p>
-                          )}
-                        </>
-                      ) : (
-                        <p className="text-sm text-slate-600">No data available</p>
-                      )}
-                      {item.linkSlug && (
-                        <Link
-                          href={`/${item.linkSlug}/${item.linkCategory}-cost`}
-                          className={`mt-3 inline-block text-xs font-medium text-teal-700 hover:text-teal-800 ${FOCUS_RING} rounded-sm`}
-                        >
-                          View full details →
-                        </Link>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-              {/* Visual difference indicator */}
-              {cost0 && cost1 && (
-                <div className="mt-4 border-t border-slate-100 pt-3">
-                  {comparable ? (
-                    <CostDifference
-                      cost1={cost0.costRange.median}
-                      cost2={cost1.costRange.median}
-                      name1={items[0]!.label}
-                      name2={items[1]!.label}
-                    />
-                  ) : (
-                    <p className="py-2 text-center text-sm text-slate-600">
-                      No difference is shown because the two figures do not cover the same thing.
-                    </p>
-                  )}
-                </div>
+    <section className="mt-8 rounded-md bg-teal-50 p-3 sm:p-6">
+      <h2 className="sr-only">{title}</h2>
+      <p className="text-base text-slate-700">{`Your choice: ${choice}`}</p>
+      {known && a !== b && (
+        <>
+          <p className="mt-3 text-base font-semibold text-slate-900">Difference between the two medians, moderate case</p>
+          <p className="text-5xl font-bold tabular-nums text-teal-700 lg:text-6xl">{formatCurrency(Math.abs(b - a))}</p>
+          <p className="mt-1 text-base text-slate-700">{`${b > a ? "more" : "less"} ${against(second.label, first.label)}`}</p>
+        </>
+      )}
+      {!comparable && (
+        <p className="mt-3 max-w-note text-base text-slate-700">
+          No difference is shown because the two figures do not cover the same thing.
+        </p>
+      )}
+      <div className="mt-6 grid gap-x-10 gap-y-8 lg:grid-cols-3">
+        {VALID_COMPLEXITIES.filter((tier) => sides.some((side) => costAt(side, tier))).map((tier) => {
+          const [low, high] = medians(tier);
+          return (
+            <div key={tier}>
+              <h3 className="flex items-baseline justify-between gap-3 text-base font-semibold text-slate-900 lg:min-h-12">
+                {words?.[tier].title ?? TIER_NAMES[tier]}{" "}
+                {words && <span className="shrink-0 text-sm font-normal text-slate-600">{TIER_NAMES[tier]}</span>}
+              </h3>
+              <FeeSchedule
+                caption={`${title}, ${TIER_NAMES[tier].toLowerCase()} case, median`}
+                rows={sides.map((side) => sideRow(side, costAt(side, tier)))}
+                className="mt-1"
+              />
+              {comparable && low > 0 && high > 0 && (
+                <p className="mt-1 text-sm text-slate-900">{differenceSentence(low, high, first.label, second.label)}</p>
               )}
-            </CardContent>
-          </Card>
-        );
-      })}
-    </div>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }

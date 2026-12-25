@@ -112,7 +112,7 @@ export default async function HomePage() {
         </div>
 
         <RecentCalculations />
-        <PageMeta updated={getFamilyDate("page:home")} className="mt-8" />
+        <PageMeta updated={getFamilyDate("page:home")} style="day" className="mt-8" />
 
         <Section id="matter-costs" heading="What each matter costs">
           <HomeMatterSpan />
@@ -122,7 +122,7 @@ export default async function HomePage() {
             rows={matterRows}
             className="mt-6 max-w-read"
           />
-          <ChartFigure chart={chart} className="mt-8 max-w-4xl" />
+          <ChartFigure chart={chart} dated={false} className="mt-8 max-w-4xl" />
         </Section>
 
         <PopularPages

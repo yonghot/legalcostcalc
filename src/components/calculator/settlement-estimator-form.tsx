@@ -1,42 +1,35 @@
 "use client";
 
 import { useState, useId, useRef, useCallback } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Label } from "@/components/ui/label";
 import { Button } from "@/components/ui/button";
-import { AlertTriangle, Calculator, Info } from "lucide-react";
+import { Label } from "@/components/ui/label";
 import {
   estimateSettlementNet,
   readTypedNumber,
   DEFAULT_CONTINGENCY_PCT,
+  type SettlementEstimatorError,
+  type SettlementEstimatorInput,
   type SettlementEstimatorOutput,
 } from "@/lib/utils/settlement-estimator";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { formatCurrency } from "@/lib/utils/format";
+import { revealAnswer } from "@/lib/utils/reveal-answer";
+import { TEXT_LINK } from "@/lib/utils/styles";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { trackEvent } from "@/lib/analytics";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
+import { FeeSchedule } from "@/components/shared/fee-schedule";
+import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
 import { ResultShare } from "@/components/shared/result-share";
 import { EmailMyResults } from "@/components/shared/email-my-results";
 
 // calc_type slug for this calculator's analytics events.
 const CALC_TYPE = "settlement_estimator";
 
-/** Formats a number as USD currency with no decimals (for display). */
-function formatUSD(n: number): string {
-  return n.toLocaleString("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
-}
+const EXAMPLE: SettlementEstimatorInput = { grossSettlement: 100_000, contingencyPct: DEFAULT_CONTINGENCY_PCT, caseCosts: 5_000 };
 
-/**
- * UPL disclaimer specific to the settlement estimator.
- * Rendered at the top AND bottom of the estimator per the product invariant.
- */
 const SETTLEMENT_DISCLAIMER =
   "Illustrative estimate for general informational purposes only, not legal " +
   "advice; we are not a law firm and no attorney-client relationship is " +
@@ -46,51 +39,27 @@ const SETTLEMENT_DISCLAIMER =
   "AllLaw reports for the majority of personal injury cases, not a prediction " +
   "or recommendation for any specific agreement.";
 
-function SettlementDisclaimer() {
-  return (
-    <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-      <div className="flex items-start gap-3">
-        <AlertTriangle
-          className="mt-0.5 h-5 w-5 flex-shrink-0 text-amber-700"
-          aria-hidden="true"
-        />
-        <p className="text-sm leading-relaxed text-amber-700">{SETTLEMENT_DISCLAIMER}</p>
-      </div>
-    </div>
-  );
-}
-
 interface FieldProps {
   id: string;
   label: string;
-  hint?: string;
+  hint: string;
   value: string;
   onChange: (v: string) => void;
   prefix?: string;
   suffix?: string;
-  placeholder?: string;
+  placeholder: string;
+  error?: string;
 }
 
-function NumberField({
-  id,
-  label,
-  hint,
-  value,
-  onChange,
-  prefix,
-  suffix,
-  placeholder,
-}: FieldProps) {
+function NumberField({ id, label, hint, value, onChange, prefix, suffix, placeholder, error }: FieldProps) {
   return (
-    <div className="space-y-1.5">
-      <Label htmlFor={id} className="text-sm font-medium text-slate-900">
+    <div className="space-y-1">
+      <Label htmlFor={id} className="text-base font-semibold text-slate-900">
         {label}
       </Label>
-      {hint && <p id={`${id}-hint`} className="text-xs text-slate-500">{hint}</p>}
-      <div className="flex items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-500 focus-within:ring-1 focus-within:ring-teal-500">
-        {prefix && (
-          <span className="select-none px-3 py-2 text-sm text-slate-500">{prefix}</span>
-        )}
+      <p id={`${id}-hint`} className="text-sm text-slate-600">{hint}</p>
+      <div className="flex h-11 items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-600 focus-within:ring-1 focus-within:ring-teal-600">
+        {prefix && <span className="select-none pl-3 text-base text-slate-600">{prefix}</span>}
         <input
           id={id}
           type="text"
@@ -100,55 +69,71 @@ function NumberField({
           onFocus={(e) => e.currentTarget.select()}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className={`w-full flex-1 rounded-md bg-transparent py-2 text-base text-slate-900 placeholder-slate-400 outline-none ${prefix ? "" : "px-3"}`}
-          aria-describedby={hint ? `${id}-hint` : undefined}
+          className="h-full min-w-0 flex-1 rounded-md bg-transparent px-3 text-base tabular-nums text-slate-900 placeholder-slate-500 outline-none"
+          aria-describedby={`${id}-hint`}
+          {...missingProps(id, Boolean(error))}
         />
-        {suffix && (
-          <span className="select-none px-3 py-2 text-sm text-slate-500">{suffix}</span>
-        )}
+        {suffix && <span className="select-none pr-3 text-base text-slate-600">{suffix}</span>}
       </div>
+      {error && <MissingChoice id={id}>{error}</MissingChoice>}
     </div>
   );
 }
 
-interface ResultRowProps {
-  label: string;
-  value: string;
-  highlight?: boolean;
-  muted?: boolean;
+interface NetPanelProps {
+  amounts: SettlementEstimatorInput;
+  output: SettlementEstimatorOutput;
+  example?: boolean;
 }
 
-function ResultRow({ label, value, highlight, muted }: ResultRowProps) {
+function NetPanel({ amounts, output, example = false }: NetPanelProps) {
+  const { grossSettlement, contingencyPct, caseCosts } = amounts;
+  const net = output.ok ? output.result.estimatedNetUSD : 0;
   return (
-    <div
-      className={`flex items-center justify-between rounded-md px-3 py-2 ${
-        highlight ? "bg-teal-50" : muted ? "bg-slate-50" : ""
-      }`}
-    >
-      <span className={`text-sm ${muted ? "text-slate-500" : "text-slate-700"}`}>{label}</span>{" "}
-      <span
-        className={`tabular-nums text-sm font-semibold ${
-          highlight ? "text-teal-700" : muted ? "text-slate-500" : "text-slate-900"
-        }`}
-      >
-        {value}
-      </span>
-    </div>
+    <>
+      <p className="text-base text-slate-700">
+        {`${example ? "Example" : "Your numbers"}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs`}
+      </p>
+      <p className="mt-3 text-base font-semibold text-slate-900">Estimated Client Net</p>
+      <p className="text-5xl font-bold tabular-nums text-teal-700 lg:text-6xl">{formatCurrency(net)}</p>
+      {output.ok ? (
+        <p className="mt-1 text-base tabular-nums text-slate-700">
+          {`Estimated net is approximately ${output.result.netPct.toFixed(1)}% of the gross settlement.`}
+        </p>
+      ) : (
+        <p className="mt-1 text-base font-semibold text-amber-800" role="alert">
+          {output.message}
+        </p>
+      )}
+      <FeeSchedule
+        caption="Estimated breakdown"
+        rows={[
+          { name: "Gross Settlement", amount: formatCurrency(grossSettlement) },
+          { name: `Attorney Fee (${contingencyPct}%)`, amount: `− ${formatCurrency(grossSettlement * (contingencyPct / 100))}` },
+          { name: "Case Costs", amount: `− ${formatCurrency(caseCosts)}` },
+        ]}
+        className="mt-4"
+      />
+    </>
   );
 }
+
+const FIELD_OF: Partial<Record<SettlementEstimatorError, "gross" | "pct" | "costs">> = {
+  INVALID_GROSS: "gross",
+  INVALID_CONTINGENCY_PCT: "pct",
+  INVALID_CASE_COSTS: "costs",
+};
 
 export function SettlementEstimatorForm() {
   const uid = useId();
-  const grossId = `${uid}-gross`;
-  const pctId = `${uid}-pct`;
-  const costsId = `${uid}-costs`;
-  const resultsId = `${uid}-results`;
+  const fieldIds = { gross: `${uid}-gross`, pct: `${uid}-pct`, costs: `${uid}-costs` };
 
   const [gross, setGross] = useState("");
   const [pct, setPct] = useState(String(DEFAULT_CONTINGENCY_PCT));
   const [costs, setCosts] = useState("0");
   const [output, setOutput] = useState<SettlementEstimatorOutput | null>(null);
   const [touched, setTouched] = useState(false);
+  const [changed, setChanged] = useState(false);
   const termsGate = useTermsGate();
   const fields = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -177,6 +162,7 @@ export function SettlementEstimatorForm() {
   function edit(set: (v: string) => void) {
     return (v: string) => {
       markInteracted();
+      if (output) setChanged(true);
       setOutput(null);
       set(v);
     };
@@ -185,7 +171,13 @@ export function SettlementEstimatorForm() {
   function runCalculate() {
     const result = estimateSettlementNet(amounts);
     setOutput(result);
-    setTimeout(() => resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }), 100);
+    setChanged(false);
+    const unread = result.ok ? undefined : FIELD_OF[result.error];
+    if (unread) {
+      document.getElementById(fieldIds[unread])?.focus();
+      return;
+    }
+    revealAnswer(resultRef);
 
     if (result.ok) {
       const now = Date.now();
@@ -201,216 +193,112 @@ export function SettlementEstimatorForm() {
   function handleCalculate() {
     setTouched(true);
     if (!gross.trim()) {
-      document.getElementById(grossId)?.focus();
+      document.getElementById(fieldIds.gross)?.focus();
       return;
     }
     if (termsGate.requireConsent()) runCalculate();
   }
 
+  const failed = output && !output.ok ? output : null;
+  const unread = failed ? FIELD_OF[failed.error] : undefined;
+  const errorOf = (field: keyof typeof fieldIds) => (unread === field ? failed?.message : undefined);
+
   return (
-    <div className="space-y-6">
-      {/* Top disclaimer — product invariant */}
-      <SettlementDisclaimer />
+    <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
+      {/* Ad-exclusion zone: fields, consent and button (docs/ad-exclusion-zones.md). */}
+      <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1" data-ad-exclusion-zone="calculator-widget">
+        <div ref={fields} className="max-w-note space-y-4">
+          <NumberField
+            id={fieldIds.gross}
+            label="Gross Settlement Amount"
+            hint="Total amount before any deductions"
+            value={gross}
+            onChange={edit(setGross)}
+            prefix="$"
+            placeholder="100,000"
+            error={touched && !gross.trim() ? "Please enter a gross settlement amount." : errorOf("gross")}
+          />
+          <NumberField
+            id={fieldIds.pct}
+            label="Attorney Contingency Fee"
+            hint="Commonly 33–40%; default is 33.33%"
+            value={pct}
+            onChange={edit(setPct)}
+            suffix="%"
+            placeholder="33.33"
+            error={errorOf("pct")}
+          />
+          <NumberField
+            id={fieldIds.costs}
+            label="Total Case Costs"
+            hint="Expenses advanced by attorney (medicals, experts, filing fees)"
+            value={costs}
+            onChange={edit(setCosts)}
+            prefix="$"
+            placeholder="0"
+            error={errorOf("costs")}
+          />
+        </div>
 
-      {/* K05 — passive marker (no behavior change) identifying the
-          inputs+Calculate-button widget as an ad-exclusion zone. Documented
-          in docs/ad-exclusion-zones.md. This page has zero AdUnit/AdProvider
-          call sites today, but the marker keeps the widget self-documenting
-          if an ad slot is ever added later. */}
-      <Card className="border-slate-200 shadow-sm" data-ad-exclusion-zone="calculator-widget">
-        <CardHeader className="pb-4">
-          <CardTitle className="flex items-center gap-2 text-xl">
-            <Calculator className="h-5 w-5 text-teal-600" aria-hidden="true" />
-            Your settlement figures
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <div ref={fields} className="grid gap-5 sm:grid-cols-3">
-            <NumberField
-              id={grossId}
-              label="Gross Settlement Amount"
-              hint="Total amount before any deductions"
-              value={gross}
-              onChange={edit(setGross)}
-              prefix="$"
-              placeholder="100,000"
-            />
-            <NumberField
-              id={pctId}
-              label="Attorney Contingency Fee"
-              hint="Commonly 33–40%; default is 33.33%"
-              value={pct}
-              onChange={edit(setPct)}
-              suffix="%"
-              placeholder="33.33"
-            />
-            <NumberField
-              id={costsId}
-              label="Total Case Costs"
-              hint="Expenses advanced by attorney (medicals, experts, filing fees)"
-              value={costs}
-              onChange={edit(setCosts)}
-              prefix="$"
-              placeholder="0"
-            />
-          </div>
-
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <TermsGateRow gate={termsGate} />
-            <Button onClick={handleCalculate} className="h-11 w-full px-6 sm:w-auto">
-              Estimate My Net
-            </Button>
-          </div>
-
-          {touched && !gross.trim() && (
-            <p className="text-sm font-medium text-red-700" role="alert">
-              Please enter a gross settlement amount.
-            </p>
-          )}
-        </CardContent>
-      </Card>
-
-      {/* Results */}
-      <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement estimate results" id={resultsId}>
-        {output !== null && (
-          <Card className="border-slate-200 shadow-sm">
-            <CardHeader className="pb-2">
-              <CardTitle className="text-lg">Estimated Breakdown</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-1">
-              {/* Error cases */}
-              {!output.ok && output.error !== "COSTS_EXCEED_NET" && (
-                <div
-                  className="rounded-lg border border-red-200 bg-red-50 p-4 text-sm text-red-700"
-                  role="alert"
-                >
-                  {output.message}
-                </div>
-              )}
-
-              {/* COSTS_EXCEED_NET — show $0 result with warning */}
-              {!output.ok && output.error === "COSTS_EXCEED_NET" && (
-                <>
-                  <div
-                    className="mb-3 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800"
-                    role="alert"
-                  >
-                    <strong>Warning:</strong> {output.message}
-                  </div>
-                  <ResultRow label="Gross Settlement" value={formatUSD(amounts.grossSettlement)} />
-                  <ResultRow
-                    label={`Attorney Fee (${amounts.contingencyPct}%)`}
-                    value={`− ${formatUSD(amounts.grossSettlement * (amounts.contingencyPct / 100))}`}
-                    muted
-                  />
-                  <ResultRow
-                    label="Case Costs"
-                    value={`− ${formatUSD(amounts.caseCosts)}`}
-                    muted
-                  />
-                  <ResultRow label="Estimated Client Net" value={formatUSD(0)} highlight />
-                </>
-              )}
-
-              {/* Success */}
-              {output.ok && (
-                <>
-                  <ResultRow
-                    label="Gross Settlement"
-                    value={formatUSD(amounts.grossSettlement)}
-                  />
-                  <ResultRow
-                    label={`Attorney Fee (${amounts.contingencyPct}%)`}
-                    value={`− ${formatUSD(output.result.attorneyFeeUSD)}`}
-                    muted
-                  />
-                  <ResultRow
-                    label="Case Costs"
-                    value={`− ${formatUSD(output.result.caseCostsUSD)}`}
-                    muted
-                  />
-                  <div className="my-1 border-t border-slate-200" />
-                  <ResultRow
-                    label="Estimated Client Net"
-                    value={formatUSD(output.result.estimatedNetUSD)}
-                    highlight
-                  />
-                  <p className="mt-2 text-xs text-slate-600">
-                    Estimated net is approximately{" "}
-                    <span className="tabular-nums font-semibold">
-                      {output.result.netPct.toFixed(1)}%
-                    </span>{" "}
-                    of the gross settlement.
-                  </p>
-                </>
-              )}
-            </CardContent>
-          </Card>
-        )}
-
-        {/* T15 — ResultShare: shares the clean "/settlement-estimator" URL
-            (no query params — this tool's inputs are gross settlement/
-            contingency %/costs, all excluded per the sensitive-site rule). */}
-        {output !== null && output.ok && (
-          <div className="mt-4">
-            <ResultShare calcType={CALC_TYPE} />
-          </div>
-        )}
-
-        {/* T17 — env-gated transactional "Email my results" form. */}
-        {output !== null && output.ok && (
-          <div className="mt-4">
-            <EmailMyResults calcType={CALC_TYPE} />
-          </div>
-        )}
-
-        {/* ResultDisclaimer — layered UPL disclaimer ADJACENT to the result,
-            supplementing SettlementDisclaimer above/below. No verified
-            last-updated date exists for the contingency-rate constant used
-            here (see lib/constants/figures.ts), so no date is shown — only
-            the cited source, consistent with the no-fabrication
-            rule. */}
-        {output !== null && (
-          <div className="mt-4">
-            <ResultDisclaimer
-              sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
-              sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
-            />
-          </div>
-        )}
+        <TermsGateRow gate={termsGate} />
+        <Button onClick={handleCalculate} className="h-11 w-full px-6 text-base hover:bg-teal-800 sm:w-auto">
+          Estimate My Net
+        </Button>
       </div>
 
-      {/* Source citation */}
-      <div className="flex items-start gap-2 rounded-md bg-slate-50 p-3">
-        <Info className="mt-0.5 h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
-        <p className="text-xs text-slate-500">
-          The one-third (33.33%) default is the share a lawyer receives in the majority of
-          personal injury cases, according to{" "}
-          <a
-            href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
-            className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
-          >
-            AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
-          </a>
-          . The signed agreement states the percentage that applies:{" "}
-          <a
-            href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => trackEvent("outbound_click", { link_domain: "www.americanbar.org", link_type: "citation" })}
-            className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
-          >
-            ABA Model Rule 1.5 (Fees)
-          </a>
-          .
-        </p>
+      <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
+        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement estimate results">
+          <div className="rounded-md bg-teal-50 p-3 sm:p-6">
+            {output && !unread ? (
+              <NetPanel amounts={amounts} output={output} />
+            ) : changed ? (
+              <p className="text-base text-slate-700">The amounts have changed. Press Estimate My Net for the new result.</p>
+            ) : (
+              <NetPanel amounts={EXAMPLE} output={estimateSettlementNet(EXAMPLE)} example />
+            )}
+          </div>
+        </div>
+        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4">
+          <p className="max-w-note text-sm text-amber-800">{SETTLEMENT_DISCLAIMER}</p>
+        </div>
       </div>
 
-      {/* Bottom disclaimer — product invariant */}
-      <SettlementDisclaimer />
+      {output && !unread && (
+        <div className="mt-8 space-y-4 lg:col-span-2">
+          {output.ok && <ResultShare calcType={CALC_TYPE} />}
+          {/* No verified date exists for the fee constant (lib/constants/figures.ts), so none is shown. */}
+          <ResultDisclaimer
+            sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
+            sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
+          />
+          {output.ok && <EmailMyResults calcType={CALC_TYPE} />}
+        </div>
+      )}
+
+      <p className="mt-6 max-w-read text-sm text-slate-600 lg:col-span-2">
+        The one-third (33.33%) default is the share a lawyer receives in the majority of
+        personal injury cases, according to{" "}
+        <a
+          href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
+          className={TEXT_LINK}
+        >
+          AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
+        </a>
+        . The signed agreement states the percentage that applies:{" "}
+        <a
+          href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={() => trackEvent("outbound_click", { link_domain: "www.americanbar.org", link_type: "citation" })}
+          className={TEXT_LINK}
+        >
+          ABA Model Rule 1.5 (Fees)
+        </a>
+        .
+      </p>
     </div>
   );
 }

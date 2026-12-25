@@ -1,8 +1,9 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { describe, expect, it } from "vitest";
+import { createElement } from "react";
+import { afterEach, describe, expect, it } from "vitest";
 import costsSeed from "@/data/seed/costs.json";
-import { renderPage } from "./helpers/render";
+import { renderPage, setPathname } from "./helpers/render";
 import { NAME_RE, PAGES, collect, money, nameToCode, pageKey, usd, type Page } from "./helpers/k4a-oracle";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import StateHubPage from "@/app/[state]/page";
@@ -14,6 +15,7 @@ import SettlementPage from "@/app/settlement-estimator/page";
 import EmbedPage from "@/app/embed/[state]/[slug]/page";
 import UpdatesPage from "@/app/updates/page";
 import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/route";
+import { SiteChrome } from "@/components/layout/site-chrome";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { durationNote } from "@/lib/constants/divorce-timing";
@@ -143,7 +145,7 @@ describe("hubs list every row and link only the pages the index policy keeps", (
     expect(expected.length).toBeGreaterThan(0);
     expect(bodyRows(html).flatMap(spokeLinks).sort()).toEqual(expected.sort());
     for (const [i, s] of [...STATES].sort((a, b) => a.name.localeCompare(b.name)).entries()) {
-      const target = isIndexable(s.code, category) ? `/${s.slug}/${category}-cost` : `/${s.slug}`;
+      const target = isIndexable(s.code, category) ? `/${s.slug}/${category}-cost` : `/${s.slug}#${category}`;
       expect([...bodyRows(html)[i]!.matchAll(/href="([^"]+)"[^>]*>([^<]*)</g)].map((m) => [m[1], m[2]])).toEqual([[target, s.name]]);
     }
   });
@@ -449,9 +451,12 @@ describe("wording", () => {
 
 describe("an embedded calculator carries the same caveats as the page", () => {
   const SAMPLE = [["texas", "personal-injury"], ["california", "divorce"], ["ohio", "dui"], ["mississippi", "real-estate"]] as const;
+  const InFrame = async (props: Parameters<typeof EmbedPage>[0]) => createElement(SiteChrome, null, await EmbedPage(props));
+  afterEach(() => setPathname("/"));
 
   it.each(SAMPLE)("%s %s: disclaimer above and below, nationwide fees and durations labeled", async (state, category) => {
-    const body = visible(await renderPage(EmbedPage, { state, slug: `${category}-cost` }));
+    setPathname(`/embed/${state}/${category}-cost`);
+    const body = visible(await renderPage(InFrame, { state, slug: `${category}-cost` }));
     const where = STATES.find((s) => s.slug === state)!.name;
     expect(body).toContain(`typical nationwide ranges, not specific to ${where}`);
     expect(body).toContain(durationNote(STATES.find((s) => s.slug === state)!.code, category));

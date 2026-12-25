@@ -12,6 +12,7 @@ import { CaseChooser } from "@/components/calculator/case-chooser";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { CompareTool } from "@/components/compare/compare-tool";
+import { Footer } from "@/components/layout/footer";
 import { CASE_WORDS } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { figureBasis } from "@/lib/constants/matter-basis";
@@ -52,7 +53,8 @@ describe("the box says what the one number is", () => {
         const line = html.match(/Range \$[\d,]+ to \$[\d,]+<\/p><p[^>]*>([^<]+)<\/p>/)?.[1]?.replaceAll("&#x27;", "'") ?? "";
         const where = `${slug} ${cost.complexity}`;
         expect(line, where).toMatch(/^One modeled figure for /);
-        expect(line.includes("no split between lawyer and court costs"), where).toBe(figureBasis(slug).isTotal);
+        const split = ["immigration", "estate-planning"].includes(slug) ? "the lawyer's fee and the other costs" : "lawyer and court costs";
+        expect(line.includes(`no split between ${split}`), where).toBe(figureBasis(slug).isTotal);
         expect(line.includes(REPAID), where).toBe(slug === "bankruptcy" && cost.complexity !== "simple");
       }
     }
@@ -168,9 +170,10 @@ describe("the cases have names, not only tier words", () => {
 });
 
 describe("every link to a part of the page leads to a part that is there", () => {
-  it("on all matter pages", () => {
+  it("on all matter pages, the disclaimer in the footer included", () => {
+    const footer = renderToStaticMarkup(createElement(Footer));
     expect(
-      wrongOn((html) => [...html.matchAll(/href="#([^"]+)"/g)].every(([, id]) => html.includes(`id="${id}"`))),
+      wrongOn((html) => [...html.matchAll(/href="#([^"]+)"/g)].every(([, id]) => (html + footer).includes(`id="${id}"`))),
     ).toEqual([]);
   });
 });

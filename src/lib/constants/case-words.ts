@@ -14,6 +14,7 @@ export const TIER_NAMES: Record<Complexity, string> = { simple: "Simple", modera
 /** Shown right under the chooser where picking a row would otherwise read as a legal decision. */
 export const CASE_NOTES: Partial<Record<string, string>> = {
   bankruptcy: "Which chapter fits you is a legal question. This page only shows what each one costs.",
+  dui: "Each choice is a set of items we priced. None of them means a plea, a trial, or a first or later offense, and this page cannot tell you whether an interlock device will be required.",
 };
 
 export const casePhrase = (category: string, tier: Complexity): string =>

@@ -6,6 +6,7 @@ import { FOCUS_RING } from "@/lib/utils/styles";
 const LEADER = "mb-1.5 min-w-0 flex-1 border-b-2 border-dotted border-slate-300";
 
 export interface FeeScheduleRow {
+  id?: string;
   name: string;
   amount?: string | null;
   /** The second line, under the name. */
@@ -70,7 +71,7 @@ export function FeeSchedule({
                   colSpan={row.amount ? 1 : 2}
                   className={`w-full text-left align-bottom ${row.chosen ? "font-semibold" : "font-normal"} ${space}`}
                 >
-                  <span className="flex items-end gap-2">
+                  <span id={row.id} className="flex scroll-mt-20 items-end gap-2">
                     {row.href ? (
                       <Link
                         href={row.href}

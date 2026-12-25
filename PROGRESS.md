@@ -1,5 +1,17 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-26 — 방문자 시험(8차) 아홉 가지와 지우기 (AppFarm 3)
+
+- **왜.** 버지니아 첫 음주운전과 테네시 합의금 $48,000을 든 사람이 써 보니, 합의금 답에 치료비가 빠졌다는 말이 없었고($30,102, 실제 $18,602), 음주운전 금액이 유죄 인정 값인지 재판 값인지 알 수 없었다.
+- **합의금 계산기**: 넷째 칸(치료비·유치권, 선택). 0이면 이름표가 "before medical bills and liens". 뺄 돈이 합의금보다 크면 음수 대신 말로 알린다. 새 칸의 값은 주소와 구글로 나가지 않는다.
+- **DUI 51쪽·주 쪽·분야 쪽**: 유죄 인정 값도 재판 값도 아니라는 말과 청구 방식 안내로 가는 링크. 벌금·보험·견인·선불금은 수치가 없다고 적는다.
+- **요금 목록(여덟 분야)**: 어느 경우의 값인지 적고, 다른 경우의 값이 다르면 줄 아래에 준다(`otherCaseAmounts`). 결과 상자는 앞의 네 줄만 보이던 것을 모두 보인다.
+- **안내문**: 쪽마다 꼬리말에 한 번(`id="disclaimer"`), 홈과 주×분야 쪽은 금액 바로 아래에 한 번 더. 끼워 넣는 틀은 `site-chrome.tsx`가 붙인다(404와 오류 화면에도 있게).
+- **지우기**: 지운 횟수를 `legalcostcalc_cleared`에 세어 다른 탭과 뒤로 가기로 돌아온 쪽도 처음으로 돌린다.
+- **뒤로 가기(K65-13)**: 쪽을 새로 읽을 때 크롬이 고른 경우만 되살려 답과 어긋났다. 고르는 칸을 `autocomplete="off"`인 빈 폼에 묶었다(`case-form`).
+- **날짜**: `cost:*` 여덟 가족, `page:category-hubs`, `page:state-hubs`, `guide`, `page:settlement-estimator` → 2026-12-26. 금액과 출처는 그대로다.
+- **빌드 전 독립 검토**: 두 사람 몫이 열다섯 가지를 찾았다(필수 1). 남긴 것: 안내서의 "generally negotiable"은 출처가 있는 일반 설명이라 그대로 둔다.
+
 ## 2026-12-26 — 화면 개편(K60)과 배포 기록: dbb14df (AppFarm 3)
 
 - 라이브 dbb14df = dpl_9iXL9bbsQzy3GFqMLkj7wSs7YVDL(05:25 KST = 12/25 UTC, `feature/mvp-prototype` push). 롤백 dpl_5t9AFxwch3zidy1PriC2Fc92dTNv(9acbf85). IndexNow 200(133개).

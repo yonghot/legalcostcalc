@@ -40,7 +40,7 @@ describe("settlement estimator: a result only ever comes from the amounts in the
   it("drops the result on every edit and shows only amounts read the same way", () => {
     expect(FORM).toMatch(/function edit\([\s\S]{0,160}setOutput\(null\);[\s\S]{0,40}set\(v\);/);
     const handlers = [...FORM.matchAll(/<NumberField[\s\S]*?\/>/g)].map((m) => /onChange=\{([^}]*)\}/.exec(m[0])?.[1]);
-    expect(handlers).toEqual(["edit(setGross)", "edit(setPct)", "edit(setCosts)"]);
+    expect(handlers).toEqual(["edit(setGross)", "edit(setPct)", "edit(setCosts)", "edit(setBills)"]);
     expect(FORM).not.toMatch(/parseFloat|\bNumber\(|type="number"/);
     expect(FORM).not.toMatch(/Attorney Fee \(\$\{pct\}/);
   });
@@ -48,7 +48,7 @@ describe("settlement estimator: a result only ever comes from the amounts in the
   it("every hint a field points to is on the page", async () => {
     const html = await renderPage(SettlementPage);
     const targets = [...html.matchAll(/<input[^>]*aria-describedby="([^"]+)"/g)].map((m) => m[1]);
-    expect(targets).toHaveLength(3);
+    expect(targets).toHaveLength(4);
     for (const id of targets) expect(html, id).toContain(`id="${id}"`);
   });
 });

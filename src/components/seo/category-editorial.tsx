@@ -1,9 +1,11 @@
+import Link from "next/link";
 import { aOrAn, formatCurrency, proseState, proseStates } from "@/lib/utils/format";
+import { STANDALONE_LINK } from "@/lib/utils/styles";
 import { buildBenchmarkSynthesis } from "@/lib/seo/geo";
-import { sumFeeRanges } from "@/lib/seo/state-faq";
+import { sumFeeRanges, type FaqEntry } from "@/lib/seo/state-faq";
 import { titleInSentence } from "@/lib/case-caption";
 import { casePhrase, CASE_WORDS } from "@/lib/constants/case-words";
-import { figureBasis, ONE_FIGURE } from "@/lib/constants/matter-basis";
+import { figureBasis, oneFigure } from "@/lib/constants/matter-basis";
 import { getNationalMidpoint } from "@/lib/page-index";
 import { isPlainAmount, verifiedFeeForLine } from "@/lib/verified-fees";
 import { Section } from "@/components/shared/section";
@@ -17,7 +19,7 @@ interface CategoryEditorialProps {
   /** All complexity rows for this (state, category) pair, real data only. */
   costs: LegalCostData[];
   /** Visible text only: never also emitted as FAQPage JSON-LD. */
-  faqQuestions: { question: string; answer: string }[];
+  faqQuestions: FaqEntry[];
 }
 
 export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions }: CategoryEditorialProps) {
@@ -77,7 +79,7 @@ export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions
             {notes.map((paragraph, i) => (
               <p key={i}>{paragraph}</p>
             ))}
-            {basis.isTotal && <p>{ONE_FIGURE}</p>}
+            {basis.isTotal && <p>{oneFigure(categoryInfo.slug)}</p>}
           </div>
         </Section>
       )}
@@ -114,7 +116,18 @@ export function CategoryEditorial({ categoryInfo, stateInfo, costs, faqQuestions
             {faqQuestions.map((faq, i) => (
               <div key={i}>
                 <dt className="text-base font-semibold text-slate-900">{proseStates(faq.question)}</dt>
-                <dd className="mt-2 text-base text-slate-700">{proseStates(faq.answer)}</dd>
+                <dd className="mt-2 text-base text-slate-700">
+                  {proseStates(faq.answer)}{" "}
+                  {faq.link && (
+                    <span className="block">
+                      {faq.link.href.startsWith("#") ? (
+                        <a href={faq.link.href} className={STANDALONE_LINK}>{faq.link.label}</a>
+                      ) : (
+                        <Link href={faq.link.href} className={STANDALONE_LINK}>{faq.link.label}</Link>
+                      )}
+                    </span>
+                  )}
+                </dd>
               </div>
             ))}
           </dl>

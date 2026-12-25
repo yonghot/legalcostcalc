@@ -35,6 +35,19 @@ const STORAGE_PREFIX = "cc_state_";
 const RECENT_CALCULATIONS_KEY = "cc_recent_calculations";
 const MAX_RECENT = 5;
 const DATA_CLEARED = "legalcostcalc:data-cleared";
+/** No cc_ prefix, or the button would remove its own count. */
+const CLEARED_KEY = "legalcostcalc_cleared";
+
+function storedCount(): number {
+  try {
+    return Number(window.localStorage.getItem(CLEARED_KEY)) || 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** The count this page knows of: everything on it was entered after that many clearings. */
+let timesCleared = typeof window === "undefined" ? 0 : storedCount();
 
 /** Runs when "Clear my data" is pressed. */
 export function onDataCleared(run: () => void): () => void {
@@ -120,6 +133,7 @@ export function getRecentCalculations(): RecentCalculationEntry[] {
  */
 export function clearAllCalculatorData(): void {
   if (typeof window === "undefined") return;
+  const count = Math.max(timesCleared, storedCount()) + 1;
   try {
     const keys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {
@@ -129,36 +143,32 @@ export function clearAllCalculatorData(): void {
     for (const key of keys) {
       window.localStorage.removeItem(key);
     }
+    window.localStorage.setItem(CLEARED_KEY, String(count));
   } catch {
     // Non-fatal — storage unavailable.
   }
-  forgetHere();
+  startOver(count);
 }
 
-function forgetHere(): void {
+function startOver(count: number): void {
+  timesCleared = count;
   forgetKept();
   window.dispatchEvent(new Event(DATA_CLEARED));
 }
 
-/** Only "Clear my data" removes the recent list, so its removal reaches the pages open in other tabs, and one that Back brings back whole. */
+/** Another tab counts a clearing at once; a page that Back brings back whole finds out when it is shown. */
 export function forgetWhenClearedElsewhere(): () => void {
-  let listed = false;
+  const look = () => {
+    if (storedCount() > timesCleared) startOver(storedCount());
+  };
   const inOtherTab = (e: StorageEvent) => {
-    if (e.key === RECENT_CALCULATIONS_KEY && e.newValue === null) forgetHere();
-  };
-  const leaving = () => {
-    listed = getRecentCalculations().length > 0;
-  };
-  const back = (e: PageTransitionEvent) => {
-    if (e.persisted && listed && getRecentCalculations().length === 0) forgetHere();
+    if (e.key === CLEARED_KEY) look();
   };
   window.addEventListener("storage", inOtherTab);
-  window.addEventListener("pagehide", leaving);
-  window.addEventListener("pageshow", back);
+  window.addEventListener("pageshow", look);
   return () => {
     window.removeEventListener("storage", inOtherTab);
-    window.removeEventListener("pagehide", leaving);
-    window.removeEventListener("pageshow", back);
+    window.removeEventListener("pageshow", look);
   };
 }
 

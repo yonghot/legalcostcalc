@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { AuthorByline } from "@/components/shared/author-byline";
@@ -90,11 +90,11 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   ),
   "hourly-billing": (
     <p>
-      See a modeled hourly-billing estimate:{" "}
+      Our{" "}
       <Link href="/category/dui" className={TEXT_LINK}>
-        DUI / DWI cost by state
+        DUI / DWI cost estimates by state
       </Link>{" "}
-      — a typical hourly-billed matter where the total depends on how many hearings the case actually takes.
+      carry hourly rates, but they are neither plea prices nor trial prices.
     </p>
   ),
   "flat-fees": (
@@ -173,7 +173,9 @@ export default function HowLegalFeesWorkPage() {
         {GUIDE_SECTIONS.map((s) => (
           <Section key={s.id} id={s.id} heading={s.heading}>
             <div className="max-w-read space-y-4 text-base text-slate-700">
-              <p>{s.prose}</p>
+              {s.prose.split("\n\n").map((text) => (
+                <p key={text}>{text}</p>
+              ))}
               {s.bullets && (
                 <ul className="list-disc space-y-2 pl-5">
                   {s.bullets.map((b) => (
@@ -211,10 +213,6 @@ export default function HowLegalFeesWorkPage() {
             {`Content last updated ${formatDate(GUIDE_UPDATED, "day")}. Fee rules, rates, and statutory dollar/percentage thresholds change — always confirm the current requirement with the official source before relying on it.`}
           </p>
         </Section>
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
 
         <NextSteps steps={RELATED} placement="guide" className="mt-16" />
       </div>

@@ -1,6 +1,12 @@
+export interface FaqLink {
+  href: string;
+  label: string;
+}
+
 export interface FaqTemplate {
   questionTemplate: string;
   answerTemplate: string;
+  link?: FaqLink;
 }
 
 export interface CategoryInfo {

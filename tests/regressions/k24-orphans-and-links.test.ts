@@ -138,7 +138,7 @@ describe("K26: next steps right after the result", () => {
     expect(nextStepsFor("divorce", "Divorce", texas).map((s) => s.id)).toEqual([
       "category_hub", "compare_tool", "divorce_court_facts", "guide",
     ]);
-    expect(nextStepsFor("dui", "DUI / DWI", texas).map((s) => s.id)).toEqual(["category_hub", "compare_tool", "guide"]);
+    expect(nextStepsFor("dui", "DUI / DWI", texas).map((s) => s.id)).toEqual(["guide", "category_hub", "compare_tool"]);
   });
 
   it("each click emits related_click for the next_step module with the step slot and target, and nothing derived from inputs", async () => {

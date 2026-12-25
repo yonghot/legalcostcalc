@@ -42,12 +42,13 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What costs beyond attorney fees can a DUI in {state} involve?",
         answerTemplate:
-          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees.",
+          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees. Nationwide ranges for the education program, license reinstatement and the interlock device are in the fee list on this page. We have no figure for court fines, higher insurance premiums, or towing and impound.",
+        link: { href: "#common-fees", label: "See the fee list" },
       },
       {
         questionTemplate: "Is a first-time DUI in {state} a misdemeanor or felony?",
         answerTemplate:
-          "How a first-time DUI in {state} is classified (as a misdemeanor, as a lesser traffic offense, or, with aggravating factors such as very high BAC, accidents with injuries or minors in the vehicle, as a felony) depends on {state} law and the facts of the case. The classification affects legal costs. This is general information only, not legal advice.",
+          "How a first-time DUI in {state} is classified (as a misdemeanor, as a lesser traffic offense, or, with aggravating factors such as very high BAC, accidents with injuries or minors in the vehicle, as a felony) depends on {state} law and the facts of the case, and this page does not say which applies. The classification affects legal costs. This is general information only, not legal advice.",
       },
     ],
     costFormationNotes: [
@@ -204,7 +205,8 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What government filing fees are required in addition to attorney fees for immigration in {state}?",
         answerTemplate:
-          "USCIS filing fees are set federally and apply regardless of state. Fees apply to applications such as adjustment of status, naturalization, and work permits. These fees change periodically; check USCIS.gov for current fee schedules.",
+          "USCIS filing fees are set federally and apply regardless of state. Each form has its own fee. The range in the fee list on this page runs from the paper filing fee for a relative's petition (Form I-130) to the one for adjustment of status (Form I-485). Others are outside it: the general filing fee for a work permit (Form I-765), for example, is lower. These fees change periodically; check USCIS.gov for the current fee schedule.",
+        link: { href: "#common-fees", label: "See the fee list" },
       },
       {
         questionTemplate: "What drives the attorney cost of a green card application from {state}?",

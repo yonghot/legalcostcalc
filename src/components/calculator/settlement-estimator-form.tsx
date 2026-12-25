@@ -1,10 +1,11 @@
 "use client";
 
-import { useState, useId, useRef, useCallback } from "react";
+import { useState, useId, useRef, useCallback, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   estimateSettlementNet,
+  netAtOtherFees,
   readTypedNumber,
   DEFAULT_CONTINGENCY_PCT,
   type SettlementEstimatorError,
@@ -90,53 +91,81 @@ interface NetPanelProps {
 }
 
 function NetPanel({ amounts, output, example = false, pending = false }: NetPanelProps) {
-  const { grossSettlement, contingencyPct, caseCosts } = amounts;
+  const { grossSettlement, contingencyPct, caseCosts, medicalBills = 0 } = amounts;
   const net = output.ok ? output.result.estimatedNetUSD : 0;
   const whose = !example ? "Your numbers" : pending ? "Example, not your numbers" : "Example";
+  const billsText = medicalBills > 0 ? `, ${formatCurrency(medicalBills)} in medical bills or liens` : "";
   return (
     <>
       <p className="text-base text-slate-700">
-        {`${whose}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs`}
+        {`${whose}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs${billsText}`}
       </p>
-      <p className="mt-3 text-base font-semibold text-slate-900">Estimated Client Net</p>
+      <p className="mt-3 text-base font-semibold text-slate-900">
+        {medicalBills > 0 ? "Estimated amount left for the client" : "Estimated amount left before medical bills and liens"}
+      </p>
       <p className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}>
         {formatCurrency(net)}
       </p>
       {output.ok ? (
         <p className="mt-1 text-base tabular-nums text-slate-700">
-          {`Estimated net is approximately ${output.result.netPct.toFixed(1)}% of the gross settlement.`}
+          {`About ${output.result.netPct.toFixed(1)}% of the gross settlement.`}
         </p>
       ) : (
         <p className="mt-1 text-base font-semibold text-amber-800" role="alert">
           {output.message}
         </p>
       )}
+      <p className="mt-2 max-w-note text-sm text-slate-700">
+        {medicalBills > 0
+          ? "This page does not cover state rules on medical bills or liens."
+          : "Medical bills or liens paid out of the settlement are not subtracted. We do not estimate them, and this page does not cover state rules on them."}
+      </p>
       <FeeSchedule
         caption="Estimated breakdown"
         rows={[
           { name: "Gross Settlement", amount: formatCurrency(grossSettlement) },
           { name: `Attorney Fee (${contingencyPct}%)`, amount: `− ${formatCurrency(grossSettlement * (contingencyPct / 100))}` },
           { name: "Case Costs", amount: `− ${formatCurrency(caseCosts)}` },
+          ...(medicalBills > 0 ? [{ name: "Medical Bills or Liens", amount: `− ${formatCurrency(medicalBills)}` }] : []),
         ]}
         className="mt-4"
       />
+      <p className="mt-2 max-w-note text-sm text-slate-700">
+        The fee here is taken on the full settlement, before costs. Some agreements take it after costs.
+      </p>
+      {!example && output.ok && (
+        <>
+          <h2 className="mt-5 text-base font-semibold text-slate-900">What changes this amount</h2>
+          <p className="mt-1 text-base tabular-nums text-slate-700">
+            {netAtOtherFees(amounts)
+              .map(({ pct, netUSD }) => `At a ${pct}% fee: ${formatCurrency(netUSD)}.`)
+              .join(" ")}
+          </p>
+          {net >= 1000 && (
+            <p className="mt-1 text-base text-slate-700">Each $1,000 more in costs or medical bills lowers it by $1,000.</p>
+          )}
+        </>
+      )}
     </>
   );
 }
 
-const FIELD_OF: Partial<Record<SettlementEstimatorError, "gross" | "pct" | "costs">> = {
+const FIELD_OF: Partial<Record<SettlementEstimatorError, "gross" | "pct" | "costs" | "bills">> = {
   INVALID_GROSS: "gross",
   INVALID_CONTINGENCY_PCT: "pct",
   INVALID_CASE_COSTS: "costs",
+  INVALID_MEDICAL_BILLS: "bills",
 };
 
-export function SettlementEstimatorForm() {
+/** `children` explain the estimate: they stand between the result and the notices. */
+export function SettlementEstimatorForm({ children }: { children?: ReactNode }) {
   const uid = useId();
-  const fieldIds = { gross: `${uid}-gross`, pct: `${uid}-pct`, costs: `${uid}-costs` };
+  const fieldIds = { gross: `${uid}-gross`, pct: `${uid}-pct`, costs: `${uid}-costs`, bills: `${uid}-bills` };
 
   const [gross, setGross] = useKept("settlement|gross", "");
   const [pct, setPct] = useKept("settlement|pct", String(DEFAULT_CONTINGENCY_PCT));
   const [costs, setCosts] = useKept("settlement|costs", "0");
+  const [bills, setBills] = useKept("settlement|bills", "0");
   const [output, setOutput] = useKept<SettlementEstimatorOutput | null>("settlement|output", null);
   const [touched, setTouched] = useState(false);
   const [changed, setChanged] = useKept("settlement|changed", false);
@@ -162,6 +191,7 @@ export function SettlementEstimatorForm() {
     grossSettlement: readTypedNumber(gross),
     contingencyPct: readTypedNumber(pct),
     caseCosts: readTypedNumber(costs, 0),
+    medicalBills: readTypedNumber(bills, 0),
   };
 
   // A result never stays beside amounts it was not worked out from.
@@ -208,7 +238,7 @@ export function SettlementEstimatorForm() {
   const failed = output && !output.ok ? output : null;
   const unread = failed ? FIELD_OF[failed.error] : undefined;
   const errorOf = (field: keyof typeof fieldIds) => (unread === field ? failed?.message : undefined);
-  const typed = gross.trim() !== "" || pct !== String(DEFAULT_CONTINGENCY_PCT) || costs !== "0";
+  const typed = gross.trim() !== "" || pct !== String(DEFAULT_CONTINGENCY_PCT) || costs !== "0" || bills !== "0";
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
@@ -238,12 +268,22 @@ export function SettlementEstimatorForm() {
           <NumberField
             id={fieldIds.costs}
             label="Total Case Costs"
-            hint="Expenses advanced by attorney (medicals, experts, filing fees)"
+            hint="Expenses advanced by the attorney (medical records, experts, filing fees)"
             value={costs}
             onChange={edit(setCosts)}
             prefix="$"
             placeholder="0"
             error={errorOf("costs")}
+          />
+          <NumberField
+            id={fieldIds.bills}
+            label="Medical Bills or Liens to Be Repaid"
+            hint="Only amounts to be paid out of this settlement. Leave 0 if none or not known."
+            value={bills}
+            onChange={edit(setBills)}
+            prefix="$"
+            placeholder="0"
+            error={errorOf("bills")}
           />
         </div>
 
@@ -265,26 +305,20 @@ export function SettlementEstimatorForm() {
             )}
           </div>
         </div>
-        <div className="mt-4 rounded-md border border-amber-200 bg-amber-50 p-4">
-          <p className="max-w-note text-sm text-amber-800">{SETTLEMENT_DISCLAIMER}</p>
-        </div>
       </div>
 
-      {output && !unread && (
-        <div className="mt-8 space-y-4 lg:col-span-2">
-          {output.ok && <ResultShare calcType={CALC_TYPE} />}
-          {/* No verified date exists for the fee constant (lib/constants/figures.ts), so none is shown. */}
-          <ResultDisclaimer
-            sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
-            sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
-          />
-          {output.ok && <EmailMyResults calcType={CALC_TYPE} />}
+      {output?.ok && (
+        <div className="mt-6 space-y-4 lg:col-span-2">
+          <ResultShare calcType={CALC_TYPE} />
+          <EmailMyResults calcType={CALC_TYPE} />
         </div>
       )}
 
-      <p className="mt-6 max-w-read text-sm text-slate-600 lg:col-span-2">
+      <div className="lg:col-span-2">{children}</div>
+
+      <p className="mt-4 max-w-read text-sm text-slate-600 lg:col-span-2">
         The one-third (33.33%) default is the share a lawyer receives in the majority of
-        personal injury cases, according to{" "}
+        personal injury cases. That share, the 33–40% range and the 25% rate are from{" "}
         <a
           href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
           target="_blank"
@@ -306,6 +340,18 @@ export function SettlementEstimatorForm() {
         </a>
         .
       </p>
+
+      <div className="mt-8 max-w-read space-y-3 text-sm text-slate-600 lg:col-span-2">
+        <p>{SETTLEMENT_DISCLAIMER}</p>
+        {/* No verified date exists for the fee constant (lib/constants/figures.ts), so none is shown. */}
+        {output && !unread && (
+          <ResultDisclaimer
+            quiet
+            sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
+            sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
+          />
+        )}
+      </div>
     </div>
   );
 }

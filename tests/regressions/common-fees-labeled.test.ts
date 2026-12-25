@@ -40,7 +40,7 @@ describe("K4: fee lines that are the same in every state are labeled as nationwi
         expect(list, page.path).toMatch(/[$%]/);
         expect(between, page.path).toMatch(NOTE);
         expect(between, page.path).toContain(`not specific to ${page.state.name}`);
-        expect(between, page.path).toMatch(/set federally|set by federal/);
+        expect(/some are set federally/.test(between!), page.path).toBe(["bankruptcy", "immigration"].includes(category.slug));
         expect(between, page.path).toMatch(/vary by court, county or provider/);
       }
     });
@@ -59,7 +59,7 @@ describe("K4: fee lines that are the same in every state are labeled as nationwi
       const html = await renderPage(StateCategoryPage, { state: "california", slug: `${category.slug}-cost` });
       expect(html.split(new RegExp(`<h2[^>]*>Common [^<]* Fees in California</h2>`)), category.slug).toHaveLength(2);
       expect(plain(html), category.slug).not.toContain("What affects this cost");
-      expect(plain(html).split("not specific to California: some are set federally"), category.slug).toHaveLength(2);
+      expect(plain(html).split(/not specific to California: (?:some are set federally|they vary)/), category.slug).toHaveLength(2);
     }
   });
 

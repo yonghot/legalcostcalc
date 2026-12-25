@@ -132,31 +132,43 @@ describe("getRecentCalculations / clearAllCalculatorData (T16)", () => {
     const hide = vi.fn();
     onDataCleared(hide);
     const stop = forgetWhenClearedElsewhere();
-    const tell = (type: string, more: object) => fakeWindow.dispatchEvent(Object.assign(new Event(type), more));
-    const list = JSON.stringify([{ calcType: "divorce", date: "2026-06-01T00:00:00.000Z" }]);
+    const tell = (type: string, more: object = {}) => fakeWindow.dispatchEvent(Object.assign(new Event(type), more));
+    const clearedElsewhere = (times: number) => fakeWindow.localStorage.setItem("legalcostcalc_cleared", String(times));
 
     remember("settlement|gross", "250,000");
-    tell("storage", { key: "cc_recent_calculations", newValue: list });
-    tell("storage", { key: "cc_state_cost_calculator", newValue: null });
-    tell("storage", { key: "terms_gate_consent", newValue: null });
-    fakeWindow.localStorage.setItem("cc_recent_calculations", list);
-    tell("pagehide", {});
-    tell("pageshow", { persisted: true });
+    tell("storage", { key: "cc_recent_calculations", newValue: null });
+    tell("storage", { key: "legalcostcalc_cleared", newValue: null });
+    tell("pageshow");
     expect([hide.mock.calls.length, shown()]).toEqual([0, "250,000"]);
 
-    tell("storage", { key: "cc_recent_calculations", newValue: null });
+    clearedElsewhere(1);
+    tell("storage", { key: "terms_gate_consent", newValue: null });
+    expect(hide).toHaveBeenCalledTimes(0);
+    tell("storage", { key: "legalcostcalc_cleared", newValue: "1" });
     expect([hide.mock.calls.length, shown()]).toEqual([1, "example"]);
 
-    remember("settlement|gross", "250,000");
-    tell("pagehide", {});
-    fakeWindow.localStorage.removeItem("cc_recent_calculations");
-    tell("pageshow", { persisted: false });
-    expect(hide).toHaveBeenCalledTimes(1);
-    tell("pageshow", { persisted: true });
+    remember("settlement|gross", "90,000");
+    tell("pageshow");
+    expect([hide.mock.calls.length, shown()]).toEqual([1, "90,000"]);
+    clearedElsewhere(2);
+    tell("pageshow");
     expect([hide.mock.calls.length, shown()]).toEqual([2, "example"]);
 
     stop();
-    tell("storage", { key: "cc_recent_calculations", newValue: null });
+    clearedElsewhere(3);
+    tell("pageshow");
+    expect(hide).toHaveBeenCalledTimes(2);
+  });
+
+  it("a calculator that never saved anything is told too: every press is counted, and the count outlives the press", async () => {
+    const { clearAllCalculatorData, onDataCleared } = await import("@/lib/hooks/use-calculator-persistence");
+    const hide = vi.fn();
+    onDataCleared(hide);
+    clearAllCalculatorData();
+    expect(fakeWindow.localStorage.getItem("legalcostcalc_cleared")).toBe("1");
+    fakeWindow.localStorage.setItem("legalcostcalc_cleared", "7");
+    clearAllCalculatorData();
+    expect(fakeWindow.localStorage.getItem("legalcostcalc_cleared")).toBe("8");
     expect(hide).toHaveBeenCalledTimes(2);
   });
 

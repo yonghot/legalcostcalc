@@ -55,11 +55,13 @@ const PAGES: Array<{ name: string; html: () => Promise<string> | string }> = [
   { name: "settlement estimator", html: () => renderPage(SettlementEstimatorPage as never) },
 ];
 
+const UNDER_THE_FIGURES = new Set(["home", "state/matter page"]);
+
 function count(haystack: string, needle: string): number {
   return haystack.split(needle).length - 1;
 }
 
-describe("UX P0-1(a) / D2: one line and a link on the first screen, the full text once below the content", () => {
+describe("UX P0-1(a) / D2: one line and a link on the first screen, the full text once at the end of the page", () => {
   for (const page of PAGES) {
     it(`${page.name}: the part before the H1 holds the one-line summary and a link, not the full text`, async () => {
       const html = await page.html();
@@ -70,19 +72,27 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
       expect(head).not.toContain(DISCLAIMER_TEXT);
     });
 
-    it(`${page.name}: the full text appears once on the page, under the anchor the link points to`, async () => {
+    it(`${page.name}: the link leads to the full text in the footer, which no page prints a second time right above it`, async () => {
       const html = await page.html();
-      expect(count(html, DISCLAIMER_TEXT)).toBe(1);
-      expect(count(html, 'id="disclaimer"')).toBe(1);
-      const anchored = html.slice(html.indexOf('id="disclaimer"'));
-      expect(anchored.slice(0, anchored.indexOf(DISCLAIMER_TEXT) + DISCLAIMER_TEXT.length)).toContain("<p");
-      expect(html.indexOf('id="disclaimer"')).toBeGreaterThan(html.indexOf("<h1"));
+      expect(count(html, DISCLAIMER_TEXT)).toBe(UNDER_THE_FIGURES.has(page.name) ? 1 : 0);
+      expect(html).not.toContain('id="disclaimer"');
     });
   }
 
+  it("the footer carries the full text under the anchor, on every page but the embedded frame, which has its own", () => {
+    const footer = renderToStaticMarkup(createElement(Footer));
+    expect(count(footer, DISCLAIMER_TEXT)).toBe(1);
+    expect(footer).toMatch(new RegExp(`<div id="disclaimer"[^>]*><p[^>]*>${DISCLAIMER_TEXT.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}</p></div>`));
+    const chrome = readFileSync(path.resolve(__dirname, "../../src/components/layout/site-chrome.tsx"), "utf8");
+    expect(chrome.match(/<Footer \/>/g)).toHaveLength(1);
+    expect(chrome).toContain("/^\\/embed\\/.+/");
+    const frame = chrome.slice(chrome.indexOf("if (isEmbedFrame)"), chrome.indexOf("<Header />"));
+    expect(frame.match(/<Disclaimer id="disclaimer"/g), "in the frame's chrome, so its error and 404 screens have it too").toHaveLength(1);
+  });
+
   it("the matter page puts the full text directly under the figures and their next steps, ahead of the longer reading", async () => {
     const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "bankruptcy-cost" });
-    const full = html.indexOf('id="disclaimer"');
+    const full = html.indexOf(DISCLAIMER_TEXT);
     expect(full).toBeGreaterThan(html.indexOf('data-next-step="answer"'));
     expect(full).toBeGreaterThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
     expect(html.indexOf('id="case-costs"')).toBeGreaterThan(-1);
@@ -93,12 +103,8 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
   it("the home page keeps the full text under the figures, ahead of the FAQ", async () => {
     const html = await renderPage(HomePage);
     expect(html.indexOf('id="matter-costs"')).toBeGreaterThan(-1);
-    expect(html.indexOf('id="disclaimer"')).toBeGreaterThan(html.indexOf('id="matter-costs"'));
-    expect(html.indexOf('id="disclaimer"')).toBeLessThan(html.indexOf("Frequently Asked Questions"));
-  });
-
-  it("the footer still carries the full text on every page", () => {
-    expect(renderToStaticMarkup(createElement(Footer))).toContain(DISCLAIMER_TEXT);
+    expect(html.indexOf(DISCLAIMER_TEXT)).toBeGreaterThan(html.indexOf('id="matter-costs"'));
+    expect(html.indexOf(DISCLAIMER_TEXT)).toBeLessThan(html.indexOf("Frequently Asked Questions"));
   });
 
   it("a calculated result does not repeat the page-level text above the card; the result-adjacent notice stays", () => {
@@ -110,7 +116,7 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
   });
 });
 
-describe("D2: every page that links to the full text also renders it", () => {
+describe("D2: no page adds a second full text with the footer's anchor", () => {
   const appDir = path.resolve(__dirname, "..", "..", "src", "app");
   function pageFiles(dir: string, out: string[] = []): string[] {
     for (const entry of readdirSync(dir)) {
@@ -121,13 +127,13 @@ describe("D2: every page that links to the full text also renders it", () => {
     return out;
   }
 
-  it("a page source with DisclaimerNote has exactly one Disclaimer with id disclaimer", () => {
+  it("a page source with DisclaimerNote leaves the anchored text to the chrome", () => {
     const noted = pageFiles(appDir).filter((f) => readFileSync(f, "utf8").includes("<DisclaimerNote"));
     expect(noted.length).toBeGreaterThanOrEqual(13);
     for (const file of noted) {
       const src = readFileSync(file, "utf8");
-      expect(src.match(/<Disclaimer id="disclaimer"/g)?.length, file).toBe(1);
-      expect(src.match(/<Disclaimer \/>|<Disclaimer variant="full" \/>/g), file).toBeNull();
+      expect(src, file).not.toContain('<Disclaimer id="disclaimer"');
+      expect(src.match(/<Disclaimer \/>/g)?.length ?? 0, file).toBeLessThanOrEqual(1);
     }
   });
 });

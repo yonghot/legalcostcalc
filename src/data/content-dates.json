@@ -1,46 +1,46 @@
 {
   "cost:divorce": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:dui": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:personal-injury": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:bankruptcy": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:real-estate": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:estate-planning": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:criminal-defense": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "cost:immigration": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "page:state-hubs": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "page:category-hubs": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "guide": {
-    "date": "2026-12-24",
+    "date": "2026-12-26",
     "basis": "content-changed"
   },
   "page:home": {
@@ -68,7 +68,7 @@
     "basis": "content-changed"
   },
   "page:settlement-estimator": {
-    "date": "2026-12-25",
+    "date": "2026-12-26",
     "basis": "content-changed"
   }
 }

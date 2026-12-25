@@ -1,7 +1,7 @@
 /**
  * Settlement Net Estimator — pure utility (no side-effects, no I/O).
  *
- * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts, clamped to >= 0
+ * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts - medicalBills, clamped to >= 0
  *
  * Contingency-fee source: AllLaw, "Lawyers' Fees in Your Personal Injury Case"
  *   https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html
@@ -11,6 +11,8 @@
  * attorney agreement signed by the client.
  */
 
+import { formatCurrency, joinList } from "@/lib/utils/format";
+
 export interface SettlementEstimatorInput {
   /** Gross settlement amount in USD (must be > 0) */
   grossSettlement: number;
@@ -18,6 +20,8 @@ export interface SettlementEstimatorInput {
   contingencyPct: number;
   /** Total case costs advanced by attorney in USD (must be >= 0) */
   caseCosts: number;
+  /** Medical bills or liens repaid out of the settlement in USD (must be >= 0) */
+  medicalBills?: number;
 }
 
 export interface SettlementEstimatorResult {
@@ -35,6 +39,7 @@ export type SettlementEstimatorError =
   | "INVALID_GROSS"
   | "INVALID_CONTINGENCY_PCT"
   | "INVALID_CASE_COSTS"
+  | "INVALID_MEDICAL_BILLS"
   | "COSTS_EXCEED_NET";
 
 export type SettlementEstimatorOutput =
@@ -44,15 +49,15 @@ export type SettlementEstimatorOutput =
 /**
  * Compute estimated client net from a gross personal-injury settlement.
  *
- * net = max(0, gross * (1 - contingencyPct / 100) - caseCosts)
+ * net = max(0, gross * (1 - contingencyPct / 100) - caseCosts - medicalBills)
  *
- * When `caseCosts > gross * (1 - contingencyPct / 100)` the net is clamped to
- * 0 and `error: "COSTS_EXCEED_NET"` is returned so the UI can surface a warning.
+ * When the deductions exceed the settlement the net is clamped to 0 and
+ * `error: "COSTS_EXCEED_NET"` is returned so the UI can say by how much.
  */
 export function estimateSettlementNet(
   input: SettlementEstimatorInput,
 ): SettlementEstimatorOutput {
-  const { grossSettlement, contingencyPct, caseCosts } = input;
+  const { grossSettlement, contingencyPct, caseCosts, medicalBills = 0 } = input;
 
   // ── Input validation ───────────────────────────────────────────────────────
   if (
@@ -95,31 +100,47 @@ export function estimateSettlementNet(
     };
   }
 
+  if (!Number.isFinite(medicalBills) || medicalBills < 0) {
+    return {
+      ok: false,
+      error: "INVALID_MEDICAL_BILLS",
+      message: "Medical bills or liens must be zero or a positive number.",
+    };
+  }
+
   // ── Computation ────────────────────────────────────────────────────────────
   const attorneyFeeUSD = grossSettlement * (contingencyPct / 100);
-  const grossAfterFee = grossSettlement - attorneyFeeUSD;
-  const rawNet = grossAfterFee - caseCosts;
+  const rawNet = grossSettlement - attorneyFeeUSD - caseCosts - medicalBills;
 
-  if (rawNet < 0) {
-    // Deductions exceed the post-fee amount — clamp to 0 and surface warning.
+  if (Math.round(rawNet) < 0) {
+    const taken = joinList(["fee", ...(caseCosts > 0 ? ["case costs"] : []), ...(medicalBills > 0 ? ["medical bills or liens"] : [])]);
     return {
       ok: false,
       error: "COSTS_EXCEED_NET",
       message:
-        "Estimated case costs exceed the settlement net after attorney fees. " +
-        "The estimated client net is $0. Verify your inputs with your attorney.",
+        `The ${taken} come to ${formatCurrency(grossSettlement - rawNet)}, which is ${formatCurrency(-rawNet)} more than the settlement. ` +
+        "The estimated amount left for the client is $0.",
     };
   }
 
   return {
     ok: true,
     result: {
-      estimatedNetUSD: rawNet,
+      estimatedNetUSD: Math.max(0, rawNet),
       attorneyFeeUSD,
       caseCostsUSD: caseCosts,
-      netPct: (rawNet / grossSettlement) * 100,
+      netPct: (Math.max(0, rawNet) / grossSettlement) * 100,
     },
   };
+}
+
+/** The same amounts at two other common percentages: of 25%, one-third and 40%, the ones that were not entered. */
+export function netAtOtherFees(input: SettlementEstimatorInput): { pct: number; netUSD: number }[] {
+  const others = [25, DEFAULT_CONTINGENCY_PCT, 40].filter((pct) => pct !== input.contingencyPct);
+  return (others.length > 2 ? [25, 40] : others).map((pct) => {
+    const output = estimateSettlementNet({ ...input, contingencyPct: pct });
+    return { pct, netUSD: output.ok ? output.result.estimatedNetUSD : 0 };
+  });
 }
 
 /** Reads a typed amount: "10,000", "$10,000.50", "33.33%". Blank text gives `blank`; text that is not one clear number gives NaN. */

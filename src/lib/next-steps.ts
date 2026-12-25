@@ -14,7 +14,7 @@ export type NextStepId =
   | "example_page"
   | "about";
 
-export type NextStepPlacement = "answer" | "result" | "home" | "guide";
+export type NextStepPlacement = "answer" | "result" | "home" | "guide" | "settlement";
 
 export interface NextStep {
   id: NextStepId;
@@ -32,6 +32,16 @@ export const DIVORCE_COURT_FACTS: NextStep = {
   hint: "Quoted from official pages, each with the date it was read.",
 };
 
+export const PLEA_OR_TRIAL_BILLING: NextStep = {
+  id: "guide",
+  href: "/how-legal-fees-work#hourly-billing",
+  title: "Flat fee or hourly: how a plea and a trial are usually billed",
+  hint: "General patterns. We have no dollar figure for either.",
+};
+
+/** Where the DUI figures stand without the box that says it. */
+export const NOT_PLEA_OR_TRIAL = { href: PLEA_OR_TRIAL_BILLING.href, label: "Not a plea or trial price: see how each is usually billed" };
+
 export const compareWithAnother = (stateCode: string, stateName: string, matter: string): NextStep => ({
   id: "compare_tool",
   href: "/compare",
@@ -45,7 +55,7 @@ export function nextStepsFor(
   categoryName: string,
   state?: { code: string; name: string },
 ): NextStep[] {
-  const steps: NextStep[] = [];
+  const steps: NextStep[] = categorySlug === "dui" ? [PLEA_OR_TRIAL_BILLING] : [];
   if (categorySlug) {
     steps.push({
       id: "category_hub",
@@ -56,18 +66,20 @@ export function nextStepsFor(
     if (state) steps.push(compareWithAnother(state.code, state.name, categorySlug));
   }
   if (categorySlug === "divorce") steps.push(DIVORCE_COURT_FACTS);
-  steps.push({
-    id: "guide",
-    href: "/how-legal-fees-work",
-    title: "See how attorney fees are billed",
-    hint: "Hourly, flat, and contingency billing explained.",
-  });
+  if (categorySlug !== "dui") {
+    steps.push({
+      id: "guide",
+      href: "/how-legal-fees-work",
+      title: "See how attorney fees are billed",
+      hint: "Hourly, flat, and contingency billing explained.",
+    });
+  }
   if (categorySlug === "personal-injury") {
     steps.push({
       id: "settlement_estimator",
       href: "/settlement-estimator",
-      title: "See how much of a settlement is left after fees",
-      hint: "An illustrative net amount after contingency fee and case costs.",
+      title: "See how much of a settlement is left after fees and costs",
+      hint: "An illustrative amount after the fee, case costs and any medical bills you enter.",
     });
   }
   return steps;

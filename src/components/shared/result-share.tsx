@@ -48,7 +48,7 @@ export function ResultShare({ calcType, className }: ResultShareProps) {
   return (
     <div className={`flex flex-wrap items-center gap-x-6 ${className ?? ""}`}>
       <button type="button" onClick={handleCopyLink} className={BUTTON_TEXT}>
-        {copied ? "Link copied" : "Copy link to this result"}
+        {copied ? "Link copied" : "Copy link to this page"}
       </button>
       {canWebShare && (
         <button type="button" onClick={handleWebShare} className={BUTTON_TEXT}>

@@ -41,6 +41,8 @@ const PAGES: [string, unknown, Record<string, string>?][] = [
   ["/district-of-columbia", StateHubPage, { state: "district-of-columbia" }],
   ["/california/divorce-cost", StateCategoryPage, { state: "california", slug: "divorce-cost" }],
   ["/texas/personal-injury-cost", StateCategoryPage, { state: "texas", slug: "personal-injury-cost" }],
+  ["/virginia/dui-cost", StateCategoryPage, { state: "virginia", slug: "dui-cost" }],
+  ["/new-york/immigration-cost", StateCategoryPage, { state: "new-york", slug: "immigration-cost" }],
   ["/ohio/estate-planning-cost", StateCategoryPage, { state: "ohio", slug: "estate-planning-cost" }],
 ];
 

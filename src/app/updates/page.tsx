@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { buildMeta } from "@/lib/seo";
 import { formatDate } from "@/lib/content-dates";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
@@ -53,9 +53,6 @@ export default function UpdatesPage() {
             </li>
           ))}
         </ol>
-        <div className="mt-10">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </section>
   );

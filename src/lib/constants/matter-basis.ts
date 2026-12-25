@@ -80,12 +80,22 @@ export function figureBasis(categorySlug: string): FigureBasis {
   return TOTAL_COST;
 }
 
+/** Mostly without a court: "court costs" would not say what else the figure holds. */
+const OUT_OF_COURT: ReadonlySet<string> = new Set(["immigration", "estate-planning"]);
+
+const inItsWords = (categorySlug: string, text: string) =>
+  OUT_OF_COURT.has(categorySlug) ? text.replace("lawyer and court costs", "the lawyer's fee and the other costs") : text;
+
 /** Follows a text that names the parts of a cost, on the matters whose figure is a total. */
-export const ONE_FIGURE =
-  "The estimates on this page do not show these parts. Each is one modeled figure for the whole matter, with no split between lawyer and court costs.";
+export const oneFigure = (categorySlug: string): string =>
+  inItsWords(
+    categorySlug,
+    "The estimates on this page are not broken into these parts. Each is one modeled figure for the whole matter, with no split between lawyer and court costs.",
+  );
 
 export function coverageLine(categorySlug: string, complexity: Complexity): string {
-  const { coverage } = figureBasis(categorySlug);
+  const coverage = inItsWords(categorySlug, figureBasis(categorySlug).coverage);
+  if (categorySlug === "dui") return `${coverage} It is not a plea price or a trial price; we have no separate figure for either.`;
   return categorySlug === "bankruptcy" && complexity !== "simple"
     ? `${coverage} It does not include what is repaid to creditors.`
     : coverage;
@@ -94,6 +104,9 @@ export function coverageLine(categorySlug: string, complexity: Complexity): stri
 /** Stands before the hour figures made by dividing an estimate by a rate. */
 export function hoursNote(categorySlug: string): string {
   return figureBasis(categorySlug).isTotal
-    ? "The hours below treat a whole estimate as lawyer time. We have no split between lawyer and court costs, so they are arithmetic, not a count of hours billed."
+    ? inItsWords(
+        categorySlug,
+        "The hours below treat a whole estimate as lawyer time. We have no split between lawyer and court costs, so they are arithmetic, not a count of hours billed.",
+      )
     : "The hours below treat the whole fee as time billed by the hour. They are arithmetic, not a count of hours billed.";
 }

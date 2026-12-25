@@ -151,6 +151,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
     ...(categoryInfo.faqTemplates ?? []).map((t) => ({
       question: fillState(t.questionTemplate, stateInfo.name),
       answer: fillState(t.answerTemplate, stateInfo.name),
+      link: t.link,
     })),
   ];
 
@@ -291,7 +292,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
         <NextSteps steps={nextSteps} placement="answer" className="mt-16" />
 
         <div className="mt-16">
-          <Disclaimer id="disclaimer" />
+          <Disclaimer />
         </div>
       </div>
 

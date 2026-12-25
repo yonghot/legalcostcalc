@@ -1,7 +1,10 @@
+import { casePhrase } from "@/lib/constants/case-words";
+import { rangeText, splitFeeLine } from "@/lib/fee-lines";
 import {
   getDivorceFacts,
   type DivorceFactSource,
 } from "@/lib/services/divorce-court-facts-service";
+import type { Complexity } from "@/lib/types";
 
 export interface VerifiedFee {
   item: string;
@@ -54,6 +57,34 @@ export function pageFeeLines(costs: readonly { complexity: string; commonFees: r
   const moderate = linesOf("moderate");
   const named = new Set(moderate.map(lineName));
   return [...linesOf("simple").filter((line) => /filing fee/i.test(line) && !named.has(lineName(line))), ...moderate];
+}
+
+/** Items that another case lists under another name. */
+const LISTED_AS: Readonly<Record<string, string>> = {
+  "Alcohol education program": "Alcohol treatment program",
+  "Investigation costs": "Private investigation",
+  "Discovery costs": "Discovery and deposition costs",
+  "Medical records and bills": "Medical records fee",
+  "Expert medical opinion": "Medical expert testimony",
+};
+
+const itemOf = (name: string) => name.replace(/ fees?$/, "");
+
+/** What the other cases use for an item, where it differs: "$200–$500 with a license hearing and a class". */
+export function otherCaseAmounts(
+  line: string,
+  category: string,
+  others: readonly { complexity: Complexity; commonFees: readonly string[] }[],
+): string[] {
+  const { name, amount } = splitFeeLine(line);
+  return others.flatMap(({ complexity, commonFees }) =>
+    commonFees.map(splitFeeLine).flatMap((other) => {
+      if (other.amount === null || other.amount === amount) return [];
+      const inCase = casePhrase(category, complexity);
+      if (itemOf(other.name) === itemOf(name)) return [`${rangeText(other.amount)} ${inCase}`];
+      return other.name === LISTED_AS[name] ? [`${other.name}, ${rangeText(other.amount)}, ${inCase}`] : [];
+    }),
+  );
 }
 
 export function presentCommonFees(

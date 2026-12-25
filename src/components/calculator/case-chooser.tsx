@@ -25,11 +25,14 @@ export function CaseChooser({ category, value, onChange }: CaseChooserProps) {
   return (
     <fieldset ref={fieldset} className="min-w-0">
       <legend className="mb-3 text-base font-semibold text-slate-900">Which is closest to your case?</legend>
+      {/* When Back loads the page anew, Chrome refills the radios alone, except in a form with autocomplete="off". */}
+      <form id="case-form" method="dialog" autoComplete="off" hidden />
       <div className="divide-y divide-slate-200 rounded-md border border-slate-300">
         {TIERS.map((tier) => (
           <label key={tier} htmlFor={`case-${tier}`} className="flex min-h-15 cursor-pointer items-start gap-3 p-3 sm:px-4">
             <input
               type="radio"
+              form="case-form"
               id={`case-${tier}`}
               name="case-choice"
               value={tier}

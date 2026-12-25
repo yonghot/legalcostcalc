@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { FOCUS_RING_DARK } from "@/lib/utils/styles";
 import { ManageConsentLink } from "@/components/consent/manage-consent-link";
 import { ClearMyData } from "@/components/shared/clear-my-data";
+import { Disclaimer } from "@/components/shared/disclaimer";
 import { FeedbackLink } from "@/components/shared/feedback-link";
 import { PublishedBy } from "@/components/shared/published-by";
 import { PUBLISHER } from "@/lib/constants/publisher";
@@ -31,9 +31,7 @@ export function Footer() {
   return (
     <footer className="border-t border-slate-800 bg-slate-900 text-slate-300">
       <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="rounded-md border border-amber-200 bg-amber-50 p-4">
-          <p className="max-w-note text-sm text-amber-800">{DISCLAIMER_TEXT}</p>
-        </div>
+        <Disclaimer id="disclaimer" />
       </div>
 
       <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">

@@ -80,10 +80,10 @@ describe("K5/K2: the privacy policy describes the site as it runs", () => {
     expect(html).not.toMatch(/does not use cookies for ad targeting/i);
   });
 
-  it("says what Manage Consent does when the country is unknown, and what Google still receives after a decline, dated December 25, 2026", async () => {
+  it("says what Manage Consent does when the country is unknown, and what Google still receives after a decline, dated December 26, 2026", async () => {
     const html = visible(await renderPage(PrivacyPage));
     expect(html).toMatch(/cannot tell which country you are in[^.]*Google(?:'|’)s consent message[^.]*instead of our banner/i);
-    expect(html).toContain("Effective date: December 25, 2026");
+    expect(html).toContain("Effective date: December 26, 2026");
     expect(html).toContain("While analytics storage is off, including after you decline, Google Analytics still receives measurements without cookies, and your IP address with them.");
     expect(html).toContain("The measurements without cookies described above do not wait for that consent;");
   });
@@ -117,6 +117,7 @@ describe("K5/K2: the privacy policy describes the site as it runs", () => {
         "cc_traffic_type",
         "cc_referral_tagged",
         "cc_human_session",
+        "legalcostcalc_cleared",
       ]),
     );
     for (const [key, file] of found) {

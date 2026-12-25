@@ -1,7 +1,7 @@
 /**
  * Unit tests for src/lib/utils/settlement-estimator.ts
  *
- * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts, clamped >= 0
+ * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts - medicalBills, clamped >= 0
  *
  * Test cases:
  *   - Normal case: valid inputs => correct split
@@ -17,6 +17,7 @@
 import { describe, it, expect } from "vitest";
 import {
   estimateSettlementNet,
+  netAtOtherFees,
   DEFAULT_CONTINGENCY_PCT,
 } from "@/lib/utils/settlement-estimator";
 
@@ -233,6 +234,42 @@ describe("estimateSettlementNet — invalid case costs", () => {
       estimateSettlementNet({ grossSettlement: 100_000, contingencyPct: 33, caseCosts: NaN }),
     );
     expect(output.error).toBe("INVALID_CASE_COSTS");
+  });
+});
+
+// ── Medical bills or liens ────────────────────────────────────────────────────
+
+describe("estimateSettlementNet — medical bills or liens repaid from the settlement", () => {
+  const asked = { grossSettlement: 48_000, contingencyPct: 33.33, caseCosts: 1_900 };
+  const net = (more: object) => Math.round(ok(estimateSettlementNet({ ...asked, ...more })).estimatedNetUSD);
+
+  it("subtracts them like the fee and the costs, and not at all when none were entered", () => {
+    expect(net({})).toBe(30_102);
+    expect(net({ medicalBills: 0 })).toBe(30_102);
+    expect(net({ medicalBills: 11_500 })).toBe(18_602);
+    expect(net({ contingencyPct: 25 })).toBe(34_100);
+    expect(net({ contingencyPct: 40 })).toBe(26_900);
+  });
+
+  it("gives the same settlement at the other common percentages, never at the one entered", () => {
+    expect(netAtOtherFees(asked)).toEqual([
+      { pct: 25, netUSD: 34_100 },
+      { pct: 40, netUSD: 26_900 },
+    ]);
+    expect(netAtOtherFees({ ...asked, contingencyPct: 40 }).map((o) => o.pct)).toEqual([25, 33.33]);
+    expect(netAtOtherFees({ ...asked, contingencyPct: 30 }).map((o) => o.pct)).toEqual([25, 40]);
+    for (const { netUSD } of netAtOtherFees({ ...asked, medicalBills: 45_000 })) expect(netUSD).toBeGreaterThanOrEqual(0);
+  });
+
+  it("says in words by how much the deductions are more than the settlement", () => {
+    const output = err(estimateSettlementNet({ ...asked, medicalBills: 40_000 }));
+    expect(output.error).toBe("COSTS_EXCEED_NET");
+    expect(output.message).toBe(
+      "The fee, case costs and medical bills or liens come to $57,898, which is $9,898 more than the settlement. The estimated amount left for the client is $0.",
+    );
+    expect(err(estimateSettlementNet({ ...asked, caseCosts: 40_000 })).message).toMatch(/^The fee and case costs come to /);
+    expect(err(estimateSettlementNet({ ...asked, medicalBills: -1 })).error).toBe("INVALID_MEDICAL_BILLS");
+    expect(err(estimateSettlementNet({ ...asked, medicalBills: NaN })).error).toBe("INVALID_MEDICAL_BILLS");
   });
 });
 

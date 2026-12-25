@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { EmbedSnippet } from "@/components/embed/embed-snippet";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
@@ -82,10 +82,6 @@ export default function EmbedIndexPage() {
               .
             </p>
           </Section>
-
-          <div className="mt-16">
-            <Disclaimer id="disclaimer" />
-          </div>
         </div>
       </div>
     </div>

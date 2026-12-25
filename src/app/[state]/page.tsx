@@ -1,6 +1,6 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
@@ -11,6 +11,7 @@ import { AuthorByline } from "@/components/shared/author-byline";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
+import { casePhrase } from "@/lib/constants/case-words";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { latestFamily, stateHubDateKeys } from "@/lib/content-dates";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -29,6 +30,7 @@ import {
   stateTierAnswer,
 } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE, DC_COUNTED } from "@/lib/seo/statistics";
+import { NOT_PLEA_OR_TRIAL } from "@/lib/next-steps";
 import { proseState } from "@/lib/utils/format";
 import { PAGE_WIDTH } from "@/lib/utils/styles";
 import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
@@ -104,7 +106,9 @@ export default async function StateHubPage({ params }: PageProps) {
         <div className="mt-6 max-w-4xl">
           <HubLinks
             rows={rows.map((row) => ({
-              ...hubLinkRow(row, `${row.matter} Cost`),
+              ...hubLinkRow(row, `${row.matter} Cost`, casePhrase(row.categorySlug, "moderate")),
+              id: row.categorySlug,
+              ...(row.categorySlug === "dui" && { below: NOT_PLEA_OR_TRIAL }),
               ...(row.categorySlug === "divorce" &&
                 hasPublishedDivorceFact(stateInfo.code) && {
                   below: { href: "#divorce-court-facts", label: `Court filing fee and residency rule in ${where}` },
@@ -114,6 +118,7 @@ export default async function StateHubPage({ params }: PageProps) {
             caption={`Estimated legal costs in ${where} by matter type and complexity. The amount on each row is the moderate-complexity median.`}
           />
           <div className="mt-3 max-w-note space-y-3 text-sm text-slate-600">
+            <p>Simple, Moderate and Complex are our names for three kinds of case. Each row says what its moderate case is.</p>
             {rows.some((row) => isCaseExpense(row.categorySlug)) && <p>{CASE_EXPENSE_NOTE}</p>}
             <p>{CLOSING_FEE_NOTE}</p>
             {unlinked && <p>{unlinked}</p>}
@@ -153,10 +158,6 @@ export default async function StateHubPage({ params }: PageProps) {
         )}
 
         <HubSources groups={hubSources(rows)} scope={where} />
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
 
         <HubNextStep className="mt-16" />
       </div>

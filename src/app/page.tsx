@@ -126,7 +126,7 @@ export default async function HomePage() {
         </Section>
 
         <div className="mt-16">
-          <Disclaimer id="disclaimer" />
+          <Disclaimer />
         </div>
 
         <PopularPages

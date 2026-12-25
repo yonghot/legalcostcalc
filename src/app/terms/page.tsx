@@ -5,7 +5,7 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { PublishedBy } from "@/components/shared/published-by";
 import { PUBLISHER } from "@/lib/constants/publisher";
@@ -266,10 +266,6 @@ export default function TermsPage() {
                 </a>
               </p>
             </section>
-          </div>
-
-          <div className="mt-10">
-            <Disclaimer id="disclaimer" />
           </div>
         </div>
       </section>

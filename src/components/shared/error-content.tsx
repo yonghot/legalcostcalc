@@ -2,7 +2,7 @@
 
 import { AlertTriangle } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { Disclaimer } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import Link from "next/link";
 import { FOCUS_RING } from "@/lib/utils/styles";
 
@@ -15,9 +15,9 @@ interface ErrorContentProps {
 
 export function ErrorContent({ title, message, reset, showBackLink = false }: ErrorContentProps) {
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <Disclaimer />
-      <div className="mt-8 flex flex-col items-center text-center">
+    <>
+      <DisclaimerNote />
+      <div className="mx-auto flex max-w-7xl flex-col items-center px-4 py-16 text-center sm:px-6 lg:px-8">
         <AlertTriangle className="h-12 w-12 text-amber-500" aria-hidden="true" />
         <h2 className="mt-4 text-2xl font-bold text-slate-900">{title}</h2>
         <p className="mt-2 text-slate-600">{message}</p>
@@ -33,9 +33,6 @@ export function ErrorContent({ title, message, reset, showBackLink = false }: Er
           )}
         </div>
       </div>
-      <div className="mt-12">
-        <Disclaimer />
-      </div>
-    </div>
+    </>
   );
 }

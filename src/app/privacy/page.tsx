@@ -4,7 +4,7 @@
 // not be relied upon as final legal language until that review occurs.
 
 import type { Metadata } from "next";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { PublishedBy } from "@/components/shared/published-by";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { buildMeta } from "@/lib/seo";
@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-const POLICY_EFFECTIVE_DATE = "December 25, 2026";
+const POLICY_EFFECTIVE_DATE = "December 26, 2026";
 
 const ADS_SETTINGS_URL = "https://adssettings.google.com";
 
@@ -72,8 +72,9 @@ export default function PrivacyPage() {
                   selections you make in the cost calculator are sent to our servers to
                   request matching cost ranges. The category you choose is also sent to Google
                   Analytics when you use the calculator. The Settlement Net Estimator&apos;s gross
-                  settlement, contingency percentage, and case-cost figures are processed
-                  entirely in your browser and are not transmitted to or stored on our servers.
+                  settlement, contingency percentage, case-cost, and medical bill or lien figures are
+                  processed entirely in your browser and are not transmitted to or stored on our
+                  servers.
                 </li>
                 <li>
                   <strong>Standard server logs.</strong> Our host (Vercel) processes technical
@@ -184,6 +185,12 @@ export default function PrivacyPage() {
                   state, and complexity selections and a short list of recent calculations, kept
                   only on this device. The &quot;Clear my calculator data&quot; link in the
                   footer removes them.
+                </li>
+                <li>
+                  <code className="text-sm">legalcostcalc_cleared</code>: a count of how often
+                  &quot;Clear my calculator data&quot; was pressed, in local storage, so that a
+                  calculator still open in another tab starts over too. It holds none of your
+                  entries.
                 </li>
                 <li>
                   <code className="text-sm">cc_referral_tagged</code> and{" "}
@@ -546,10 +553,6 @@ export default function PrivacyPage() {
                 </a>
               </p>
             </section>
-          </div>
-
-          <div className="mt-10">
-            <Disclaimer id="disclaimer" />
           </div>
         </div>
       </section>

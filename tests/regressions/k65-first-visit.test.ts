@@ -85,7 +85,7 @@ describe("K65-13: a link and Back do not lose the answer", () => {
     const html = renderToStaticMarkup(createElement(SettlementEstimatorForm));
     expect(text(html)).toContain("Your numbers: $250,000 settlement, 40% fee, $10,000 in case costs");
     expect(text(html)).toContain("$140,000");
-    expect([...html.matchAll(/<input[^>]*type="text"[^>]*value="([^"]*)"/g)].map((m) => m[1])).toEqual(["250,000", "40", "10000"]);
+    expect([...html.matchAll(/<input[^>]*type="text"[^>]*value="([^"]*)"/g)].map((m) => m[1])).toEqual(["250,000", "40", "10000", "0"]);
   });
 
   it("comparison: the lists and the two sides", async () => {
@@ -158,7 +158,7 @@ describe("every calculator is counted when a visitor uses it, and only then", ()
 describe("a link names the question, not the tool", () => {
   it("settlement tool", () => {
     const step = nextStepsFor("personal-injury", "Personal Injury").find((s) => s.id === "settlement_estimator");
-    expect(step?.title).toBe("See how much of a settlement is left after fees");
+    expect(step?.title).toBe("See how much of a settlement is left after fees and costs");
   });
 });
 

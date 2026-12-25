@@ -14,6 +14,7 @@ import { caseCaption, collectingSentence, titleInSentence } from "@/lib/case-cap
 import { caseRows } from "@/lib/case-rows";
 import { CASE_NOTES, CASE_WORDS } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { STATES } from "@/lib/constants/states";
 import { feeRow, splitFeeLine } from "@/lib/fee-lines";
 import { getCostForPage } from "@/lib/services/cost-service";
@@ -34,12 +35,13 @@ const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " "
 describe("fee lines split into a name and an amount without losing a word", () => {
   it("rebuilds every fee line from its two parts", () => {
     expect(lines.length).toBeGreaterThan(50);
+    const plain = (words: string) => words.replace(/–/g, "-").replace(/April 1, 2024/g, "2024-04-01");
     for (const line of lines) {
       const { name, amount } = splitFeeLine(line);
       expect(amount === null ? name : `${name} (${amount})`, line).toBe(line);
       const row = feeRow(line);
       const rest = row.amount ?? row.detail;
-      expect(rest === null ? row.name : `${row.name} (${rest})`, line).toBe(line);
+      expect(plain(rest === null ? row.name : `${row.name} (${rest})`), line).toBe(plain(line));
     }
   });
 
@@ -174,7 +176,7 @@ describe("the matter page", () => {
       expect(words).not.toContain("Your choice:");
       expect(words).not.toMatch(/your case is\b|you have a (?:simple|moderate|complex)/i);
       expect(words.split(DECIDE)).toHaveLength(2);
-      expect(html.match(/id="disclaimer"/g)).toHaveLength(1);
+      expect(html.split(DISCLAIMER_TEXT)).toHaveLength(2);
       expect(words.includes(CASE_NOTES.bankruptcy!)).toBe(slug === "bankruptcy-cost");
     },
   );

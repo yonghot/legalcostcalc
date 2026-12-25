@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { EmbedLoadedTracker } from "@/components/embed/embed-loaded-tracker";
 import { EmbedResizeReporter } from "@/components/embed/embed-resize-reporter";
 import { AnswerBlock } from "@/components/seo/answer-block";
@@ -105,11 +105,7 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
           <AnswerBlock block={answerBlockData} />
         </div>
 
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
-
-        <div className="mt-4 text-center">
+        <div className="mt-8 text-center">
           <a
             href={attributionUrl}
             target="_blank"

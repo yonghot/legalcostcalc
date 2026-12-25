@@ -70,7 +70,7 @@ describe("UX P0-3: a server-rendered Next steps block follows the answer on ever
       expect(links.length, page.path).toBe(page.category.slug === "divorce" ? 4 : 3);
       for (const href of links) {
         expect(href.startsWith("/"), `${page.path} -> ${href}`).toBe(true);
-        expect(listed.has(href), `${page.path} -> ${href}`).toBe(true);
+        expect(listed.has(href.replace(/#.*$/, "")), `${page.path} -> ${href}`).toBe(true);
       }
     }
   });

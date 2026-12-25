@@ -1,4 +1,5 @@
 import { isSafeUrl } from "@/lib/utils/sanitize";
+import { TEXT_LINK } from "@/lib/utils/styles";
 
 export interface ResultDisclaimerProps {
   /** Date label such as "Updated October 2026"; omitted when no record exists. */
@@ -7,6 +8,8 @@ export interface ResultDisclaimerProps {
   sourceUrl?: string | null;
   /** Optional label for the source link. Defaults to "Primary source". */
   sourceLabel?: string;
+  /** Plain small text without the box, where it stands among other notices. */
+  quiet?: boolean;
   className?: string;
 }
 
@@ -15,13 +18,14 @@ export function ResultDisclaimer({
   dateText,
   sourceUrl,
   sourceLabel = "Primary source",
+  quiet = false,
   className,
 }: ResultDisclaimerProps) {
   const safeSourceUrl = sourceUrl && isSafeUrl(sourceUrl) ? sourceUrl : null;
 
   return (
-    <div className={`rounded-md border border-amber-200 bg-amber-50 p-4 ${className ?? ""}`}>
-      <p className="max-w-note text-sm text-amber-800">
+    <div className={`${quiet ? "text-slate-600" : "rounded-md border border-amber-200 bg-amber-50 p-4 text-amber-800"} ${className ?? ""}`}>
+      <p className={`text-sm ${quiet ? "" : "max-w-note"}`}>
         This is an estimate for general informational purposes only. It is
         not legal advice. We are not a law firm, and no attorney-client
         relationship is created by using this tool. Figures may be
@@ -31,11 +35,11 @@ export function ResultDisclaimer({
         numbers.
       </p>
       {(dateText || safeSourceUrl) && (
-        <p className="mt-2 text-sm text-amber-800">
+        <p className="mt-2 text-sm">
           {dateText}
           {dateText && safeSourceUrl && ". "}
           {safeSourceUrl && (
-            <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" className="underline hover:text-amber-900">
+            <a href={safeSourceUrl} target="_blank" rel="noopener noreferrer" className={quiet ? TEXT_LINK : "underline hover:text-amber-900"}>
               {sourceLabel}
             </a>
           )}

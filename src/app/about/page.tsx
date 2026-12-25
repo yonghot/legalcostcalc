@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { MethodNote } from "@/components/seo/method-note";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
@@ -157,10 +157,6 @@ export default function AboutPage() {
             your legal matter.
           </p>
         </section>
-
-        <div className="mt-6">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </div>
   );

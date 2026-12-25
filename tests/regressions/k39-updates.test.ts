@@ -145,7 +145,7 @@ describe("K39: feed, page and sitemap agree", () => {
     const hubs = sentences("hub-tables-charts-and-sources");
     expect(hubs.join(" ")).not.toMatch(/every (?:matter type|state)|all states/);
     const stateHtml = await renderPage(StateHubPage, { state: "montana" });
-    const matterHtml = await renderPage(CategoryHubPage, { category: "personal-injury" });
+    const matterHtml = await renderPage(CategoryHubPage, { category: "divorce" });
     const headers = (html: string) => [...html.matchAll(/<th\b[^>]*scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]!).trim()).join(" | ");
     const stateClaim = find(hubs, "Each state overview page ");
     const matterClaim = find(hubs, "Each matter overview page ");

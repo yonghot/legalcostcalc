@@ -30,9 +30,14 @@ export function splitFeeLine(line: string): FeeLineParts {
 /** "$50-$100" and "33% – 40%" as one kind of range: "$50–$100", "33%–40%". */
 export const rangeText = (amount: string): string => amount.replace(/(\d%?) ?[-–] ?(?=\$?\d)/g, "$1–");
 
+const datesInWords = (text: string) =>
+  text.replace(/\b\d{4}-\d{2}-\d{2}\b/g, (day) =>
+    new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }),
+  );
+
 /** A fee line as a row of a fee schedule: words that are not a plain amount go under the name. */
 export function feeRow(line: string): FeeRow {
   const { name, amount } = splitFeeLine(line);
   const short = amount !== null && SHORT_AMOUNT.test(amount);
-  return { name, amount: short ? amount : null, detail: short ? null : amount };
+  return { name, amount: short ? amount : null, detail: short || amount === null ? null : rangeText(datesInWords(amount)) };
 }

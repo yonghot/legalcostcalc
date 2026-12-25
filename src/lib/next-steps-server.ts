@@ -3,7 +3,7 @@ import { figureBasis } from "@/lib/constants/matter-basis";
 import { getModerateMedianCost } from "@/lib/page-index";
 import { aOrAn, formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
-import { compareWithAnother, DIVORCE_COURT_FACTS, type NextStep } from "@/lib/next-steps";
+import { compareWithAnother, DIVORCE_COURT_FACTS, PLEA_OR_TRIAL_BILLING, type NextStep } from "@/lib/next-steps";
 
 interface PageStepsInput {
   stateCode: string;
@@ -32,13 +32,13 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
   const { stateCode, stateSlug, stateName, categorySlug, categoryName, moderateMedian } = input;
   const figures = `${lowerKeepAcronyms(categoryName)} ${figureBasis(categorySlug).inTitles}`;
   const where = proseState(stateName);
-  const steps: NextStep[] = [];
+  const steps: NextStep[] = categorySlug === "dui" ? [PLEA_OR_TRIAL_BILLING] : [];
 
   if (categorySlug === "personal-injury") {
     steps.push({
       id: "settlement_estimator",
       href: "/settlement-estimator",
-      title: "Estimate the net amount after fees and case costs",
+      title: "See how much of a settlement is left after fees and costs",
       hint: "An illustrative figure for a contingency-fee case, not a prediction of any outcome.",
     });
   } else {
@@ -63,12 +63,14 @@ export function pageNextSteps(input: PageStepsInput): NextStep[] {
 
   if (categorySlug === "divorce") steps.push(DIVORCE_COURT_FACTS);
 
-  steps.push({
-    id: "guide",
-    href: "/how-legal-fees-work",
-    title: "See how attorney fees are billed",
-    hint: "Hourly, flat, and contingency billing explained.",
-  });
+  if (categorySlug !== "dui") {
+    steps.push({
+      id: "guide",
+      href: "/how-legal-fees-work",
+      title: "See how attorney fees are billed",
+      hint: "Hourly, flat, and contingency billing explained.",
+    });
+  }
 
   steps.push({
     id: "category_hub",

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { Smart404Suggestions } from "@/components/shared/smart-404-suggestions";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
@@ -65,10 +65,6 @@ export default function NotFound() {
             ))}
           </ul>
         </div>
-      </div>
-
-      <div className="mt-16">
-        <Disclaimer id="disclaimer" />
       </div>
     </div>
     </>

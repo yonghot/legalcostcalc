@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { PageHeader } from "@/components/shared/page-header";
@@ -134,10 +134,6 @@ export default function LegalCostStatisticsPage() {
         </Section>
 
         <HubSources groups={hubSources(allHubFigures())} scope="each state" ranges={false} />
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
 
         <HubNextStep className="mt-16" />
       </div>

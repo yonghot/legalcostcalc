@@ -10,6 +10,33 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "settlement-medical-bills",
+    date: "2026-12-26",
+    title: "The settlement estimator can subtract medical bills or liens, and says when it does not",
+    body:
+      "The estimator subtracted the attorney's fee and the case costs only, and called what was left the client's net without saying that medical bills or liens repaid out of the settlement were not in it. There is now a field for them. When it is left at 0, the result is labeled as the amount before medical bills and liens. When the fee, the costs and the bills come to more than the settlement, the result says by how much. The field asks only for an amount, and what is typed there stays in the browser.",
+    commits: [],
+    files: [{ path: "src/components/calculator/settlement-estimator-form.tsx", marker: "Medical Bills or Liens to Be Repaid" }],
+  },
+  {
+    id: "dui-neither-plea-nor-trial",
+    date: "2026-12-26",
+    title: "The DUI pages say what their figure is not",
+    body:
+      "A DUI estimate here is one modeled figure for one of three kinds of case. It is neither the price of a plea nor the price of a trial, and the pages did not say so. They now do, and link to how each is commonly billed. They also say that we have no figure for court fines, higher insurance premiums, towing and impound, or for what a lawyer asks for up front.",
+    commits: [],
+    files: [{ path: "src/lib/constants/matter-basis.ts", marker: "It is not a plea price or a trial price" }],
+  },
+  {
+    id: "fee-lists-name-their-case",
+    date: "2026-12-26",
+    title: "The fee list on each matter page names the case its amounts belong to",
+    body:
+      "The list of common fees showed the amounts of one of the three cases without naming it. It now names that case. Where another case uses a different amount for the same item, that amount is given under the line. The state overview pages now say which case each moderate figure is for, and the state table on the personal injury page no longer has an attorney rate column, which read Contingency in every row. The figures are unchanged.",
+    commits: [],
+    files: [{ path: "src/components/seo/cost-details-section.tsx", marker: "The amounts are the ones used for the case" }],
+  },
+  {
     id: "privacy-measurements-without-cookies",
     date: "2026-12-25",
     title: "The privacy policy says what Google still receives after you decline",

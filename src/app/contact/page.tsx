@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { ContactForm } from "@/components/shared/contact-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { Breadcrumbs } from "@/components/seo/breadcrumbs";
@@ -135,12 +135,6 @@ export default function ContactPage() {
                 <ContactForm />
               </div>
             </div>
-          </div>
-        </section>
-
-        <section className="py-8">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <Disclaimer id="disclaimer" />
           </div>
         </section>
       </div>

@@ -5,13 +5,15 @@ import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
-import { casePhrase, perCase } from "@/lib/constants/case-words";
+import { CASE_WORDS, casePhrase, perCase } from "@/lib/constants/case-words";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { feeRow } from "@/lib/fee-lines";
-import { verifiedFeeForLine } from "@/lib/verified-fees";
+import { otherCaseAmounts, verifiedFeeForLine } from "@/lib/verified-fees";
 import { TEXT_LINK } from "@/lib/utils/styles";
 import Link from "next/link";
 import type { LegalCostData } from "@/lib/types";
+
+const SET_FEDERALLY_IN_PART: ReadonlySet<string> = new Set(["bankruptcy", "immigration"]);
 
 interface CostDetailsSectionProps {
   categoryName: string;
@@ -48,6 +50,11 @@ export function CostDetailsSection({
   const levers: string[] = [];
   const matter = categorySlug ?? "";
   const basis = figureBasis(matter);
+  if (matter === "dui") {
+    levers.push(
+      "Plea or trial: a first-time misdemeanor expected to end in a plea is commonly billed as a flat fee, and criminal defense that might go to trial is commonly billed by the hour. These are general patterns, and we have no dollar figure for either.",
+    );
+  }
   if (simple && moderate && complex && simple.costRange.median > 0) {
     levers.push(
       `${basis.isTotal ? "Kind of case" : `Estimated ${basis.nouns}`}: ${perCase(matter, {
@@ -84,15 +91,35 @@ export function CostDetailsSection({
     );
   }
 
-  const rows = commonFees.map((fee) => {
+  const otherCases = [simple, complex].filter((row) => row !== undefined);
+  const elsewhere = commonFees.map((fee) => otherCaseAmounts(fee, matter, otherCases));
+  const caseTitle = CASE_WORDS[matter]?.moderate.title;
+  const whoseAmounts =
+    matter === "bankruptcy"
+      ? "The Chapter 7 filing fee is for Chapter 7, and the two courses are priced the same for both chapters. The other amounts are the ones used for Chapter 13."
+      : caseTitle &&
+        `The amounts are the ones used for the case “${caseTitle}”.${
+          elsewhere.some((amounts) => amounts.length > 0) ? " Where another case uses a different amount, it is given under the line." : ""
+        }`;
+
+  const whoSetsThem = SET_FEDERALLY_IN_PART.has(matter)
+    ? "some are set federally and others vary by court, county or provider"
+    : "they vary by court, county or provider";
+
+  const rows = commonFees.map((fee, i) => {
     const { name, amount, detail } = feeRow(fee);
     const verified = checkedFor(fee);
     return {
       name,
       amount,
-      detail: (detail || verified) && (
+      detail: (detail || verified || elsewhere[i]!.length > 0) && (
         <Fragment>
           {detail && <span className="block">{detail}</span>}{" "}
+          {elsewhere[i]!.map((text) => (
+            <Fragment key={text}>
+              <span className="block">{text}</span>{" "}
+            </Fragment>
+          ))}
           {verified && (
             <span className="block">
               Checked {formatDate(verified.checkedOn, "day")}: <FactSourceLinks sources={verified.sources} />
@@ -106,11 +133,12 @@ export function CostDetailsSection({
   return (
     <>
       <Section id="common-fees" heading={`Common ${categoryName} Fees in ${where}`}>
+        {whoseAmounts && <p className="mb-3 max-w-note text-sm text-slate-600">{whoseAmounts}</p>}
         {hasGenericFigure && (
           <p className="mb-3 max-w-note text-sm text-slate-600">
             {hasCheckedFee
-              ? `Lines marked Checked are confirmed for ${where} on the date shown. ${FILING_FEE_SCOPE} The other figures are typical nationwide ranges, not specific to ${where}: some are set federally and others vary by court, county or provider.`
-              : `These are typical nationwide ranges, not specific to ${where}: some are set federally and others vary by court, county or provider.`}
+              ? `Lines marked Checked are confirmed for ${where} on the date shown. ${FILING_FEE_SCOPE} The other figures are typical nationwide ranges, not specific to ${where}: ${whoSetsThem}.`
+              : `These are typical nationwide ranges, not specific to ${where}: ${whoSetsThem}.`}
           </p>
         )}
         <FeeSchedule caption={`Common ${categoryName} fees in ${where}`} rows={rows} className="max-w-read" />

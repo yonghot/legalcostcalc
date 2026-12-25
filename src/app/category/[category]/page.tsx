@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
@@ -36,12 +36,22 @@ import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
 import { PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
-import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
+import { DIVORCE_COURT_FACTS, NOT_PLEA_OR_TRIAL } from "@/lib/next-steps";
+import type { FaqLink } from "@/lib/types/category";
 import { topTrafficPages } from "@/lib/top-traffic";
 
 interface PageProps {
   params: Promise<{ category: string }>;
 }
+
+const FIRST_LINK: Readonly<Record<string, FaqLink>> = {
+  divorce: { href: DIVORCE_COURT_FACTS.href, label: DIVORCE_COURT_FACTS.title },
+  dui: NOT_PLEA_OR_TRIAL,
+  "personal-injury": {
+    href: "/settlement-estimator",
+    label: "Already have a settlement amount? See what is left after the fee and costs",
+  },
+};
 
 export async function generateStaticParams() {
   return CATEGORIES.map((category) => ({ category: category.slug }));
@@ -74,6 +84,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
   const dateRecord = latestFamily(categoryHubDateKeys(categoryInfo.slug));
   const chart = categoryChart(categoryInfo);
 
+  const firstLink = FIRST_LINK[categoryInfo.slug];
   const popular = topTrafficPages({ categorySlug: categoryInfo.slug, limit: 3 });
 
   return (
@@ -104,17 +115,17 @@ export default async function CategoryHubPage({ params }: PageProps) {
           lead={lead}
         />
 
-        {categoryInfo.slug === "divorce" && (
+        {firstLink && (
           <p className="mt-3">
-            <Link href={DIVORCE_COURT_FACTS.href} className={STANDALONE_LINK}>
-              {DIVORCE_COURT_FACTS.title}
+            <Link href={firstLink.href} className={STANDALONE_LINK}>
+              {firstLink.label}
             </Link>
           </p>
         )}
 
         <div className="mt-6 max-w-4xl">
           <HubLinks
-            rows={rows.map((row) => ({ ...hubLinkRow(row, row.stateName), labelHref: row.href ?? row.stateHref }))}
+            rows={rows.map((row) => ({ ...hubLinkRow(row, row.stateName), labelHref: row.href ?? `${row.stateHref}#${row.categorySlug}` }))}
             labelHeader="State"
             caption={`${categoryTableCaption(categoryInfo)}. States in alphabetical order; the amount on each row is the moderate-complexity median.`}
           />
@@ -154,10 +165,6 @@ export default async function CategoryHubPage({ params }: PageProps) {
         />
 
         <HubSources groups={hubSources(rows)} scope="each state" />
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
 
         <HubNextStep className="mt-16" />
       </div>

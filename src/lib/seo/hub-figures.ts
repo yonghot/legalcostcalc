@@ -98,7 +98,7 @@ export function categoryHubFigures(categorySlug: string): HubFigure[] {
   );
 }
 
-export const hubLinkRow = (row: HubFigure, label: string) => ({
+export const hubLinkRow = (row: HubFigure, label: string, moderateCase?: string) => ({
   key: `${row.stateCode}-${row.categorySlug}`,
   label: label === row.stateName ? label : `${label}${figureBasis(row.categorySlug).tag}`,
   href: row.href,
@@ -108,6 +108,7 @@ export const hubLinkRow = (row: HubFigure, label: string) => ({
     complex: row.complex,
     low: row.low,
     high: row.high,
+    moderateCase,
     hourly: row.hourly?.moderate ?? null,
   },
 });

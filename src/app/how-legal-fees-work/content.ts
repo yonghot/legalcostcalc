@@ -20,6 +20,7 @@ export interface GuideSection {
   /** Its entry in the contents list, in a visitor's words. */
   contents?: string;
   heading: string;
+  /** Paragraphs are parted by a blank line. */
   prose: string;
   bullets?: string[];
 }
@@ -34,7 +35,7 @@ export interface GuideSource {
 }
 
 /** Date this page content last changed (its facts were last checked against the sources below on 2026-07-18). */
-export const GUIDE_UPDATED = "2026-12-24";
+export const GUIDE_UPDATED = "2026-12-26";
 
 export const GUIDE_LEAD =
   "Legal fees depend on how the lawyer bills: hourly, flat, contingency, or a retainer against hourly work. " +
@@ -99,7 +100,7 @@ export const GUIDE_FACTS: GuideFact[] = [
   {
     fact: "ABA Model Rule 1.2(c) permits a lawyer to handle just part of a case (\"limited-scope\" or \"unbundled\" representation)",
     detail:
-      "Model Rule 1.2(c) permits this when the limitation is reasonable and the client gives informed consent — commonly billed as a flat fee for the specific task rather than the full matter.",
+      "It does so when the limitation is reasonable and the client gives informed consent — commonly billed as a flat fee for the specific task rather than the full matter.",
     sourceUrl:
       "https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_2_scope_of_representation_allocation_of_authority_between_client_lawyer/",
   },
@@ -143,7 +144,9 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     contents: "Where an upfront payment goes",
     heading: "Retainers and trust accounts: where an upfront payment actually goes",
     prose:
-      "A retainer is an upfront payment a client makes before hourly work begins, meant to fund the early stages of a matter rather than serve as the attorney's fee itself. Under Model Rule 1.15, the attorney must deposit that advance payment into a separate client trust account and can withdraw from it only as fees are actually earned or expenses actually incurred — the money legally remains the client's until it is billed against, not the lawyer's the moment it's received. Most of these accounts are IOLTA (Interest on Lawyers' Trust Accounts) accounts, which pool many clients' short-term or small balances into one interest-bearing account and route the pooled interest to state legal-aid programs, since an individual balance is usually too small or held too briefly to earn meaningful interest on its own. A retainer agreement should specify the deposit amount, how it will be billed against over time, and when and how the client is expected to replenish it once it runs low — running out of retainer without replenishment is a common reason work on a case stalls.",
+      "We have no figure for a typical upfront payment. The amount is set in the fee agreement.\n\n" +
+      "A retainer is an upfront payment a client makes before hourly work begins, meant to fund the early stages of a matter rather than serve as the attorney's fee itself. Under Model Rule 1.15, the attorney must deposit that advance payment into a separate client trust account and can withdraw from it only as fees are actually earned or expenses actually incurred — the money legally remains the client's until it is billed against, not the lawyer's the moment it's received. Most of these accounts are IOLTA (Interest on Lawyers' Trust Accounts) accounts, which pool many clients' short-term or small balances into one interest-bearing account and route the pooled interest to state legal-aid programs, since an individual balance is usually too small or held too briefly to earn meaningful interest on its own.\n\n" +
+      "A retainer agreement should specify the deposit amount, how it will be billed against over time, and when and how the client is expected to replenish it once it runs low — running out of retainer without replenishment is a common reason work on a case stalls.",
   },
   {
     id: "reasonable-fee",

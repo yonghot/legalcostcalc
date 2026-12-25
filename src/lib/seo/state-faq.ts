@@ -30,6 +30,7 @@ import { casePhrase, perCase } from "@/lib/constants/case-words";
 import { aOrAn, formatCurrency } from "@/lib/utils/format";
 import { divorceTiming, durationFaqCaveat } from "@/lib/constants/divorce-timing";
 import { durationBasis, ordinal, type StateCostContext } from "@/lib/seo/state-context";
+import type { FaqLink } from "@/lib/types/category";
 
 const usd = (value: number) => formatCurrency(Math.round(value));
 
@@ -38,7 +39,11 @@ const stateTally = (n: number) => (n === 0 ? "no state" : `${n} ${n === 1 ? "sta
 export interface FaqEntry {
   question: string;
   answer: string;
+  link?: FaqLink;
 }
+
+/** Matters where a visitor asks what the lawyer wants up front, which no figure here answers. */
+const PAID_UP_FRONT = new Set(["dui", "divorce", "criminal-defense"]);
 
 /**
  * Sums the dollar ranges embedded in the seed's `common_fees` strings, e.g.
@@ -117,8 +122,13 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
             complex: usd(complex.hourlyMedian),
           })}.`
         : "";
+    const upFront = PAID_UP_FRONT.has(ctx.categorySlug);
+    const tail = `${rateSpread}${
+      upFront ? " The dollar totals on this page are whole-case estimates. We have no figure for what a lawyer asks for up front." : ""
+    }`;
     entries.push({
       question: `How much does ${aOrAn(ctx.lawyerLabel)} ${ctx.lawyerLabel} lawyer charge per hour in ${stateName}?`,
+      link: upFront ? { href: "/how-legal-fees-work#retainers", label: "Where an upfront payment goes" } : undefined,
       answer:
         ctx.rankGap !== null && Math.abs(ctx.rankGap) >= 6
           ? `The estimated rate is ${usd(moderate.hourlyLow ?? 0)}–${usd(
@@ -127,14 +137,14 @@ export function buildStateFaq(ctx: StateCostContext, matterLabel: string): FaqEn
               ctx.hourlyRank,
             )} of ${ctx.ratedOutOf} on rate against ${ordinal(
               ctx.rank,
-            )} on ${isTotal ? "total cost" : `the ${noun}`}. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${rateSpread}`
+            )} on ${isTotal ? "total cost" : `the ${noun}`}. The two rankings are ${Math.abs(ctx.rankGap)} places apart.${tail}`
           : `The estimated rate is ${usd(moderate.hourlyLow ?? 0)}–${usd(
               moderate.hourlyHigh ?? 0,
             )} an hour ${inCase.moderate}, with a median of ${usd(moderate.hourlyMedian)}, ${ordinal(ctx.hourlyRank)} of ${
               ctx.ratedOutOf
             }. If the whole ${usd(moderate.median)} ${median} were lawyer time at that median rate, it would be about ${
               moderate.hours ?? 0
-            } hours.${rateSpread}`,
+            } hours.${tail}`,
     });
   }
 

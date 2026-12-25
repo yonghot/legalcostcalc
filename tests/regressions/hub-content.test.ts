@@ -9,10 +9,12 @@ import ComparePage from "@/app/compare/page";
 import HomePage from "@/app/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import { GET as statisticsJson } from "@/app/legal-cost-statistics/data.json/route";
+import { casePhrase } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
 import { isIndexable } from "@/lib/index-policy";
+import { NOT_PLEA_OR_TRIAL } from "@/lib/next-steps";
 import { hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
 import { proseState } from "@/lib/utils/format";
 import { PAGE_INDEX } from "@/lib/page-index";
@@ -340,7 +342,8 @@ describe("K37: state hub tables repeat the seed figures", () => {
         usd(simple!.cost_median),
         usd(complex!.cost_median),
         category === PI ? "Contingency" : `${usd(moderate!.hourly_rate_median!)}/hr`,
-        `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}` +
+        `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)} ${casePhrase(category, "moderate")}` +
+          (category === "dui" ? ` ${NOT_PLEA_OR_TRIAL.label}` : "") +
           (category === "divorce" && hasPublishedDivorceFact(code) ? ` Court filing fee and residency rule in ${proseState(name)}` : ""),
       ]);
 
@@ -374,7 +377,7 @@ describe("K37: category hub tables repeat the seed figures", () => {
           usd(moderate!.cost_median),
           usd(simple!.cost_median),
           usd(complex!.cost_median),
-          category === PI ? "Contingency" : `${usd(moderate!.hourly_rate_median!)}/hr`,
+          ...(category === PI ? [] : [`${usd(moderate!.hourly_rate_median!)}/hr`]),
           `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}`,
         ];
       }),

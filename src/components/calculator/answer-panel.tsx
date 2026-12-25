@@ -6,6 +6,7 @@ import { durationCaveat } from "@/lib/constants/divorce-timing";
 import { coverageLine, figureBasis } from "@/lib/constants/matter-basis";
 import { feeRow } from "@/lib/fee-lines";
 import type { LegalCostData } from "@/lib/types";
+import { PLEA_OR_TRIAL_BILLING } from "@/lib/next-steps";
 import { formatCurrency, labelSources, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
@@ -71,7 +72,7 @@ export function AnswerPanel({
   const dateRecord = getFamilyDate(costFamilyKey(cost.category));
   const rows: FeeScheduleRow[] = [
     attorneyRow(cost, stateName),
-    ...cost.commonFees.slice(0, 4).map(feeRow),
+    ...cost.commonFees.map(feeRow),
     { name: "Typical Duration", amount: cost.typicalDuration, detail: durationCaveat(cost.stateCode, cost.category) },
   ];
 
@@ -103,7 +104,12 @@ export function AnswerPanel({
           <a href={timingHref} className={STANDALONE_LINK}>
             What is paid before filing
           </a>
-        )}
+        )}{" "}
+        {causesHref && cost.category === "dui" && (
+          <Link href={PLEA_OR_TRIAL_BILLING.href} className={STANDALONE_LINK}>
+            {PLEA_OR_TRIAL_BILLING.title}
+          </Link>
+        )}{" "}
         {causesHref?.startsWith("#") ? (
           <a href={causesHref} className={STANDALONE_LINK}>
             What makes it cost more or less

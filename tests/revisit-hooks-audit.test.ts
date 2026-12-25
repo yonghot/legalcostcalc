@@ -85,7 +85,7 @@ describe("U-04 audit — T15 ResultShare renders in the result area", () => {
         stateSlug: "california",
       }),
     );
-    expect(html).toContain("Copy link to this result");
+    expect(html).toContain("Copy link to this page");
   });
 
   it("[render] CostResult with NO categorySlug (generic homepage path) does not render ResultShare (matches the documented sensitive-site scoping, not a bug)", () => {
@@ -96,7 +96,7 @@ describe("U-04 audit — T15 ResultShare renders in the result area", () => {
         categoryName: "Divorce",
       }),
     );
-    expect(html).not.toContain("Copy link to this result");
+    expect(html).not.toContain("Copy link to this page");
   });
 });
 

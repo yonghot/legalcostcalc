@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import Link from "next/link";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { ComparisonForm, CompareMode } from "@/components/compare/comparison-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
@@ -231,10 +231,6 @@ export function CompareTool({ children }: { children?: ReactNode }) {
         )}
 
         {children}
-
-        <div className="mt-16">
-          <Disclaimer id="disclaimer" />
-        </div>
       </div>
     </div>
   );

@@ -1,5 +1,12 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-25 — 배포 기록: 9acbf85 (AppFarm 3)
+
+- 라이브 9acbf85 = dpl_5t9AFxwch3zidy1PriC2Fc92dTNv(16:42 KST, `feature/mvp-prototype` push). 롤백 dpl_DRmqcwjYNQ4bNRu1nH7Pa31tJGtx(43b2de6).
+- 들어간 것: 쪽 안의 `#` 링크를 누른 뒤에도 뒤로 가기가 된다(K59), 개인정보 쪽에 거부한 뒤에도 가는 것과 고른 분야가 구글 애널리틱스에도 간다는 것을 적음(K57), `/about`의 회사 문장(43a8875), 주 이름이 열 제목인 표 두 개가 320px에 맞음.
+- 라이브 = 빌드와 글 같음, 휴대폰 360·320 밀림 0, 뒤로 가기 정상, 새는 값 0, 계산 단추를 눌러 금액이 맞는 것을 확인했다.
+- 다음 판(12/30 뒤): `/search`가 친 글을 주소 `?q=`와 제목에 넣는 것, 단계별 총액 없애기 1·2단계(`.claude/work/AppFarm3/legal/STAGE1-PLAN.md`), `csp-k13r.test.ts`의 준비 단계 제한 30초 → 120초.
+
 ## 2026-12-24 — 배포 기록: 43b2de6 (AppFarm 3)
 
 - 라이브 43b2de6 = dpl_DRmqcwjYNQ4bNRu1nH7Pa31tJGtx(19:55 KST, `feature/mvp-prototype` push). 롤백 dpl_CW4fa1qo167pNz17KLuGuB1xkTLN(ab4a3e1).

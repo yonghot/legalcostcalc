@@ -1,5 +1,15 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-26 — 화면 개편(K60)과 배포 기록: dbb14df (AppFarm 3)
+
+- 라이브 dbb14df = dpl_9iXL9bbsQzy3GFqMLkj7wSs7YVDL(05:25 KST = 12/25 UTC, `feature/mvp-prototype` push). 롤백 dpl_5t9AFxwch3zidy1PriC2Fc92dTNv(9acbf85). IndexNow 200(133개).
+- **왜.** 사용자 지시: "모든 웹사이트의 UI/UX 를 최대한 직관적으로, 그리고 디자인 위계가 살아있을 수 있도록". 쪽 틀(주×분야, 주, 분야, 홈)만 고쳤다.
+- **틀**: 질문형 H1과 한 줄, 고르는 칸, 큰 금액 하나, 그 아래 한 문장, 시간당 요금과 정액 요금, 단계, 나머지는 접힘. K60 점검표에서 벗어난 것 66 → 15.
+- **방문자 넷의 시험에서 걸려 고친 것(48d21f3)**: 큰 금액 바로 아래에 변호사비와 법원비를 나눈 값이 없다고 적음, 파산 51쪽에 언제 무엇을 내는지(uscourts.gov 네 쪽), 단계 이름 대신 "Both spouses agree" 같은 말, 시간 환산은 "전체가 변호사 시간이라면"으로 바로잡음, 비교 쪽은 고른 것을 기억함.
+- **지우기(dbb14df)**: "Clear my calculator data"가 저장소와 함께 화면의 칸과 답도 처음으로 돌린다. 루트 레이아웃이 하나라 그 자리에서 다시 만든다(`src/components/shared/clear-my-data.tsx`).
+- **측정**: 휴대폰 140쪽 × 375·360·320px 넘침 0, 뒤로 가기 정상, 새는 값 0, 쪽 무게 평균 -0.1%.
+- **다음 판에 함께**: 지운 횟수 세기(개인정보 쪽 문장은 리더 승인 12/26), 지금 있는 쪽의 메뉴를 누르면 맨 위로(K65-19), `/search`의 `?q=`, 단계별 총액 없애기 1·2단계, `csp-k13r.test.ts` 제한 30초 → 120초.
+
 ## 2026-12-25 — 배포 기록: 9acbf85 (AppFarm 3)
 
 - 라이브 9acbf85 = dpl_5t9AFxwch3zidy1PriC2Fc92dTNv(16:42 KST, `feature/mvp-prototype` push). 롤백 dpl_DRmqcwjYNQ4bNRu1nH7Pa31tJGtx(43b2de6).

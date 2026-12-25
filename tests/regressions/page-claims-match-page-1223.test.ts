@@ -50,7 +50,7 @@ describe("a state description names the matters its two amounts belong to", () =
 });
 
 describe("a page that says its figures are shown as ranges shows a range", () => {
-  const RANGE = /\$[\d,]+ ?[–-] ?\$[\d,]+/;
+  const RANGE = /\$[\d,]+ ?[–-] ?\$[\d,]+|[Rr]ange \$[\d,]+ to \$[\d,]+/;
   it.each([
     ["/compare", () => renderPage(ComparePage as never)],
     ["/legal-cost-statistics", () => renderPage(StatisticsPage as never)],

@@ -141,8 +141,6 @@ describe("U-05 — calculator -> guide link (result area)", () => {
         categoryName: "Divorce",
         stateName: "California",
         commonFees: ["Filing fee", "Service of process"],
-        hourlyRate: { low: 250, median: 320, high: 450 },
-        typicalDuration: "6-12 months",
       }),
     );
     expect(html).toContain('href="/how-legal-fees-work"');

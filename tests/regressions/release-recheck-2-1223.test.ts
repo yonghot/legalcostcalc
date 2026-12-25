@@ -321,11 +321,10 @@ describe("statistics never put case expenses in order with the other matters", (
 });
 
 describe("a closing's figures are called attorney fees where they are stated", () => {
-  it("in the direct answer, the statistics, the FAQ and the worked example", async () => {
+  it("in the direct answer, the FAQ and the worked example", async () => {
     const html = await pageText({ code: "TX", category: RE });
     const median = usd(row("TX", RE).cost_median);
     expect(html).toContain(`Attorney fees for a real estate closing in Texas have a median estimate of ${median}`);
-    expect(html).toContain(`The median estimated attorney fee for a moderate-complexity real estate closing in Texas is ${median}.`);
     expect(html).toContain(`The median attorney-fee estimate is ${median}`);
     expect(html).toContain(`At ${median}, the median real estate closing attorney fee in Texas`);
     expect(html).not.toMatch(/closing in Texas has a median cost/);

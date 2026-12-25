@@ -84,11 +84,12 @@ describe("K17: the figures in the lead are the already sourced ones", () => {
     }
   });
 
-  it("the home answer quotes the same category averages as the statistics page", async () => {
+  it("'What each matter costs' opens with the same category averages as the statistics page", async () => {
     const { categoryRows } = buildStatisticsAggregate();
     const highest = categoryRows[0];
     const lowest = categoryRows[categoryRows.length - 1];
-    const first100 = afterH1((await pages()).home, 100);
+    const home = (await pages()).home;
+    const first100 = textOf(home.slice(home.indexOf('id="matter-costs"'))).split(" ").slice(0, 60).join(" ");
     expect(first100).toContain(formatCurrency(highest.nationalAverage));
     expect(first100).toContain(formatCurrency(lowest.nationalAverage));
     expect(first100.toLowerCase()).toContain(highest.categoryDisplayName.toLowerCase());

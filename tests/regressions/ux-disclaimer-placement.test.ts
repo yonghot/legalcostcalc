@@ -89,9 +89,11 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
     expect(full).toBeGreaterThan(html.indexOf('id="case-costs"'));
   });
 
-  it("the home page keeps the full text ahead of the FAQ", async () => {
+  it("the home page puts the full text below the figures and the questions", async () => {
     const html = await renderPage(HomePage);
-    expect(html.indexOf('id="disclaimer"')).toBeLessThan(html.indexOf("Frequently Asked Questions"));
+    expect(html.indexOf('id="matter-costs"')).toBeGreaterThan(-1);
+    expect(html.indexOf("Frequently Asked Questions")).toBeGreaterThan(html.indexOf('id="matter-costs"'));
+    expect(html.indexOf('id="disclaimer"')).toBeGreaterThan(html.indexOf("Frequently Asked Questions"));
   });
 
   it("the footer still carries the full text on every page", () => {

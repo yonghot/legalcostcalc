@@ -75,7 +75,7 @@ const names = (text: string) => [...text.matchAll(new RegExp(NAME_RE, "g"))].map
 const codes = (list: readonly string[]) => list.map((n) => nameToCode.get(n)!).sort();
 const linked = new Set(INDEXED_PAGES.map((p) => p.path));
 const spokeLinks = (html: string) => [...html.matchAll(/href="(\/[a-z-]+\/[a-z-]+-cost)"/g)].map((m) => m[1]!);
-const bodyRows = (html: string) => [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((m) => m[0]);
+const bodyRows = (html: string) => [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((m) => m[0]).filter((tr) => tr.includes('scope="row"'));
 
 describe("every state counts in every published statistic", () => {
   const { categoryRows, totalDataPoints } = buildStatisticsAggregate();

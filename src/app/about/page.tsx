@@ -37,12 +37,12 @@ export default function AboutPage() {
           { name: "About", href: "/about" },
         ]}
       />
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+      <DisclaimerNote />
+      <section className="pt-4 pb-16 sm:pt-6">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
-
+          
           <Breadcrumbs
-            className="mt-8"
+            className="mb-3"
             items={[
               { name: "Home", href: "/" },
               { name: "About", href: "/about" },

@@ -140,7 +140,8 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   }, [markInteracted]);
 
   return (
-    <div className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+    <div className="pb-16">
+      <DisclaimerNote />
       <BreadcrumbSchema
         items={[
           { name: "Home", href: "/" },
@@ -148,10 +149,8 @@ export function CompareTool({ children }: { children?: ReactNode }) {
         ]}
       />
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <DisclaimerNote />
-
         <Breadcrumbs
-          className="mt-8"
+          className="mt-4 sm:mt-6"
           items={[
             { name: "Home", href: "/" },
             { name: "Compare Costs", href: "/compare" },

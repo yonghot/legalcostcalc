@@ -1,17 +1,6 @@
 /**
- * tests/calculator-presets.test.ts — U-01 preset one-click scenarios
- * (부속U §4/§5).
- *
- * Covers:
- *   1. Dataset/engine equality — every preset in
- *      src/lib/constants/presets.ts resolves to a REAL row in
- *      src/data/seed/costs.json (never a fabricated/rounded value).
- *   2. Copy hygiene — neutral "Example: ..." framing, no advice verbs
- *      (YMYL rule, design/tone.md "Words" section).
- *   3. Render — the calculator's example is a row of the data, with no ad
- *      marker near the choices.
- *   4. TermsGate non-bypass — source-level audit that the calculator never
- *      writes consent.
+ * The calculator's example is a row of the data (never an invented number), no ad sits near the
+ * choices, and the calculator never writes consent.
  */
 import { describe, it, expect, vi } from "vitest";
 import { createElement } from "react";
@@ -20,7 +9,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { readFileSync } from "node:fs";
 import path from "node:path";
 import rawCosts from "../src/data/seed/costs.json";
-import { CALCULATOR_PRESETS } from "@/lib/constants/presets";
+import { renderPage } from "./regressions/helpers/render";
+import HomePage from "@/app/page";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/",
@@ -52,64 +42,10 @@ interface CostCell {
   complexity: string;
 }
 
-const costs = rawCosts as CostCell[];
 
 function readSource(relPath: string): string {
   return readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
 }
-
-describe("U-01 — CALCULATOR_PRESETS dataset/engine equality", () => {
-  it("has 2-3 presets (부속U §4 acceptance: '2~3개')", () => {
-    expect(CALCULATOR_PRESETS.length).toBeGreaterThanOrEqual(2);
-    expect(CALCULATOR_PRESETS.length).toBeLessThanOrEqual(3);
-  });
-
-  it("every preset {category, stateCode, complexity} resolves to a real costs.json row", () => {
-    for (const preset of CALCULATOR_PRESETS) {
-      const match = costs.find(
-        (c) =>
-          c.category === preset.category &&
-          c.state_code === preset.stateCode &&
-          c.complexity === preset.complexity,
-      );
-      expect(
-        match,
-        `preset "${preset.id}" (${preset.category}/${preset.stateCode}/${preset.complexity}) must exist in costs.json`,
-      ).toBeDefined();
-    }
-  });
-
-  it("includes the three 부속U §5 scenarios for legalcostcalc: CA divorce simple, NY estate-planning simple, TX dui moderate", () => {
-    const has = (category: string, stateCode: string, complexity: string) =>
-      CALCULATOR_PRESETS.some(
-        (p) => p.category === category && p.stateCode === stateCode && p.complexity === complexity,
-      );
-    expect(has("divorce", "CA", "simple")).toBe(true);
-    expect(has("estate-planning", "NY", "simple")).toBe(true);
-    expect(has("dui", "TX", "moderate")).toBe(true);
-  });
-
-  it("preset ids are unique", () => {
-    const ids = CALCULATOR_PRESETS.map((p) => p.id);
-    expect(new Set(ids).size).toBe(ids.length);
-  });
-});
-
-describe("U-01 — preset label copy hygiene (YMYL: neutral, non-advisory)", () => {
-  const ADVICE_VERB_PATTERN = /\b(should|must|need to|recommend|guarantee(?:d)?|best|cheapest)\b/i;
-
-  it("every label starts with the neutral 'Example:' framing", () => {
-    for (const preset of CALCULATOR_PRESETS) {
-      expect(preset.label.startsWith("Example:")).toBe(true);
-    }
-  });
-
-  it("no label contains an advice verb or superlative", () => {
-    for (const preset of CALCULATOR_PRESETS) {
-      expect(preset.label).not.toMatch(ADVICE_VERB_PATTERN);
-    }
-  });
-});
 
 describe("U-01 — the example the calculator shows is a row of the data, with no ad near the choices", () => {
   const cell = (rawCosts as unknown as Array<Record<string, unknown> & CostCell>).find(
@@ -144,6 +80,14 @@ describe("U-01 — the example the calculator shows is a row of the data, with n
     expect(html).toContain(money(example.costRange.median));
     expect(html).toContain(money(example.costRange.low));
     expect(html).toContain(money(example.costRange.high));
+  });
+
+  it("the home page opens with that row, named as an example", async () => {
+    const home = await renderPage(HomePage);
+    const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+    expect(home).toContain("Example: divorce in California, some terms to settle");
+    expect(home).toContain(money(example.costRange.median));
+    expect(home.replace(/<!-- -->/g, "")).toContain(`Range ${money(example.costRange.low)} to ${money(example.costRange.high)}`);
   });
 
   it("has zero ad markers in the pre-calculation markup (extends tests/ad-proximity.test.ts K05 guarantee)", () => {

@@ -28,11 +28,11 @@ const linkCls = `text-teal-700 underline rounded-sm ${FOCUS_RING}`;
 export default function TermsPage() {
   return (
     <div>
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+      <DisclaimerNote />
+      <section className="pt-4 pb-16 sm:pt-6">
         <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
-
-          <h1 className="mt-8 text-3xl font-semibold text-slate-900 sm:text-4xl">
+          
+          <h1 className="text-3xl font-semibold text-slate-900 sm:text-4xl">
             Terms of Service
           </h1>
           <p className="mt-2 text-sm text-slate-500">

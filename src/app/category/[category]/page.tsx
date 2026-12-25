@@ -1,15 +1,15 @@
 import { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
 import { HubLinks } from "@/components/seo/hub-links";
 import { HubSources } from "@/components/seo/hub-sources";
 import { AuthorByline } from "@/components/shared/author-byline";
-import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { PageHeader } from "@/components/shared/page-header";
+import { PageMeta } from "@/components/shared/page-meta";
+import { Section } from "@/components/shared/section";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -31,9 +31,9 @@ import {
   proseLabelWithArticle,
 } from "@/lib/seo/hub-figures";
 import { CLOSING_FEE_NOTE } from "@/lib/seo/statistics";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { PAGE_WIDTH } from "@/lib/utils/styles";
 import { PopularPages } from "@/components/seo/popular-pages";
-import { GuideAndCompareLine } from "@/components/seo/guide-and-compare-line";
+import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { topTrafficPages } from "@/lib/top-traffic";
 
 interface PageProps {
@@ -89,85 +89,67 @@ export default async function CategoryHubPage({ params }: PageProps) {
         ]}
       />
 
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
+      <DisclaimerNote />
 
-          <Breadcrumbs
-            className="mt-8 mb-4"
-            items={[
-              { name: "Home", href: "/" },
-              { name: `${categoryInfo.displayName} Cost`, href: `/category/${categoryInfo.slug}` },
-            ]}
-          />
+      <div className={`${PAGE_WIDTH} pb-16`}>
+        <PageHeader
+          breadcrumbs={[
+            { name: "Home", href: "/" },
+            { name: `${categoryInfo.displayName} Cost`, href: `/category/${categoryInfo.slug}` },
+          ]}
+          title={`${categoryInfo.displayName} Cost by State`}
+          lead={lead}
+        />
 
-          <UpdatedBadge record={dateRecord} style="day" />
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {categoryInfo.displayName} Cost by State
-          </h1>
-          <p className="mt-3 max-w-3xl text-lg text-slate-600">
-            Compare estimated {categoryNouns(categoryInfo)} across{" "}
-            {allOrSomeStates(rows, "the District of Columbia")}. {lead}
-          </p>
-          <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-6" />
-        </div>
-      </section>
-
-      <section className="py-12">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <PopularPages
-            className="mb-10"
-            heading={`Popular ${categoryInfo.displayName} cost pages`}
-            intro={`${categoryInfo.displayName} cost estimates ranked by page views.`}
-            pages={popular}
-          />
-          <h2 className="text-xl font-semibold text-slate-900">
-            How much does {proseLabelWithArticle(categoryInfo)} cost in each state?
-          </h2>
-          <p className="mt-2 mb-4 text-slate-700">{categoryTableAnswer(categoryInfo, rows)}</p>
+        <div className="mt-6 max-w-4xl">
           <HubLinks
             rows={rows.map((row) => ({ ...hubLinkRow(row, row.stateName), labelHref: row.href ?? row.stateHref }))}
             labelHeader="State"
-            caption={categoryTableCaption(categoryInfo)}
+            caption={`${categoryTableCaption(categoryInfo)}. States in alphabetical order; the amount on each row is the moderate-complexity median.`}
           />
           {categoryInfo.slug === "real-estate" && (
-            <p className="mt-3 text-xs text-slate-600">{CLOSING_FEE_NOTE}</p>
+            <p className="mt-3 max-w-note text-sm text-slate-600">{CLOSING_FEE_NOTE}</p>
           )}
-
-          <GuideAndCompareLine className="mt-6" />
-
-          <div className="mt-8">
-            <Link
-              href="/"
-              className={`py-3 text-sm font-medium text-teal-700 hover:text-teal-800 ${FOCUS_RING} rounded-sm`}
-            >
-              ← Calculate your own estimate
-            </Link>
-          </div>
         </div>
-      </section>
 
-      <section className="py-8">
-        <div className="mx-auto max-w-5xl space-y-12 px-4 sm:px-6 lg:px-8">
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">{categoryExtremesQuestion(categoryInfo)}</h2>
-            <p className="mt-2 text-slate-700">{categoryExtremesAnswer(categoryInfo, rows)}</p>
-            {chart && <ChartFigure chart={chart} className="mt-6" />}
-          </div>
-          <div>
-            <h2 className="text-xl font-semibold text-slate-900">{categoryHourlyQuestion(categoryInfo)}</h2>
-            <p className="mt-2 text-slate-700">{categoryHourlyAnswer(categoryInfo, rows)}</p>
-          </div>
-        </div>
-      </section>
+        <p className="mt-8 max-w-read text-base text-slate-700">
+          Compare estimated {categoryNouns(categoryInfo)} across{" "}
+          {allOrSomeStates(rows, "the District of Columbia")}.
+        </p>
+        <PageMeta
+          updated={dateRecord}
+          byline={<AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} />}
+          className="mt-3"
+        />
 
-      <HubSources groups={hubSources(rows)} scope="each state" />
+        <Section heading={`How much does ${proseLabelWithArticle(categoryInfo)} cost in each state?`}>
+          <p className="max-w-read text-base text-slate-700">{categoryTableAnswer(categoryInfo, rows)}</p>
+        </Section>
 
-      <section className="py-8">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+        <Section heading={categoryExtremesQuestion(categoryInfo)}>
+          <p className="max-w-read text-base text-slate-700">{categoryExtremesAnswer(categoryInfo, rows)}</p>
+          {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
+        </Section>
+
+        <Section heading={categoryHourlyQuestion(categoryInfo)}>
+          <p className="max-w-read text-base text-slate-700">{categoryHourlyAnswer(categoryInfo, rows)}</p>
+        </Section>
+
+        <PopularPages
+          className="mt-16"
+          heading={`Popular ${categoryInfo.displayName} cost pages`}
+          intro={`${categoryInfo.displayName} cost estimates ranked by page views.`}
+          pages={popular}
+        />
+
+        <HubSources groups={hubSources(rows)} scope="each state" />
+
+        <HubNextStep className="mt-16" />
+
+        <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { feeRow } from "@/lib/fee-lines";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -418,13 +419,15 @@ describe("state divorce cost pages: the filing fee line comes from the same data
     const fee = findVerifiedFee(code, "divorce");
     if (!published(f)) {
       expect(fee).toBeNull();
-      expect(html).toContain("Court filing fee (depends on the state, court and case type)");
-      expect(html).not.toMatch(/[Cc]ourt filing fee \([^)]*\$/);
+      expect(html).toContain("Court filing fee depends on the state, court and case type");
+      expect(html).not.toMatch(/[Cc]ourt filing fee \(?\$/);
       return;
     }
     const line = verifiedFeeLine(fee!);
     expect(line.toLowerCase()).toContain(f.summary!.toLowerCase());
-    expect(html).toContain(line);
+    // The schedule prints the line as its name and what stood in parentheses.
+    const { name, amount, detail } = feeRow(line);
+    expect(html).toContain(`${name} ${amount ?? detail}`);
     expect(html).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
     for (const s of f.sources!) expect(raw).toContain(`href="${esc(s.url)}"`);
     expect(html).not.toContain("varies by county");
@@ -442,7 +445,7 @@ describe("state divorce cost pages: the filing fee line comes from the same data
   it("a single-amount fee prints once, with its source and date, and no zero-width range", async () => {
     const raw = await renderPage(StateCategoryPage, { state: "colorado", slug: "divorce-cost" } as never);
     const text = plain(raw);
-    expect(text).toContain("Court filing fee ($260)");
+    expect(text).toContain("Court filing fee $260");
     expect(text).not.toMatch(/\$260\s*[–-]\s*\$260/);
     expect(raw).toContain('href="https://www.coloradojudicial.gov/self-help/list-fees"');
   });

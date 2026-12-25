@@ -1,46 +1,36 @@
 import type { Metadata } from "next";
-import { CostCalculator } from "@/components/calculator/cost-calculator";
-import { getFeaturedPartners } from "@/lib/featured-partners";
-import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
-import { CATEGORIES } from "@/lib/constants/categories";
-import { STATES } from "@/lib/constants/states";
-
 import Link from "next/link";
-import {
-  Scale,
-  Shield,
-  MapPin,
-  TrendingUp,
-  ArrowRight,
-  ChevronDown,
-  Car,
-  HeartPulse,
-  Landmark,
-  Home,
-  FileText,
-  ShieldAlert,
-  Globe,
-  type LucideIcon,
-} from "lucide-react";
-import { AffiliateSection } from "@/components/shared/affiliate-section";
-import { OrganizationSchema } from "@/components/seo/organization-schema";
-import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
+import { CostCalculator } from "@/components/calculator/cost-calculator";
+import { NextSteps } from "@/components/calculator/next-steps";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { ChartFigure } from "@/components/seo/chart-figure";
-import { UpdatedBadge } from "@/components/shared/updated-badge";
-import { chartPath, matterTypeChart } from "@/lib/seo/charts";
-import { CANONICAL_ORIGIN } from "@/lib/seo";
-import { FOCUS_RING } from "@/lib/utils/styles";
-import { POPULAR_STATE_CODES } from "@/lib/constants/popular";
-import { getFamilyDate } from "@/lib/content-dates";
-import { RecentCalculations } from "@/components/shared/recent-calculations";
+import { HomeAnswer, HomeMatterSpan } from "@/components/seo/home-answer";
 import { HomePublisherContent } from "@/components/seo/home-publisher-content";
-import { HomeAnswer } from "@/components/seo/home-answer";
-import { HOME_DESCRIPTION } from "@/lib/constants/benchmarks";
+import { OrganizationSchema } from "@/components/seo/organization-schema";
 import { PopularPages } from "@/components/seo/popular-pages";
-import { topTrafficPages } from "@/lib/top-traffic";
-import { NextSteps } from "@/components/calculator/next-steps";
+import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
+import { AffiliateSection } from "@/components/shared/affiliate-section";
+import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
+import { FeeSchedule } from "@/components/shared/fee-schedule";
+import { PageHeader } from "@/components/shared/page-header";
+import { PageMeta } from "@/components/shared/page-meta";
+import { RecentCalculations } from "@/components/shared/recent-calculations";
+import { Section } from "@/components/shared/section";
+import { HOME_DESCRIPTION } from "@/lib/constants/benchmarks";
+import { CATEGORIES } from "@/lib/constants/categories";
+import { figureBasis } from "@/lib/constants/matter-basis";
+import { POPULAR_STATE_CODES } from "@/lib/constants/popular";
+import { STATES } from "@/lib/constants/states";
+import { getFamilyDate } from "@/lib/content-dates";
+import { getFeaturedPartners } from "@/lib/featured-partners";
 import { homeNextSteps } from "@/lib/next-steps-server";
+import { CANONICAL_ORIGIN } from "@/lib/seo";
+import { chartPath, matterTypeChart } from "@/lib/seo/charts";
+import { buildStatisticsAggregate } from "@/lib/seo/statistics";
+import { getCostForPage } from "@/lib/services/cost-service";
+import { topTrafficPages } from "@/lib/top-traffic";
+import { formatCurrency } from "@/lib/utils/format";
+import { BUTTON_TEXT, PAGE_WIDTH, STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
 
 export const metadata: Metadata = {
   alternates: {
@@ -48,23 +38,45 @@ export const metadata: Metadata = {
   },
 };
 
-const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  divorce: Scale,
-  dui: Car,
-  "personal-injury": HeartPulse,
-  bankruptcy: Landmark,
-  "real-estate": Home,
-  "estate-planning": FileText,
-  "criminal-defense": ShieldAlert,
-  immigration: Globe,
-};
+const STATE_GRID = "grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-5";
 
-export default function HomePage() {
-  const popularStates = STATES.filter((s) =>
-    (POPULAR_STATE_CODES as readonly string[]).includes(s.code),
+function StateLinks({ states, className }: { states: typeof STATES; className: string }) {
+  return (
+    <ul className={`${className} ${STATE_GRID}`}>
+      {states.map((state) => (
+        <li key={state.code}>
+          <Link href={`/${state.slug}`} className={STANDALONE_LINK}>
+            {state.name}
+          </Link>{" "}
+        </li>
+      ))}
+    </ul>
   );
+}
+
+export default async function HomePage() {
+  const isPopular = (code: string) => (POPULAR_STATE_CODES as readonly string[]).includes(code);
+  const popularStates = STATES.filter((s) => isPopular(s.code));
   const popularPages = topTrafficPages({ limit: 6 });
   const chart = matterTypeChart();
+  const { categoryRows } = buildStatisticsAggregate();
+  const matterRows = CATEGORIES.map((category) => {
+    const stat = categoryRows.find((row) => row.categorySlug === category.slug);
+    return {
+      name: `${category.displayName}${figureBasis(category.slug).tag}`,
+      amount: stat ? formatCurrency(stat.nationalAverage) : null,
+      href: `/category/${category.slug}`,
+      detail: category.description,
+    };
+  });
+
+  let costs: Awaited<ReturnType<typeof getCostForPage>> = [];
+  try {
+    costs = await getCostForPage("divorce", "CA");
+  } catch {
+    costs = [];
+  }
+  const example = costs.find((cost) => cost.complexity === "moderate") ?? null;
 
   return (
     <div>
@@ -75,11 +87,7 @@ export default function HomePage() {
         url="https://legalcostcalc.co/"
         dateModified={getFamilyDate("page:home")?.date ?? null}
       />
-      {/* CODE-02: FAQPage JSON-LD removed (deprecated for SERP display in
-          2026). The Q&A remains as visible on-page text in the FAQ section
-          below (GEO-relevant), just no longer emitted as schema. Replaced by
-          the still-supported rich-result set (Article here + WebSite/
-          SearchAction via OrganizationSchema above). */}
+      {/* No FAQPage JSON-LD: the questions below stay as visible text only. */}
       <ArticleSchema
         headline="How Much Do Legal Fees Really Cost?"
         description={HOME_DESCRIPTION}
@@ -87,214 +95,91 @@ export default function HomePage() {
         dateModified={getFamilyDate("page:home")?.date ?? null}
         image={`${CANONICAL_ORIGIN}${chartPath(chart)}`}
       />
-      {/* Hero Section */}
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
 
-          <div className="mt-8 text-center">
-            <UpdatedBadge record={getFamilyDate("page:home")} style="day" className="mb-3" />
-            <h1 className="text-4xl font-bold tracking-tight text-slate-900 sm:text-5xl">
-              How Much Do Legal Fees{" "}
-              <span className="text-teal-600">Really</span> Cost?
-            </h1>
-            <HomeAnswer />
-          </div>
+      <DisclaimerNote />
 
-          {/* Calculator */}
-          <div className="mt-10">
-            <CostCalculator featuredPartners={getFeaturedPartners()} />
-          </div>
+      <div className={PAGE_WIDTH}>
+        <PageHeader title="How Much Do Legal Fees Really Cost?" lead={<HomeAnswer />} />
 
-          {/* T16 — Recent calculations (client-only, renders nothing when empty) */}
-          <RecentCalculations />
-
-          <NextSteps steps={homeNextSteps()} placement="home" className="mt-24" />
+        <div className="mt-6">
+          <CostCalculator
+            askPlace
+            initialCategory="divorce"
+            initialState="CA"
+            example={example}
+            featuredPartners={getFeaturedPartners()}
+          />
         </div>
-      </section>
 
-      {/* Trust Signals */}
-      <section className="border-y border-slate-100 bg-slate-50 py-16" aria-label="Why trust our data">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="sr-only">Why Trust Our Data</h2>
-          <div className="grid grid-cols-1 gap-8 sm:grid-cols-3">
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-teal-100">
-                <MapPin className="h-5 w-5 text-teal-600" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900">50 States + DC</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Cost data for every US jurisdiction, broken down by legal category and complexity.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-teal-100">
-                <Shield className="h-5 w-5 text-teal-600" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900">Reference Sources</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Estimates modeled from publicly available legal-cost research, such as national fee guides and rate surveys.
-                </p>
-              </div>
-            </div>
-            <div className="flex items-start gap-4">
-              <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-lg bg-teal-100">
-                <TrendingUp className="h-5 w-5 text-teal-600" aria-hidden="true" />
-              </div>
-              <div>
-                <h3 className="font-semibold text-slate-900">Dated Pages</h3>
-                <p className="mt-1 text-sm text-slate-600">
-                  Each cost page shows when its content was last updated, so you can judge how current the estimates are.
-                </p>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        <RecentCalculations />
+        <PageMeta updated={getFamilyDate("page:home")} className="mt-8" />
 
-      <HomePublisherContent />
+        <Section id="matter-costs" heading="What each matter costs">
+          <HomeMatterSpan />
+          <FeeSchedule
+            showCaption
+            caption="Average of the state medians for a moderate-complexity case, by legal matter"
+            rows={matterRows}
+            className="mt-6 max-w-read"
+          />
+          <ChartFigure chart={chart} className="mt-8 max-w-4xl" />
+        </Section>
 
-      {/* Categories Grid */}
-      <section className="py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-900">Legal Cost Categories</h2>
-          <p className="mt-2 text-slate-600">
-            Explore estimated costs for common legal matters across the United States.
-          </p>
-          <ChartFigure chart={chart} className="mt-6 max-w-4xl" />
-
-          <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {CATEGORIES.map((cat) => {
-              const Icon = CATEGORY_ICONS[cat.slug] || Scale;
-              return (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className={`group rounded-lg border border-slate-200 p-6 transition-all hover:border-teal-200 hover:shadow-md ${FOCUS_RING}`}
-              >
-                <div className="flex items-center justify-between">
-                  <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-teal-50 transition-colors group-hover:bg-teal-100">
-                    <Icon className="h-5 w-5 text-teal-600" aria-hidden="true" />
-                  </div>
-                  <ArrowRight className="h-5 w-5 text-slate-300 transition-colors group-hover:text-teal-500" aria-hidden="true" />
-                </div>
-                <h3 className="mt-3 font-semibold text-slate-900">{cat.displayName}</h3>
-                <p className="mt-1 text-sm text-slate-500 line-clamp-2">
-                  {cat.description}
-                </p>
+        <PopularPages
+          className="mt-16"
+          heading="Popular legal cost estimates"
+          intro={
+            <>
+              Cost estimates ranked by page views. To see how fees are billed first, read{" "}
+              <Link href="/how-legal-fees-work" className={TEXT_LINK}>
+                how legal fees work
               </Link>
-              );
-            })}
-          </div>
-        </div>
-      </section>
+              , or put two states side by side in the{" "}
+              <Link href="/compare" className={TEXT_LINK}>
+                compare tool
+              </Link>
+              .
+            </>
+          }
+          pages={popularPages}
+        />
 
-      {popularPages.length > 0 && (
-        <section className="border-t border-slate-100 py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <PopularPages
-              heading="Popular legal cost estimates"
-              intro={
-                <>
-                  Cost estimates ranked by page views. To see how fees are billed first, read{" "}
-                  <Link
-                    href="/how-legal-fees-work"
-                    className={`font-medium text-teal-700 underline hover:text-teal-800 ${FOCUS_RING} rounded-sm`}
-                  >
-                    how legal fees work
-                  </Link>
-                  , or put two states side by side in the{" "}
-                  <Link
-                    href="/compare"
-                    className={`font-medium text-teal-700 underline hover:text-teal-800 ${FOCUS_RING} rounded-sm`}
-                  >
-                    compare tool
-                  </Link>
-                  .
-                </>
-              }
-              pages={popularPages}
-            />
-          </div>
-        </section>
-      )}
-
-      {/* Popular States */}
-      <section className="border-t border-slate-100 bg-slate-50 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-900">Popular States</h2>
-          <p className="mt-2 text-slate-600">
+        <Section heading="Popular States">
+          <p className="max-w-read text-base text-slate-700">
             Browse legal costs by state. Each page shows costs for all legal categories.
           </p>
-
-          <div className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-            {popularStates.map((state) => (
-              <Link
-                key={state.code}
-                href={`/${state.slug}`}
-                className={`rounded-lg border border-slate-200 bg-white p-3 text-center text-sm font-medium text-slate-700 transition-all hover:border-teal-200 hover:text-teal-700 hover:shadow-sm ${FOCUS_RING}`}
-              >
-                {state.name}{" "}
-              </Link>
-            ))}
-          </div>
-
+          <StateLinks states={popularStates} className="mt-3" />
           {STATES.length > popularStates.length && (
-            <details className="group mt-4">
-              <summary className={`flex cursor-pointer items-center justify-center gap-1 text-sm font-medium text-teal-700 hover:text-teal-800 ${FOCUS_RING} rounded-md`}>
-                View all {STATES.length - 1} states and DC
-                <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" aria-hidden="true" />
-              </summary>
-              <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-5">
-                {STATES.filter(
-                  (s) => !(POPULAR_STATE_CODES as readonly string[]).includes(s.code),
-                ).map((state) => (
-                  <Link
-                    key={state.code}
-                    href={`/${state.slug}`}
-                    className={`rounded-lg border border-slate-200 bg-white p-3 text-center text-sm font-medium text-slate-700 transition-all hover:border-teal-200 hover:text-teal-700 hover:shadow-sm ${FOCUS_RING}`}
-                  >
-                    {state.name}{" "}
-                  </Link>
-                ))}
-              </div>
+            <details>
+              <summary className={BUTTON_TEXT}>View all {STATES.length - 1} states and DC</summary>
+              <StateLinks states={STATES.filter((s) => !isPopular(s.code))} className="mt-1" />
             </details>
           )}
-        </div>
-      </section>
+        </Section>
+      </div>
 
-      {/* Affiliate CTAs */}
-      <AffiliateSection className="py-16" />
+      <AffiliateSection className="mt-16" />
 
-      <section className="py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <Disclaimer id="disclaimer" />
-        </div>
-      </section>
+      <div className={`${PAGE_WIDTH} pb-16`}>
+        <HomePublisherContent />
 
-      {/* FAQ Section */}
-      <section className="border-t border-slate-100 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="text-2xl font-bold text-slate-900">Frequently Asked Questions</h2>
-          <dl className="mt-8 space-y-6">
+        <Section heading="Frequently Asked Questions">
+          <dl className="max-w-read space-y-6">
             <div>
               <dt className="text-base font-semibold text-slate-900">
                 How much does hiring a lawyer cost in the United States?
               </dt>
-              <dd className="mt-2 text-sm text-slate-600">
+              <dd className="mt-2 text-base text-slate-700">
                 Attorney fees vary widely by practice area, state, and case complexity. Hourly
                 rates typically range from $150 to $500+, while some cases use flat fees or
                 contingency arrangements. Use our free calculator to get cost estimates specific
                 to your legal matter and state.
               </dd>
-              <dd className="mt-2 text-xs text-slate-600">
+              <dd className="mt-2 text-sm text-slate-600">
                 Sources:{" "}
                 <a
                   href="https://www.clio.com/resources/legal-trends/compare-lawyer-rates/"
-                  className="underline hover:text-teal-600"
+                  className={TEXT_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -303,7 +188,7 @@ export default function HomePage() {
                 {"; "}
                 <a
                   href="https://www.bls.gov/ooh/legal/lawyers.htm"
-                  className="underline hover:text-teal-600"
+                  className={TEXT_LINK}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -315,7 +200,7 @@ export default function HomePage() {
               <dt className="text-base font-semibold text-slate-900">
                 What factors affect legal costs?
               </dt>
-              <dd className="mt-2 text-sm text-slate-600">
+              <dd className="mt-2 text-base text-slate-700">
                 The main factors are: the type of legal matter (divorce, DUI, bankruptcy,
                 etc.), your state, case complexity (simple, moderate, or complex), attorney
                 experience, and whether the case goes to trial. Court filing fees and expert
@@ -326,7 +211,7 @@ export default function HomePage() {
               <dt className="text-base font-semibold text-slate-900">
                 Are the cost estimates on LegalCostCalc accurate?
               </dt>
-              <dd className="mt-2 text-sm text-slate-600">
+              <dd className="mt-2 text-base text-slate-700">
                 Our estimates are illustrative ranges modeled from published national
                 fee guides and rate surveys. They are intended as a
                 starting reference; actual costs may vary based on individual circumstances.
@@ -337,7 +222,7 @@ export default function HomePage() {
               <dt className="text-base font-semibold text-slate-900">
                 What legal categories does LegalCostCalc cover?
               </dt>
-              <dd className="mt-2 text-sm text-slate-600">
+              <dd className="mt-2 text-base text-slate-700">
                 We currently cover 8 legal categories across all 50 US states plus DC:
                 Divorce, DUI/DWI, Personal Injury, Bankruptcy, Real Estate Closing, Estate
                 Planning/Probate, Criminal Defense, and Immigration. Each category includes
@@ -346,8 +231,14 @@ export default function HomePage() {
               </dd>
             </div>
           </dl>
+        </Section>
+
+        <NextSteps steps={homeNextSteps()} placement="home" className="mt-16" />
+
+        <div className="mt-16">
+          <Disclaimer id="disclaimer" />
         </div>
-      </section>
+      </div>
     </div>
   );
 }

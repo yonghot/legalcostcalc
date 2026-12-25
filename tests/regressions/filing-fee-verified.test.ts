@@ -5,6 +5,7 @@ import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { getCostForPage } from "@/lib/services/cost-service";
 import costsSeed from "@/data/seed/costs.json";
+import { feeRow } from "@/lib/fee-lines";
 import { UNVERIFIED_COURT_FEE_LINE, findVerifiedFee, isPlainAmount, verifiedFeeLine } from "@/lib/verified-fees";
 
 const text = (html: string) =>
@@ -111,12 +112,14 @@ describe("K4: rendered divorce pages", () => {
     expect(html).not.toMatch(FEE_SHARE_SENTENCE);
     expect(html).not.toMatch(/itemised lines come to/);
     expect(html).not.toMatch(/as professional time/);
-    if (!VERIFIED_DIVORCE.has(slug)) expect(html).toContain(UNVERIFIED_COURT_FEE_LINE);
+    // The schedule prints the line as its name and what stood in parentheses.
+    const { name, detail } = feeRow(UNVERIFIED_COURT_FEE_LINE);
+    if (!VERIFIED_DIVORCE.has(slug)) expect(html).toContain(`${name} ${detail}`);
   });
 
   it("California divorce shows $435–$450 with its source and the check date", async () => {
     const html = await page("california", "divorce");
-    expect(html).toContain("Court filing fee ($435–$450; joint petition from $870 for both spouses");
+    expect(html).toContain("Court filing fee $435–$450; joint petition from $870 for both spouses");
     expect(html).toContain("California Courts Self-Help Guide, File divorce papers");
     expect(html).toMatch(/[Cc]hecked December 23, 2026/);
     expect(html).not.toMatch(FEE_SHARE_SENTENCE);

@@ -77,12 +77,12 @@ export default function LegalCostStatisticsPage() {
         ]}
       />
 
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+      <DisclaimerNote />
+      <section className="pt-4 pb-16 sm:pt-6">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
-
+          
           <Breadcrumbs
-            className="mt-8 mb-4"
+            className="mb-3"
             items={[
               { name: "Home", href: "/" },
               { name: "Legal Cost Statistics", href: PAGE_PATH },
@@ -173,7 +173,9 @@ export default function LegalCostStatisticsPage() {
         </div>
       </section>
 
-      <HubSources groups={hubSources(allHubFigures())} scope="each state" ranges={false} />
+      <div className="mx-auto max-w-5xl px-4 pb-8 sm:px-6 lg:px-8">
+        <HubSources groups={hubSources(allHubFigures())} scope="each state" ranges={false} />
+      </div>
 
       <section className="py-8">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">

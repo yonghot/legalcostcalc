@@ -26,7 +26,8 @@ export const metadata: Metadata = buildMeta({
 
 export default function SettlementEstimatorPage() {
   return (
-    <div className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+    <div className="pb-16">
+      <DisclaimerNote />
       <SoftwareApplicationSchema
         name="Settlement Net Estimator"
         description={DESCRIPTION}
@@ -41,12 +42,9 @@ export default function SettlementEstimatorPage() {
       />
 
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        {/* Site-level top disclaimer */}
-        <DisclaimerNote />
-
         {/* Breadcrumb */}
         <Breadcrumbs
-          className="mt-6"
+          className="mt-4 sm:mt-6"
           items={[
             { name: "Home", href: "/" },
             { name: "Settlement Net Estimator", href: "/settlement-estimator" },

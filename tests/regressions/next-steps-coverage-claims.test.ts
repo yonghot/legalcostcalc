@@ -15,7 +15,7 @@ const decode = (s: string) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&a
 
 function hubRows(html: string): number {
   const body = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? "";
-  return (body.match(/<tr\b/g) ?? []).length;
+  return (body.match(/scope="row"/g) ?? []).length;
 }
 
 describe("UX P0-3 / K4: the category tables cover every state, and the Next steps block makes no coverage claim of its own", () => {

@@ -1,20 +1,23 @@
 import Link from "next/link";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { BUTTON_OUTLINE, TEXT_LINK } from "@/lib/utils/styles";
 
-const linkClass = `font-medium text-teal-700 underline hover:text-teal-800 ${FOCUS_RING} rounded-sm`;
-
-export function GuideAndCompareLine({ className }: { className?: string }) {
+export function HubNextStep({ className }: { className?: string }) {
   return (
-    <p className={`text-sm text-slate-600 ${className ?? ""}`}>
-      How these fees are billed is explained in{" "}
-      <Link href="/how-legal-fees-work" className={linkClass}>
-        how legal fees work
+    <div className={className}>
+      <Link href="/" className={BUTTON_OUTLINE}>
+        Calculate your own estimate
       </Link>
-      . To weigh two states against each other, use the{" "}
-      <Link href="/compare" className={linkClass}>
-        compare tool
-      </Link>
-      .
-    </p>
+      <p className="mt-3 max-w-read text-base text-slate-700">
+        How these fees are billed is explained in{" "}
+        <Link href="/how-legal-fees-work" className={TEXT_LINK}>
+          how legal fees work
+        </Link>
+        . To weigh two states against each other, use the{" "}
+        <Link href="/compare" className={TEXT_LINK}>
+          compare tool
+        </Link>
+        .
+      </p>
+    </div>
   );
 }

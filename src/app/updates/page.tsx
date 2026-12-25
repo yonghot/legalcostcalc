@@ -22,11 +22,11 @@ export const metadata: Metadata = {
 
 export default function UpdatesPage() {
   return (
-    <section className="py-12 sm:py-16">
+    <section className="pb-16">
+      <DisclaimerNote />
       <WebPageSchema name="Site updates" description={DESCRIPTION} path="/updates" dateModified={NEWEST_UPDATE_DATE} />
       <div className="mx-auto max-w-3xl px-4 sm:px-6 lg:px-8">
-        <DisclaimerNote />
-        <h1 className="mt-8 text-3xl font-semibold text-slate-900 sm:text-4xl">Site updates</h1>
+        <h1 className="pt-4 sm:pt-6 text-3xl font-semibold text-slate-900 sm:text-4xl">Site updates</h1>
         <p className="mt-3 leading-relaxed text-slate-700">
           Changes that became visible on this site, with the day each went live. Last updated{" "}
           {formatDate(NEWEST_UPDATE_DATE, "day")}. A feed of this list is available as{" "}

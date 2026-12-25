@@ -67,17 +67,16 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     for (const tag of links) expect(classOf(tag), tag).toContain("py-3");
   });
 
-  it("the View details buttons and the linked row names in hub tables are 44px high on touch widths", async () => {
+  it("the linked row names in hub tables are 44px high on touch widths", async () => {
     const row = { key: "TX", label: "Texas", href: "/texas/divorce-cost", medianCost: 8000 };
-    const buttons = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [row], labelHeader: "State" })));
-    expect(buttons).toHaveLength(1);
-    expect(buttons[0]).toContain("bg-teal-700");
-    const named = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [{ ...row, labelHref: row.href }], labelHeader: "State" })));
+    const own = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [row], labelHeader: "State" })));
+    expect(own).toHaveLength(1);
+    const named = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [{ ...row, labelHref: "/texas" }], labelHeader: "State" })));
     expect(named).toHaveLength(1);
     const divorce = await renderPage(DivorceHubPage as never);
     const names = controlsIn(divorce.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(names).toHaveLength(51);
-    for (const tag of [...buttons, ...named, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
+    for (const tag of [...own, ...named, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 
   it("hub chips, the copy-link button, clear-my-data and the continue banner reach 44px", () => {
@@ -103,15 +102,14 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     expect(contact).toContain("inline-flex min-h-11 items-center gap-2 rounded-md bg-teal-700");
   });
 
-  it("the back link on a hub says where it goes: the calculator", async () => {
+  it("the next step on a hub says where it goes: the calculator", async () => {
     for (const html of [
       await renderPage(CategoryHubPage, { category: "bankruptcy" }),
       await renderPage(StateHubPage, { state: "florida" }),
     ]) {
-      const link = html.match(/<a\b[^>]*href="\/"[^>]*>(?:[^<]*←[^<]*)<\/a>/);
-      expect(link, "back link").not.toBeNull();
-      expect(link![0]).toContain("Calculate your own estimate");
-      expect(classOf(link![0])).toContain("py-3");
+      const link = html.match(/<a\b[^>]*href="\/"[^>]*>Calculate your own estimate<\/a>/);
+      expect(link, "next step").not.toBeNull();
+      expect(classOf(link![0])).toContain("min-h-11");
     }
   });
 });

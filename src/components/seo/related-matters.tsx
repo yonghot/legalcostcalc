@@ -1,17 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { isListedPage } from "@/lib/index-list";
-import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { STANDALONE_LINK } from "@/lib/utils/styles";
 import { proseState } from "@/lib/utils/format";
 import { trackEvent } from "@/lib/analytics";
 
 interface RelatedMattersProps {
   stateSlug: string;
   stateName: string;
-  /** Current category slug — excluded from suggestions. */
+  /** Current category slug, excluded from suggestions. */
   categorySlug: string;
 }
 
@@ -22,20 +21,7 @@ function handleRelatedClick(linkUrl: string) {
   trackEvent("related_click", { link_module: "result_related", link_url: linkUrl });
 }
 
-/**
- * T06 — related-matters-at-the-result-moment module. INTERNAL sibling
- * links only (no links to other domains).
- *
- * Renders ONLY when the caller has a user-driven result (mounted inside
- * CostResult, which itself only renders once `results` is set by a real
- * calculation — see cost-calculator.tsx's hasUserInteractedRef/T03 guard).
- *
- * Links are computed from the same static dataset (CATEGORIES) that backs
- * the programmatic pages, filtered through the index policy (T09 gate + K8) so
- * this module never links to a thin/noindexed page. Never input-derived —
- * suggestions are keyed only on the current category + state, both of which
- * are non-sensitive route params, never a calculator result value.
- */
+/** Keyed only on category and state, never on a calculator input or result (sensitive site). */
 export function RelatedMatters({ stateSlug, stateName, categorySlug }: RelatedMattersProps) {
   const candidates = CATEGORIES.filter(
     (c) => c.slug !== categorySlug && isListedPage(`/${stateSlug}/${c.slug}-cost`),
@@ -44,32 +30,23 @@ export function RelatedMatters({ stateSlug, stateName, categorySlug }: RelatedMa
   if (candidates.length < MIN_LINKS) return null;
 
   return (
-    <section
-      className="mt-8 rounded-lg border border-slate-200 bg-white p-5"
-      aria-labelledby="related-matters-heading"
-    >
-      <h2 id="related-matters-heading" className="text-base font-semibold text-slate-900">
+    <section className="pt-4" aria-labelledby="related-matters-heading">
+      <h2 id="related-matters-heading" className="text-xl font-semibold text-slate-900">
         More calculators
       </h2>
-      <p className="mt-1 text-sm text-slate-500">
-        Other legal matter costs in {proseState(stateName)}.
-      </p>
-      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-2">
+      <p className="mt-1 text-sm text-slate-600">Other legal matter costs in {proseState(stateName)}.</p>
+      <ul className="mt-1 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
         {candidates.map((cat) => {
           const href = `/${stateSlug}/${cat.slug}-cost`;
           return (
-            <Link
-              key={cat.slug}
-              href={href}
-              onClick={() => handleRelatedClick(href)}
-              className={`flex items-center justify-between rounded-md border border-slate-200 bg-white px-3 py-2 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
-            >
-              <span className="font-medium text-slate-700">{cat.displayName} Cost</span>
-              <ArrowRight className="h-4 w-4 text-slate-300" aria-hidden="true" />
-            </Link>
+            <li key={cat.slug}>
+              <Link href={href} onClick={() => handleRelatedClick(href)} className={STANDALONE_LINK}>
+                {cat.displayName} Cost
+              </Link>
+            </li>
           );
         })}
-      </div>
+      </ul>
     </section>
   );
 }

@@ -12,7 +12,6 @@ const QUOTES = ['"', "'", "`"];
 const ALLOW: Array<{ file: string; literal?: string; reason: string }> = [
   { file: "src/components/layout/footer.tsx", reason: "light text on the slate-900 footer: slate-400 is 6.4:1 there" },
   { file: "src/components/layout/header.tsx", reason: "logotype wordmark and logo tile are exempt from the contrast rule" },
-  { file: "src/app/page.tsx", literal: "text-teal-600", reason: "H1 emphasis word at 48px bold: the 3:1 large-text threshold applies" },
 ];
 
 interface Violation {

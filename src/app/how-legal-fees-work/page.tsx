@@ -119,12 +119,12 @@ export default function HowLegalFeesWorkPage() {
         dateModified={GUIDE_UPDATED}
       />
 
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
+      <DisclaimerNote />
+      <section className="pt-4 pb-16 sm:pt-6">
         <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
-
+          
           <Breadcrumbs
-            className="mt-8 mb-4"
+            className="mb-3"
             items={[
               { name: "Home", href: "/" },
               { name: "How Legal Fees Work", href: PAGE_PATH },
@@ -153,7 +153,7 @@ export default function HowLegalFeesWorkPage() {
         >
           <h2
             id="key-facts"
-            className="text-xs font-medium uppercase tracking-wide text-teal-700"
+            className="text-base font-semibold text-slate-900"
           >
             Legal fees at a glance (2026)
           </h2>

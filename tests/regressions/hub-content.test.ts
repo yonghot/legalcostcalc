@@ -67,14 +67,19 @@ const text = (html: string) =>
     .replace(/\s+/g, " ")
     .trim();
 
+/** A schedule's second line (no row header of its own) joins the row above it as its last cell. */
 const tables = (html: string) =>
-  [...html.matchAll(/<tbody[\s\S]*?<\/tbody>/g)].map((body) =>
-    [...body[0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map((tr) =>
-      [...tr[0].matchAll(/<t[dh]\b[\s\S]*?<\/t[dh]>/g)].map((cell) =>
+  [...html.matchAll(/<tbody[\s\S]*?<\/tbody>/g)].map((body) => {
+    const rows: string[][] = [];
+    for (const [tr] of body[0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)) {
+      const cells = [...tr.matchAll(/<t[dh]\b[\s\S]*?<\/t[dh]>/g)].map((cell) =>
         text(cell[0].replace(/<span class="[^"]*md:hidden[^"]*">[\s\S]*?<\/span>/g, "")),
-      ),
-    ),
-  );
+      );
+      if (tr.includes('scope="row"')) rows.push(cells);
+      else rows.at(-1)!.push(...cells);
+    }
+    return rows;
+  });
 
 const jsonLd = (html: string): Array<Record<string, unknown>> =>
   [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) =>
@@ -82,7 +87,7 @@ const jsonLd = (html: string): Array<Record<string, unknown>> =>
   );
 
 const answerTo = (html: string, question: RegExp) => {
-  const heading = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>\s*<p\b[^>]*>([\s\S]*?)<\/p>/g)].find((m) =>
+  const heading = [...html.matchAll(/<h2\b[^>]*>([\s\S]*?)<\/h2>\s*(?:<div\b[^>]*>\s*)?<p\b[^>]*>([\s\S]*?)<\/p>/g)].find((m) =>
     question.test(text(m[1]!)),
   );
   expect(heading, String(question)).toBeDefined();
@@ -126,7 +131,7 @@ describe("S6/S7/S8: every hub is dated, attributed, sourced and answers its own 
     expect(levels.filter((l) => l === 1)).toHaveLength(1);
     levels.forEach((level, i) => expect(level - (levels[i - 1] ?? 0), `heading ${i}`).toBeLessThanOrEqual(1));
 
-    const questions = [...html.matchAll(/<h[23]\b[^>]*>([^<]*\?)<\/h[23]>(\s*<p\b[^>]*>([\s\S]*?)<\/p>)?/g)];
+    const questions = [...html.matchAll(/<h[23]\b[^>]*>([^<]*\?)<\/h[23]>(\s*(?:<div\b[^>]*>\s*)?<p\b[^>]*>([\s\S]*?)<\/p>)?/g)];
     expect(questions.length).toBeGreaterThanOrEqual(3);
     for (const [, question, , answer] of questions) {
       const words = text(answer ?? "").split(" ").length;
@@ -204,7 +209,7 @@ describe("counts of states name DC separately, and a hub lists every row and say
   it.each(STATES.map((s) => [s.slug, s.code] as const))("/%s", async (slug, code) => {
     const html = await renderPage(StateHubPage, { state: slug });
     const body = text(html);
-    const rowLinks = [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].map(
+    const rowLinks = [...html.match(/<tbody[\s\S]*?<\/tbody>/)![0].matchAll(/<tr\b[\s\S]*?<\/tr>/g)].filter((tr) => tr[0].includes('scope="row"')).map(
       (tr) => tr[0].match(/<a\b[^>]*href="([^"]+)"/)?.[1] ?? null,
     );
     expect(rowLinks).toEqual(MATTERS.map((c) => (isIndexable(code, c.slug) ? `/${slug}/${c.slug}-cost` : null)));
@@ -327,12 +332,13 @@ describe("K37: state hub tables repeat the seed figures", () => {
     expect(comparison).toHaveLength(MATTERS.length);
     MATTERS.forEach(({ slug: category, displayName }, i) => {
       const [simple, moderate, complex] = ["simple", "moderate", "complex"].map((t) => seed(code, category, t));
-      expect(costs![i]!.slice(0, 5)).toEqual([
+      expect(costs![i]).toEqual([
         `${displayName} Cost${TAGS[category] ?? ""}`,
+        usd(moderate!.cost_median),
         usd(simple!.cost_median),
-        `${usd(moderate!.cost_median)} ${usd(moderate!.cost_low)} – ${usd(moderate!.cost_high)}`,
         usd(complex!.cost_median),
         category === PI ? "Contingency" : `${usd(moderate!.hourly_rate_median!)}/hr`,
+        `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}`,
       ]);
 
       const midpoint = middle(mediansOf(category));
@@ -357,15 +363,16 @@ describe("K37: category hub tables repeat the seed figures", () => {
   it.each(CATEGORIES.map((c) => c.slug))("%s", async (category) => {
     const [rows] = tables(await renderPage(CategoryHubPage, { category }));
     const states = [...STATES].sort((a, b) => a.name.localeCompare(b.name));
-    expect(rows!.map((r) => r.slice(0, 5))).toEqual(
+    expect(rows).toEqual(
       states.map((state) => {
         const [simple, moderate, complex] = ["simple", "moderate", "complex"].map((t) => seed(state.code, category, t));
         return [
           state.name,
+          usd(moderate!.cost_median),
           usd(simple!.cost_median),
-          `${usd(moderate!.cost_median)} ${usd(moderate!.cost_low)} – ${usd(moderate!.cost_high)}`,
           usd(complex!.cost_median),
           category === PI ? "Contingency" : `${usd(moderate!.hourly_rate_median!)}/hr`,
+          `Moderate range ${usd(moderate!.cost_low)} to ${usd(moderate!.cost_high)}`,
         ];
       }),
     );

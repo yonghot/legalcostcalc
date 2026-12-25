@@ -10,7 +10,7 @@ describe("UX P1-4: a category hub states how many states its table lists", () =>
     it(`${category.slug}: the intro and the meta description match the table rows`, async () => {
       const html = await renderPage(CategoryHubPage, { category: category.slug });
       const body = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? "";
-      const rows = (body.match(/<tr\b/g) ?? []).length;
+      const rows = (body.match(/scope="row"/g) ?? []).length;
       expect(rows).toBeGreaterThan(0);
       const intro = html.match(/Compare estimated[^<]*/)?.[0] ?? "";
       const meta = await generateMetadata({ params: Promise.resolve({ category: category.slug }) });

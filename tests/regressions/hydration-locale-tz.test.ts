@@ -77,7 +77,7 @@ afterEach(() => {
 });
 
 const PAGES: Array<{ name: string; build: () => Promise<ReactNode> | ReactNode }> = [
-  { name: "home", build: () => createElement(HomePage) },
+  { name: "home", build: async () => HomePage() },
   {
     name: "state/matter page",
     build: async () =>

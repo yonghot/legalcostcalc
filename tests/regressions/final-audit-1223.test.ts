@@ -225,8 +225,8 @@ describe("fees and sources", () => {
   it("every bankruptcy page lists the Chapter 7 and the Chapter 13 filing fee", async () => {
     for (const s of STATES) {
       const text = await page(s.slug, "bankruptcy-cost");
-      expect(text, s.slug).toContain("Chapter 7 filing fee ($338)");
-      expect(text, s.slug).toContain("Chapter 13 filing fee ($313)");
+      expect(text, s.slug).toContain("Chapter 7 filing fee $338");
+      expect(text, s.slug).toContain("Chapter 13 filing fee $313");
     }
   }, 30_000);
 

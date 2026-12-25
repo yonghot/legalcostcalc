@@ -135,7 +135,7 @@ describe("K39: feed, page and sitemap agree", () => {
 
     const facts = sentences("divorce-filing-fees-and-residency");
     const costPage = text(await renderPage(StateCategoryPage, { state: "colorado", slug: "divorce-cost" }));
-    expect(costPage).toMatch(/Court filing fee \(\$260\)/);
+    expect(costPage).toMatch(/Court filing fee \$260/);
     expect(costPage).not.toMatch(/residency requirement/i);
     const costClaim = find(facts, "Each state's divorce cost page shows ");
     expect(costClaim).toMatch(/filing fee/);

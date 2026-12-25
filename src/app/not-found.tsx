@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { Scale, Home, ArrowRight } from "lucide-react";
-import { Disclaimer } from "@/components/shared/disclaimer";
+import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { Smart404Suggestions } from "@/components/shared/smart-404-suggestions";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { proseState } from "@/lib/utils/format";
-import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
+import { FOCUS_RING, PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
 import { POPULAR_STATE_CODES_SHORT, POPULAR_CATEGORY_SLUGS } from "@/lib/constants/popular";
 
 export default function NotFound() {
@@ -17,74 +16,61 @@ export default function NotFound() {
   );
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
-      <Disclaimer />
-      <div className="mt-12 flex flex-col items-center text-center">
-        <div className="flex h-16 w-16 items-center justify-center rounded-full bg-teal-50">
-          <Scale className="h-8 w-8 text-teal-600" aria-hidden="true" />
-        </div>
-        <h1 className="mt-6 text-3xl font-bold text-slate-900">Page Not Found</h1>
+    <>
+    <DisclaimerNote />
+    <div className={`${PAGE_WIDTH} pt-8 pb-16`}>
+      <div className="flex flex-col items-center text-center">
+        <h1 className="text-3xl font-bold text-slate-900">Page Not Found</h1>
         <p className="mt-3 max-w-md text-slate-600">
           The page you&apos;re looking for doesn&apos;t exist. Try one of these
           popular legal cost pages instead.
         </p>
         <Link
           href="/"
-          className={`mt-6 inline-flex items-center gap-2 rounded-md bg-teal-700 px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
+          className={`mt-6 inline-flex min-h-11 items-center rounded-md bg-teal-700 px-6 text-base font-medium text-white transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
         >
-          <Home className="h-5 w-5" aria-hidden="true" />
           Back to Calculator
         </Link>
 
         <Smart404Suggestions />
       </div>
 
-      {/* Popular Pages */}
       <div className="mt-16 grid gap-8 lg:grid-cols-2">
         <div>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          <h2 className="mb-3 text-xl font-semibold text-slate-900">
             Popular States
           </h2>
-          <div className="space-y-2">
+          <ul>
             {popularStates.map((state) => (
-              <Link
-                key={state.code}
-                href={`/${state.slug}`}
-                className={`flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
-              >
-                <span className="font-medium text-slate-700">
+              <li key={state.code}>
+                <Link href={`/${state.slug}`} className={STANDALONE_LINK}>
                   Legal Costs in {proseState(state.name)}
-                </span>{" "}
-                <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
-              </Link>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
 
         <div>
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+          <h2 className="mb-3 text-xl font-semibold text-slate-900">
             Popular Categories
           </h2>
-          <div className="space-y-2">
+          <ul>
             {popularCategories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/category/${cat.slug}`}
-                className={`flex items-center justify-between rounded-lg border border-slate-200 bg-white p-3 text-sm ${CARD_HOVER} ${FOCUS_RING}`}
-              >
-                <span className="font-medium text-slate-700">
+              <li key={cat.slug}>
+                <Link href={`/category/${cat.slug}`} className={STANDALONE_LINK}>
                   {cat.displayName} Cost by State
-                </span>{" "}
-                <ArrowRight className="h-5 w-5 text-slate-300" aria-hidden="true" />
-              </Link>
+                </Link>
+              </li>
             ))}
-          </div>
+          </ul>
         </div>
       </div>
 
       <div className="mt-16">
-        <Disclaimer />
+        <Disclaimer id="disclaimer" />
       </div>
     </div>
+    </>
   );
 }

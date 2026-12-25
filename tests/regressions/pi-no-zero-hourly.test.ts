@@ -47,7 +47,8 @@ describe("K4: hourly matters keep their hourly sentences", () => {
   it("California divorce still shows the hourly band and the implied billed hours", async () => {
     const page = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never));
     expect(page).toMatch(/Attorney rate: \$\d[\d,]*–\$\d[\d,]* an hour across the three tiers/);
-    expect(page).toMatch(/Attorney Hourly Rate in California/);
+    expect(page).toMatch(/Hourly Rate[^$]*\$\d[\d,]* to \$\d[\d,]*/);
+    expect(page).toMatch(/Attorney rate: \$\d[\d,]* to \$\d[\d,]*\/hr/);
     // The assumed months give way to the wait California law sets, so no "over 6-12 months" follows the rate.
     expect(page).toMatch(/moderate, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr; complex, \$\d[\d,]*–\$\d[\d,]* at \$\d[\d,]*–\$\d[\d,]*\/hr/);
     expect(page).toMatch(/Billed hours: about/);
@@ -121,7 +122,7 @@ describe("K4: personal injury answer block leads with the contingency fee and la
 });
 
 describe("K4: cost details section for a contingency matter", () => {
-  it("shows the contingency fee card and no hourly lever or card", async () => {
+  it("shows the contingency fee lever and no hourly lever", async () => {
     const costs = await piCosts("AL");
     const moderate = costs.find((c) => c.complexity === "moderate")!;
     const html = text(
@@ -129,20 +130,18 @@ describe("K4: cost details section for a contingency matter", () => {
         createElement(CostDetailsSection, {
           categoryName: "Personal Injury",
           stateName: "Alabama",
+          categorySlug: "personal-injury",
           commonFees: moderate.commonFees,
-          hourlyRate: moderate.hourlyRate,
-          typicalDuration: moderate.typicalDuration,
           costs,
         }),
       ),
     );
     const { low, high } = moderate.contingencyFee!;
-    expect(html).toContain("Attorney Contingency Fee");
+    expect(html).toContain("Fee arrangement: contingency");
     expect(html).toContain(`${low}%`);
     expect(html).toContain(`${high}%`);
-    expect(html).toContain("Typical Case Duration");
     expect(html).toMatch(/case expenses/);
-    expect(html).not.toMatch(/Attorney Hourly Rate/);
+    expect(html).not.toMatch(/Attorney rate|Hourly Rate/);
     expect(html).not.toMatch(/an hour across the three tiers/);
     expect(html).not.toMatch(/Billed hours/);
     expect(html).not.toMatch(/\$0\b/);

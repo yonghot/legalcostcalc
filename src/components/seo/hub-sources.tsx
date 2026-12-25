@@ -1,5 +1,6 @@
 import { MethodNote } from "@/components/seo/method-note";
 import { SourceList } from "@/components/seo/source-list";
+import { Section } from "@/components/shared/section";
 import type { HubSourceGroup } from "@/lib/seo/hub-figures";
 
 interface HubSourcesProps {
@@ -11,12 +12,11 @@ interface HubSourcesProps {
 
 export function HubSources({ groups, scope, ranges }: HubSourcesProps) {
   return (
-    <section className="py-8" aria-labelledby="hub-sources">
-      <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
-        <h2 id="hub-sources" className="text-xl font-semibold text-slate-900">Sources</h2>
+    <Section id="hub-sources" heading="Sources">
+      <div className="max-w-read">
         <MethodNote scope={scope} ranges={ranges} />
         <SourceList groups={groups} />
       </div>
-    </section>
+    </Section>
   );
 }

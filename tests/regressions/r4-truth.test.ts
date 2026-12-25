@@ -276,10 +276,9 @@ describe("R4-W05: the duration is labelled as the national assumption it is", ()
     for (const [key, values] of seen) expect([...values], key).toHaveLength(1);
   });
 
-  it("the answer paragraph, the duration card and the tier cards say so", async () => {
+  it("the answer paragraph and the note under the three cases say so", async () => {
     const body = text(await renderPage(StateCategoryPage, { state: "california", slug: "dui-cost" }));
     expect(body).toMatch(/The duration assumed for a moderate-complexity case is .+ \(a national assumption, the same in every state\)/);
-    expect(body).toContain("For moderate complexity cases (a national assumption, the same in every state)");
     expect(body).toContain("Durations are a national assumption, the same in every state.");
     expect(body).not.toMatch(/typically takes .+ to resolve/);
   });

@@ -11,6 +11,7 @@ import { PAGE_WIDTH } from "@/lib/utils/styles";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
+import { PageContents } from "@/components/shared/page-contents";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { caseRows } from "@/lib/case-rows";
 import { aOrAn, fillState, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
@@ -36,7 +37,6 @@ import {
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { StateCostAnalysis } from "@/components/seo/state-cost-analysis";
 import { CategoryEditorial } from "@/components/seo/category-editorial";
-import { AnswerBlock } from "@/components/seo/answer-block";
 import { EmbedPanel } from "@/components/embed/embed-panel";
 import { buildAnswerBlock } from "@/lib/seo/geo";
 import { buildStateCostContext } from "@/lib/seo/state-context";
@@ -91,8 +91,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
     .replace("{year}", String(year));
   const description = fitDescription([full, full.replace(", from simple to complex", "")]);
 
-  // T09 thin-page gate + K8 index policy: pages without a real per-page data
-  // point (or outside the keep list) are noindex,follow — never removed.
+  // Pages outside the keep list are noindex,follow, never removed.
   const indexable = isIndexable(stateInfo.code, categoryInfo.slug);
   const chart = tierChart(stateInfo, categoryInfo);
 
@@ -128,16 +127,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
   const moderateCost = costs.find((c) => c.complexity === "moderate");
   const dateRecord = getFamilyDate(costFamilyKey(categoryInfo.slug));
 
-  // CODE-05 — per-entity FAQ answers. The five programmatic answers used to
-  // restate the cost band, hourly band, duration and fee list that the answer
-  // block, the tier cards and the cost-details section had already shown, which
-  // made them the largest identical blocks shared between two sibling pages.
-  // `buildStateFaq` keeps the same searched questions but answers each with
-  // information found nowhere else on the page (rank, tier-by-tier standing,
-  // implied hours, the fee total as a share of this state's median) and picks
-  // each answer's shape from where this state's own figures fall. The
-  // "currently being collected" fallbacks stay for pairs with no real row —
-  // never a fabricated answer.
+  // Pairs with no row get the "being collected" answers, never an invented figure.
   const faqContext = buildStateCostContext(stateInfo.code, categoryInfo.slug);
   const dataDrivenFaq =
     faqContext && moderateCost
@@ -157,7 +147,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
   const faqQuestions = [
     ...(dataDrivenFaq.length > 0 ? dataDrivenFaq : collectingFaq),
-    // Category-specific unique FAQ questions
     ...(categoryInfo.faqTemplates ?? []).map((t) => ({
       question: fillState(t.questionTemplate, stateInfo.name),
       answer: fillState(t.answerTemplate, stateInfo.name),
@@ -183,6 +172,15 @@ export default async function StateCategoryPage({ params }: PageProps) {
   const timing = divorceTiming(stateInfo.code, categoryInfo.slug);
   const canonicalUrl = `${CANONICAL_ORIGIN}/${stateInfo.slug}/${categoryInfo.slug}-cost`;
   const chart = tierChart(stateInfo, categoryInfo);
+
+  const lowerName = lowerKeepAcronyms(categoryInfo.displayName);
+  const contents = [
+    (categoryInfo.costFormationNotes?.length ?? 0) > 0 && { id: "how-costs-work", label: `How ${lowerName} costs work` },
+    moderateCost && { id: "worked-example", label: "Worked example" },
+    faqQuestions.length > 0 && { id: "faq", label: "Questions and answers" },
+    moderateCost && { id: "figures", label: `Reading the ${stateInfo.name} ${categoryInfo.proseLabel} figures` },
+    { id: "other-costs", label: "Other costs and states" },
+  ].filter((item): item is { id: string; label: string } => Boolean(item));
 
   const nextSteps = pageNextSteps({
     stateSlug: stateInfo.slug,
@@ -228,7 +226,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           lead={answerBlockData.answerLead}
         />
 
-        {/* The page's single ad slot is inside the calculator's result (docs/ad-exclusion-zones.md). */}
+        {/* The one ad slot is inside the calculator's result (docs/ad-exclusion-zones.md). */}
         <div id="calculator" className="mt-6 scroll-mt-20">
           <CostCalculator
             initialCategory={categoryInfo.slug}
@@ -276,97 +274,66 @@ export default async function StateCategoryPage({ params }: PageProps) {
           {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
         </Section>
 
-        <div className="mt-16">
-          <AnswerBlock block={answerBlockData} answered compact />
-        </div>
+        {moderateCost && moderateCost.commonFees.length > 0 && (
+          <CostDetailsSection
+            categoryName={categoryInfo.displayName}
+            stateName={stateInfo.name}
+            stateCode={stateInfo.code}
+            categorySlug={categoryInfo.slug}
+            commonFees={pageFeeLines(costs)}
+            costs={costs}
+          />
+        )}
 
         <NextSteps steps={nextSteps} placement="answer" className="mt-16" />
+      </div>
+
+      <AffiliateSection className="mt-16" categorySlug={categoryInfo.slug} stateName={stateInfo.name} />
+
+      <div className={`${PAGE_WIDTH} pb-16`}>
+        <PageContents items={contents} className="mt-16" />
+
+        <CategoryEditorial
+          categoryInfo={categoryInfo}
+          stateInfo={stateInfo}
+          costs={costs}
+          faqQuestions={faqQuestions}
+        />
+
+        <StateCostAnalysis
+          stateCode={stateInfo.code}
+          stateName={stateInfo.name}
+          categorySlug={categoryInfo.slug}
+          matterLabel={categoryInfo.proseLabel}
+          moderate={moderateCost}
+          simple={costs.find((c) => c.complexity === "simple")}
+          complex={costs.find((c) => c.complexity === "complex")}
+        />
+
+        <div id="other-costs" className="scroll-mt-20">
+          <RelatedLinks
+            stateInfo={stateInfo}
+            categoryInfo={categoryInfo}
+            otherCategories={otherCategories}
+            allOtherStates={allOtherStates}
+          />
+          <HubLinksBar
+            stateSlug={stateInfo.slug}
+            stateName={stateInfo.name}
+            categorySlug={categoryInfo.slug}
+            categoryName={categoryInfo.displayName}
+          />
+        </div>
+
+        <EmbedPanel
+          embedPath={`/embed/${stateInfo.slug}/${categoryInfo.slug}-cost`}
+          label={`${stateInfo.name} ${categoryInfo.displayName} Cost Calculator`}
+        />
 
         <div className="mt-16">
           <Disclaimer id="disclaimer" />
         </div>
       </div>
-
-      {/* Common Fees, Hourly Rate & Duration */}
-      {moderateCost && moderateCost.commonFees.length > 0 && (
-        <CostDetailsSection
-          categoryName={categoryInfo.displayName}
-          stateName={stateInfo.name}
-          stateCode={stateInfo.code}
-          categorySlug={categoryInfo.slug}
-          commonFees={pageFeeLines(costs)}
-          hourlyRate={moderateCost.hourlyRate}
-          typicalDuration={moderateCost.typicalDuration}
-          costs={costs}
-        />
-      )}
-
-      {/* Affiliate CTAs */}
-      <AffiliateSection className="py-8" categorySlug={categoryInfo.slug} stateName={stateInfo.name} />
-
-      {/* T07 — hub links: exactly the 2nd of 3 automated link types per spoke
-          (breadcrumb parent is #1 above; sibling cross-links via RelatedLinks
-          below are #3). Points to the real state + category hub index pages. */}
-      <HubLinksBar stateSlug={stateInfo.slug} stateName={stateInfo.name} categorySlug={categoryInfo.slug} categoryName={categoryInfo.displayName} />
-
-      {/* Internal Links */}
-      <RelatedLinks
-        stateInfo={stateInfo}
-        categoryInfo={categoryInfo}
-        otherCategories={otherCategories}
-        allOtherStates={allOtherStates}
-      />
-
-      {/* CODE-03 — "Embed this calculator" pointer to /embed. Placed below
-          the calculator/result area and existing monetization/link modules
-          (same LCP/ad-exclusion-zone rationale as K01 below). */}
-      <section className="py-8">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <EmbedPanel
-            embedPath={`/embed/${stateInfo.slug}/${categoryInfo.slug}-cost`}
-            label={`${stateInfo.name} ${categoryInfo.displayName} Cost Calculator`}
-          />
-        </div>
-      </section>
-
-      {/* K01 — entity-level editorial depth (how-it-works + worked example +
-          visible FAQ text, GEO-relevant on-page text — no longer mirrored as
-          FAQPage schema, see CODE-02 note above). Placed below the
-          calculator/result area and every existing monetization/link module
-          so LCP and the ad-exclusion zone around the calculator widget are
-          unaffected. Reuses the same faqQuestions array as before. */}
-      <CategoryEditorial
-        categoryInfo={categoryInfo}
-        stateInfo={stateInfo}
-        costs={costs}
-        faqQuestions={faqQuestions}
-      />
-
-      {/* CODE-05 (부속W) — per-entity publisher content. Sibling pages here
-          measured 85.2% identical by 5-gram overlap at ~830 body words, which
-          is what AdSense's "low value content" verdict describes. This section
-          adds methodology, a data-derived read of THIS state's position,
-          two worked examples from its real simple/complex rows, the
-          assumptions that break the estimate, and the row's sources — with
-          sentence shapes chosen conditionally from this state's own numbers so
-          two siblings differ structurally, not just numerically. Placed after
-          the calculator/monetization modules so LCP and the ad-exclusion zone
-          are unaffected. */}
-      <StateCostAnalysis
-        stateCode={stateInfo.code}
-        stateName={stateInfo.name}
-        categorySlug={categoryInfo.slug}
-        matterLabel={categoryInfo.proseLabel}
-        moderate={moderateCost}
-        simple={costs.find((c) => c.complexity === "simple")}
-        complex={costs.find((c) => c.complexity === "complex")}
-      />
-
-      {/* T13: the standalone in-content <AdProvider> that previously rendered
-          here (after the related-links block) was removed for the same "exactly
-          ONE programmatic unit per page" reason as above — ResultMonetization's
-          DisplaySlot (inside CostResult, below the result block) is the page's
-          single ad slot. */}
     </div>
   );
 }

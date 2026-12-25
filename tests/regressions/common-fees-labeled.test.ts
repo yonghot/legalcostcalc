@@ -13,9 +13,8 @@ const decode = (s: string) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&a
 const plain = (html: string) => decode(html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim());
 
 function feeSection(html: string, stateName: string) {
-  const heading = html.match(new RegExp(`<h2[^>]*>Common [^<]* Fees in ${stateName}</h2>([\\s\\S]*?)<ul`));
-  const list = html.match(new RegExp(`<h2[^>]*>Common [^<]* Fees in ${stateName}</h2>[\\s\\S]*?(<ul[\\s\\S]*?</ul>)`));
-  return { between: heading ? plain(heading[1]!) : null, list: list ? plain(list[1]!) : null };
+  const section = html.match(new RegExp(`<h2[^>]*>Common [^<]* Fees in ${stateName}</h2>([\\s\\S]*?)(<table[\\s\\S]*?</table>)`));
+  return { between: section ? plain(section[1]!) : null, list: section ? plain(section[2]!) : null };
 }
 
 const NOTE = /not specific to/;
@@ -50,19 +49,17 @@ describe("K4: fee lines that are the same in every state are labeled as nationwi
   it("California divorce: the checked court filing fee is state-specific and the note says only that line is", async () => {
     const html = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" });
     const { between, list } = feeSection(html, "California");
-    expect(list).toContain("Court filing fee ($435–$450; joint petition from $870 for both spouses, from $435 for summary dissolution)");
+    expect(list).toContain("Court filing fee $435–$450; joint petition from $870 for both spouses, from $435 for summary dissolution");
     expect(between).toMatch(/Lines marked Checked are confirmed for California/);
     expect(between).toContain("The other figures are typical nationwide ranges, not specific to California");
   });
 
-  it("the shorter list under the answer carries the note too, right after its dollar amounts", async () => {
+  it("each fee line stands once, in the schedule under the note", async () => {
     for (const category of CATEGORIES) {
       const html = await renderPage(StateCategoryPage, { state: "california", slug: `${category.slug}-cost` });
-      const after = html.slice(html.indexOf("What affects this cost"));
-      const list = after.slice(0, after.indexOf("</ul>"));
-      const next = after.slice(after.indexOf("</ul>") + 5).match(/^<p[^>]*>([^<]*)<\/p>/)?.[1] ?? "";
-      const fees = category.slug === "divorce" ? "The other fee lines" : "The fee lines";
-      expect(next, category.slug).toBe(/\$\d/.test(list) ? `${fees} are typical nationwide ranges, not specific to California.` : "");
+      expect(html.split(new RegExp(`<h2[^>]*>Common [^<]* Fees in California</h2>`)), category.slug).toHaveLength(2);
+      expect(plain(html), category.slug).not.toContain("What affects this cost");
+      expect(plain(html).split("not specific to California: some are set federally"), category.slug).toHaveLength(2);
     }
   });
 

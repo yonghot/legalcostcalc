@@ -1,8 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { Copy, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { BUTTON_TEXT } from "@/lib/utils/styles";
 
 interface EmbedSnippetProps {
   /** Path to the embeddable calculator, e.g. "/embed/california/divorce-cost". */
@@ -24,23 +23,11 @@ const SITE_ORIGIN = "https://legalcostcalc.co";
 export function EmbedSnippet({ embedPath, canonicalPath, label }: EmbedSnippetProps) {
   const [copied, setCopied] = useState(false);
 
-  // Attribution link policy (CODE-03, reconciling T04): rel="nofollow ugc" —
-  // Google's official stance is that widget-embedded/user-generated-context
-  // links must be nofollow or they are a link-scheme violation (부속P §4
-  // CODE-03 / §8 anti-pattern #2). "ugc" additionally signals this link
-  // lives inside user-embedded/third-party content, which "sponsored" did
-  // not. Brand-name anchor text (never a keyword anchor), plus UTM params so
-  // referral attribution survives. utm_campaign uses a stable "embed_snippet"
-  // value here since the partner's eventual hosting domain isn't known at
-  // copy-paste time (contrast with the live /embed/[state]/[slug] page,
-  // which can read document.referrer).
+  // rel must stay nofollow ugc (never sponsored): a followed widget link is a link-scheme violation.
   const attributionHref = `${SITE_ORIGIN}${canonicalPath}?utm_source=embed&utm_medium=widget&utm_campaign=embed_snippet`;
   const iframeId = "legalcostcalc-embed";
 
-  // CODE-03: height-resize listener — matches the postMessage type emitted
-  // by EmbedResizeReporter (rendered inside the iframe itself) so the host
-  // page's <iframe> auto-sizes to fit the widget's real content height
-  // instead of clipping it at the fallback height="720" above.
+  // allow: the frame shows share and copy buttons after a calculation.
   const snippet = `<iframe
   id="${iframeId}"
   src="${SITE_ORIGIN}${embedPath}"
@@ -49,6 +36,7 @@ export function EmbedSnippet({ embedPath, canonicalPath, label }: EmbedSnippetPr
   height="720"
   style="border:1px solid #e2e8f0;border-radius:8px;max-width:768px;"
   loading="lazy"
+  allow="clipboard-write; web-share"
 ></iframe>
 <p style="font-size:12px;text-align:center;">
   <a href="${attributionHref}" target="_blank" rel="noopener nofollow ugc">
@@ -77,22 +65,14 @@ export function EmbedSnippet({ embedPath, canonicalPath, label }: EmbedSnippetPr
   }
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-6">
-      <div className="mb-3 flex items-center justify-between gap-4">
-        <h2 className="text-base font-semibold text-slate-900">Embed snippet</h2>
-        <Button type="button" variant="outline" size="sm" onClick={copy}>
-          {copied ? (
-            <>
-              <Check className="h-4 w-4" aria-hidden="true" /> Copied
-            </>
-          ) : (
-            <>
-              <Copy className="h-4 w-4" aria-hidden="true" /> Copy
-            </>
-          )}
-        </Button>
+    <div>
+      <div className="flex items-center justify-between gap-4">
+        <h2 className="text-xl font-semibold text-slate-900">Embed snippet</h2>
+        <button type="button" onClick={copy} className={BUTTON_TEXT}>
+          {copied ? "Copied" : "Copy"}
+        </button>
       </div>
-      <pre className="overflow-x-auto rounded-md bg-slate-900 p-4 text-xs leading-relaxed text-slate-100">
+      <pre className="mt-3 overflow-x-auto rounded-md bg-slate-900 p-4 text-sm text-slate-100">
         <code>{snippet}</code>
       </pre>
     </div>

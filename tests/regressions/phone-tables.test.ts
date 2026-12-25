@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "./helpers/render";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
+import DivorceByStatePage from "@/app/divorce-cost-by-state/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 
 describe("the cost table of a state and matter page on a phone", () => {
@@ -56,7 +57,21 @@ describe("the state ranking on /legal-cost-statistics on a phone", () => {
     expect(columns).toHaveLength(6);
     const rows = table.slice(table.indexOf("<tbody")).match(/<tr\b[\s\S]*?<\/tr>/g)!;
     expect(rows).toHaveLength(8);
-    for (const row of rows) expect([...row.matchAll(/<span class="block [^"]*md:hidden">([^<]+)<\/span>/g)].map((m) => m[1])).toEqual(columns.slice(1));
+    const named = (row: string) => [...row.matchAll(/<span class="[^"]*md:hidden">([^<]+)<\/span>/g)].map((m) => m[1]!);
+    for (const row of rows) expect([...columns.slice(0, 2), ...named(row)]).toEqual(columns);
+    expect(table.slice(0, table.indexOf("<tbody")).match(/<th\b[^>]*class="[^"]*\bhidden\b/g)).toHaveLength(4);
+  });
+});
+
+describe("the state list on /divorce-cost-by-state on a phone", () => {
+  it("shows both costs beside the state under column names, and names the two court facts", async () => {
+    const html = await renderPage(DivorceByStatePage as never);
+    const table = html.match(/<table[\s\S]*?<\/table>/g)!.find((t) => t.includes("Residency requirement"))!;
+    const heads = [...table.matchAll(/<th\b[^>]*class="([^"]*)"[^>]*>([^<]*)</g)].map((m) => [m[2]!.trim(), /\bhidden\b/.test(m[1]!)]);
+    expect(heads).toEqual([["State", false], ["Uncontested (median)", false], ["Contested (median)", false], ["Court filing fee", true], ["Residency requirement", true]]);
+    const rows = table.slice(table.indexOf("<tbody")).match(/<tr\b[\s\S]*?<\/tr>/g)!;
+    expect(rows).toHaveLength(51);
+    for (const row of rows) expect([...row.matchAll(/<span class="[^"]*md:hidden">([^<]+):<\/span>/g)].map((m) => m[1])).toEqual(["Court filing fee", "Residency requirement"]);
   });
 });
 

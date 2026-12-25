@@ -300,7 +300,7 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
       KINDS.forEach((kind, i) => {
         const cell = cells[3 + i]!;
         const f = DATA[state.code]![kind];
-        const label = kind === "filingFee" ? "Court filing fee" : "Residency requirement";
+        const label = kind === "filingFee" ? "Court filing fee:" : "Residency requirement:";
         const body = plain(cell.replace(/^[^>]*>/, "")).replace(label, "").trim();
         if (!published(f)) {
           expect(body, `${state.code} ${kind}`).toBe("Not verified");
@@ -320,14 +320,14 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
 
   it("stacks under md so the table needs no horizontal page scroll at 320px", async () => {
     const html = await renderPage(DivorceCostByStatePage);
-    expect(html).toContain('<table class="block w-full text-sm md:table md:min-w-full">');
+    expect(html).toContain('<table role="table" class="block w-full text-sm md:table md:min-w-full">');
     const alwaysScrolls = /<div class="(?:[^"]*\s)?overflow-x-auto/;
     expect(html).not.toMatch(alwaysScrolls);
     for (const list of ["overflow-x-auto", "mt-4 overflow-x-auto", "overflow-x-auto rounded-lg"]) expect(`<div class="${list}">`).toMatch(alwaysScrolls);
     expect('<div class="md:overflow-x-auto">').not.toMatch(alwaysScrolls);
     expect(html).toContain("md:overflow-x-auto");
-    expect(html).toMatch(/<tr[^>]*class="block [^"]*md:table-row/);
-    expect(html).toMatch(/<td class="block [^"]*md:table-cell/);
+    expect(html).toMatch(/<tr[^>]*class="grid grid-cols-\[minmax\(0,1fr\)_[^"]*md:table-row/);
+    expect(html).toMatch(/<td role="cell" class="md:table-cell [^"]*col-span-3/);
   });
 
   it("the prose counts equal the data", async () => {

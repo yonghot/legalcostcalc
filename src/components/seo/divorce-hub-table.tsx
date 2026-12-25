@@ -23,9 +23,13 @@ interface DivorceHubTableProps {
   rows: DivorceHubRow[];
 }
 
-const TH = "px-2 py-3 text-left align-bottom text-sm font-semibold text-slate-700 first:pl-0";
-const TD = "block py-1 md:table-cell md:px-2 md:py-3 md:align-top md:first:pl-0";
-const LABEL = "block text-sm text-slate-600 md:hidden";
+/** On phones a state is one line of three columns, with its two court facts under it. */
+const ROW = "grid grid-cols-[minmax(0,1fr)_5.75rem_5.25rem] gap-x-2 md:table-row";
+const TH = "self-end py-2 text-sm font-semibold text-slate-700 md:px-2 md:py-3 md:align-bottom md:first:pl-0";
+const TD = "md:table-cell md:px-2 md:py-3 md:align-top md:first:pl-0";
+const NUMBER = `${TD} self-center text-right tabular-nums text-slate-900 max-md:text-base`;
+const FACT = `${TD} col-span-3 max-md:pt-1.5 md:max-w-64`;
+const LABEL = "text-sm text-slate-600 md:hidden";
 
 function handleRowClick(linkUrl: string) {
   trackEvent("related_click", { link_module: "divorce_hub", link_url: linkUrl });
@@ -40,56 +44,54 @@ function handleRowClick(linkUrl: string) {
 export function DivorceHubTable({ rows }: DivorceHubTableProps) {
   return (
     <div className="md:overflow-x-auto">
-      <table className="block w-full text-sm md:table md:min-w-full">
+      <table role="table" className="block w-full text-sm md:table md:min-w-full">
         <caption className="sr-only">
           Estimated divorce cost by state, with each state&apos;s court filing fee and residency
           requirement quoted from official pages
         </caption>
-        <thead className="hidden md:table-header-group">
-          <tr className="border-b border-slate-300">
-            <th scope="col" className={TH}>
+        <thead role="rowgroup" className="block md:table-header-group">
+          <tr role="row" className={`${ROW} border-b border-slate-300`}>
+            <th role="columnheader" scope="col" className={`${TH} text-left`}>
               State
             </th>
-            <th scope="col" className={TH}>
+            <th role="columnheader" scope="col" className={`${TH} text-right`}>
               Uncontested (median)
             </th>
-            <th scope="col" className={TH}>
+            <th role="columnheader" scope="col" className={`${TH} text-right`}>
               Contested (median)
             </th>
-            <th scope="col" className={TH}>
+            <th role="columnheader" scope="col" className={`${TH} hidden text-left md:table-cell md:pl-6`}>
               Court filing fee
             </th>
-            <th scope="col" className={TH}>
+            <th role="columnheader" scope="col" className={`${TH} hidden text-left md:table-cell`}>
               Residency requirement
             </th>
           </tr>
         </thead>
-        <tbody className="block divide-y divide-slate-200 md:table-row-group">
+        <tbody role="rowgroup" className="block divide-y divide-slate-200 md:table-row-group">
           {rows.map((row) => (
-            <tr key={row.key} className="block py-3 md:table-row md:p-0">
-              <td className={`${TD} font-medium text-slate-900`}>
+            <tr key={row.key} role="row" className={`${ROW} py-2`}>
+              <td role="cell" className={`${TD} font-medium max-md:text-base`}>
                 <Link
                   href={row.href}
                   onClick={() => handleRowClick(row.href)}
-                  className={`inline-flex min-h-11 items-center rounded-sm text-teal-700 underline-offset-2 hover:underline lg:min-h-9 ${FOCUS_RING}`}
+                  className={`inline-flex items-center rounded-sm text-teal-700 underline-offset-2 hover:underline max-md:min-h-11 ${FOCUS_RING}`}
                 >
                   {row.stateName}
                 </Link>
               </td>
-              <td className={`${TD} tabular-nums text-slate-700`}>
-                <span className={LABEL}>Uncontested (median)</span>{" "}
+              <td role="cell" className={NUMBER}>
                 {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
               </td>
-              <td className={`${TD} tabular-nums text-slate-700`}>
-                <span className={LABEL}>Contested (median)</span>{" "}
+              <td role="cell" className={NUMBER}>
                 {row.contested != null ? formatCurrency(row.contested) : "—"}
               </td>
-              <td className={`${TD} md:max-w-64`}>
-                <span className={LABEL}>Court filing fee</span>{" "}
+              <td role="cell" className={`${FACT} md:pl-6`}>
+                <span className={LABEL}>Court filing fee:</span>{" "}
                 <DivorceFactCell fact={row.filingFee} />
               </td>
-              <td className={`${TD} md:max-w-64`}>
-                <span className={LABEL}>Residency requirement</span>{" "}
+              <td role="cell" className={FACT}>
+                <span className={LABEL}>Residency requirement:</span>{" "}
                 <DivorceFactCell fact={row.residency} />
               </td>
             </tr>

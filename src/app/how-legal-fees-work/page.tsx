@@ -94,7 +94,12 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
       <Link href="/category/dui" className={TEXT_LINK}>
         DUI / DWI cost estimates by state
       </Link>{" "}
-      carry hourly rates, but they are neither plea prices nor trial prices.
+      carry hourly rates, but they are neither plea prices nor trial prices. A first-time misdemeanor expected to end in a
+      plea is commonly billed as a{" "}
+      <a href="#flat-fees" className={TEXT_LINK}>
+        flat fee
+      </a>
+      .
     </p>
   ),
   "flat-fees": (

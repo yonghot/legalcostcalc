@@ -106,6 +106,15 @@ describe("DUI: the page says that its figure is neither a plea price nor a trial
     }
   }, 120_000);
 
+  it("and the section that link opens names both, the plea and the trial", async () => {
+    const html = await renderPage(GuidePage as never);
+    const section = html.slice(html.indexOf('<section id="hourly-billing"')).split("</section>")[0]!;
+    expect(text(section)).toContain("criminal defense that might go to trial");
+    expect(text(section)).toContain("A first-time misdemeanor expected to end in a plea is commonly billed as a flat fee .");
+    expect(section).toContain('href="#flat-fees"');
+    expect(html).toContain('id="flat-fees"');
+  });
+
   it("for no other matter, and with no link out of the embedded frame", async () => {
     for (const { slug } of CATEGORIES.filter((c) => c.slug !== "dui")) {
       expect(text(await matterPage("virginia", slug)), slug).not.toContain("plea price");

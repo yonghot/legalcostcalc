@@ -103,7 +103,7 @@ describe("U-04 audit — T15 ResultShare renders in the result area", () => {
 describe("U-04 audit — T16 ContinueBanner renders in the result area", () => {
   it("[grep] cost-calculator.tsx renders <ContinueBanner gated on persistence.savedState", () => {
     const src = readSource("src/components/calculator/cost-calculator.tsx");
-    expect(src).toMatch(/\{persistence\.savedState &&\s*\(?\s*<ContinueBanner/);
+    expect(src).toMatch(/\{persistence\.savedState && !cameBack &&\s*\(?\s*<ContinueBanner/);
   });
 
   it("[render] ContinueBanner itself renders the 'Continue where you left off' affordance", () => {

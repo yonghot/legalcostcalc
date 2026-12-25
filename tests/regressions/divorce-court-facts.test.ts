@@ -347,7 +347,8 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
 
   it("intro, method paragraph and FAQ describe both kinds of figure and the new text has no advice vocabulary", async () => {
     const html = plain(await renderPage(DivorceCostByStatePage)).replace(/&#x27;/g, "'");
-    expect(html).toContain("cost estimates below are modeled from published national fee guides");
+    expect(html.indexOf("Figures shown are median estimated total costs")).toBeLessThan(html.indexOf("How these estimates are built"));
+    expect(html).toContain("cost estimates above are modeled from published national fee guides");
     expect(html).toContain("The court filing fee and residency requirement columns are not estimates");
     expect(html).toMatch(/The cost estimates are medians modeled from national guides and rate surveys.*quoted from each state.s court, government or legislature page/);
     expect(html).toContain("a state marked Not verified has no figure in those columns");

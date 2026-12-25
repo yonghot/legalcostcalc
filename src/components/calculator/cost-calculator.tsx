@@ -18,12 +18,13 @@ import { figureBasis } from "@/lib/constants/matter-basis";
 import { CostResult } from "./cost-result";
 import { CaseChooser } from "./case-chooser";
 import { useCalculateCost } from "@/lib/hooks/use-calculate-cost";
+import { useKept } from "@/lib/hooks/use-kept";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence";
 import { ContinueBanner } from "@/components/shared/continue-banner";
-import { caseCaption, collectingSentence } from "@/lib/case-caption";
+import { caseCaption, collectingSentence, isOtherChoice } from "@/lib/case-caption";
 import { formatCurrency } from "@/lib/utils/format";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { BUTTON_TEXT } from "@/lib/utils/styles";
@@ -80,20 +81,22 @@ export function CostCalculator({
   monetizationDisabled,
   featuredPartners,
 }: CostCalculatorProps) {
-  const [category, setCategory] = useState(initialCategory || "");
-  const [stateCode, setStateCode] = useState(initialState || "");
-  const [complexity, setComplexity] = useState<Complexity>("moderate");
+  const keepAs = ["cost", askPlace && "home", initialCategory, initialState].join("|");
+  const [category, setCategory] = useKept(`${keepAs}|category`, initialCategory || "");
+  const [stateCode, setStateCode] = useKept(`${keepAs}|state`, initialState || "");
+  const [complexity, setComplexity] = useKept<Complexity>(`${keepAs}|complexity`, "moderate");
   const [pressed, setPressed] = useState(false);
   const [changing, setChanging] = useState(false);
   const placeFirst = Boolean(askPlace || !initialCategory || !initialState);
   const missing = !category ? "category" : !stateCode ? "state" : null;
   const asked = pressed ? missing : null;
 
-  const { loading, error, answer, calculate } = useCalculateCost();
+  const { loading, error, answer, calculate } = useCalculateCost(keepAs);
+  const [cameBack] = useState(() => answer !== null);
   const resultRef = useRef<HTMLDivElement>(null);
   const termsGate = useTermsGate();
   // True once a press has passed the consent box: from then on a changed choice calculates by itself.
-  const armedRef = useRef(false);
+  const armedRef = useRef(cameBack);
 
   const persistence = useCalculatorPersistence<PersistedCostCalculatorFields>({
     calcType: "cost_calculator",
@@ -149,7 +152,7 @@ export function CostCalculator({
       const choice = { category, stateCode, complexity, ...next };
       if (armedRef.current && termsGate.agreed && choice.category && choice.stateCode) void runCalculate(choice, false);
     },
-    [category, stateCode, complexity, termsGate.agreed, runCalculate],
+    [category, stateCode, complexity, termsGate.agreed, runCalculate, setCategory, setStateCode, setComplexity],
   );
 
   const choose = useCallback(
@@ -174,10 +177,18 @@ export function CostCalculator({
   const rows = answer ? answer.rows : example ? [example] : [];
   const row = rows[0];
   const isExample = !answer;
+  const pending = isExample && row !== undefined && isOtherChoice(row, { category, stateCode, complexity });
   const collecting = answer
     ? answer.rows.length === 0 && collectingSentence(answer.category, answer.state)
     : example === null && initialCategory && initialState && collectingSentence(initialCategory, initialState);
-  const namePlace = Boolean(row) && (placeFirst || row!.category !== initialCategory || row!.stateCode !== initialState);
+  const ofThisPage = !placeFirst && row?.category === initialCategory && row?.stateCode === initialState;
+  const namePlace = Boolean(row) && (pending || !ofThisPage);
+  // Never a link with the chosen matter or state in it (sensitive site).
+  const causesHref = monetizationDisabled
+    ? undefined
+    : ofThisPage && example?.commonFees.length
+      ? "#cost-factors"
+      : "/how-legal-fees-work";
 
   const chooser = <CaseChooser category={category} value={complexity} onChange={(tier) => choose({ complexity: tier })} />;
 
@@ -223,7 +234,7 @@ export function CostCalculator({
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
       {/* Ad-exclusion zone: choices, consent and button (docs/ad-exclusion-zones.md). */}
       <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1" data-ad-exclusion-zone="calculator-widget">
-        {persistence.savedState && (
+        {persistence.savedState && !cameBack && (
           <ContinueBanner
             onApply={handleApplySavedState}
             onDismiss={persistence.dismissBanner}
@@ -277,7 +288,9 @@ export function CostCalculator({
         <CostResult
           results={rows}
           example={isExample}
+          pending={pending}
           namePlace={namePlace}
+          causesHref={causesHref}
           panelRef={resultRef}
           stateName={STATE_MAP.get(row.stateCode)?.name ?? row.stateCode}
           categoryName={CATEGORY_LABELS[row.category] ?? row.category}

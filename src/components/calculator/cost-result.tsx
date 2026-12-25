@@ -24,7 +24,9 @@ interface CostResultProps {
   featuredPartners?: FeaturedPartner[];
   /** The row the page already publishes, shown before the first press: nothing follows it. */
   example?: boolean;
+  pending?: boolean;
   namePlace?: boolean;
+  causesHref?: string;
   panelRef?: Ref<HTMLDivElement>;
 }
 
@@ -39,7 +41,9 @@ export const CostResult = memo(function CostResult({
   monetizationDisabled,
   featuredPartners,
   example,
+  pending,
   namePlace,
+  causesHref,
   panelRef,
 }: CostResultProps) {
   // Show the first result (filtered by complexity)
@@ -52,7 +56,15 @@ export const CostResult = memo(function CostResult({
       <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
         <div className="lg:sticky lg:top-20">
           <div ref={panelRef} className="scroll-mt-20">
-            <AnswerPanel cost={cost} categoryName={categoryName} stateName={stateName} example={example} namePlace={namePlace} />
+            <AnswerPanel
+              cost={cost}
+              categoryName={categoryName}
+              stateName={stateName}
+              example={example}
+              pending={pending}
+              namePlace={namePlace}
+              causesHref={causesHref}
+            />
           </div>
         </div>
       </div>

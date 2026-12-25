@@ -14,7 +14,7 @@ import { GET as getJson } from "@/app/legal-cost-statistics/data.json/route";
 import { GET as getCsv } from "@/app/legal-cost-statistics/data.csv/route";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { AuthorByline } from "@/components/shared/author-byline";
-import { dateLabel, getFamilyDate } from "@/lib/content-dates";
+import { dateLabel, formatDate, getFamilyDate } from "@/lib/content-dates";
 import { buildAnswerBlock } from "@/lib/seo/geo";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { CATEGORY_MAP } from "@/lib/constants/categories";
@@ -109,7 +109,8 @@ describe("K3: no page prints the retired global date", () => {
     const html = text(await renderPage(GuidePage));
     expect(html).not.toMatch(/Content last reviewed/i);
     expect(html).toContain("Content last updated");
-    expect(html).toContain(record("guide").date);
+    expect(html).toContain(formatDate(record("guide").date, "day"));
+    expect(html).not.toMatch(/\b20\d\d-\d\d-\d\d\b/);
   });
 });
 

@@ -15,6 +15,7 @@ import { LegalCostData } from "@/lib/types";
 import { formatCurrency, lowerKeepAcronyms, percentDiff, proseState } from "@/lib/utils/format";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { useCompareCosts } from "@/lib/hooks/use-compare-costs";
+import { useKept } from "@/lib/hooks/use-kept";
 import { PAGE_WIDTH } from "@/lib/utils/styles";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
 import { getActivePartners } from "@/lib/constants/affiliates";
@@ -27,11 +28,11 @@ import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 const CALC_TYPE = "compare";
 
 export function CompareTool({ children }: { children?: ReactNode }) {
-  const [mode, setMode] = useState<CompareMode>("states");
-  const [state1, setState1] = useState("");
-  const [state2, setState2] = useState("");
-  const [category, setCategory] = useState("");
-  const [category2, setCategory2] = useState("");
+  const [mode, setMode] = useKept<CompareMode>("compare|mode", "states");
+  const [state1, setState1] = useKept("compare|state-1", "");
+  const [state2, setState2] = useKept("compare|state-2", "");
+  const [category, setCategory] = useKept("compare|matter-1", "");
+  const [category2, setCategory2] = useKept("compare|matter-2", "");
   const [pressed, setPressed] = useState(false);
 
   const {
@@ -52,6 +53,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   const hasUserInteractedRef = useRef(false);
   const lastCompleteAtRef = useRef(0);
   const resultRef = useRef<HTMLDivElement>(null);
+  const revealedRef = useRef(stateResult ?? categoryResult);
 
   const markInteracted = useCallback(() => {
     if (hasUserInteractedRef.current) return;
@@ -64,7 +66,9 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   // compareStates/compareCategories (never on initial mount, since both start
   // null), and is further gated by hasUserInteractedRef.
   useEffect(() => {
-    if (!stateResult && !categoryResult) return;
+    const result = stateResult ?? categoryResult;
+    if (!result || result === revealedRef.current) return;
+    revealedRef.current = result;
     revealAnswer(resultRef);
     const now = Date.now();
     if (!shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) return;
@@ -122,22 +126,22 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   const handleState1Change = useCallback((v: string) => {
     markInteracted();
     setState1(v);
-  }, [markInteracted]);
+  }, [markInteracted, setState1]);
 
   const handleState2Change = useCallback((v: string) => {
     markInteracted();
     setState2(v);
-  }, [markInteracted]);
+  }, [markInteracted, setState2]);
 
   const handleCategoryChange = useCallback((v: string) => {
     markInteracted();
     setCategory(v);
-  }, [markInteracted]);
+  }, [markInteracted, setCategory]);
 
   const handleCategory2Change = useCallback((v: string) => {
     markInteracted();
     setCategory2(v);
-  }, [markInteracted]);
+  }, [markInteracted, setCategory2]);
 
   return (
     <div className="pb-16">

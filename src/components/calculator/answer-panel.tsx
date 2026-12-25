@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { caseCaption } from "@/lib/case-caption";
 import { costFamilyKey, dateLabel, getFamilyDate, isOlderThanOneYear } from "@/lib/content-dates";
@@ -7,7 +8,7 @@ import { feeRow } from "@/lib/fee-lines";
 import type { LegalCostData } from "@/lib/types";
 import { formatCurrency, labelSources, proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
-import { TEXT_LINK } from "@/lib/utils/styles";
+import { STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 
 function handleSourceClick(url: string) {
@@ -45,11 +46,23 @@ interface AnswerPanelProps {
   stateName: string;
   /** Shown before the visitor has agreed and pressed. */
   example?: boolean;
+  /** The example is still shown beside another choice. */
+  pending?: boolean;
   /** Name the matter and state in the words above the number. */
   namePlace?: boolean;
+  /** Where "what makes it cost more or less" is answered: an id on this page, or the guide. */
+  causesHref?: string;
 }
 
-export function AnswerPanel({ cost, categoryName, stateName, example = false, namePlace = false }: AnswerPanelProps) {
+export function AnswerPanel({
+  cost,
+  categoryName,
+  stateName,
+  example = false,
+  pending = false,
+  namePlace = false,
+  causesHref,
+}: AnswerPanelProps) {
   const basis = figureBasis(cost.category);
   const sources = cost.sources.filter(isSafeUrl);
   const dateRecord = getFamilyDate(costFamilyKey(cost.category));
@@ -65,13 +78,33 @@ export function AnswerPanel({ cost, categoryName, stateName, example = false, na
         {categoryName} {basis.heading} in {proseState(stateName)}
       </h2>
       <p className="text-base text-slate-700">
-        {caseCaption({ example, namePlace, category: cost.category, stateCode: cost.stateCode, complexity: cost.complexity })}
+        {caseCaption({
+          example,
+          pending,
+          namePlace,
+          category: cost.category,
+          stateCode: cost.stateCode,
+          complexity: cost.complexity,
+        })}
       </p>
       <p className="mt-3 text-base font-semibold text-slate-900">{basis.resultLabel}</p>
-      <p className="text-5xl font-bold tabular-nums text-teal-700 lg:text-6xl">{formatCurrency(cost.costRange.median)}</p>
+      <p className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}>
+        {formatCurrency(cost.costRange.median)}
+      </p>
       <p className="mt-1 text-base tabular-nums text-slate-700">
         Range {formatCurrency(cost.costRange.low)} to {formatCurrency(cost.costRange.high)}
       </p>
+      {causesHref?.startsWith("#") ? (
+        <a href={causesHref} className={STANDALONE_LINK}>
+          What makes it cost more or less
+        </a>
+      ) : (
+        causesHref && (
+          <Link href={causesHref} className={STANDALONE_LINK}>
+            Why two similar cases can cost different amounts
+          </Link>
+        )
+      )}
 
       <FeeSchedule caption="Fees and duration behind this estimate" rows={rows} className="mt-4" />
 

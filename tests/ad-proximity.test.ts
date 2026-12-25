@@ -169,7 +169,7 @@ describe("ad-proximity — CostCalculator button has no ad marker nearby", () =>
       commonFees: ["Court filing fee ($435)"],
       typicalDuration: "6 months",
       sources: [],
-      lastUpdated: "2026-01-01",
+      id: "example", contingencyFee: null, lastVerifiedAt: "2026-01-01",
     };
     const html = renderToStaticMarkup(
       createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example }),

@@ -6,9 +6,12 @@ export type NextStepId =
   | "category_hub"
   | "guide"
   | "settlement_estimator"
-  | "top_page";
+  | "top_page"
+  | "calculator"
+  | "example_page"
+  | "about";
 
-export type NextStepPlacement = "answer" | "result" | "home";
+export type NextStepPlacement = "answer" | "result" | "home" | "guide";
 
 export interface NextStep {
   id: NextStepId;
@@ -37,7 +40,7 @@ export function nextStepsFor(categorySlug: string | undefined, categoryName: str
     steps.push({
       id: "settlement_estimator",
       href: "/settlement-estimator",
-      title: "Settlement net estimator",
+      title: "See how much of a settlement is left after fees",
       hint: "An illustrative net amount after contingency fee and case costs.",
     });
   }

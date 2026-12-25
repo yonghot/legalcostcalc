@@ -28,6 +28,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { forgetKept } from "@/lib/hooks/use-kept";
 
 const SCHEMA_VERSION = 1;
 const STORAGE_PREFIX = "cc_state_";
@@ -112,6 +113,7 @@ export function getRecentCalculations(): RecentCalculationEntry[] {
  */
 export function clearAllCalculatorData(): void {
   if (typeof window === "undefined") return;
+  forgetKept();
   try {
     const keys: string[] = [];
     for (let i = 0; i < window.localStorage.length; i++) {

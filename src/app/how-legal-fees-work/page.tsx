@@ -3,12 +3,16 @@ import type { ReactNode } from "react";
 import Link from "next/link";
 import { Disclaimer, DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { AuthorByline } from "@/components/shared/author-byline";
-import { UpdatedBadge } from "@/components/shared/updated-badge";
+import { PageContents } from "@/components/shared/page-contents";
+import { PageHeader } from "@/components/shared/page-header";
+import { Section } from "@/components/shared/section";
+import { NextSteps } from "@/components/calculator/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { getFamilyDate } from "@/lib/content-dates";
+import { formatDate, getFamilyDate } from "@/lib/content-dates";
+import type { NextStep } from "@/lib/next-steps";
+import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
 import {
   GUIDE_UPDATED,
@@ -38,304 +42,181 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-// The first section is the framing intro; the rest are the numbered body
-// sections (same intro/steps split as LaunchCostCalc's guide).
-const INTRO = GUIDE_SECTIONS[0];
-const BODY_SECTIONS = GUIDE_SECTIONS.slice(1);
+const BREADCRUMBS = [
+  { name: "Home", href: "/" },
+  { name: "How Legal Fees Work", href: PAGE_PATH },
+];
 
-const inContextLinkClass = "font-medium text-teal-700 underline hover:text-teal-800";
+const CONTENTS = GUIDE_SECTIONS.flatMap(({ id, contents }) => (contents ? [{ id, label: contents }] : []));
 
-/**
- * U-05 (부속U §4/§5): in-context deep links from the guide into specific
- * calculator result pages + the statistics page, rendered immediately below
- * the body section whose own prose they extend — not a footer link dump
- * (mirrors LaunchCostCalc's IN_CONTEXT_LINKS pattern, how-to-start-an-llc's
- * page.tsx). Keyed by the exact GUIDE_SECTIONS heading.
- */
+const RELATED: NextStep[] = [
+  {
+    id: "calculator",
+    href: "/",
+    title: "Estimate a cost by state and matter",
+    hint: "Estimated cost ranges by state, matter type, and complexity.",
+  },
+  {
+    id: "example_page",
+    href: `/${DEFAULT_STATE_SLUG}/divorce-cost`,
+    title: "California divorce cost estimate",
+    hint: "Three kinds of case, each with its range, fees and sources.",
+  },
+  {
+    id: "category_hub",
+    href: "/category/personal-injury",
+    title: "Personal injury cost by state",
+    hint: "A contingency-fee example: the amounts are case expenses, not attorney fees.",
+  },
+  {
+    id: "about",
+    href: "/about",
+    title: "Where the estimates come from",
+    hint: "The data sources, the method and the publisher.",
+  },
+];
+
+/** Links shown under the section whose text they extend. */
 const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
-  "Hourly billing: paying for time, not for outcome": (
-    <p className="mt-3 text-sm text-slate-600">
-      See a modeled hourly-billing estimate:{" "}
-      <Link href="/category/dui" className={inContextLinkClass}>
-        DUI / DWI cost by state
+  "why-costs-differ": (
+    <p>
+      Want an estimated dollar range for a specific matter and state? Use the{" "}
+      <Link href="/" className={TEXT_LINK}>
+        legal cost calculator
       </Link>{" "}
-      — a typical hourly-billed matter where the total depends on how many
-      hearings the case actually takes.
+      — it gives a modeled estimate by state, matter type, and complexity. Personal injury figures cover case
+      expenses only, and real estate closing figures cover attorney fees only.
     </p>
   ),
-  "Flat fees: one price for a defined piece of work": (
-    <p className="mt-3 text-sm text-slate-600">
+  "hourly-billing": (
+    <p>
+      See a modeled hourly-billing estimate:{" "}
+      <Link href="/category/dui" className={TEXT_LINK}>
+        DUI / DWI cost by state
+      </Link>{" "}
+      — a typical hourly-billed matter where the total depends on how many hearings the case actually takes.
+    </p>
+  ),
+  "flat-fees": (
+    <p>
       Drafting a will is a classic flat-fee task:{" "}
-      <Link href="/category/estate-planning" className={inContextLinkClass}>
+      <Link href="/category/estate-planning" className={TEXT_LINK}>
         estate planning cost by state
       </Link>{" "}
       shows modeled total-cost estimates by complexity and hourly rates, not flat-fee quotes.
     </p>
   ),
-  "Contingency fees: the lawyer is paid only if you recover money": (
-    <p className="mt-3 text-sm text-slate-600">
+  "contingency-fees": (
+    <p>
       See the contingency-fee model in practice:{" "}
-      <Link href="/category/personal-injury" className={inContextLinkClass}>
+      <Link href="/category/personal-injury" className={TEXT_LINK}>
         personal injury cost by state
       </Link>{" "}
-      — no hourly rate, just a percentage of any recovery. To see what a settlement could net after
-      that percentage and case expenses, use the{" "}
-      <Link href="/settlement-estimator" className={inContextLinkClass}>
+      — no hourly rate, just a percentage of any recovery. To see what a settlement could net after that
+      percentage and case expenses, use the{" "}
+      <Link href="/settlement-estimator" className={TEXT_LINK}>
         settlement estimator
       </Link>
       .
     </p>
   ),
-  "What a lawyer's hour actually costs, state by state": (
-    <p className="mt-3 text-sm text-slate-600">
+  "hourly-rates": (
+    <p>
       The{" "}
-      <Link href="/legal-cost-statistics" className={inContextLinkClass}>
+      <Link href="/legal-cost-statistics" className={TEXT_LINK}>
         legal cost statistics
       </Link>{" "}
-      page compares median estimated costs by matter type, built from the same estimates used
-      throughout this site, with the data available to download.
+      page compares median estimated costs by matter type, built from the same estimates used throughout this
+      site, with the data available to download.
     </p>
   ),
 };
 
 export default function HowLegalFeesWorkPage() {
-  const canonicalUrl = `${CANONICAL_ORIGIN}${PAGE_PATH}`;
-
   return (
-    <div>
-      <BreadcrumbSchema
-        items={[
-          { name: "Home", href: "/" },
-          { name: "How Legal Fees Work", href: PAGE_PATH },
-        ]}
-      />
-
-      {/* CODE-02 pattern: Article + BreadcrumbList only — no FAQPage/HowTo
-          JSON-LD (deprecated for SERP display in 2026, per 부속U §7). */}
+    <div className="pb-16">
+      <BreadcrumbSchema items={BREADCRUMBS} />
       <ArticleSchema
         headline={TITLE}
         description={DESCRIPTION}
-        url={canonicalUrl}
+        url={`${CANONICAL_ORIGIN}${PAGE_PATH}`}
         dateModified={GUIDE_UPDATED}
       />
-
       <DisclaimerNote />
-      <section className="pt-4 pb-16 sm:pt-6">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          
-          <Breadcrumbs
-            className="mb-3"
-            items={[
-              { name: "Home", href: "/" },
-              { name: "How Legal Fees Work", href: PAGE_PATH },
-            ]}
-          />
 
-          <div className="mt-4 flex flex-wrap items-center gap-3">
-            <UpdatedBadge record={getFamilyDate("guide")} style="day" />
-          </div>
+      <div className={PAGE_WIDTH}>
+        <PageHeader
+          breadcrumbs={BREADCRUMBS}
+          title="How Legal Fees Work: Hourly vs. Flat vs. Contingency (2026)"
+          lead={GUIDE_LEAD}
+          updated={getFamilyDate("guide")}
+          style="day"
+          byline={<AuthorByline lastUpdated={null} />}
+        />
 
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            How Legal Fees Work: Hourly vs. Flat vs. Contingency (2026)
-          </h1>
-          <p className="mt-3 max-w-2xl text-lg text-slate-600">{GUIDE_LEAD}</p>
+        <PageContents items={CONTENTS} className="mt-8" />
 
-          <AuthorByline lastUpdated={GUIDE_UPDATED} basis={getFamilyDate("guide")?.basis} className="mt-6" />
-        </div>
-      </section>
-
-      <div className="mx-auto max-w-4xl px-4 py-10">
-        {/* Key facts at a glance */}
-        <section
-          aria-labelledby="key-facts"
-          data-quick-answer="true"
-          className="rounded-lg border border-teal-200 bg-teal-50 p-4 sm:p-5"
-        >
-          <h2
-            id="key-facts"
-            className="text-base font-semibold text-slate-900"
-          >
-            Legal fees at a glance (2026)
-          </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
+        <Section id="key-facts" heading="Legal fees at a glance (2026)">
+          <ul data-quick-answer="true" className="max-w-read list-disc space-y-3 pl-5 text-base text-slate-700">
             {GUIDE_FACTS.map((f) => (
-              <li key={f.fact} className="flex gap-2">
-                <span aria-hidden="true" className="mt-1 text-teal-700">
-                  &bull;
-                </span>
-                <span>
-                  <strong className="text-slate-900">{f.fact}.</strong>{" "}
-                  {f.detail}{" "}
-                  <a
-                    href={f.sourceUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-teal-700 underline hover:text-teal-800"
-                  >
-                    Source
-                  </a>
-                </span>
+              <li key={f.fact}>
+                <strong className="font-semibold text-slate-900">{f.fact}.</strong>{" "}
+                {f.detail}{" "}
+                <a href={f.sourceUrl} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                  Source
+                </a>
               </li>
             ))}
           </ul>
-        </section>
+        </Section>
 
-        {/* Intro prose */}
-        {INTRO ? (
-          <div className="mt-8 space-y-4">
-            <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-              {INTRO.heading}
-            </h2>
-            <p className="text-base leading-relaxed text-slate-700">{INTRO.prose}</p>
-            {INTRO.bullets && INTRO.bullets.length > 0 ? (
-              <ul className="list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
-                {INTRO.bullets.map((b) => (
-                  <li key={b}>{b}</li>
-                ))}
-              </ul>
-            ) : null}
-            <p className="text-sm text-slate-600">
-              Want an estimated dollar range for a specific matter and state? Use
-              the{" "}
-              <Link
-                href="/"
-                className="font-medium text-teal-700 underline hover:text-teal-800"
-              >
-                legal cost calculator
-              </Link>{" "}
-              — it gives a modeled estimate by state, matter type, and
-              complexity. Personal injury figures cover case expenses only, and
-              real estate closing figures cover attorney fees only.
-            </p>
-          </div>
-        ) : null}
-
-        {/* Numbered body sections */}
-        <div className="mt-10 space-y-10">
-          {BODY_SECTIONS.map((s) => (
-            <section key={s.heading} aria-label={s.heading}>
-              <h2 className="text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
-                {s.heading}
-              </h2>
-              <p className="mt-3 text-base leading-relaxed text-slate-700">
-                {s.prose}
-              </p>
-              {s.bullets && s.bullets.length > 0 ? (
-                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-slate-700">
+        {GUIDE_SECTIONS.map((s) => (
+          <Section key={s.id} id={s.id} heading={s.heading}>
+            <div className="max-w-read space-y-4 text-base text-slate-700">
+              <p>{s.prose}</p>
+              {s.bullets && (
+                <ul className="list-disc space-y-2 pl-5">
                   {s.bullets.map((b) => (
                     <li key={b}>{b}</li>
                   ))}
                 </ul>
-              ) : null}
-              {IN_CONTEXT_LINKS[s.heading] ?? null}
-            </section>
-          ))}
-        </div>
+              )}
+              {IN_CONTEXT_LINKS[s.id]}
+            </div>
+          </Section>
+        ))}
 
-        {/* Volatile-figure callout (mirrors LaunchCostCalc's BOI-status
-            callout pattern) — average rates and state dollar/percentage
-            thresholds change; framed as "verify at the official source"
-            rather than stated as permanent facts. */}
-        <section
-          aria-labelledby="verify-notes"
-          className="mt-10 rounded-lg border border-amber-200 bg-amber-50 p-5"
-        >
-          <h2 id="verify-notes" className="text-sm font-semibold text-amber-800">
+        <section aria-labelledby="verify-notes" className="mt-16 rounded-md border border-amber-200 bg-amber-50 p-4">
+          <h2 id="verify-notes" className="text-base font-semibold text-amber-800">
             Rates, caps, and dollar thresholds change — verify before relying on them
           </h2>
-          <ul className="mt-3 space-y-2 text-sm leading-relaxed text-slate-700">
+          <ul className="mt-3 max-w-read list-disc space-y-2 pl-5 text-sm text-slate-700 [overflow-wrap:anywhere]">
             {GUIDE_VERIFY_NOTES.map((note) => (
-              <li key={note} className="flex gap-2">
-                <span aria-hidden="true" className="mt-1 text-amber-600">
-                  &bull;
-                </span>
-                <span>{note}</span>
-              </li>
+              <li key={note}>{note}</li>
             ))}
           </ul>
         </section>
 
-        <div className="mt-10">
-          <Disclaimer id="disclaimer" />
-        </div>
-
-        {/* Sources */}
-        <section aria-labelledby="sources" className="mt-10">
-          <h2
-            id="sources"
-            className="text-sm font-medium uppercase tracking-wide text-slate-500"
-          >
-            Sources
-          </h2>
-          <ul className="mt-3 grid gap-1.5 text-sm sm:grid-cols-2">
+        <Section id="sources" heading="Sources">
+          <ul className="max-w-read space-y-2 text-sm text-slate-600">
             {GUIDE_SOURCES.map((src) => (
               <li key={src.url}>
-                <a
-                  href={src.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="text-teal-700 underline hover:text-teal-800"
-                >
+                <a href={src.url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
                   {src.name}
                 </a>
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-slate-500">
-            Content last updated {GUIDE_UPDATED}. Fee rules, rates, and
-            statutory dollar/percentage thresholds change — always confirm the
-            current requirement with the official source before relying on it.
+          <p className="mt-4 max-w-note text-sm text-slate-600">
+            {`Content last updated ${formatDate(GUIDE_UPDATED, "day")}. Fee rules, rates, and statutory dollar/percentage thresholds change — always confirm the current requirement with the official source before relying on it.`}
           </p>
-        </section>
+        </Section>
 
-        {/* Related tools on this site */}
-        <section aria-labelledby="related-tools" className="mt-10">
-          <h2
-            id="related-tools"
-            className="text-sm font-medium uppercase tracking-wide text-slate-500"
-          >
-            Related tools on this site
-          </h2>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            <li>
-              <Link href="/" className="text-teal-700 underline hover:text-teal-800">
-                Legal cost calculator
-              </Link>{" "}
-              — estimated cost ranges by state, matter type, and complexity
-            </li>
-            <li>
-              <Link
-                href={`/${DEFAULT_STATE_SLUG}/divorce-cost`}
-                className="text-teal-700 underline hover:text-teal-800"
-              >
-                California divorce cost estimate
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/category/personal-injury"
-                className="text-teal-700 underline hover:text-teal-800"
-              >
-                Personal injury cost by state (contingency-fee example)
-              </Link>
-            </li>
-            <li>
-              <Link
-                href="/legal-cost-statistics"
-                className="text-teal-700 underline hover:text-teal-800"
-              >
-                Legal cost statistics by state
-              </Link>
-            </li>
-            <li>
-              <Link href="/about" className="text-teal-700 underline hover:text-teal-800">
-                About &amp; methodology
-              </Link>
-            </li>
-          </ul>
-        </section>
+        <NextSteps steps={RELATED} placement="guide" className="mt-16" />
 
-        <AuthorByline lastUpdated={GUIDE_UPDATED} basis={getFamilyDate("guide")?.basis} className="mt-8" />
+        <div className="mt-16">
+          <Disclaimer id="disclaimer" />
+        </div>
       </div>
     </div>
   );

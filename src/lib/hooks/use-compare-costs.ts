@@ -1,9 +1,10 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback } from "react";
 import { ApiResponse, CostComparisonResult, LegalCostData } from "@/lib/types";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { useKept } from "./use-kept";
 import { useRequestTracker } from "./use-request-tracker";
 
 export interface CategoryComparisonResult {
@@ -22,8 +23,8 @@ export interface CategoryComparisonResult {
  */
 export function useCompareCosts() {
   const { loading, error, execute } = useRequestTracker();
-  const [stateResult, setStateResult] = useState<CostComparisonResult | null>(null);
-  const [categoryResult, setCategoryResult] = useState<CategoryComparisonResult | null>(null);
+  const [stateResult, setStateResult] = useKept<CostComparisonResult | null>("compare|states", null);
+  const [categoryResult, setCategoryResult] = useKept<CategoryComparisonResult | null>("compare|matters", null);
 
   const compareStates = useCallback(
     async (state1: string, state2: string, category: string) => {
@@ -50,7 +51,7 @@ export function useCompareCosts() {
       setStateResult(outcome.data.data);
       setCategoryResult(null);
     },
-    [execute]
+    [execute, setStateResult, setCategoryResult]
   );
 
   const compareCategories = useCallback(
@@ -101,13 +102,13 @@ export function useCompareCosts() {
       });
       setStateResult(null);
     },
-    [execute]
+    [execute, setStateResult, setCategoryResult]
   );
 
   const reset = useCallback(() => {
     setStateResult(null);
     setCategoryResult(null);
-  }, []);
+  }, [setStateResult, setCategoryResult]);
 
   return {
     loading,

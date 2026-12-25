@@ -2,6 +2,7 @@
 
 import { useCallback, useState } from "react";
 import { ApiResponse, LegalCostData } from "@/lib/types";
+import { useKept } from "./use-kept";
 import { useRequestTracker } from "./use-request-tracker";
 
 interface CalculateParams {
@@ -16,9 +17,9 @@ const FAILED = "Failed to calculate costs. Please try again.";
  * Hook encapsulating the /api/costs fetch used by the calculator.
  * A failed request leaves the last answer (and the pair it was asked for) in place.
  */
-export function useCalculateCost() {
+export function useCalculateCost(keepAs: string) {
   const { loading, error, execute } = useRequestTracker();
-  const [answer, setAnswer] = useState<{ rows: LegalCostData[]; category: string; state: string } | null>(null);
+  const [answer, setAnswer] = useKept<{ rows: LegalCostData[]; category: string; state: string } | null>(`${keepAs}|answer`, null);
   const [refused, setRefused] = useState(false);
 
   const calculate = useCallback(
@@ -51,7 +52,7 @@ export function useCalculateCost() {
       setAnswer({ rows, category, state });
       return { stale: false as const, failed: false, hasResults: rows.length > 0 };
     },
-    [execute]
+    [execute, setAnswer]
   );
 
   return { loading, error: error ?? (refused ? FAILED : null), answer, calculate };

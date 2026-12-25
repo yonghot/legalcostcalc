@@ -20,7 +20,7 @@ function panel(low: number, median: number, high: number) {
       categoryName: "Divorce",
       stateName: "California",
       cost: {
-        category: "divorce", stateCode: "CA", complexity: "moderate", commonFees: [], typicalDuration: "6 months", sources: [], lastUpdated: "2026-01-01",
+        category: "divorce", stateCode: "CA", complexity: "moderate", commonFees: [], typicalDuration: "6 months", sources: [], id: "example", contingencyFee: null, lastVerifiedAt: "2026-01-01",
         costRange: { low, median, high },
         hourlyRate: { low: 1, median: 2, high: 3 },
       },

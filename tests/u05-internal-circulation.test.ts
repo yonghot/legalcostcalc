@@ -77,12 +77,12 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
     expect(html).toContain(`href="${STATISTICS_PATH}"`);
   });
 
-  it("the calculator/statistics in-context links are embedded WITHIN body sections, not only the end-of-page 'Related tools' list (positional check: each link appears before its section's own heading text is followed by the NEXT section's heading)", () => {
+  it("the calculator/statistics in-context links are embedded WITHIN body sections, not only in the end-of-page next steps (positional check: each link appears before its section's own heading text is followed by the NEXT section's heading)", () => {
     // Locate each target link's index and confirm at least one occurrence
-    // falls strictly before the "Related tools on this site" block (i.e.
-    // inside the numbered body-section flow above it).
-    const relatedToolsIdx = html.indexOf("Related tools on this site");
-    expect(relatedToolsIdx).toBeGreaterThan(-1);
+    // falls strictly before the next steps at the end (i.e. inside the
+    // body-section flow above them).
+    const nextStepsIdx = html.indexOf('data-next-step="guide"');
+    expect(nextStepsIdx).toBeGreaterThan(-1);
 
     const inBodyTargets = [...IN_CONTEXT_MATTERS.map((slug) => `/category/${slug}`), STATISTICS_PATH];
     for (const targetPath of inBodyTargets) {
@@ -90,8 +90,8 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
       expect(idx, `${targetPath} should render in-page`).toBeGreaterThan(-1);
       expect(
         idx,
-        `${targetPath} should appear before the end-of-page related-tools list (i.e. in-context, inside a body section)`,
-      ).toBeLessThan(relatedToolsIdx);
+        `${targetPath} should appear before the end-of-page next steps (i.e. in-context, inside a body section)`,
+      ).toBeLessThan(nextStepsIdx);
     }
   });
 

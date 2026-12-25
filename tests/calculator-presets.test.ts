@@ -68,7 +68,7 @@ describe("U-01 — the example the calculator shows is a row of the data, with n
     commonFees: cell.common_fees as string[],
     typicalDuration: cell.typical_duration as string,
     sources: cell.sources as string[],
-    lastUpdated: "2026-01-01",
+    id: "example", contingencyFee: null, lastVerifiedAt: "2026-01-01",
   };
   const html = renderToStaticMarkup(
     createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example }),

@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { TEXT_LINK } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 
 /**
@@ -15,7 +15,7 @@ export function DivorceHubFaqLink() {
   return (
     <Link
       href="/"
-      className={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
+      className={TEXT_LINK}
       onClick={() =>
         trackEvent("related_click", { link_module: "divorce_hub_faq", link_url: "/" })
       }

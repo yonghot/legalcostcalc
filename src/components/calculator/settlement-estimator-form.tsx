@@ -12,6 +12,7 @@ import {
   type SettlementEstimatorOutput,
 } from "@/lib/utils/settlement-estimator";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
+import { useKept } from "@/lib/hooks/use-kept";
 import { formatCurrency } from "@/lib/utils/format";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { TEXT_LINK } from "@/lib/utils/styles";
@@ -84,18 +85,23 @@ interface NetPanelProps {
   amounts: SettlementEstimatorInput;
   output: SettlementEstimatorOutput;
   example?: boolean;
+  /** The example is still shown beside amounts the visitor has typed. */
+  pending?: boolean;
 }
 
-function NetPanel({ amounts, output, example = false }: NetPanelProps) {
+function NetPanel({ amounts, output, example = false, pending = false }: NetPanelProps) {
   const { grossSettlement, contingencyPct, caseCosts } = amounts;
   const net = output.ok ? output.result.estimatedNetUSD : 0;
+  const whose = !example ? "Your numbers" : pending ? "Example, not your numbers" : "Example";
   return (
     <>
       <p className="text-base text-slate-700">
-        {`${example ? "Example" : "Your numbers"}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs`}
+        {`${whose}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs`}
       </p>
       <p className="mt-3 text-base font-semibold text-slate-900">Estimated Client Net</p>
-      <p className="text-5xl font-bold tabular-nums text-teal-700 lg:text-6xl">{formatCurrency(net)}</p>
+      <p className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}>
+        {formatCurrency(net)}
+      </p>
       {output.ok ? (
         <p className="mt-1 text-base tabular-nums text-slate-700">
           {`Estimated net is approximately ${output.result.netPct.toFixed(1)}% of the gross settlement.`}
@@ -128,12 +134,12 @@ export function SettlementEstimatorForm() {
   const uid = useId();
   const fieldIds = { gross: `${uid}-gross`, pct: `${uid}-pct`, costs: `${uid}-costs` };
 
-  const [gross, setGross] = useState("");
-  const [pct, setPct] = useState(String(DEFAULT_CONTINGENCY_PCT));
-  const [costs, setCosts] = useState("0");
-  const [output, setOutput] = useState<SettlementEstimatorOutput | null>(null);
+  const [gross, setGross] = useKept("settlement|gross", "");
+  const [pct, setPct] = useKept("settlement|pct", String(DEFAULT_CONTINGENCY_PCT));
+  const [costs, setCosts] = useKept("settlement|costs", "0");
+  const [output, setOutput] = useKept<SettlementEstimatorOutput | null>("settlement|output", null);
   const [touched, setTouched] = useState(false);
-  const [changed, setChanged] = useState(false);
+  const [changed, setChanged] = useKept("settlement|changed", false);
   const termsGate = useTermsGate();
   const fields = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
@@ -202,6 +208,7 @@ export function SettlementEstimatorForm() {
   const failed = output && !output.ok ? output : null;
   const unread = failed ? FIELD_OF[failed.error] : undefined;
   const errorOf = (field: keyof typeof fieldIds) => (unread === field ? failed?.message : undefined);
+  const typed = gross.trim() !== "" || pct !== String(DEFAULT_CONTINGENCY_PCT) || costs !== "0";
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
@@ -254,7 +261,7 @@ export function SettlementEstimatorForm() {
             ) : changed ? (
               <p className="text-base text-slate-700">The amounts have changed. Press Estimate My Net for the new result.</p>
             ) : (
-              <NetPanel amounts={EXAMPLE} output={estimateSettlementNet(EXAMPLE)} example />
+              <NetPanel amounts={EXAMPLE} output={estimateSettlementNet(EXAMPLE)} example pending={typed} />
             )}
           </div>
         </div>

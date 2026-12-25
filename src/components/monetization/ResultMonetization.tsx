@@ -177,7 +177,7 @@ function FeaturedPartnerTableBlock({
                   <td className="px-4 py-3 font-medium text-slate-900">
                     {p.label}
                   </td>
-                  <td className="px-4 py-3 font-mono text-slate-700">
+                  <td className="px-4 py-3 tabular-nums text-slate-700">
                     {p.figure}
                   </td>
                   <td className="px-4 py-3 text-right">

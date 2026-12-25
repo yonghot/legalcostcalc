@@ -18,8 +18,8 @@ const nameOf = (file: string) => file.split("/").at(-1)!.replace(".tsx", "");
 
 describe("what a visitor does before the script has loaded", () => {
   const typed = files.filter(({ file, src }) => /<(?:input|select|textarea)\b(?![^>]*\breadOnly\b)/.test(src) && !DRAWN_LATER.includes(nameOf(file)) && !PLAIN_HTML.includes(file));
-  it("is looked for in the consent box, the settlement fields and the contact form", () => {
-    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "contact-form", "settlement-estimator-form"]);
+  it("is looked for in the consent box, the case rows, the settlement fields and the contact form", () => {
+    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "settlement-estimator-form"]);
   });
   it.each(typed)("what was typed, picked or ticked in $file is replayed", ({ src }) => {
     expect(src).toMatch(/useEarlyInput\(/);

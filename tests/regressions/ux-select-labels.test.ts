@@ -32,13 +32,14 @@ describe("UX P0-2d: the selects show labels, not raw values", () => {
     expect(triggerValue(html, "state")).toBe("Massachusetts");
   });
 
-  it("the complexity trigger shows the capitalised label", () => {
-    expect(triggerValue(html, "complexity")).toBe("Moderate");
+  it("the case rows start at the middle estimate under its capitalised name", () => {
+    expect(html).toMatch(/id="case-moderate"[^>]*checked=""/);
+    expect(html).toContain(">Moderate</span>");
   });
 
-  it("no trigger shows a category slug, a state code or a lowercase complexity value", () => {
+  it("no trigger shows a category slug or a state code", () => {
     const raw = new Set([...CATEGORIES.map((c) => c.slug), ...STATES.map((s) => s.code), "simple", "moderate", "complex"]);
-    for (const id of ["category", "state", "complexity"]) {
+    for (const id of ["category", "state"]) {
       expect(raw.has(triggerValue(html, id)), id).toBe(false);
     }
   });
@@ -116,7 +117,7 @@ describe("UX P0-2e: select triggers and options are 44px targets", () => {
   it("the rendered calculator triggers carry the 44px height", () => {
     const html = renderToStaticMarkup(createElement(CostCalculator, {}));
     const triggers = html.match(/data-slot="select-trigger"[^>]*class="[^"]*"/g) ?? [];
-    expect(triggers).toHaveLength(3);
+    expect(triggers).toHaveLength(2);
     for (const t of triggers) expect(t).toContain("data-[size=default]:h-11");
   });
 

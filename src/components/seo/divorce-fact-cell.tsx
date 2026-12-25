@@ -14,12 +14,12 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
     return <span className="text-sm text-slate-600">Not verified</span>;
   }
   const quote = (
-    <p className="break-words text-xs leading-relaxed text-slate-600">&ldquo;{fact.text}&rdquo;</p>
+    <p className="break-words text-sm text-slate-600">&ldquo;{fact.text}&rdquo;</p>
   );
   return (
     <div className="space-y-1">
       {fact.status === "set-locally" && (
-        <p className="text-xs font-semibold text-slate-700">Set locally</p>
+        <p className="text-sm font-semibold text-slate-700">Set locally</p>
       )}
       <p className="break-words text-sm text-slate-900">{fact.summary}</p>
       {fact.text.length <= INLINE_QUOTE_LIMIT ? (
@@ -27,7 +27,7 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
       ) : (
         <details className="group">
           <summary
-            className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-md text-xs font-medium text-teal-700 underline hover:text-teal-800 lg:min-h-8 ${FOCUS_RING}`}
+            className={`flex min-h-11 cursor-pointer items-center gap-1 rounded-md text-sm font-medium text-teal-700 underline hover:text-teal-800 lg:min-h-8 ${FOCUS_RING}`}
           >
             Read the quoted text
             <ChevronDown className="h-3.5 w-3.5 flex-shrink-0 transition-transform group-open:rotate-180" aria-hidden="true" />
@@ -35,7 +35,7 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
           {quote}
         </details>
       )}
-      <p className="break-words text-xs text-slate-600">
+      <p className="break-words text-sm text-slate-600">
         <FactSourceLinks sources={fact.sources} />. Checked {formatDate(fact.checkedOn, "day")}.
       </p>
     </div>

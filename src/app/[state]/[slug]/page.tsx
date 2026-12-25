@@ -7,12 +7,14 @@ import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { divorceTiming, durationNote } from "@/lib/constants/divorce-timing";
 import { figureBasis } from "@/lib/constants/matter-basis";
-import { FOCUS_RING } from "@/lib/utils/styles";
-import { aOrAn, fillState, formatCurrency, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
+import { PAGE_WIDTH } from "@/lib/utils/styles";
+import { PageHeader } from "@/components/shared/page-header";
+import { PageMeta } from "@/components/shared/page-meta";
+import { Section } from "@/components/shared/section";
+import { FeeSchedule } from "@/components/shared/fee-schedule";
+import { caseRows } from "@/lib/case-rows";
+import { aOrAn, fillState, lowerKeepAcronyms, proseState, titleCase } from "@/lib/utils/format";
 import { getCostForPage } from "@/lib/services/cost-service";
-import { CostDisplay } from "@/components/shared/cost-display";
-import { Card, CardContent } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { AffiliateSection } from "@/components/shared/affiliate-section";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
@@ -22,19 +24,15 @@ import { CostDetailsSection } from "@/components/seo/cost-details-section";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { RelatedLinks } from "@/components/seo/related-links";
 import { AuthorByline } from "@/components/shared/author-byline";
-import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { isIndexable } from "@/lib/index-policy";
 import {
   costFamilyKey,
-  dateLabel,
   formatDate,
   familyYear,
   getFamilyDate,
-  isOlderThanOneYear,
   latestContentYear,
 } from "@/lib/content-dates";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { StateCostAnalysis } from "@/components/seo/state-cost-analysis";
 import { CategoryEditorial } from "@/components/seo/category-editorial";
@@ -129,7 +127,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
   const headline = `How Much Does ${aOrAn(categoryInfo.proseLabel)} ${titleCase(categoryInfo.proseLabel)} Cost in ${where}?`;
   const moderateCost = costs.find((c) => c.complexity === "moderate");
   const dateRecord = getFamilyDate(costFamilyKey(categoryInfo.slug));
-  const year = familyYear(costFamilyKey(categoryInfo.slug)) ?? latestContentYear();
 
   // CODE-05 — per-entity FAQ answers. The five programmatic answers used to
   // restate the cost band, hourly band, duration and fee list that the answer
@@ -176,9 +173,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
     categoryInfo.slug,
   );
 
-  // CODE-01: GEO answer block — built from this page's own already-computed
-  // cost rows (real numbers only). Rendered directly below the H1, ahead of
-  // every other content section on the page (calculator, tables, FAQ, etc.).
   const answerBlockData = buildAnswerBlock({
     category: categoryInfo,
     state: stateInfo,
@@ -200,12 +194,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
   return (
     <div>
-      {/* CODE-02: FAQPage JSON-LD removed (deprecated for SERP display in
-          2026) — the Q&A remains as visible on-page H2/H3 text via
-          CategoryEditorial below (GEO-relevant, just no longer schema).
-          Replaced by the still-supported rich-result set: Article +
-          BreadcrumbList (below) + SoftwareApplication + WebSite/SearchAction
-          (root, via OrganizationSchema). */}
       <ArticleSchema
         headline={headline}
         description={`Estimated ${categoryNouns(categoryInfo)} in ${where}, with sources.`}
@@ -227,102 +215,55 @@ export default async function StateCategoryPage({ params }: PageProps) {
         dateModified={dateRecord?.date ?? null}
       />
 
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
+      <DisclaimerNote />
 
-          <div className="mt-8">
-            <Breadcrumbs
-              className="mb-4"
-              items={[
-                { name: "Home", href: "/" },
-                { name: stateInfo.name, href: `/${stateInfo.slug}` },
-                { name: categoryInfo.displayName, href: `/${stateInfo.slug}/${categoryInfo.slug}-cost` },
-              ]}
-            />
+      <div className={PAGE_WIDTH}>
+        <PageHeader
+          breadcrumbs={[
+            { name: "Home", href: "/" },
+            { name: stateInfo.name, href: `/${stateInfo.slug}` },
+            { name: categoryInfo.displayName, href: `/${stateInfo.slug}/${categoryInfo.slug}-cost` },
+          ]}
+          title={headline}
+          lead={answerBlockData.answerLead}
+        />
 
-            <div className="flex flex-wrap items-center gap-3">
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                {headline}
-              </h1>
-              <UpdatedBadge record={dateRecord} />
-            </div>
-            <a
-              href="#calculator"
-              className={`mt-4 inline-flex min-h-11 items-center rounded-md bg-teal-700 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
-            >
-              Estimate your own case
-            </a>
+        {/* The page's single ad slot is inside the calculator's result (docs/ad-exclusion-zones.md). */}
+        <div id="calculator" className="mt-6 scroll-mt-20">
+          <CostCalculator
+            initialCategory={categoryInfo.slug}
+            initialState={stateInfo.code}
+            example={moderateCost ?? null}
+            featuredPartners={getFeaturedPartners()}
+          />
+        </div>
 
-            {/* CODE-01 — GEO answer block: rendered immediately after the H1
-                (server-rendered HTML, visible via curl with JS disabled),
-                so it is the first substantive content block on the page
-                without breaking H1-before-H2 heading order. Query-phrased
-                H2, 40-60 word answer paragraph with real computed numbers,
-                cost-breakdown table, cost-factor list, sourced stats,
-                freshness marker. Supersedes the old shorter "Quick answer"
-                callout (same real moderate-complexity figures, now with the
-                full GEO-extractable structure). */}
-            <div className="mt-4">
-              <AnswerBlock block={answerBlockData} compact />
-            </div>
+        <PageMeta
+          updated={dateRecord}
+          byline={<AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} />}
+          className="mt-8"
+        />
 
-            <AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} className="mt-4" />
-          </div>
-
-          {/* Quick stats */}
-          {moderateCost && (
-            <div className="mt-8">
-              <Card className="border-slate-200 shadow-sm">
-                <CardContent className="p-6">
-                  <CostDisplay
-                    costRange={moderateCost.costRange}
-                    label={`Estimated ${categoryInfo.displayName} ${figureBasis(categoryInfo.slug).heading} (Moderate Complexity)`}
-                  />
-                  {moderateCost.hourlyRate.median > 0 && (
-                    <p className="mt-3 text-center font-mono text-sm text-slate-500">
-                      Attorney rate: {formatCurrency(moderateCost.hourlyRate.low)} – {formatCurrency(moderateCost.hourlyRate.high)}/hr
-                      (median {formatCurrency(moderateCost.hourlyRate.median)}/hr)
-                    </p>
-                  )}
-                </CardContent>
-              </Card>
-            </div>
+        <Section id="case-costs" heading={`What each case costs in ${where}`}>
+          {answerBlockData.answerRest && (
+            <p className="max-w-read text-base text-slate-700">{answerBlockData.answerRest}</p>
           )}
-
-          {/* All complexity levels */}
+          {answerBlockData.freshnessLabel && (
+            <p className="mt-2 text-sm text-slate-600">{answerBlockData.freshnessLabel}</p>
+          )}
           {costs.length > 0 && (
-            <div className="mt-8 grid gap-4 sm:grid-cols-3">
-              {costs.map((cost) => (
-                <Card key={cost.complexity} className="border-slate-200">
-                  <CardContent className="p-6">
-                    <div className="mb-3 flex items-center justify-between">
-                      <Badge variant="outline" className="capitalize">
-                        {cost.complexity}
-                      </Badge>{" "}
-                      <span className="text-xs text-slate-600">{cost.typicalDuration}</span>
-                    </div>
-                    <p className="font-mono text-2xl font-bold text-teal-600">
-                      {formatCurrency(cost.costRange.median)}
-                    </p>
-                    <p className="mt-1 font-mono text-sm text-slate-500">
-                      Range: {formatCurrency(cost.costRange.low)} – {formatCurrency(cost.costRange.high)}
-                    </p>
-                    {cost.hourlyRate.median > 0 && (
-                      <p className="mt-2 font-mono text-xs text-slate-500">
-                        Attorney rate: {formatCurrency(cost.hourlyRate.low)} – {formatCurrency(cost.hourlyRate.high)}/hr
-                      </p>
-                    )}
-                    {cost.sources.length < 2 && (
-                      <p className="mt-2 text-xs italic text-slate-600">Estimated range (single source)</p>
-                    )}
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
+            <FeeSchedule
+              showCaption
+              caption={`Estimated ${categoryInfo.displayName} ${figureBasis(categoryInfo.slug).heading} by case, median`}
+              rows={caseRows(costs)}
+              className="mt-6 max-w-read"
+            />
+          )}
+          {answerBlockData.costBasisNote && (
+            <p className="mt-3 max-w-note text-sm text-slate-600">{answerBlockData.costBasisNote}</p>
           )}
           {costs.some((cost) => cost.typicalDuration) && (
-            <p className="mt-2 text-xs text-slate-600">
+            <p className="mt-3 max-w-note text-sm text-slate-600">
               {durationNote(stateInfo.code, categoryInfo.slug)}
               {timing && (
                 <>
@@ -332,27 +273,19 @@ export default async function StateCategoryPage({ params }: PageProps) {
               )}
             </p>
           )}
-          {chart && <ChartFigure chart={chart} className="mx-auto mt-8 max-w-4xl" />}
+          {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
+        </Section>
 
-          {/* Data freshness */}
-          {dateRecord && (
-            <div className="mt-4 text-center">
-              {isOlderThanOneYear(dateRecord.date) && (
-                <p className="text-xs font-medium text-amber-600">
-                  This data may be outdated. This page has not been updated in over a year.
-                </p>
-              )}
-              <p className="text-xs text-slate-600">{dateLabel(dateRecord)}</p>
-            </div>
-          )}
-
-          <NextSteps steps={nextSteps} placement="answer" className="mt-8" />
-
-          <div className="mt-8">
-            <Disclaimer id="disclaimer" />
-          </div>
+        <div className="mt-16">
+          <AnswerBlock block={answerBlockData} answered compact />
         </div>
-      </section>
+
+        <NextSteps steps={nextSteps} placement="answer" className="mt-16" />
+
+        <div className="mt-16">
+          <Disclaimer id="disclaimer" />
+        </div>
+      </div>
 
       {/* Common Fees, Hourly Rate & Duration */}
       {moderateCost && moderateCost.commonFees.length > 0 && (
@@ -367,31 +300,6 @@ export default async function StateCategoryPage({ params }: PageProps) {
           costs={costs}
         />
       )}
-
-      {/* T13: the standalone in-content <AdProvider> that previously rendered
-          here (above the calculator/result) was removed — it violated both
-          "exactly ONE programmatic unit per page" (it stacked with
-          ResultMonetization's DisplaySlot once a result rendered) and "first
-          in-content ad sits BELOW the result block" (this slot sat ABOVE any
-          result, nearer the top of the page). The single programmatic slot
-          for this page is now exclusively ResultMonetization's DisplaySlot,
-          rendered inside CostResult directly below the result card. */}
-
-      {/* Interactive Calculator — ResultMonetization is injected inside CostResult
-          (via cost-result.tsx) so it appears directly below each result card.
-          Email capture and result-area ad are handled there; no duplicate here. */}
-      <section id="calculator" className="scroll-mt-4 py-16">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <h2 className="mb-6 text-2xl font-bold text-slate-900">
-            Calculate Your Estimated Cost
-          </h2>
-          <CostCalculator
-            initialCategory={categoryInfo.slug}
-            initialState={stateInfo.code}
-            featuredPartners={getFeaturedPartners()}
-          />
-        </div>
-      </section>
 
       {/* Affiliate CTAs */}
       <AffiliateSection className="py-8" categorySlug={categoryInfo.slug} stateName={stateInfo.name} />

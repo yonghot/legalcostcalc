@@ -9,6 +9,8 @@ interface AnswerBlockProps {
   compact?: boolean;
   /** This page has no cost-details section: say here what the fee lines cover and link the checked fee's source. */
   standalone?: boolean;
+  /** The page already shows the question's answer, its date, the three tiers and their basis note above this block. */
+  answered?: boolean;
 }
 
 export const PHONE_CELL =
@@ -26,7 +28,7 @@ export const PHONE_CELL =
  * Pure server component — no client JS, so the structure is present in the
  * initial HTML response (verifiable via curl with JS disabled).
  */
-export function AnswerBlock({ block, compact = false, standalone = false }: AnswerBlockProps) {
+export function AnswerBlock({ block, compact = false, standalone = false, answered = false }: AnswerBlockProps) {
   const {
     heading, answer, tableRows, factors, stats, sources, freshnessLabel, costBasisNote, feeNote, scopeNote,
     timingSources, checkedFee,
@@ -35,17 +37,21 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
   return (
     <section className={compact ? "mb-6" : "border-b border-slate-100 bg-white py-10 sm:py-12"}>
       <div className={compact ? "" : "mx-auto max-w-4xl px-4 sm:px-6 lg:px-8"}>
-        <h2 className={compact ? "text-lg font-bold text-slate-900" : "text-2xl font-bold text-slate-900"}>
-          {heading}
-        </h2>
+        {!answered && (
+          <>
+            <h2 className={compact ? "text-lg font-bold text-slate-900" : "text-2xl font-bold text-slate-900"}>
+              {heading}
+            </h2>
 
-        <p className="mt-3 text-base leading-relaxed text-slate-700">{answer}</p>
+            <p className="mt-3 text-base leading-relaxed text-slate-700">{answer}</p>
 
-        {freshnessLabel && (
-          <p className="mt-2 text-xs font-medium text-slate-500">{freshnessLabel}</p>
+            {freshnessLabel && (
+              <p className="mt-2 text-xs font-medium text-slate-500">{freshnessLabel}</p>
+            )}
+          </>
         )}
 
-        {tableRows.length > 0 && (
+        {!answered && tableRows.length > 0 && (
           <div className="mt-6 overflow-x-auto">
             <table role="table" className="w-full border-collapse text-sm max-sm:block sm:min-w-[420px]">
               <caption className="sr-only">
@@ -80,13 +86,13 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
                     <td role="cell" className="py-2 pr-4 font-medium text-slate-800 max-sm:col-span-3 max-sm:p-0">
                       {row.complexity}
                     </td>
-                    <td role="cell" data-label="Low" className={`py-2 pr-4 font-mono text-slate-600 ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Low" className={`py-2 pr-4 tabular-nums text-slate-600 ${PHONE_CELL}`}>
                       {row.costLow}
                     </td>
-                    <td role="cell" data-label="Median" className={`py-2 pr-4 font-mono font-semibold text-teal-700 ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Median" className={`py-2 pr-4 tabular-nums font-semibold text-teal-700 ${PHONE_CELL}`}>
                       {row.costMedian}
                     </td>
-                    <td role="cell" data-label="High" className={`py-2 pr-4 font-mono text-slate-600 ${PHONE_CELL}`}>
+                    <td role="cell" data-label="High" className={`py-2 pr-4 tabular-nums text-slate-600 ${PHONE_CELL}`}>
                       {row.costHigh}
                     </td>
                     <td role="cell" data-label="Typical Duration" className={`py-2 text-slate-600 max-sm:col-span-3 ${PHONE_CELL}`}>
@@ -99,7 +105,7 @@ export function AnswerBlock({ block, compact = false, standalone = false }: Answ
           </div>
         )}
 
-        {costBasisNote && <p className="mt-2 text-xs text-slate-500">{costBasisNote}</p>}
+        {!answered && costBasisNote && <p className="mt-2 text-xs text-slate-500">{costBasisNote}</p>}
 
         {factors.length > 0 && (
           <div className="mt-6">

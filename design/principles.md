@@ -11,7 +11,7 @@ If a visual choice does not increase trust or comprehension, remove it.
 ## 2. Data is the hero
 Cost figures are the primary content. Present them large, in the monospace
 face (JetBrains Mono), with the median highlighted in brand teal. Everything
-else is supporting structure.
+else is supporting structure. (K60, 2026-12-25: no monospace face; figures are Inter with `tabular-nums`, and the answer number is the one teal figure.)
 
 ## 3. The disclaimer is part of the design
 Every page shows the legal disclaimer top and bottom (amber-700 on amber-50).
@@ -33,4 +33,4 @@ layout (desktop). Never hide the calculator or the disclaimer on small screens.
 
 ## 7. Calm motion
 150ms ease transitions, fade-in on results only. No scale-on-hover, no bounce,
-no parallax. Motion communicates state change, nothing more.
+no parallax. Motion communicates state change, nothing more. (K60, 2026-12-25: no fade-in; only colour changes on hover and focus, and the scroll to the answer respects reduced motion.)

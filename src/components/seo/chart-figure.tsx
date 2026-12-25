@@ -22,10 +22,10 @@ export function ChartFigure({ chart, className }: ChartFigureProps) {
           alt={chart.alt}
           loading="lazy"
           decoding="async"
-          className="h-auto w-full rounded-lg border border-slate-200 bg-white"
+          className="h-auto w-full"
         />
       </picture>
-      <figcaption className="mt-2 text-xs text-slate-600">
+      <figcaption className="mt-2 max-w-note text-sm text-slate-600">
         {chart.measure}. Source: LegalCostCalc estimates modeled from published national fee guides and rate surveys.
         {record && ` ${dateLabel(record, "day")}.`}
       </figcaption>

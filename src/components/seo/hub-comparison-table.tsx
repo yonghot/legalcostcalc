@@ -7,9 +7,9 @@ interface HubComparisonTableProps {
   rows: readonly HubFigure[];
 }
 
-const TH = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
-const TD = "py-1.5 md:table-cell md:px-4 md:py-3";
-const LABEL = "block font-sans text-xs font-semibold uppercase tracking-wide text-slate-500 md:hidden";
+const TH = "px-2 py-3 text-left align-bottom text-sm font-semibold text-slate-700 first:pl-0";
+const TD = "py-1 md:table-cell md:px-2 md:py-3 md:align-top md:first:pl-0";
+const LABEL = "block text-sm text-slate-600 md:hidden";
 
 export function HubComparisonTable({ stateName, rows }: HubComparisonTableProps) {
   const columns = [
@@ -19,13 +19,13 @@ export function HubComparisonTable({ stateName, rows }: HubComparisonTableProps)
     { label: "Rank, high to low", value: (r: HubFigure) => `${r.rank} of ${r.rankedOutOf}` },
   ];
   return (
-    <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
+    <div>
       <table className="block w-full text-sm md:table">
         <caption className="sr-only">
           Median estimate in {proseState(stateName)} against the midpoint of the state medians, by matter type
         </caption>
         <thead className="hidden md:table-header-group">
-          <tr className="border-b border-slate-100 bg-slate-50">
+          <tr className="border-b border-slate-300">
             <th scope="col" className={TH}>
               Legal matter
             </th>
@@ -36,14 +36,14 @@ export function HubComparisonTable({ stateName, rows }: HubComparisonTableProps)
             ))}
           </tr>
         </thead>
-        <tbody className="block divide-y divide-slate-100 md:table-row-group">
+        <tbody className="block divide-y divide-slate-200 md:table-row-group">
           {rows.map((row) => (
-            <tr key={row.categorySlug} className="grid grid-cols-2 gap-x-4 px-4 py-3 md:table-row md:p-0">
+            <tr key={row.categorySlug} className="grid grid-cols-2 gap-x-4 py-3 md:table-row md:p-0">
               <th scope="row" className={`${TD} col-span-2 text-left font-medium text-slate-900`}>
                 {`${row.matter}${figureBasis(row.categorySlug).tag}`}
               </th>
               {columns.map((c) => (
-                <td key={c.label} className={`${TD} font-mono text-slate-700`}>
+                <td key={c.label} className={`${TD} tabular-nums text-slate-700`}>
                   <span className={LABEL}>{c.label}</span> {c.value(row)}
                 </td>
               ))}

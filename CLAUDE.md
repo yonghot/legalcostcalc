@@ -96,6 +96,7 @@ src/
 @./design/required.md
 @./design/tone.md
 > Tokens: design/tokens.css ⇄ src/app/globals.css. UI changes run the `design-reviewer` agent + `npm run design:qa` (impeccable detect vs baseline.json — only NEW findings block).
+> K60 (2026-12-25): src/app/globals.css is the source for tokens (teal-700 primary, one sans face, six type sizes); where the files above say monospace, fade-in or card radii, the new design replaces them.
 
 ## BOTTOM RULES (always remember)
 - Layer violations are build-breaking bugs. Fix immediately.

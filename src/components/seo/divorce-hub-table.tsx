@@ -23,9 +23,9 @@ interface DivorceHubTableProps {
   rows: DivorceHubRow[];
 }
 
-const TH = "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-slate-500";
-const TD = "block py-1.5 md:table-cell md:px-4 md:py-3 md:align-top";
-const LABEL = "mb-0.5 block font-sans text-xs font-semibold uppercase tracking-wide text-slate-500 md:hidden";
+const TH = "px-2 py-3 text-left align-bottom text-sm font-semibold text-slate-700 first:pl-0";
+const TD = "block py-1 md:table-cell md:px-2 md:py-3 md:align-top md:first:pl-0";
+const LABEL = "block text-sm text-slate-600 md:hidden";
 
 function handleRowClick(linkUrl: string) {
   trackEvent("related_click", { link_module: "divorce_hub", link_url: linkUrl });
@@ -39,14 +39,14 @@ function handleRowClick(linkUrl: string) {
  */
 export function DivorceHubTable({ rows }: DivorceHubTableProps) {
   return (
-    <div className="rounded-lg border border-slate-200 bg-white md:overflow-x-auto">
+    <div className="md:overflow-x-auto">
       <table className="block w-full text-sm md:table md:min-w-full">
         <caption className="sr-only">
           Estimated divorce cost by state, with each state&apos;s court filing fee and residency
           requirement quoted from official pages
         </caption>
         <thead className="hidden md:table-header-group">
-          <tr className="border-b border-slate-100 bg-slate-50">
+          <tr className="border-b border-slate-300">
             <th scope="col" className={TH}>
               State
             </th>
@@ -64,9 +64,9 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
             </th>
           </tr>
         </thead>
-        <tbody className="block divide-y divide-slate-100 md:table-row-group">
+        <tbody className="block divide-y divide-slate-200 md:table-row-group">
           {rows.map((row) => (
-            <tr key={row.key} className="block px-4 py-3 transition-colors hover:bg-slate-50 md:table-row md:p-0">
+            <tr key={row.key} className="block py-3 md:table-row md:p-0">
               <td className={`${TD} font-medium text-slate-900`}>
                 <Link
                   href={row.href}
@@ -76,11 +76,11 @@ export function DivorceHubTable({ rows }: DivorceHubTableProps) {
                   {row.stateName}
                 </Link>
               </td>
-              <td className={`${TD} font-mono text-slate-700`}>
+              <td className={`${TD} tabular-nums text-slate-700`}>
                 <span className={LABEL}>Uncontested (median)</span>{" "}
                 {row.uncontested != null ? formatCurrency(row.uncontested) : "—"}
               </td>
-              <td className={`${TD} font-mono text-slate-700`}>
+              <td className={`${TD} tabular-nums text-slate-700`}>
                 <span className={LABEL}>Contested (median)</span>{" "}
                 {row.contested != null ? formatCurrency(row.contested) : "—"}
               </td>

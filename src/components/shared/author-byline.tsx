@@ -1,7 +1,7 @@
-import { Users, ShieldCheck, Info, CalendarClock } from "lucide-react";
 import { getReviewerConfig } from "@/lib/reviewer";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { formatDate, type DateBasis } from "@/lib/content-dates";
+import { TEXT_LINK } from "@/lib/utils/styles";
 
 interface AuthorBylineProps {
   /** ISO date from the page family's content-dates record; null omits the date line. */
@@ -11,52 +11,32 @@ interface AuthorBylineProps {
   className?: string;
 }
 
-/**
- * Byline shown on tool/result pages: the publisher, a factual review status,
- * and a date taken only from a content-dates record (never `new Date()`).
- *
- * Review status is env-driven (see src/lib/reviewer.ts): with
- * NEXT_PUBLIC_REVIEWER_NAME set it shows the real named reviewer; otherwise it
- * states that no licensed attorney has reviewed the page. Never claim a review,
- * a reviewer or a team that does not exist.
- */
+/** Never claim a review, a reviewer or a team that does not exist: without NEXT_PUBLIC_REVIEWER_NAME the line says nobody reviewed the page. */
 export function AuthorByline({ lastUpdated, basis, className }: AuthorBylineProps) {
   const updatedLabel = lastUpdated ? formatDate(lastUpdated) : null;
   const reviewer = getReviewerConfig();
 
   return (
-    <div
-      className={`flex flex-col gap-2 text-xs text-slate-500 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-6 ${className ?? ""}`}
-    >
-      <span className="inline-flex items-center gap-1.5">
-        <Users className="h-4 w-4 text-slate-400" aria-hidden="true" />
+    <div className={`flex flex-wrap items-baseline gap-x-6 gap-y-1 text-sm text-slate-600 ${className ?? ""}`}>
+      <span>
         Published by{" "}
-        <a
-          href={PUBLISHER.url}
-          rel="noopener"
-          className="font-medium text-slate-600 underline"
-        >
+        <a href={PUBLISHER.url} rel="noopener" className={TEXT_LINK}>
           {PUBLISHER.name}
         </a>
       </span>{" "}
       {reviewer ? (
-        <span className="inline-flex items-center gap-1.5">
-          <ShieldCheck className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        <span>
           Reviewed by{" "}
-          <span className="font-medium text-slate-600">
+          <span>
             {reviewer.name}
             {reviewer.credentials ? `, ${reviewer.credentials}` : ""}
           </span>
         </span>
       ) : (
-        <span className="inline-flex items-center gap-1.5">
-          <Info className="h-4 w-4 text-slate-400" aria-hidden="true" />
-          Not reviewed by a licensed attorney.
-        </span>
+        <span>Not reviewed by a licensed attorney.</span>
       )}{" "}
       {updatedLabel && (
-        <span className="inline-flex items-center gap-1.5">
-          <CalendarClock className="h-4 w-4 text-slate-400" aria-hidden="true" />
+        <span>
           {basis === "sources-rechecked" ? "Sources checked" : "Last updated"}: {updatedLabel}
         </span>
       )}

@@ -29,16 +29,16 @@ const listed = new Set(
 );
 
 describe("UX P0-3: a server-rendered Next steps block follows the answer on every matter page", () => {
-  it("Massachusetts bankruptcy: three internal anchors, after the figures and before the calculator", async () => {
+  it("Massachusetts bankruptcy: three internal anchors, after the calculator and the figures", async () => {
     const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "bankruptcy-cost" });
     const ns = block(html, "answer");
     const links = hrefs(ns);
     expect(links).toHaveLength(3);
     for (const href of links) expect(href.startsWith("/"), href).toBe(true);
     const at = html.indexOf('data-next-step="answer"');
-    expect(at).toBeGreaterThan(html.indexOf("(Moderate Complexity)"));
-    expect(at).toBeLessThan(html.indexOf("Calculate Your Estimated Cost"));
-    expect(at).toBeLessThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
+    expect(html.indexOf('data-ad-exclusion-zone="calculator-widget"')).toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
+    expect(at).toBeGreaterThan(html.indexOf('id="case-costs"'));
   });
 
   it("the compare step points at the other state with measured visits, never at the page itself", async () => {

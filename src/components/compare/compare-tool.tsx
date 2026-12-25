@@ -304,14 +304,14 @@ function ComparisonResultSection({
                       <h3 className="mb-3 font-semibold text-slate-700">{item.label}</h3>
                       {cost ? (
                         <>
-                          <p className="font-mono text-2xl font-bold text-teal-600">
+                          <p className="tabular-nums text-2xl font-bold text-teal-600">
                             {formatCurrency(cost.costRange.median)}
                           </p>
-                          <p className="mt-1 font-mono text-sm text-slate-500">
+                          <p className="mt-1 tabular-nums text-sm text-slate-500">
                             {formatCurrency(cost.costRange.low)} – {formatCurrency(cost.costRange.high)}
                           </p>
                           {cost.hourlyRate.median > 0 && (
-                            <p className="mt-2 font-mono text-xs text-slate-600">
+                            <p className="mt-2 tabular-nums text-xs text-slate-600">
                               {formatCurrency(cost.hourlyRate.median)}/hr median rate
                             </p>
                           )}

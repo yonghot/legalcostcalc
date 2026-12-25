@@ -27,7 +27,8 @@ describe("California divorce: the legal minimum replaces the national month rang
     const body = text(html);
     expect(body).not.toMatch(MONTH_RANGE);
     expect(body).not.toMatch(/a month of elapsed time|a month at the/);
-    expect(body.split("At least 6 months and 1 day").length - 1).toBeGreaterThanOrEqual(6);
+    // Three case rows, the answer panel and the duration block further down.
+    expect(body.split("At least 6 months and 1 day").length - 1).toBeGreaterThanOrEqual(5);
     expect(body).toContain("California sets a minimum wait of six months and one day; from January 1, 2027, a judge may shorten it for good cause.");
     expect(body).toContain("From January 1, 2027, a judge may shorten or waive that wait, but only after finding good cause and only when the spouses have resolved all material issues.");
     for (const s of divorceTiming("CA", "divorce")!.sources) expect(html).toContain(`href="${s.url}"`);

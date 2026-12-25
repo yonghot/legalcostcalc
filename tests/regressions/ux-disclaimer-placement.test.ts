@@ -80,12 +80,13 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
     });
   }
 
-  it("the matter page puts the full text directly under the result and its next steps, ahead of the calculator", async () => {
+  it("the matter page puts the full text below the calculator, the figures and the next steps", async () => {
     const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "bankruptcy-cost" });
     const full = html.indexOf('id="disclaimer"');
     expect(full).toBeGreaterThan(html.indexOf('data-next-step="answer"'));
-    expect(full).toBeLessThan(html.indexOf("Calculate Your Estimated Cost"));
-    expect(html.indexOf("(Moderate Complexity)")).toBeLessThan(full);
+    expect(full).toBeGreaterThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
+    expect(html.indexOf('id="case-costs"')).toBeGreaterThan(-1);
+    expect(full).toBeGreaterThan(html.indexOf('id="case-costs"'));
   });
 
   it("the home page keeps the full text ahead of the FAQ", async () => {

@@ -158,15 +158,24 @@ describe("ad-proximity — CostCalculator button has no ad marker nearby", () =>
     }
   });
 
-  // U-01 extension (부속U §4): the new preset "Try an example" buttons render
-  // in this exact same pre-calculation markup, above-fold and adjacent to
-  // the inputs. Full dataset/copy/wiring assertions live in
-  // tests/calculator-presets.test.ts — this assertion specifically extends
-  // K05's "no ad marker nearby" guarantee to cover the new buttons.
-  it("the U-01 preset buttons render in the same ad-marker-free pre-calculation markup", () => {
-    const html = renderToStaticMarkup(createElement(CostCalculator, {}));
+  // The example answer shown before a press carries no ad either (dataset checks: tests/calculator-presets.test.ts).
+  it("the example answer renders in the same ad-marker-free pre-calculation markup", () => {
+    const example = {
+      category: "divorce",
+      stateCode: "CA",
+      complexity: "moderate" as const,
+      costRange: { low: 1000, median: 2000, high: 3000 },
+      hourlyRate: { low: 100, median: 200, high: 300 },
+      commonFees: ["Court filing fee ($435)"],
+      typicalDuration: "6 months",
+      sources: [],
+      lastUpdated: "2026-01-01",
+    };
+    const html = renderToStaticMarkup(
+      createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example }),
+    );
 
-    expect(html).toContain("Try an example:");
+    expect(html).toContain("Example: some terms to settle");
     for (const marker of AD_MARKERS) {
       expect(html).not.toContain(marker);
     }

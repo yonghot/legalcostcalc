@@ -43,9 +43,9 @@ export function CompareOverview() {
       <p className="mt-2 text-slate-700">
         {matter} has the largest percentage gap between its highest and lowest state of the{" "}
         {categoryRows.length} matter types. The median {basis.estimate} is{" "}
-        <span className="font-mono font-semibold">{formatCurrency(widest.highestState.median)}</span> in{" "}
+        <span className="tabular-nums font-semibold">{formatCurrency(widest.highestState.median)}</span> in{" "}
         {stateWithTies(widest.highestState)} and{" "}
-        <span className="font-mono font-semibold">{formatCurrency(widest.lowestState.median)}</span> in{" "}
+        <span className="tabular-nums font-semibold">{formatCurrency(widest.lowestState.median)}</span> in{" "}
         {stateWithTies(widest.lowestState)}, a difference of {formatCurrency(gap)}, or {widest.highVsLowPercent}% more
         in {widest.highestState.name} than in {widest.lowestState.name}. The average of the state medians for{" "}
         {`${lowerKeepAcronyms(matter)} ${basis.nouns}`} is {formatCurrency(widest.nationalAverage)}, taken over{" "}

@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, JetBrains_Mono } from "next/font/google";
+import { Inter } from "next/font/google";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { ConsentedAnalytics } from "@/components/consent/consented-analytics";
 import { AnalyticsInit } from "@/components/consent/analytics-init";
@@ -16,11 +16,6 @@ import "./globals.css";
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ["latin"],
-  variable: "--font-jetbrains-mono",
 });
 
 export const metadata: Metadata = {
@@ -76,7 +71,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${jetbrainsMono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={inter.variable} suppressHydrationWarning>
       <head>
         {/*
           Consent Mode v2 defaults, region-scoped: EEA/UK/CH denied (Google's
@@ -89,12 +84,12 @@ export default function RootLayout({
         <AdsenseLoader client={resolveAdsenseClient()} rules={buildAdEligibilityRules()} />
       </head>
       <body
-        className="min-h-screen bg-white font-sans text-slate-900 antialiased"
+        className="min-h-screen bg-white font-sans text-base text-slate-900 antialiased"
         suppressHydrationWarning
       >
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-teal-600 focus:px-4 focus:py-2 focus:text-white focus:outline-none"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-teal-700 focus:px-4 focus:py-2 focus:text-white focus:outline-none"
         >
           Skip to main content
         </a>

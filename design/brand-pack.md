@@ -29,3 +29,5 @@ moves are explicitly forbidden by design/forbidden.md.
 usage stats to satisfy a richness metric. A richness "improvement" that touches
 data integrity or the disclaimer is rejected and logged as integrity_risk.
 (See [[design/forbidden.md]], CLAUDE.md Data Rules + UPL section.)
+
+The page templates use a plain white layout without cards, badges or gradients, and lists from a name to an amount use dot leaders (K60, 2026-12-25).

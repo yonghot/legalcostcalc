@@ -10,17 +10,20 @@ interface CalculateParams {
   complexity?: string;
 }
 
+const FAILED = "Failed to calculate costs. Please try again.";
+
 /**
  * Hook encapsulating the /api/costs fetch used by the calculator.
- * Keeps components free of direct API calls (see components/CLAUDE.md).
+ * A failed request leaves the last answer (and the pair it was asked for) in place.
  */
 export function useCalculateCost() {
   const { loading, error, execute } = useRequestTracker();
-  const [results, setResults] = useState<LegalCostData[] | null>(null);
+  const [answer, setAnswer] = useState<{ rows: LegalCostData[]; category: string; state: string } | null>(null);
+  const [refused, setRefused] = useState(false);
 
   const calculate = useCallback(
     async ({ category, state, complexity }: CalculateParams) => {
-      if (!category || !state) return { stale: false, hasResults: false };
+      if (!category || !state) return { stale: false, failed: false, hasResults: false };
 
       const params = new URLSearchParams({
         category,
@@ -28,26 +31,28 @@ export function useCalculateCost() {
         ...(complexity && { complexity }),
       });
 
+      setRefused(false);
       const outcome = await execute(
         async () => {
           const res = await fetch(`/api/costs?${params}`);
           return (await res.json()) as ApiResponse<LegalCostData[]>;
         },
-        { errorMessage: "Failed to calculate costs. Please try again." }
+        { errorMessage: FAILED }
       );
 
-      if (outcome.stale) return { stale: true as const, hasResults: false };
+      if (outcome.stale) return { stale: true as const, failed: false, hasResults: false };
 
-      if (outcome.data?.error || !outcome.data?.data) {
-        setResults(null);
-        return { stale: false as const, hasResults: false };
+      if (!outcome.data || outcome.data.error || !outcome.data.data) {
+        setRefused(true);
+        return { stale: false as const, failed: true, hasResults: false };
       }
 
-      setResults(outcome.data.data);
-      return { stale: false as const, hasResults: outcome.data.data.length > 0 };
+      const rows = outcome.data.data;
+      setAnswer({ rows, category, state });
+      return { stale: false as const, failed: false, hasResults: rows.length > 0 };
     },
     [execute]
   );
 
-  return { loading, error, results, calculate };
+  return { loading, error: error ?? (refused ? FAILED : null), answer, calculate };
 }

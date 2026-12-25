@@ -103,13 +103,13 @@ export function CostDetailsSection({
                 <h3 className="text-sm font-medium text-slate-500">
                   Attorney Hourly Rate in {where}
                 </h3>
-                <p className="mt-1 font-mono text-lg font-bold text-slate-900">
+                <p className="mt-1 tabular-nums text-lg font-bold text-slate-900">
                   {formatCurrency(hourlyRate!.low)} – {formatCurrency(hourlyRate!.high)}
                   <span className="ml-2 text-sm font-normal text-slate-500">
                     / hour
                   </span>
                 </p>
-                <p className="mt-0.5 font-mono text-sm text-teal-700">
+                <p className="mt-0.5 tabular-nums text-sm text-teal-700">
                   Median: {formatCurrency(hourlyRate!.median)}/hr
                 </p>
               </div>
@@ -119,7 +119,7 @@ export function CostDetailsSection({
                 <h3 className="text-sm font-medium text-slate-500">
                   Attorney Contingency Fee
                 </h3>
-                <p className="mt-1 font-mono text-lg font-bold text-slate-900">
+                <p className="mt-1 tabular-nums text-lg font-bold text-slate-900">
                   {contingency.low}% – {contingency.high}%{" "}
                   <span className="text-sm font-normal text-slate-500">
                     of any recovery

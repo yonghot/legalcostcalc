@@ -8,14 +8,10 @@
  *      src/data/seed/costs.json (never a fabricated/rounded value).
  *   2. Copy hygiene — neutral "Example: ..." framing, no advice verbs
  *      (YMYL rule, design/tone.md "Words" section).
- *   3. Render — the preset buttons actually render, above-fold, in
- *      CostCalculator's pre-calculation markup (K05 extension: still zero
- *      ad markers anywhere near them, since no ad slot exists in this
- *      component before a result is computed).
- *   4. TermsGate non-bypass — source-level audit that the preset click
- *      handler never touches consent state directly and only ever computes
- *      through the same termsGate.hasConsented-gated path a manual click
- *      uses.
+ *   3. Render — the calculator's example is a row of the data, with no ad
+ *      marker near the choices.
+ *   4. TermsGate non-bypass — source-level audit that the calculator never
+ *      writes consent.
  */
 import { describe, it, expect, vi } from "vitest";
 import { createElement } from "react";
@@ -115,60 +111,69 @@ describe("U-01 — preset label copy hygiene (YMYL: neutral, non-advisory)", () 
   });
 });
 
-describe("U-01 — preset buttons render above-fold, adjacent to inputs, with zero ad markers nearby (K05 extension)", () => {
-  it("CostCalculator's pre-calculation markup contains every preset label", () => {
-    const html = renderToStaticMarkup(createElement(CostCalculator, {}));
-    for (const preset of CALCULATOR_PRESETS) {
-      expect(html).toContain(preset.label);
-    }
+describe("U-01 — the example the calculator shows is a row of the data, with no ad near the choices", () => {
+  const cell = (rawCosts as unknown as Array<Record<string, unknown> & CostCell>).find(
+    (c) => c.category === "divorce" && c.state_code === "CA" && c.complexity === "moderate",
+  )!;
+  const example = {
+    category: "divorce",
+    stateCode: "CA",
+    complexity: "moderate" as const,
+    costRange: {
+      low: cell.cost_low as number,
+      median: cell.cost_median as number,
+      high: cell.cost_high as number,
+    },
+    hourlyRate: {
+      low: cell.hourly_rate_low as number,
+      median: cell.hourly_rate_median as number,
+      high: cell.hourly_rate_high as number,
+    },
+    commonFees: cell.common_fees as string[],
+    typicalDuration: cell.typical_duration as string,
+    sources: cell.sources as string[],
+    lastUpdated: "2026-01-01",
+  };
+  const html = renderToStaticMarkup(
+    createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example }),
+  );
+
+  it("shows the row's median and range, framed as an example", () => {
+    const money = (n: number) => `$${n.toLocaleString("en-US")}`;
+    expect(html).toContain("Example: some terms to settle");
+    expect(html).toContain(money(example.costRange.median));
+    expect(html).toContain(money(example.costRange.low));
+    expect(html).toContain(money(example.costRange.high));
   });
 
-  it("still contains zero ad markers anywhere in the pre-calculation markup (extends tests/ad-proximity.test.ts K05 guarantee to include the new preset buttons)", () => {
-    const html = renderToStaticMarkup(createElement(CostCalculator, {}));
+  it("has zero ad markers in the pre-calculation markup (extends tests/ad-proximity.test.ts K05 guarantee)", () => {
     for (const marker of ["adsbygoogle", "<ins"]) {
       expect(html).not.toContain(marker);
     }
   });
 
-  it("the preset buttons render inside the same Card as the K05 ad-exclusion-zone marker (structurally grouped with the inputs, not a separate/ad-like block)", () => {
-    const src = readSource("src/components/calculator/cost-calculator.tsx");
-    const cardMatch = src.match(
-      /<Card className="border-slate-200 shadow-sm" data-ad-exclusion-zone="calculator-widget">[\s\S]*?<\/Card>/,
-    );
-    expect(cardMatch).not.toBeNull();
-    expect(cardMatch![0]).toContain("CALCULATOR_PRESETS.map");
+  it("keeps the case rows and the button inside the K05 ad-exclusion zone, and the answer outside it", () => {
+    const at = (marker: string) => html.indexOf(marker);
+    expect(at('data-ad-exclusion-zone="calculator-widget"')).toBeGreaterThan(-1);
+    expect(at('data-ad-exclusion-zone="calculator-widget"')).toBeLessThan(at('type="radio"'));
+    expect(at("Calculate Cost")).toBeLessThan(at("Example: "));
   });
 });
 
-describe("U-01 — TermsGate is never bypassed by a preset click (source audit)", () => {
+describe("U-01 — the consent box is never ticked by the calculator (source audit)", () => {
   const src = readSource("src/components/calculator/cost-calculator.tsx");
-  const handlerMatch = src.match(/const handlePresetClick = useCallback\(\s*\(preset: CalculatorPreset\) => \{[\s\S]*?\n {4}\},/);
 
-  it("handlePresetClick is defined", () => {
-    expect(handlerMatch).not.toBeNull();
+  it("never writes consent: a result comes only after termsGate.requireConsent(), or a later change once agreed", () => {
+    expect(src).not.toMatch(/setTicked|writeStoredConsent|localStorage/);
+    expect(src).toMatch(/if \(!termsGate\.requireConsent\(\)\) return;\s+armedRef\.current = true;/);
+    expect(src).toMatch(/if \(armedRef\.current && termsGate\.agreed && /);
+    expect(src.match(/runCalculate\(/g)).toHaveLength(2);
   });
 
-  it("never ticks the consent box — a result comes only from runCalculate(), and only when termsGate.requireConsent() allows it", () => {
-    const body = handlerMatch![0];
-    expect(body).not.toMatch(/setTicked|writeStoredConsent/);
-    expect(body).not.toMatch(/localStorage/);
-    expect(body).toMatch(/if \(termsGate\.requireConsent\(\)\) \{\s+void runCalculate\(/);
-    expect(body.match(/runCalculate\(/g)).toHaveLength(1);
-  });
-
-  it("marks interacted (T03 guard) before injecting the preset's input values — same order as a real dropdown edit", () => {
-    const body = handlerMatch![0];
-    const markIdx = body.indexOf("markInteracted()");
-    const setCategoryIdx = body.indexOf("setCategory(preset.category)");
-    expect(markIdx).toBeGreaterThan(-1);
-    expect(setCategoryIdx).toBeGreaterThan(-1);
-    expect(markIdx).toBeLessThan(setCategoryIdx);
-  });
-
-  it("calculator_complete's event params never include a preset id — only calc_type (source audit on runCalculate's trackEvent call)", () => {
+  it("calculator_complete's event params never include an input value — only calc_type", () => {
     const trackCallMatch = src.match(/trackEvent\("calculator_complete",\s*\{[^}]*\}\)/);
     expect(trackCallMatch).not.toBeNull();
-    expect(trackCallMatch![0]).not.toMatch(/preset/i);
+    expect(trackCallMatch![0]).not.toMatch(/stateCode|complexity/);
     expect(trackCallMatch![0]).toContain("calc_type");
   });
 });

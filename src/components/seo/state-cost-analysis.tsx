@@ -197,10 +197,10 @@ export function StateCostAnalysis({
                           : "border-b border-slate-100 text-slate-700"
                       }
                     >
-                      <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                      <td className="py-2 pr-2 sm:pr-4 tabular-nums">{row.rank}</td>
                       <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
-                      <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(row.median)}</td>
-                      <td className="py-2 font-mono">
+                      <td className="py-2 pr-2 sm:pr-4 tabular-nums">{usd(row.median)}</td>
+                      <td className="py-2 tabular-nums">
                         {row.isSelf ? "—" : delta === 0 ? "level" : `${delta > 0 ? "+" : "−"}${usd(Math.abs(delta))}`}
                       </td>
                     </tr>
@@ -270,8 +270,8 @@ export function StateCostAnalysis({
               ].map((row) => (
                 <tr key={row.label} className="border-b border-slate-100 text-slate-700">
                   <td className="py-2 pr-2 sm:pr-4">{row.label}</td>
-                  <td className="py-2 pr-2 sm:pr-4 font-mono">{row.value}</td>
-                  <td className="py-2 font-mono">{row.rank === null ? "—" : ordinal(row.rank)}</td>
+                  <td className="py-2 pr-2 sm:pr-4 tabular-nums">{row.value}</td>
+                  <td className="py-2 tabular-nums">{row.rank === null ? "—" : ordinal(row.rank)}</td>
                 </tr>
               ))}
             </tbody>
@@ -317,9 +317,9 @@ export function StateCostAnalysis({
                         : "border-b border-slate-100 text-slate-700"
                     }
                   >
-                    <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                    <td className="py-2 pr-2 sm:pr-4 tabular-nums">{row.rank}</td>
                     <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
-                    <td className="py-2 font-mono">{usd(row.rate)}</td>
+                    <td className="py-2 tabular-nums">{usd(row.rate)}</td>
                   </tr>
                 ))}
               </tbody>
@@ -372,12 +372,12 @@ export function StateCostAnalysis({
                 return (
                   <tr key={key} className="border-b border-slate-100 text-slate-700">
                     <td className="py-2 pr-2 sm:pr-4 capitalize">{key}</td>
-                    <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(tier.median)}</td>
-                    <td className="py-2 pr-2 sm:pr-4 font-mono">
+                    <td className="py-2 pr-2 sm:pr-4 tabular-nums">{usd(tier.median)}</td>
+                    <td className="py-2 pr-2 sm:pr-4 tabular-nums">
                       {tier.rank === null ? "—" : ordinal(tier.rank)}
                     </td>
-                    <td className="py-2 pr-2 sm:pr-4 font-mono">{usd(tier.peerMedian)}</td>
-                    {hourly && <td className="py-2 font-mono">{tier.hours ?? "—"}</td>}
+                    <td className="py-2 pr-2 sm:pr-4 tabular-nums">{usd(tier.peerMedian)}</td>
+                    {hourly && <td className="py-2 tabular-nums">{tier.hours ?? "—"}</td>}
                   </tr>
                 );
               })}
@@ -438,9 +438,9 @@ export function StateCostAnalysis({
                             : "border-b border-slate-100 text-slate-700"
                         }
                       >
-                        <td className="py-2 pr-2 sm:pr-4 font-mono">{row.rank}</td>
+                        <td className="py-2 pr-2 sm:pr-4 tabular-nums">{row.rank}</td>
                         <td className="py-2 pr-2 sm:pr-4">{row.name}</td>
-                        <td className="py-2 font-mono">{usd(row.median)}</td>
+                        <td className="py-2 tabular-nums">{usd(row.median)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -507,18 +507,18 @@ export function StateCostAnalysis({
                     <td role="cell" className="py-2 pr-4 max-sm:col-span-3 max-sm:p-0 max-sm:font-medium">
                       {`${row.name}${row.tag}`}
                     </td>
-                    <td role="cell" data-label="Simple" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Simple" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
                       {row.simpleMedian === null ? "—" : usd(row.simpleMedian)}
                     </td>
-                    <td role="cell" data-label="Moderate" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>{usd(row.median)}</td>
-                    <td role="cell" data-label="Complex" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Moderate" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>{usd(row.median)}</td>
+                    <td role="cell" data-label="Complex" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
                       {row.complexMedian === null ? "—" : usd(row.complexMedian)}
                     </td>
-                    <td role="cell" data-label="Hours" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>{row.hours ?? "—"}</td>
-                    <td role="cell" data-label="Rank" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
+                    <td role="cell" data-label="Hours" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>{row.hours ?? "—"}</td>
+                    <td role="cell" data-label="Rank" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
                       {row.rank === null ? "—" : `${ordinal(row.rank)} of ${row.rankedOutOf}`}
                     </td>
-                    <td role="cell" data-label="vs mid" className={`py-2 pr-4 font-mono ${PHONE_CELL}`}>
+                    <td role="cell" data-label="vs mid" className={`py-2 pr-4 tabular-nums ${PHONE_CELL}`}>
                       {row.vsMidpointPercent === null ? "—" : vsMidpointLabel(row.vsMidpointPercent)}
                     </td>
                     <td role="cell" data-label="Above" className={`py-2 max-sm:col-span-3 ${PHONE_CELL}`}>

@@ -41,6 +41,13 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
 
   it("a result the visitor asked for is brought into view, clear of the sticky header", () => {
     const code = src(file);
+    if (file === "calculator/cost-calculator") {
+      // The answer stands beside the form from lg up and below the button on phones.
+      expect(code).toContain('resultRef.current?.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })');
+      expect(code).toContain("panelRef={resultRef}");
+      expect(src("calculator/cost-result")).toMatch(/<div ref=\{panelRef\} className="scroll-mt-20"/);
+      return;
+    }
     expect(code).toContain('resultRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" })');
     expect(code).toMatch(/<div ref=\{resultRef\} className="scroll-mt-20"/);
   });

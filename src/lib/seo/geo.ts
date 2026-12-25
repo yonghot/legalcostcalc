@@ -70,6 +70,9 @@ export interface AnswerBlock {
   heading: string;
   /** 40-60 word paragraph stating the computed answer with real numbers. */
   answer: string;
+  /** The answer's first sentence stands under the H1; the rest stands with the three cases. */
+  answerLead: string;
+  answerRest: string;
   /** Word count of `answer`, exposed for the acceptance-criterion check/tests. */
   answerWordCount: number;
   /** Compact cost-breakdown table rows (one per complexity tier). */
@@ -297,10 +300,13 @@ export function buildAnswerBlock(entity: AnswerBlockEntity): AnswerBlock {
 
   const rawAnswer = buildAnswerParagraph(category, state, costs, dateRecord);
   const answer = fitAnswerWordRange(proseStates(rawAnswer));
+  const leadEnd = answer.search(/[.!?]\s/) + 1 || answer.length;
 
   return {
     heading: `How much does ${aOrAn(category.proseLabel)} ${category.proseLabel} cost in ${proseState(state.name)}?`,
     answer,
+    answerLead: answer.slice(0, leadEnd),
+    answerRest: answer.slice(leadEnd).trim(),
     answerWordCount: countWords(answer),
     tableRows: buildTableRows(costs),
     factors: buildFactors(costs),

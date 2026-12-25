@@ -1,8 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ArrowRight } from "lucide-react";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { BUTTON_OUTLINE, STANDALONE_LINK } from "@/lib/utils/styles";
 import { trackEvent } from "@/lib/analytics";
 import { nextStepsFor, type NextStep, type NextStepPlacement } from "@/lib/next-steps";
 
@@ -24,6 +23,7 @@ interface NextStepsProps {
   className?: string;
 }
 
+/** The first step as the one outlined button, up to three more as text links, each with its half sentence. */
 export function NextSteps({
   steps,
   categorySlug,
@@ -31,29 +31,26 @@ export function NextSteps({
   placement = "result",
   className,
 }: NextStepsProps) {
-  const items = steps ?? nextStepsFor(categorySlug, categoryName);
+  const items = (steps ?? nextStepsFor(categorySlug, categoryName)).slice(0, 4);
   if (items.length === 0) return null;
   const headingId = `next-steps-${placement}`;
 
   return (
     <section data-next-step={placement} aria-labelledby={headingId} className={className}>
-      <h2 id={headingId} className="text-base font-semibold text-slate-900">
+      <h2 id={headingId} className="text-xl font-semibold text-slate-900">
         Next steps
       </h2>
-      <ul className="mt-3 max-w-3xl space-y-2">
-        {items.map((step) => (
+      <ul className="mt-3 space-y-4">
+        {items.map((step, index) => (
           <li key={step.id}>
             <Link
               href={step.href}
               onClick={() => trackNextStep(placement, step)}
-              className={`flex min-h-11 items-center justify-between gap-3 rounded-md border border-slate-200 bg-white px-4 py-3 text-sm transition-colors hover:border-teal-200 ${FOCUS_RING}`}
+              className={index === 0 ? BUTTON_OUTLINE : STANDALONE_LINK}
             >
-              <span>
-                <span className="block font-medium text-slate-800">{step.title}</span>{" "}
-                <span className="mt-0.5 block text-slate-600">{step.hint}</span>
-              </span>
-              <ArrowRight className="h-4 w-4 flex-shrink-0 text-slate-400" aria-hidden="true" />
-            </Link>
+              {step.title}
+            </Link>{" "}
+            <p className={`max-w-note text-sm text-slate-600 ${index === 0 ? "mt-1" : ""}`}>{step.hint}</p>
           </li>
         ))}
       </ul>

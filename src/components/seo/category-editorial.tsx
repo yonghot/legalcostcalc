@@ -119,13 +119,13 @@ export function CategoryEditorial({
               <p>
                 Take a moderate-complexity {lowerKeepAcronyms(categoryInfo.displayName)} matter in{" "}
                 {proseState(stateInfo.name)}. The estimated median {basis.isTotal ? "total" : basis.noun} is{" "}
-                <span className="font-mono font-semibold text-teal-700">
+                <span className="tabular-nums font-semibold text-teal-700">
                   {formatCurrency(moderate.costRange.median)}
                 </span>
                 , with the estimated range running from{" "}
-                <span className="font-mono font-semibold">{formatCurrency(moderate.costRange.low)}</span>{" "}
+                <span className="tabular-nums font-semibold">{formatCurrency(moderate.costRange.low)}</span>{" "}
                 to{" "}
-                <span className="font-mono font-semibold">{formatCurrency(moderate.costRange.high)}</span>
+                <span className="tabular-nums font-semibold">{formatCurrency(moderate.costRange.high)}</span>
                 .
                 {contingencyBilled &&
                   " The attorney's own fee on a contingency matter is a percentage of any recovery and is not part of these dollar figures."}

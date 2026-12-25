@@ -127,7 +127,7 @@ function ResultRow({ label, value, highlight, muted }: ResultRowProps) {
     >
       <span className={`text-sm ${muted ? "text-slate-500" : "text-slate-700"}`}>{label}</span>{" "}
       <span
-        className={`font-mono text-sm font-semibold ${
+        className={`tabular-nums text-sm font-semibold ${
           highlight ? "text-teal-700" : muted ? "text-slate-500" : "text-slate-900"
         }`}
       >
@@ -337,7 +337,7 @@ export function SettlementEstimatorForm() {
                   />
                   <p className="mt-2 text-xs text-slate-600">
                     Estimated net is approximately{" "}
-                    <span className="font-mono font-semibold">
+                    <span className="tabular-nums font-semibold">
                       {output.result.netPct.toFixed(1)}%
                     </span>{" "}
                     of the gross settlement.

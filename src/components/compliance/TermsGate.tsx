@@ -55,7 +55,8 @@ export function useTermsGate() {
     return false;
   }, [hasConsented]);
 
-  return { hasConsented, attempts, setTicked, requireConsent };
+  // Read-only, for recalculating after a choice changes: the row is not asked for and nothing takes the cursor.
+  return { hasConsented, attempts, setTicked, requireConsent, agreed: hasConsented === true };
 }
 
 export function TermsGateRow({

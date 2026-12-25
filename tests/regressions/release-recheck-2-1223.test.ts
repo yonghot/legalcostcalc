@@ -129,10 +129,10 @@ describe("the calculator result says what its dollar figures cover", () => {
     }
   });
 
-  it("labels the static card on the state page the same way", async () => {
-    expect(await pageText({ code: "TX", category: PI })).toContain("Estimated Personal Injury Case Expenses (Moderate Complexity)");
-    expect(await pageText({ code: "TX", category: RE })).toContain("Estimated Real Estate Closing Attorney Fees (Moderate Complexity)");
-    expect(await pageText({ code: "TX", category: "divorce" })).toContain("Estimated Divorce Cost (Moderate Complexity)");
+  it("labels the schedule of cases on the state page the same way", async () => {
+    expect(await pageText({ code: "TX", category: PI })).toContain("Estimated Personal Injury Case Expenses by case, median");
+    expect(await pageText({ code: "TX", category: RE })).toContain("Estimated Real Estate Closing Attorney Fees by case, median");
+    expect(await pageText({ code: "TX", category: "divorce" })).toContain("Estimated Divorce Cost by case, median");
   });
 });
 
@@ -484,7 +484,7 @@ describe("page details that depend on the state or the matter", () => {
 });
 
 describe("estimates do not record anything", () => {
-  const ALLOWED = /recording fees?|medical records?|records requests?|records and (?:experts|bills)|records, experts|(?:court|public|criminal|police) records?|record (?:sealing|expungement)/gi;
+  const ALLOWED = /recording fees?|medical records?|records requests?|records and (?:experts|bills)|records, experts|(?:court|public|criminal|police) records?|record (?:sealing|expungement)|records and a police report|title search(?:,| and) recording/gi;
   const claims = (text: string) => [...text.replace(ALLOWED, " ").matchAll(/.{0,40}\b(?:records?|recording)\b.{0,40}/gi)].map((m) => m[0]);
 
   it.each(CATEGORIES.map((c) => c.slug))("no %s page says a state or an estimate records a figure", async (category) => {

@@ -30,7 +30,7 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
   const lists = [...footer.matchAll(/<ul\b[^>]*>[\s\S]*?<\/ul>/g)].map((m) => m[0]);
 
   it("every footer list link and button is at least 44px high on touch widths", () => {
-    expect(lists.length).toBe(2);
+    expect(lists.length).toBe(3);
     const controls = lists.flatMap(controlsIn);
     expect(controls.length).toBeGreaterThanOrEqual(20);
     for (const tag of controls) expect(classOf(tag), tag).toContain("min-h-11");

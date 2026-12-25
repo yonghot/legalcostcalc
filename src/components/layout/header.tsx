@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Scale, Menu } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Scale } from "lucide-react";
 import {
   Sheet,
   SheetContent,
@@ -19,59 +20,65 @@ const NAV_LINKS = [
   { href: "/about", label: "About" },
 ] as const;
 
+const CURRENT = "text-slate-900 underline decoration-2 underline-offset-8";
+
+function Wordmark() {
+  return (
+    <>
+      <span className="flex h-9 w-9 items-center justify-center rounded-md bg-teal-700">
+        <Scale className="h-5 w-5 text-white" aria-hidden="true" />
+      </span>
+      <span className="text-xl font-semibold text-slate-900">
+        LegalCost<span className="text-teal-700">Calc</span>
+      </span>
+    </>
+  );
+}
+
 export function Header() {
   const [open, setOpen] = useState(false);
+  const pathname = usePathname();
 
   return (
     <header className="sticky top-0 z-50 border-b border-slate-200 bg-white">
-      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
-        <Link href="/" className="flex items-center gap-2.5" aria-label="LegalCostCalc home">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600">
-            <Scale className="h-5 w-5 text-white" aria-hidden="true" />
-          </div>
-          <span className="text-xl font-semibold text-slate-900">
-            LegalCost<span className="text-teal-600">Calc</span>
-          </span>
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6 lg:px-8">
+        <Link href="/" className={`flex min-h-11 items-center gap-2.5 rounded-sm ${FOCUS_RING}`} aria-label="LegalCostCalc home">
+          <Wordmark />
         </Link>
 
-        {/* Desktop navigation */}
         <nav className="hidden items-center gap-6 md:flex" aria-label="Main navigation">
           {NAV_LINKS.map((link) => (
             <Link
               key={link.href}
               href={link.href}
-              className={`py-3 text-sm font-medium text-slate-600 transition-colors hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
+              aria-current={pathname === link.href ? "page" : undefined}
+              className={`rounded-sm py-3 text-sm font-medium hover:text-teal-700 ${FOCUS_RING} ${pathname === link.href ? CURRENT : "text-slate-600"}`}
             >
               {link.label}
             </Link>
           ))}
         </nav>
 
-        {/* Mobile hamburger menu */}
         <Sheet open={open} onOpenChange={setOpen}>
           <SheetTrigger
-            className={`inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-600 transition-colors hover:bg-slate-100 hover:text-slate-900 ${FOCUS_RING} md:hidden`}
+            className={`inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 text-base font-medium text-slate-700 hover:text-slate-900 ${FOCUS_RING} md:hidden`}
             aria-label="Open menu"
           >
-            <Menu className="h-5 w-5" />
+            Menu
           </SheetTrigger>
           <SheetContent side="right" className="w-72">
             <SheetTitle className="sr-only">Navigation Menu</SheetTitle>
-            <div className="flex items-center gap-2.5 pb-6">
-              <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-teal-600">
-                <Scale className="h-5 w-5 text-white" aria-hidden="true" />
-              </div>
-              <span className="text-lg font-semibold text-slate-900">
-                LegalCost<span className="text-teal-600">Calc</span>
-              </span>
+            <div className="flex items-center gap-2.5 p-4 pb-6">
+              <Wordmark />
             </div>
-            <nav className="flex flex-col gap-1" aria-label="Mobile navigation">
+            <nav className="flex flex-col gap-1 px-1" aria-label="Mobile navigation">
               {NAV_LINKS.map((link) => (
                 <Link
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className={`rounded-md px-3 py-3 text-sm font-medium text-slate-700 transition-colors hover:bg-teal-50 hover:text-teal-700 ${FOCUS_RING}`}
+                  aria-current={pathname === link.href ? "page" : undefined}
+                  className={`rounded-md px-3 py-3 text-base font-medium hover:text-teal-700 ${FOCUS_RING} ${pathname === link.href ? CURRENT : "text-slate-700"}`}
                 >
                   {link.label}
                 </Link>

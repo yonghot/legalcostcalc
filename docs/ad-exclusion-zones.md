@@ -17,6 +17,8 @@ structural page order already enforced in code (ads only ever render inside
 `src/app/[state]/[slug]/page.tsx`'s T13 comments and
 `tests/ad-proximity.test.ts`).
 
+(K60, 2026-12-25: on the calculator the zone is the form column holding the case rows, the two lists, the consent row and the button; the result and its ad follow below both columns, never between the choices and the answer.)
+
 ## Selectors to register
 
 | Selector | What it covers | Where it renders |

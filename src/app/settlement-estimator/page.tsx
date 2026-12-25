@@ -76,7 +76,7 @@ export default function SettlementEstimatorPage() {
           <p className="mt-2 text-sm text-slate-600">
             The calculator applies a simple formula:
           </p>
-          <p className="mt-3 rounded-md bg-slate-50 px-4 py-3 font-mono text-sm text-slate-800">
+          <p className="mt-3 rounded-md bg-slate-50 px-4 py-3 tabular-nums text-sm text-slate-800">
             Client net = Gross settlement &times; (1 &minus; contingency&thinsp;%) &minus; case costs
           </p>
           <ul className="mt-3 space-y-1 text-sm text-slate-600">

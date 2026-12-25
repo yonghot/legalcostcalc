@@ -1,5 +1,4 @@
 import Link from "next/link";
-import { Scale } from "lucide-react";
 import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { FOCUS_RING_DARK } from "@/lib/utils/styles";
@@ -10,58 +9,56 @@ import { PublishedBy } from "@/components/shared/published-by";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { latestContentYear } from "@/lib/content-dates";
 
-const footerLink = `inline-flex min-h-11 items-center text-sm text-slate-400 transition-colors hover:text-teal-400 lg:min-h-8 ${FOCUS_RING_DARK} rounded-sm`;
+const footerLink = `inline-flex min-h-11 items-center rounded-sm text-sm text-slate-300 hover:text-teal-400 lg:min-h-8 ${FOCUS_RING_DARK}`;
+const textLink = `rounded-sm text-slate-300 underline hover:text-teal-400 ${FOCUS_RING_DARK}`;
+const heading = "mb-3 text-base font-semibold text-white";
+
+const CALCULATOR_LINKS = [
+  { href: "/", label: "Cost Calculator" },
+  { href: "/compare", label: "Compare Costs" },
+] as const;
+
+const GUIDE_LINKS = [
+  { href: "/legal-cost-statistics", label: "Legal Cost Statistics" },
+  { href: "/about", label: "About & Methodology" },
+  { href: "/updates", label: "Updates" },
+  { href: "/contact", label: "Contact" },
+] as const;
 
 export function Footer() {
   const currentYear = latestContentYear();
 
   return (
     <footer className="border-t border-slate-800 bg-slate-900 text-slate-300">
-      {/* Disclaimer */}
-      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
-        <div className="rounded-lg border border-amber-200 bg-amber-50 p-4">
-          <p className="text-xs leading-relaxed text-amber-700">
-            {DISCLAIMER_TEXT}
-          </p>
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 lg:px-8">
+        <div className="rounded-md border border-amber-200 bg-amber-50 p-4">
+          <p className="max-w-note text-sm text-amber-800">{DISCLAIMER_TEXT}</p>
         </div>
       </div>
 
-      {/* Links */}
-      <div className="mx-auto max-w-7xl px-4 pb-8 sm:px-6 lg:px-8">
-        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mx-auto max-w-6xl px-4 pb-8 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-4">
           <div>
-            <div className="flex items-center gap-2 mb-4">
-              <Scale className="h-5 w-5 text-teal-400" aria-hidden="true" />
-              <span className="font-semibold text-white">LegalCostCalc</span>
-            </div>
+            <p className={heading}>LegalCostCalc</p>
             <p className="text-sm text-slate-400">
               Free legal cost estimates for every US state. Helping you understand the
               estimated costs of legal matters.
             </p>
-            <PublishedBy
-              className="mt-3 text-sm text-slate-400"
-              linkClassName={`text-slate-300 underline hover:text-teal-400 ${FOCUS_RING_DARK} rounded-sm`}
-            />
+            <PublishedBy className="mt-3 text-sm text-slate-400" linkClassName={textLink} />
             <p className="mt-1 text-sm text-slate-400">
               Corrections and questions:{" "}
-              <a
-                href={`mailto:${PUBLISHER.email}`}
-                className={`text-slate-300 underline hover:text-teal-400 ${FOCUS_RING_DARK} rounded-sm`}
-              >
+              <a href={`mailto:${PUBLISHER.email}`} className={textLink}>
                 {PUBLISHER.email}
               </a>
             </p>
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Legal Categories</h3>
-            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-1">
+            <h3 className={heading}>Legal Categories</h3>
+            <ul>
               {CATEGORIES.map((cat) => (
                 <li key={cat.slug}>
-                  <Link
-                    href={`/category/${cat.slug}`}
-                    className={footerLink}
-                  >
+                  <Link href={`/category/${cat.slug}`} className={footerLink}>
                     {cat.displayName} Costs
                   </Link>
                 </li>
@@ -70,18 +67,15 @@ export function Footer() {
           </div>
 
           <div>
-            <h3 className="mb-3 text-sm font-semibold text-white">Resources</h3>
-            <ul className="grid grid-cols-2 gap-x-4 sm:grid-cols-1">
-              <li>
-                <Link href="/" className={footerLink}>
-                  Cost Calculator
-                </Link>
-              </li>
-              <li>
-                <Link href="/compare" className={footerLink}>
-                  Compare Costs
-                </Link>
-              </li>
+            <h3 className={heading}>Resources</h3>
+            <ul>
+              {CALCULATOR_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={footerLink}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
               <li>
                 <Link href="/settlement-estimator" className={footerLink}>
                   Settlement Estimator
@@ -92,30 +86,21 @@ export function Footer() {
                   How Legal Fees Work
                 </Link>
               </li>
+              {GUIDE_LINKS.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className={footerLink}>
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div>
+            <h3 className={heading}>Site</h3>
+            <ul>
               <li>
-                <Link href="/legal-cost-statistics" className={footerLink}>
-                  Legal Cost Statistics
-                </Link>
-              </li>
-              <li>
-                <Link href="/about" className={footerLink}>
-                  About &amp; Methodology
-                </Link>
-              </li>
-              <li>
-                <Link href="/updates" className={footerLink}>
-                  Updates
-                </Link>
-              </li>
-              <li>
-                <Link href="/contact" className={footerLink}>
-                  Contact
-                </Link>
-              </li>
-              <li>
-                <FeedbackLink
-                  className={`text-left ${footerLink}`}
-                />
+                <FeedbackLink className={`text-left ${footerLink}`} />
               </li>
               <li>
                 <Link href="/embed" className={footerLink}>
@@ -132,22 +117,17 @@ export function Footer() {
                   Terms of Service
                 </Link>
               </li>
-              <li className="col-span-2 sm:col-span-1">
-                <ManageConsentLink
-                  className={`text-left ${footerLink}`}
-                />
+              <li>
+                <ManageConsentLink className={`text-left ${footerLink}`} />
               </li>
               <li>
-                <ClearMyData
-                  variant="link"
-                  className={`text-left ${footerLink}`}
-                />
+                <ClearMyData variant="link" className={`text-left ${footerLink}`} />
               </li>
             </ul>
           </div>
         </div>
 
-        <div className="mt-8 border-t border-slate-800 pt-6 text-center text-xs text-slate-500">
+        <div className="mt-8 border-t border-slate-800 pt-6 text-sm text-slate-400">
           &copy; {currentYear} LegalCostCalc. All rights reserved. Not a law firm. Not legal advice.
         </div>
       </div>

@@ -100,7 +100,7 @@ export default function LegalCostStatisticsPage() {
           {/* Headline stat — the single most citable number on the page. */}
           {headline && (
             <p className="mt-4 text-lg text-slate-700">
-              <span className="font-mono font-semibold text-teal-700">
+              <span className="tabular-nums font-semibold text-teal-700">
                 {formatCurrency(headline.nationalAverage)}
               </span>{" "}
               — the average of state median costs for {aOrAn(headlineLabel)} {headlineLabel}, the highest

@@ -10,7 +10,7 @@ interface CostDisplayProps {
 function Amount({ label, value, className }: { label: string; value: number; className: string }) {
   return (
     <span className="inline-flex flex-col items-center">
-      <span className={`font-mono ${className}`}>{formatCurrency(value)}</span>{" "}
+      <span className={`tabular-nums ${className}`}>{formatCurrency(value)}</span>{" "}
       <span className="text-xs text-slate-500">{label}</span>
     </span>
   );

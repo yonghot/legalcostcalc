@@ -238,16 +238,14 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
         <PageMeta
           updated={dateRecord}
-          byline={<AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} />}
+          style="day"
+          byline={<AuthorByline lastUpdated={null} />}
           className="mt-8"
         />
 
         <Section id="case-costs" heading={`What each case costs in ${where}`}>
           {answerBlockData.answerRest && (
             <p className="max-w-read text-base text-slate-700">{answerBlockData.answerRest}</p>
-          )}
-          {answerBlockData.freshnessLabel && (
-            <p className="mt-2 text-sm text-slate-600">{answerBlockData.freshnessLabel}</p>
           )}
           {costs.length > 0 && (
             <FeeSchedule

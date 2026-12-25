@@ -118,7 +118,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
         </p>
         <PageMeta
           updated={dateRecord}
-          byline={<AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} />}
+          byline={<AuthorByline lastUpdated={null} />}
           className="mt-3"
         />
 

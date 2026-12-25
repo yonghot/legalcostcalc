@@ -116,7 +116,7 @@ export default async function StateHubPage({ params }: PageProps) {
 
         <PageMeta
           updated={dateRecord}
-          byline={<AuthorByline lastUpdated={dateRecord?.date ?? null} basis={dateRecord?.basis} />}
+          byline={<AuthorByline lastUpdated={null} />}
           className="mt-8"
         />
 

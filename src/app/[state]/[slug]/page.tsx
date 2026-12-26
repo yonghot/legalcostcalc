@@ -276,7 +276,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
         </Section>
 
-        {categoryInfo.slug === "bankruptcy" && moderateCost && <BankruptcyTiming feeLines={pageFeeLines(costs)} />}
+        {categoryInfo.slug === "bankruptcy" && moderateCost && <BankruptcyTiming feeLines={pageFeeLines(costs)} stateCode={stateInfo.code} />}
 
         {moderateCost && moderateCost.commonFees.length > 0 && (
           <CostDetailsSection

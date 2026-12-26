@@ -125,6 +125,35 @@ describe("bankruptcy: when each cost comes up", () => {
   });
 });
 
+describe("bankruptcy: the Chapter 7 fee waiver", () => {
+  const section = (html: string) => html.match(/<section id="chapter-7-waiver"[\s\S]*?<\/section>/)?.[0] ?? "";
+  const body = (slug: string) => plain(section(pages.get(`${slug}/bankruptcy`)!)).replace(/ (?=\$)/g, "");
+
+  it("stands on all 51 bankruptcy pages and on no other", () => {
+    expect(wrongOn((html, key) => html.includes("chapter-7-waiver") === key.endsWith("/bankruptcy"))).toEqual([]);
+  });
+
+  it("prints the federal courts' 2026 table: one line for 49 places, Alaska and Hawaii their own", () => {
+    for (const { code, slug } of STATES) {
+      const [place, one, four, eight, step] =
+        code === "AK"
+          ? ["Alaska", "2,493.75", "5,156.25", "8,706.25", "887.50"]
+          : code === "HI"
+            ? ["Hawaii", "2,295.00", "4,743.75", "8,008.75", "816.25"]
+            : ["48 states and D.C.", "1,995.00", "4,125.00", "6,965.00", "710.00"];
+      expect(body(slug), slug).toContain(`Monthly income line for the waiver, ${place}, 2026`);
+      for (const cell of [`1 person$${one}`, `4 people$${four}`, `8 people$${eight}`, `Each person more$${step}`]) expect(body(slug), `${slug}: ${cell}`).toContain(cell);
+    }
+  });
+
+  it("counts the family's take-home income, and says that the court decides", () => {
+    expect(body("california")).toContain("A court may waive the$338 fee if a family's average monthly take-home income is less than 150% of the poverty line for its size and the fee cannot be paid in installments.");
+    expect(body("california")).toContain("the court decides");
+    expect(body("california")).toContain("Chapter 7 cases, not Chapter 13");
+    expect([...section(bankruptcy()[0]!).matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1]!).host)).toEqual(["www.uscourts.gov", "www.uscourts.gov", "www.govinfo.gov"]);
+  });
+});
+
 describe("the cases have names, not only tier words", () => {
   it("a bankruptcy page opens with both chapters", () => {
     for (const html of bankruptcy())

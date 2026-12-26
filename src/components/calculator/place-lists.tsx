@@ -27,7 +27,8 @@ export function PlaceLists({ hidden, category, stateCode, missing, onCategory, o
           <SelectTrigger id="category" className="border-slate-300 text-base" {...missingProps("category", missing === "category")}>
             <SelectValue placeholder="Select category..." />
           </SelectTrigger>
-          <SelectContent>
+          {/* Drawn outside this box, so the list carries the box's name for the visit events itself. */}
+          <SelectContent data-visit-calc="cost_calculator" data-visit-field="matter">
             {CATEGORIES.map((cat) => (
               <SelectItem key={cat.slug} value={cat.slug}>
                 {cat.displayName}
@@ -44,7 +45,7 @@ export function PlaceLists({ hidden, category, stateCode, missing, onCategory, o
           <SelectTrigger id="state" className="border-slate-300 text-base" {...missingProps("state", missing === "state")}>
             <SelectValue placeholder="Select state..." />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent data-visit-calc="cost_calculator" data-visit-field="state">
             {STATES.map((state) => (
               <SelectItem key={state.code} value={state.code}>
                 {state.name}

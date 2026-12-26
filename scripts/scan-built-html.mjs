@@ -121,7 +121,7 @@ export function classify(rel, hubNames) {
       return { kind: "error", route: `/${parts[0]}`, include: false };
     }
     if (LOADER_PAGES.includes(parts[0])) return { kind: "page", route: `/${parts[0]}`, include: true };
-    if (parts[0] === "updates") return { kind: "page", route: "/updates", include: false };
+    if (parts[0] === "updates" || parts[0] === "search") return { kind: "page", route: `/${parts[0]}`, include: false };
     return { kind: "state-hub", route: `/${parts[0]}`, include: true };
   }
   if (parts.length === 2 && parts[0] === "category") {
@@ -158,7 +158,7 @@ export function scanBuiltHtml({ appDir, expect = DEFAULT_EXPECT, samples = SAMPL
   });
 
   const stateHubs = new Set(
-    pages.filter((p) => !p.rel.includes("/") && p.rel !== "index" && !p.rel.startsWith("_") && p.rel !== "updates" && !LOADER_PAGES.includes(p.rel)).map((p) => p.rel),
+    pages.filter((p) => !p.rel.includes("/") && p.rel !== "index" && !p.rel.startsWith("_") && p.rel !== "updates" && p.rel !== "search" && !LOADER_PAGES.includes(p.rel)).map((p) => p.rel),
   );
   const categoryHubs = new Set(pages.filter((p) => p.rel.startsWith("category/")).map((p) => p.rel.slice("category/".length)));
 

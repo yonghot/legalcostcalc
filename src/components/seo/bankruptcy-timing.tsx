@@ -14,6 +14,11 @@ const SOURCES = [
   { citation: "bankruptcy court fees", url: `${COURTS}/fees/bankruptcy-court-miscellaneous-fee-schedule` },
 ];
 
+const UNPAID_FEES = {
+  readOn: "2026-12-27",
+  source: { citation: "U.S. Trustee memo on unpaid Chapter 7 lawyer fees", url: "https://www.justice.gov/ust/ust-regions-r07/file/ch7_unpaid_attyfees.pdf/dl" },
+};
+
 const WAIVER_READ_ON = "2026-12-26";
 const WAIVER_SOURCES = [
   { citation: "the 2026 income table", url: "https://www.uscourts.gov/sites/default/files/document/poverty-guidelines.pdf" },
@@ -50,13 +55,18 @@ export function BankruptcyTiming({ stateCode }: { stateCode: string }) {
             days after filing. The court can extend that to 180 days.
           </p>
           <p>
+            In Chapter 7, a lawyer&apos;s fee for work before filing is normally paid before the case is filed, because a balance
+            still unpaid at filing is generally wiped out by the case. Work done after filing can be charged separately.
+          </p>
+          <p>
             In Chapter 13, lawyer fees can be split into an upfront part and amounts paid through the repayment plan. How much
             of the lawyer&apos;s fee is due before filing depends on the fee agreement. We have no figure for it.
           </p>
         </div>
         <p className="mt-3 max-w-note text-sm text-slate-600">
           {`From the United States Courts, read ${formatDate(READ_ON, "day")}: `}
-          <FactSourceLinks sources={SOURCES} />.
+          <FactSourceLinks sources={SOURCES} />. Chapter 7 lawyer fees, read {formatDate(UNPAID_FEES.readOn, "day")}:{" "}
+          <FactSourceLinks sources={[UNPAID_FEES.source]} />.
         </p>
       </Section>
       <Section id="chapter-7-waiver" heading="When a court can waive the Chapter 7 fee">
@@ -115,7 +125,7 @@ export function BankruptcyTiming({ stateCode }: { stateCode: string }) {
             </div>
           </dl>
           <p>
-            {`The lines come from the 2026 federal poverty guidelines and change with them. The 2027 guidelines were not out on ${formatDate(WAIVER_READ_ON, "day")}.`}
+            {`The lines come from the 2026 federal poverty guidelines and change with them. The 2027 guidelines were not out on ${formatDate(WAIVER_READ_ON, "day")}. New ones come out early each year, so check the current United States Courts table before filing.`}
           </p>
         </div>
         <p className="mt-3 max-w-note text-sm text-slate-600">

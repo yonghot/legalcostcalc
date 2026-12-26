@@ -28,7 +28,6 @@ import { INDEXABLE_PAGES } from "@/lib/page-index";
 import { INDEXED_PAGES, isIndexable } from "@/lib/index-policy";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
-import type { LegalCostData } from "@/lib/types";
 
 const HREF = /<a\b[^>]*\bhref="(\/[^"#?]*)"/g;
 
@@ -46,24 +45,9 @@ const EVIDENCE_PATHS = evidence.paths
 const indexedPaths = new Set(INDEXED_PAGES.map((p) => p.path));
 const TOP_EVIDENCE = EVIDENCE_PATHS.filter((p) => indexedPaths.has(p.path));
 
-const COST: LegalCostData = {
-  id: "test-pi-tx-moderate",
-  category: "personal-injury",
-  stateCode: "TX",
-  complexity: "moderate",
-  costRange: { low: 2300, median: 5700, high: 11400 },
-  hourlyRate: { low: 0, median: 0, high: 0 },
-  contingencyFee: { low: 33, median: 33, high: 40 },
-  typicalDuration: "9-18 months",
-  commonFees: ["Medical records", "Expert witness"],
-  sources: ["https://example.com/a", "https://example.com/b"],
-  lastVerifiedAt: "2026-04-01",
-};
-
 function renderResult(categorySlug: string, categoryName: string): string {
   return renderToStaticMarkup(
     createElement(CostResult, {
-      results: [{ ...COST, category: categorySlug }],
       stateName: "Texas",
       categoryName,
       categorySlug,

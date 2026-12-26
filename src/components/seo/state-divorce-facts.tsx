@@ -8,7 +8,7 @@ export function StateDivorceFacts({ stateName, facts }: { stateName: string; fac
     <Section id="divorce-court-facts" heading={`Divorce court filing fee and residency in ${proseState(stateName)}`}>
       <p className="max-w-read text-base text-slate-700">
         Each entry gives a short summary, the text quoted from the official page linked below
-        it, and the date that page was read. An entry marked Not verified has no figure.
+        it, and the date that page was read. An entry marked &quot;No official figure here yet&quot; has no figure.
         {facts.filingFee.status !== "not-verified" && ` ${FILING_FEE_SCOPE}`}
       </p>
       <dl className="mt-6 grid gap-6 sm:grid-cols-2">

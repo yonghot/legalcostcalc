@@ -68,15 +68,13 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
   });
 
   it("the linked row names in hub tables are 44px high on touch widths", async () => {
-    const row = { key: "TX", label: "Texas", href: "/texas/divorce-cost", medianCost: 8000 };
-    const own = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [row], labelHeader: "State" })));
+    const row = { name: "Texas", href: "/texas/divorce-cost" };
+    const own = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [row], caption: "States" })));
     expect(own).toHaveLength(1);
-    const named = controlsIn(renderToStaticMarkup(createElement(HubLinks, { rows: [{ ...row, labelHref: "/texas" }], labelHeader: "State" })));
-    expect(named).toHaveLength(1);
     const divorce = await renderPage(DivorceHubPage as never);
     const names = controlsIn(divorce.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(names).toHaveLength(51);
-    for (const tag of [...own, ...named, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
+    for (const tag of [...own, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 
   it("hub chips, the copy-link button, clear-my-data and the continue banner reach 44px", () => {

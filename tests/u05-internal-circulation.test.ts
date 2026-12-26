@@ -100,7 +100,7 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
     expect(headings).toContain(
       "Contingency fees: the lawyer is paid only if you recover money",
     );
-    expect(headings).toContain("What a lawyer's hour actually costs, state by state");
+    expect(headings).toContain("Why the hourly rate differs by state");
   });
 });
 

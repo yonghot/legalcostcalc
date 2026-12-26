@@ -55,7 +55,7 @@ export function NextSteps({
             >
               {step.title}
             </Link>{" "}
-            <p className={`max-w-note text-sm text-slate-600 ${index === 0 ? "mt-1" : ""}`}>{step.hint}</p>
+            {step.hint && <p className={`max-w-note text-sm text-slate-600 ${index === 0 ? "mt-1" : ""}`}>{step.hint}</p>}
           </li>
         ))}
       </ul>

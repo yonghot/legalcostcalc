@@ -4,7 +4,7 @@ import { renderPage } from "./helpers/render";
 import MatterPage, { generateMetadata } from "@/app/[state]/[slug]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { chapter13LawyerFee } from "@/lib/seo/pair-text";
+import { chapter13Lead, chapter13LawyerFee } from "@/lib/seo/pair-text";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
 import { getFacts } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
@@ -64,11 +64,12 @@ describe("a bankruptcy page", () => {
       expect(text, slug).toContain(`Lawyers in ${proseState(name)} charge ${formatCurrency(getLawyerRate(code)!)} an hour on average ( ${LAWYER_RATE_SOURCE.name}, ${LAWYER_RATE_SOURCE.updated} )`);
       expect(text, slug).toContain("$338 for Chapter 7 and $313 for Chapter 13");
       const fee = chapter13LawyerFee(code);
-      expect(text.includes("courts here name a lawyer's fee of"), slug).toBe(Boolean(fee));
-      if (fee) expect(text, slug).toContain(fee);
+      expect(Boolean(chapter13Lead(code)), slug).toBe(Boolean(fee));
+      expect(text, slug).toContain("We have no official figure for what a Chapter 7 lawyer charges.");
+      if (fee) expect(text, slug).toContain(chapter13Lead(code)!);
     }
     expect(chapter13LawyerFee("FL")).toBe("$5,000");
-    expect(chapter13LawyerFee("CA")).toBe("$5,000 to $12,300");
+    expect(chapter13LawyerFee("CA")).toBe("$5,000 to $12,300 before January 1, 2027; $5,200 to $12,700 from then");
   });
 
   it("says once, under its own heading, that a Chapter 13 lawyer's fee is missing", () => {

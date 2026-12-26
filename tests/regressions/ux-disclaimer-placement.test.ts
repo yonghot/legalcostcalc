@@ -22,21 +22,6 @@ import SettlementEstimatorPage from "@/app/settlement-estimator/page";
 import { Footer } from "@/components/layout/footer";
 import { CostResult } from "@/components/calculator/cost-result";
 import { DISCLAIMER_SHORT, DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
-import type { LegalCostData } from "@/lib/types";
-
-const COST: LegalCostData = {
-  id: "ux-disclaimer-ma-moderate",
-  category: "bankruptcy",
-  stateCode: "MA",
-  complexity: "moderate",
-  costRange: { low: 2000, median: 4400, high: 9000 },
-  hourlyRate: { low: 250, median: 350, high: 450 },
-  contingencyFee: null,
-  typicalDuration: "4-6 months",
-  commonFees: ["Court filing fee", "Credit counseling course"],
-  sources: ["https://example.com/a", "https://example.com/b"],
-  lastVerifiedAt: "2026-04-01",
-};
 
 const PAGES: Array<{ name: string; html: () => Promise<string> | string }> = [
   { name: "home", html: () => renderPage(HomePage) },
@@ -109,7 +94,7 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
 
   it("a calculated result does not repeat the page-level text above the card; the result-adjacent notice stays", () => {
     const html = renderToStaticMarkup(
-      createElement(CostResult, { results: [COST], stateName: "Massachusetts", categoryName: "Bankruptcy" }),
+      createElement(CostResult, { stateName: "Massachusetts", categoryName: "Bankruptcy" }),
     );
     expect(html).not.toContain(DISCLAIMER_TEXT);
     expect(html).toContain("no attorney-client relationship is created by using this tool");

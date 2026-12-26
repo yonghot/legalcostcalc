@@ -2,6 +2,7 @@ import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
 import type { CategoryInfo, FaqLink } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
+import { datedAmount } from "@/lib/utils/dated-amount";
 import { aOrAn, fillState, formatCurrency, proseState } from "@/lib/utils/format";
 
 export interface FaqEntry {
@@ -28,7 +29,7 @@ export function buildPairFaq(category: CategoryInfo, state: StateInfo): FaqEntry
   const filing = FILING[category.slug];
   const fees = (filing?.keys ?? [])
     .flatMap((key) => getFacts(state.code, key))
-    .flatMap((fact) => (fact.amount ? [`${fact.place ? `${fact.label}, ${fact.place}` : fact.label}: ${fact.amount}.`] : []));
+    .flatMap((fact) => (fact.amount ? [`${fact.place ? `${fact.label}, ${fact.place}` : fact.label}: ${datedAmount(fact)}.`] : []));
   if (filing && fees.length > 0) {
     entries.push({ question: `What does it cost to file ${filing.what} in ${where}?`, answer: fees.join(" ") });
   }
@@ -47,7 +48,7 @@ export function buildPairFaq(category: CategoryInfo, state: StateInfo): FaqEntry
     const limited = getFacts(state.code, "fees/contingency-limit").length > 0;
     entries.push({
       question: `What is the fee for an injury claim in ${where}?`,
-      answer: `It is a share of any settlement or verdict, set in the agreement with the lawyer. ${
+      answer: `It is a share of any settlement or verdict, set in the agreement with the lawyer, within any legal limit. ${
         limited
           ? `The official rule on that share in ${where} is under "Limits on the lawyer's share".`
           : `We have no official limit on that share for ${where} here.`

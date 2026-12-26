@@ -1,4 +1,4 @@
-import { CATEGORIES } from "@/lib/constants/categories";
+import { CATEGORIES, hubTitle } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { proseState } from "@/lib/utils/format";
 import type { StateInfo } from "@/lib/types";
@@ -39,7 +39,7 @@ const TOPICS: readonly Topic[] = [
     words: /filing fee|court fee/,
     general: [
       { label: "Divorce filing fee by state", href: "/divorce-cost-by-state" },
-      { label: "Bankruptcy court fees and costs by state", href: "/category/bankruptcy" },
+      { label: "Bankruptcy court fees and exemptions by state", href: "/category/bankruptcy" },
     ],
     matters: ["divorce", "bankruptcy"],
     matterSection: "#court-fees",
@@ -48,7 +48,7 @@ const TOPICS: readonly Topic[] = [
   },
   {
     words: /waiv|cannot afford|can't afford/,
-    general: [{ label: "Bankruptcy costs by state, with the Chapter 7 fee waiver", href: "/category/bankruptcy" }],
+    general: [{ label: "Bankruptcy court fees and exemptions by state, with the Chapter 7 fee waiver", href: "/category/bankruptcy" }],
     matters: ["bankruptcy"],
     matterSection: "",
     stateSection: "#help",
@@ -115,7 +115,7 @@ export function searchSite(query: string, pages: readonly CostPage[]): SearchRes
   });
   const hubs = [
     ...[...states.values()].map((s) => ({ label: `Legal Costs in ${proseState(s.name)}`, href: `/${s.slug}` })),
-    ...[...matters.values()].map((c) => ({ label: `${c.displayName} Cost by State`, href: `/category/${c.slug}` })),
+    ...[...matters.values()].map((c) => ({ label: hubTitle(c.slug, c.displayName), href: `/category/${c.slug}` })),
   ];
   const usual = states.size > 0 && matters.size > 0 ? [...matches, ...hubs] : [...hubs, ...matches];
 

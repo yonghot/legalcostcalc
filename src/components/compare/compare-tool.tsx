@@ -66,6 +66,14 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   const b = second && buildAnswer(second, entries);
   const sides: [Answer, Answer] | null = a && b ? [a, b] : null;
 
+  const countComplete = useCallback(() => {
+    const now = Date.now();
+    if (!shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) return;
+    lastCompleteAtRef.current = now;
+    // Sensitive site: the event carries its name, calc_type and site, never an input-derived value.
+    trackEvent("calculator_complete", { calc_type: CALC_TYPE });
+  }, []);
+
   async function handleCompare() {
     setPressed(true);
     if (missing) {
@@ -93,11 +101,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
     if (!outcome.data) return;
     setPairs(outcome.data);
     revealAnswer(resultRef);
-    const now = Date.now();
-    if (!shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) return;
-    lastCompleteAtRef.current = now;
-    // Sensitive site: the event carries its name, calc_type and site, never an input-derived value.
-    trackEvent("calculator_complete", { calc_type: CALC_TYPE });
+    countComplete();
   }
 
   return (

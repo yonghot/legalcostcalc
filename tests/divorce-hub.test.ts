@@ -156,7 +156,7 @@ describe("sitemap — /divorce-cost-by-state is included", () => {
 
 describe("the table of court filing fees and residency rules is named in the next steps of divorce pages only", () => {
   const steps = (categorySlug: string, categoryName: string) =>
-    pageNextSteps({ stateCode: "CA", stateSlug: "california", stateName: "California", categorySlug, categoryName, moderateMedian: 10600 });
+    pageNextSteps({ stateCode: "CA", stateName: "California", categorySlug, categoryName });
 
   it("divorce pages have it, under the words for what is in it", () => {
     expect(steps("divorce", "Divorce").filter((s) => s.href === "/divorce-cost-by-state").map((s) => s.title)).toEqual([

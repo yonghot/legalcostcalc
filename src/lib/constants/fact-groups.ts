@@ -23,13 +23,14 @@ export const PAYING_LESS: FactGroupInfo = {
 export const MATTER_FACT_GROUPS: Readonly<Record<string, readonly FactGroupInfo[]>> = {
   divorce: [
     { id: "court-fees", heading: "What the court charges in {state}", facts: ["divorce/filing-fee", "divorce/other-court-fees"] },
+    { id: "fee-waiver", heading: "If the court fee is too much", facts: ["divorce/court-fee-waiver"] },
     { id: "time-rules", heading: "When a divorce can be filed and finished in {state}", facts: ["divorce/residency", "divorce/waiting-period"] },
   ],
   dui: [
     {
       id: "penalties",
       heading: "What a first conviction can bring in {state}",
-      facts: ["dui/first-offense-penalty", "dui/first-offense-fine", "dui/required-program-fee"],
+      facts: ["dui/first-offense-penalty", "dui/first-offense-fine", "dui/surcharge", "dui/required-program-fee"],
     },
     {
       id: "license",
@@ -40,7 +41,7 @@ export const MATTER_FACT_GROUPS: Readonly<Record<string, readonly FactGroupInfo[
   ],
   "criminal-defense": [
     { id: "penalties", heading: "The longest sentences and highest fines in {state}", facts: ["criminal-defense/offense-maximums"] },
-    { id: "public-defender", heading: "What a public defender costs", facts: [...PUBLIC_DEFENDER, "criminal-defense/court-appointed-rate"] },
+    { id: "public-defender", heading: "What a public defender costs", facts: PUBLIC_DEFENDER },
     { id: "other-charges", heading: "Bail and clearing a record", facts: ["criminal-defense/bail-bond-premium", "criminal-defense/record-clearing-fee"] },
   ],
   "personal-injury": [
@@ -59,6 +60,7 @@ export const MATTER_FACT_GROUPS: Readonly<Record<string, readonly FactGroupInfo[
       heading: "What a person filing in {state} can keep",
       facts: ["bankruptcy/homestead-exemption", "bankruptcy/vehicle-exemption", "bankruptcy/federal-exemptions"],
     },
+    { id: "who-can-file", heading: "Who can file Chapter 13", facts: ["bankruptcy/chapter-13-eligibility"] },
     { id: "courts", heading: "Where the bankruptcy courts are", facts: ["bankruptcy/courts"] },
   ],
   "real-estate": [
@@ -101,7 +103,7 @@ export const STATE_FACT_GROUPS: readonly FactGroupInfo[] = [
   {
     id: "home-and-estate",
     heading: "Selling a home and settling an estate",
-    facts: ["real-estate/transfer-tax", "estate-planning/small-estate-limit"],
+    facts: ["real-estate/transfer-tax", "estate-planning/small-estate-limit", "estate-planning/probate-fee"],
   },
   { id: "help", heading: "Help with the cost in {state}", facts: ["all/fee-waiver", "courts/self-help", "all/lawyer-referral"] },
 ];

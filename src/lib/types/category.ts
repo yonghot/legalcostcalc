@@ -17,8 +17,6 @@ export interface CategoryInfo {
   /** Reads before "lawyer", as in "a DUI lawyer". */
   lawyerLabel: string;
   description: string;
-  seoTitleTemplate: string;
-  seoDescriptionTemplate: string;
   sortOrder: number;
   faqTemplates?: FaqTemplate[];
   /**

@@ -8,8 +8,6 @@ import { answerCaption, titleInSentence } from "@/lib/case-caption";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 
-const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-
 describe("the words above a figure", () => {
   it("lowers a case title after the colon except a proper name", () => {
     expect(titleInSentence("Some terms to settle")).toBe("some terms to settle");

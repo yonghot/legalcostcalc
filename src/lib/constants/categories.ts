@@ -7,9 +7,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "divorce",
     lawyerLabel: "divorce",
     description: "Legal costs for contested and uncontested divorce proceedings",
-    seoTitleTemplate: "Divorce Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What a divorce costs in {state}: the average hourly lawyer rate and official court figures, each with its source.",
     sortOrder: 1,
     faqTemplates: [
       {
@@ -20,7 +17,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "How does the cost of a self-represented (pro se) divorce in {state} differ from one handled by an attorney?",
         answerTemplate:
-          "In a self-represented (pro se) divorce in {state} no attorney fees are billed, while court filing fees and other non-attorney charges, such as service of process or a document-preparation charge, still apply. When an attorney is hired, attorney fees are added. This information is for general awareness only and is not legal advice.",
+          "In a self-represented (pro se) divorce in {state} no attorney fees are billed, while court filing fees and other non-attorney charges, such as service of process or a document-preparation charge, still apply. A court can waive its filing fee for a person who cannot pay. When an attorney is hired, attorney fees are added. This information is for general awareness only and is not legal advice.",
       },
     ],
     costFormationNotes: [
@@ -34,9 +31,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "DUI / DWI case",
     lawyerLabel: "DUI",
     description: "Legal costs for DUI and DWI defense",
-    seoTitleTemplate: "DUI Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What a DUI case costs in {state}: the average hourly lawyer rate and official penalties and fees, each with its source.",
     sortOrder: 2,
     faqTemplates: [
       {
@@ -56,9 +50,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "personal injury case",
     lawyerLabel: "personal injury",
     description: "Legal costs for personal injury claims and lawsuits",
-    seoTitleTemplate: "Personal Injury Lawyer Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What a personal injury lawyer charges in {state}: how the settlement is split, court figures and limits, with sources.",
     sortOrder: 3,
     faqTemplates: [
       {
@@ -77,9 +68,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "bankruptcy",
     lawyerLabel: "bankruptcy",
     description: "Legal costs for Chapter 7 and Chapter 13 bankruptcy filings",
-    seoTitleTemplate: "Bankruptcy Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What bankruptcy costs in {state}: the court fees, the average hourly lawyer rate and the court's figures, each with its source.",
     sortOrder: 4,
     faqTemplates: [
       {
@@ -90,7 +78,6 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 runs on a repayment plan. Within either chapter, multiple creditors, contested exemptions, business assets or a means-test dispute can add attorney hours.",
-      "A filer pays a federal court filing fee, unless a court waives it in Chapter 7, as well as the attorney fee. The court fee is the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate.",
     ],
   },
   {
@@ -99,9 +86,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "real estate closing",
     lawyerLabel: "real estate",
     description: "Legal costs for real estate transactions and closings",
-    seoTitleTemplate: "Real Estate Closing Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What a real estate closing costs in {state}: the average hourly lawyer rate and official taxes and fees, with sources.",
     sortOrder: 5,
     faqTemplates: [
       {
@@ -112,7 +96,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What can a buyer's closing costs include in {state}?",
         answerTemplate:
-          "Closing costs for a buyer in {state} can include title insurance, appraisal fees, home inspection, loan origination fees, and attorney fees.",
+          "Closing costs for a buyer in {state} can include title insurance, appraisal fees, home inspection, loan origination fees, attorney fees and, in some states, a transfer tax.",
       },
     ],
     costFormationNotes: [
@@ -126,9 +110,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "estate planning or probate matter",
     lawyerLabel: "estate planning and probate",
     description: "Legal costs for wills, trusts, and probate proceedings",
-    seoTitleTemplate: "Estate Planning Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What estate planning costs in {state}: the average hourly lawyer rate and official probate figures, with sources.",
     sortOrder: 6,
     faqTemplates: [
       {
@@ -153,15 +134,12 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "criminal defense case",
     lawyerLabel: "criminal defense",
     description: "Legal costs for misdemeanor and felony criminal defense",
-    seoTitleTemplate: "Criminal Defense Lawyer Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What a criminal defense lawyer costs in {state}: the average hourly rate and official court figures, with sources.",
     sortOrder: 7,
     faqTemplates: [
       {
         questionTemplate: "What is the difference between a public defender and a private attorney in {state}?",
         answerTemplate:
-          "A defendant in {state} who cannot afford a private attorney may qualify for a court-appointed public defender. Eligibility depends on income, and some states charge a fee or order repayment.",
+          "A defendant in {state} who cannot afford a private attorney may qualify for a court-appointed public defender. Whether a person qualifies depends on their finances, such as income, assets and family size, and the rules differ by state. A public defender may not be free: some states charge a fee or order repayment.",
       },
       {
         questionTemplate: "Do criminal defense attorneys in {state} charge flat fees or hourly rates?",
@@ -180,9 +158,6 @@ export const CATEGORIES: CategoryInfo[] = [
     proseLabel: "immigration matter",
     lawyerLabel: "immigration",
     description: "Legal costs for immigration applications and proceedings",
-    seoTitleTemplate: "Immigration Lawyer Cost in {state} {year} — LegalCostCalc",
-    seoDescriptionTemplate:
-      "What an immigration lawyer costs in {state}: the average hourly rate and USCIS filing fees, each with its source.",
     sortOrder: 8,
     faqTemplates: [
       {
@@ -199,3 +174,7 @@ export const CATEGORIES: CategoryInfo[] = [
 ];
 
 export const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.slug, c]));
+
+/** The bankruptcy table lists what a filer keeps, not a cost by state. */
+export const hubTitle = (slug: string, displayName: string): string =>
+  slug === "bankruptcy" ? "Bankruptcy Court Fees and Exemptions by State" : `${displayName} Cost by State`;

@@ -48,7 +48,6 @@ export function SoftwareApplicationSchema({
   return (
     <script
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger -- static internal JSON-LD, escaped via safeJsonLd
       dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
     />
   );

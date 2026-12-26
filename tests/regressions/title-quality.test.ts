@@ -19,7 +19,7 @@ import { metadata as settlementMetadata } from "@/app/settlement-estimator/page"
 import { metadata as compareMetadata } from "@/app/compare/layout";
 import { pairTitle } from "@/lib/seo/pair-text";
 import { STATES } from "@/lib/constants/states";
-import { CATEGORIES } from "@/lib/constants/categories";
+import { CATEGORIES, hubTitle } from "@/lib/constants/categories";
 import { SITE_NAME, buildMeta, fitTitle } from "@/lib/seo";
 
 const ROOT = rootMetadata.title as { default: string; template: string };
@@ -51,7 +51,7 @@ async function collect(): Promise<Entry[]> {
     add(
       `/category/${category.slug}`,
       await categoryHubMetadata({ params: Promise.resolve({ category: category.slug }) }),
-      `${category.displayName} Cost by State`,
+      hubTitle(category.slug, category.displayName),
     );
   }
   add("/divorce-cost-by-state", await divorceHubMetadata());

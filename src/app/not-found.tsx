@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { Smart404Suggestions } from "@/components/shared/smart-404-suggestions";
-import { CATEGORIES } from "@/lib/constants/categories";
+import { CATEGORIES, hubTitle } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { proseState } from "@/lib/utils/format";
 import { FOCUS_RING, PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
@@ -59,7 +59,7 @@ export default function NotFound() {
             {popularCategories.map((cat) => (
               <li key={cat.slug}>
                 <Link href={`/category/${cat.slug}`} className={STANDALONE_LINK}>
-                  {cat.displayName} Cost by State
+                  {hubTitle(cat.slug, cat.displayName)}
                 </Link>
               </li>
             ))}

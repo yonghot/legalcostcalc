@@ -1,14 +1,4 @@
 /**
- * Sanitize user input for safe inclusion in API error messages.
- * Strips HTML/script tags and truncates to prevent log injection and response bloat.
- */
-export function sanitizeForErrorMessage(input: string, maxLength = 50): string {
-  return input
-    .replace(/[<>"'&\r\n]/g, "")
-    .slice(0, maxLength);
-}
-
-/**
  * Simple in-memory rate limiter for API routes.
  * Uses a sliding window approach per IP address.
  */

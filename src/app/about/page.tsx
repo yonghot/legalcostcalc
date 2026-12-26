@@ -3,7 +3,6 @@ import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { RateCredit } from "@/components/seo/rate-credit";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
-import Link from "next/link";
 import { SITE_NAME, buildMeta } from "@/lib/seo";
 import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";

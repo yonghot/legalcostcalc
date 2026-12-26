@@ -19,7 +19,7 @@ function handleHubClick(linkUrl: string) {
 export function HubLinksBar({ stateSlug, stateName, categorySlug, categoryName }: HubLinksBarProps) {
   const links = [
     { href: `/${stateSlug}`, label: `All legal costs in ${proseState(stateName)}` },
-    { href: `/category/${categorySlug}`, label: `${categoryName} cost by state` },
+    { href: `/category/${categorySlug}`, label: categorySlug === "bankruptcy" ? "Bankruptcy court fees and exemptions by state" : `${categoryName} cost by state` },
     ...(categorySlug === "personal-injury" ? [{ href: "/settlement-estimator", label: "How much of a settlement is left after fees" }] : []),
   ];
 

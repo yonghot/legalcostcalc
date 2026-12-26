@@ -36,7 +36,7 @@ describe("the statistics page and its files hold official figures only", () => {
     }
   });
 
-  it("every state is either shown with a figure or named as not read yet", () => {
+  it("every state is either shown with a figure or named as having no figure yet", () => {
     for (const table of buildStatistics()) {
       expect(table.states.length, table.id).toBeGreaterThan(0);
       expect(table.states.length + table.notRead.length, table.id).toBe(STATES.length);
@@ -50,7 +50,9 @@ describe("the statistics page and its files hold official figures only", () => {
     expect(header).toEqual(COLUMNS);
     expect(json.rows).toEqual(statisticsRows());
     expect(lines).toEqual(json.rows.map((row) => Object.values(row)));
-    expect(JSON.stringify(json)).not.toMatch(/median|clio|hourly_rate/i);
+    // A quoted official condition may name a median income; the site's own words and figures may not.
+    const ownWords = { ...json, rows: json.rows.map((row) => ({ ...row, summary: "", exceptions: "" })) };
+    expect(JSON.stringify(ownWords)).not.toMatch(/median|clio|hourly_rate/i);
   });
 
   it("the page shows one figure open at a time, with every state's sentence and no wide table", async () => {

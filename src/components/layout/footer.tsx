@@ -39,8 +39,8 @@ export function Footer() {
           <div>
             <p className={heading}>LegalCostCalc</p>
             <p className="text-sm text-slate-400">
-              Free legal cost estimates for every US state. Helping you understand the
-              estimated costs of legal matters.
+              Official court and government figures for every US state and DC, and a
+              calculator for the lawyer&apos;s hours.
             </p>
             <PublishedBy className="mt-3 text-sm text-slate-400" linkClassName={textLink} />
             <p className="mt-1 text-sm text-slate-400">

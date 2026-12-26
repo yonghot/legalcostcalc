@@ -28,6 +28,10 @@ export const LOADER_PAGES = [
 export const SAMPLE_TEMPLATES = ["/california/divorce-cost", "/new-york/divorce-cost", "/massachusetts/bankruptcy-cost"];
 
 export const MIN_SAMPLE_MAIN_WORDS = 1500;
+// A state x matter page is judged on what is its own: official figures of the state, and words outside menus and links.
+export const MIN_PAIR_OWN_FIGURES = 2;
+export const MIN_PAIR_OWN_WORDS = 700;
+const MENUS = /<(nav|select|button|a)\b[\s\S]*?<\/\1>/gi;
 
 const FORBIDDEN = {
   "to be specified": /to be specified by (counsel|the operator)/i,
@@ -289,12 +293,19 @@ export function scanBuiltHtml({ appDir, expect = DEFAULT_EXPECT, samples = SAMPL
   const sampled = samples.filter((route) => pageByRoute.has(route));
   if (sampled.length === 0) add("words", "samples", `none of ${samples.join(", ")} was prerendered`);
   for (const route of sampled) {
-    const { html } = pageByRoute.get(route);
+    const { html, info } = pageByRoute.get(route);
     const main = html.match(/<main\b[\s\S]*?<\/main>/i)?.[0] ?? "";
-    const mainWords = wordCount(visibleText(main));
+    const pair = info.kind === "template";
+    const mainWords = wordCount(visibleText(pair ? main.replace(MENUS, " ") : main));
+    const floor = pair ? MIN_PAIR_OWN_WORDS : minSampleWords;
+    if (pair) {
+      const figures = new Set(Array.from(main.matchAll(/\sdata-own-figure="([^"]+)"/g), (m) => m[1])).size;
+      stats[`figures:${route}`] = figures;
+      if (figures < MIN_PAIR_OWN_FIGURES) add("figures", route, `${figures} official figure(s) of the state's own, expected at least ${MIN_PAIR_OWN_FIGURES}`);
+    }
     const hiddenWords = [...main.matchAll(/<div hidden(?:="")? id="S:\d+"[^>]*>([\s\S]*?)<\/div>/g)].reduce((n, m) => n + wordCount(visibleText(m[1])), 0);
     stats[`words:${route}`] = mainWords;
-    if (mainWords < minSampleWords) add("words", route, `${mainWords} words in <main>, expected at least ${minSampleWords}`);
+    if (mainWords < floor) add("words", route, `${mainWords} words in <main>, expected at least ${floor}`);
     if (hiddenWords > 0) add("words", route, `${hiddenWords} words sit in hidden segments`);
   }
 

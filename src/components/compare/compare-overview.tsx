@@ -12,7 +12,7 @@ import { TEXT_LINK } from "@/lib/utils/styles";
 function SameEverywhere({ caption, fees }: { caption: string; fees: readonly FilingFee[] }) {
   return (
     <>
-      <FeeSchedule caption={caption} showCaption rows={fees.map((fee) => ({ name: fee.label, amount: money(fee.amount) }))} className="mt-3 max-w-note" />
+      <FeeSchedule caption={caption} showCaption rows={fees.map((fee) => ({ name: fee.label, amount: money(fee.amount), detail: fee.note }))} className="mt-3 max-w-note" />
       <ul className="mt-1 text-sm text-slate-600">
         {[...new Map(fees.map((fee) => [fee.source.url, fee.source])).values()].map((source) => (
           <li key={source.url}>

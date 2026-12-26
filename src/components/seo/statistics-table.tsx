@@ -30,7 +30,7 @@ export function StatisticsTable({ table, open = false }: { table: StatTable; ope
           )}
         />
         {table.notRead.length > 0 && (
-          <p className="mt-4 max-w-read text-sm text-slate-600">Not read yet: {table.notRead.join(", ")}.</p>
+          <p className="mt-4 max-w-read text-sm text-slate-600">No official figure here yet: {table.notRead.join(", ")}.</p>
         )}
       </div>
     </details>

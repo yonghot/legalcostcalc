@@ -1,5 +1,6 @@
 import { factsByState, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
 import { STATES } from "@/lib/constants/states";
+import { datedAmount } from "@/lib/utils/dated-amount";
 
 export interface StatFigure {
   id: string;
@@ -53,7 +54,7 @@ export function statisticsRows(): Record<string, string>[] {
         state: name,
         figure: table.id,
         place: fact.place ?? "",
-        amount: fact.amount ?? "",
+        amount: datedAmount(fact) ?? "",
         summary: fact.summary,
         exceptions: fact.exceptions.join(" "),
         upcoming_date: fact.upcoming?.date ?? "",
@@ -65,8 +66,3 @@ export function statisticsRows(): Record<string, string>[] {
     ),
   );
 }
-
-// Still imported by state-page files of another owner; delete once they are rewritten.
-export const CLOSING_FEE_NOTE =
-  "Real estate closing figures are estimated attorney fees for a closing, not total closing costs.";
-export const DC_COUNTED = "Counts of states include the District of Columbia.";

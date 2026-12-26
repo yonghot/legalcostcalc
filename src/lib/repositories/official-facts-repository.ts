@@ -14,7 +14,8 @@ export interface OfficialFact {
   /** The figure alone, short enough for a table cell. */
   amount: string | null;
   exceptions: readonly string[];
-  upcoming: { date: string; change: string } | null;
+  /** `amount`: the figure from `date` on, where the change moves the printed one. */
+  upcoming: { date: string; change: string; amount?: string } | null;
   sources: readonly { label: string; url: string }[];
   checkedOn: string;
 }

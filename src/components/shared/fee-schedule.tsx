@@ -15,6 +15,8 @@ export interface FeeScheduleRow {
   detail?: ReactNode;
   href?: string;
   chosen?: boolean;
+  /** Printed as data-own-figure; scripts/scan-built-html.mjs counts these. */
+  figure?: string;
   /** One per entry of `columns`: a column from 768px, part of the second line on phones. */
   figures?: readonly string[];
 }
@@ -31,6 +33,10 @@ interface FeeScheduleProps {
   onLinkClick?: (href: string) => void;
   className?: string;
 }
+
+// A figure printed with both sides of a dated change wraps at every width.
+const amountWidth = (amount: string): string =>
+  amount.length > 32 ? "w-36 sm:w-56" : amount.length > 14 ? "w-36 sm:w-auto sm:whitespace-nowrap" : "whitespace-nowrap";
 
 export function FeeSchedule({
   caption,
@@ -66,7 +72,7 @@ export function FeeSchedule({
           const space = `${row.href ? "pt-2.5" : "pt-1.5"} ${second ? "pb-0" : row.href ? "pb-2.5" : "pb-1.5"}`;
           return (
             <Fragment key={`${row.name}-${index}`}>
-              <tr data-chosen={row.chosen || undefined}>
+              <tr data-chosen={row.chosen || undefined} data-own-figure={row.figure}>
                 <th
                   id={nameId}
                   scope="row"
@@ -92,7 +98,7 @@ export function FeeSchedule({
                   <td className={`text-right align-bottom tabular-nums ${row.chosen ? "font-semibold" : ""} ${space}`}>
                     <span className="flex items-end gap-2">
                       <span aria-hidden="true" className={`ml-0.5 ${LEADER}`} />
-                      <span className={row.amount.length > 14 ? "w-36 sm:w-auto sm:whitespace-nowrap" : "whitespace-nowrap"}>
+                      <span className={amountWidth(row.amount)}>
                         {rangeText(row.amount)}
                       </span>
                     </span>

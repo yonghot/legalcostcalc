@@ -30,7 +30,7 @@ import {
 } from "./content";
 
 const PAGE_PATH = "/how-legal-fees-work";
-const TITLE = "How Legal Fees Work (2026): Hourly vs. Flat vs. Contingency";
+const TITLE = "How Legal Fees Work: Hourly vs. Flat vs. Contingency";
 const DESCRIPTION = GUIDE_DESCRIPTION;
 
 // skipFit: a fixed, hand-written title.
@@ -128,7 +128,11 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
         legal cost statistics
       </Link>{" "}
       page lists official figures by state, such as small claims limits and time limits to sue, with the files to
-      download.
+      download. Each state page shows its average rate:{" "}
+      <Link href="/#popular-states" className={TEXT_LINK}>
+        choose a state
+      </Link>
+      .
     </p>
   ),
 };
@@ -150,7 +154,7 @@ export default function HowLegalFeesWorkPage() {
       <div className={PAGE_WIDTH}>
         <PageHeader
           breadcrumbs={BREADCRUMBS}
-          title="How Legal Fees Work: Hourly vs. Flat vs. Contingency (2026)"
+          title="How Legal Fees Work: Hourly vs. Flat vs. Contingency"
           lead={
             <>
               {GUIDE_LEAD} Across the US, lawyers average ${NATIONAL_LAWYER_RATE} an hour (<RateCredit />), across all
@@ -164,7 +168,7 @@ export default function HowLegalFeesWorkPage() {
 
         <PageContents items={CONTENTS} className="mt-8" />
 
-        <Section id="key-facts" heading="Legal fees at a glance (2026)">
+        <Section id="key-facts" heading="Legal fees at a glance">
           <ul data-quick-answer="true" className="max-w-read list-disc space-y-3 pl-5 text-base text-slate-700">
             {GUIDE_FACTS.map((f) => (
               <li key={f.fact}>
@@ -200,7 +204,7 @@ export default function HowLegalFeesWorkPage() {
                 <p className="max-w-read text-base text-slate-700">
                   These are rates the government pays or accepts. They are not what a consumer pays for a lawyer.
                 </p>
-                <FeeSchedule caption={rates.heading} rows={rates.facts.map(factRow)} className="mt-3 max-w-4xl" />
+                <FeeSchedule caption={rates.heading} rows={rates.facts.map((fact) => factRow(fact))} className="mt-3 max-w-4xl" />
               </Section>
             )}
           </Fragment>

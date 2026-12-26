@@ -40,10 +40,24 @@ const ABA_RULE = {
 /** A state's limit on the lawyer's share, as the official-facts data words it. */
 export interface FeeLimit {
   id: string;
+  state?: string;
   label: string;
   summary: string;
   sources: readonly { label: string; url: string }[];
 }
+
+// Read 2026-12-27.
+const MEDICARE = {
+  url: "https://www.cms.gov/medicare/coordination-of-benefits-and-recovery/beneficiary-services/medicares-recovery-process/downloads/conditional-payment-letters-and-notices-beneficiary.pdf",
+  label: "Centers for Medicare and Medicaid Services",
+};
+const FEDERAL_FEE_CAP = { url: "https://uscode.house.gov/us/usc/t28/s2678/", label: "28 U.S.C. 2678" };
+
+const sourceLink = ({ url, label }: { url: string; label: string }) => (
+  <a key={url} href={url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+    {label}
+  </a>
+);
 
 const SETTLEMENT_DISCLAIMER =
   "Illustrative estimate for general informational purposes only, not legal " +
@@ -102,9 +116,11 @@ interface NetPanelProps {
   example?: boolean;
   /** The example is still shown beside amounts the visitor has typed. */
   pending?: boolean;
+  /** The page is for a state whose medical malpractice share is taken after costs. */
+  afterCostsState?: boolean;
 }
 
-function NetPanel({ amounts, output, example = false, pending = false }: NetPanelProps) {
+function NetPanel({ amounts, output, example = false, pending = false, afterCostsState = false }: NetPanelProps) {
   const { grossSettlement, contingencyPct, caseCosts, medicalBills = 0 } = amounts;
   const net = output.ok ? output.result.estimatedNetUSD : 0;
   const later = netAfterCostsFirst(amounts);
@@ -115,6 +131,7 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
       <p className="text-base text-slate-700">
         {`${whose}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs${billsText}`}
       </p>
+      {example && <p className="mt-1 text-sm text-slate-700">{`${contingencyPct}% is only an example, not a usual share.`}</p>}
       <p className="mt-3 text-base font-semibold text-slate-900">
         {medicalBills > 0 ? "Amount left for the client" : "Amount left before medical bills and liens"}
       </p>
@@ -134,9 +151,9 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
         </p>
       )}
       <p className="mt-2 max-w-note text-sm text-slate-700">
-        {medicalBills > 0
-          ? "This page does not cover state rules on medical bills or liens."
-          : "Medical bills or liens paid out of the settlement are not subtracted unless you enter them. This page does not cover state rules on them."}
+        {medicalBills > 0 ? "" : "Medical bills or liens paid out of the settlement are not subtracted unless you enter them. "}
+        If Medicare paid for care for this injury, it has to be repaid out of the settlement, with interest if its demand is not
+        paid within 60 days ({sourceLink(MEDICARE)}). Other payers may claim repayment too.
       </p>
       <FeeSchedule
         caption="What comes out of the settlement"
@@ -149,7 +166,9 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
         className="mt-4"
       />
       <p className="mt-2 max-w-note text-sm text-slate-700">
-        The fee here is taken on the full settlement, before costs. Some agreements and state rules take it after costs.
+        The fee here is taken on the full settlement, before costs. Some agreements take it after costs, and some laws require
+        that.
+        {afterCostsState && " In California and New York medical malpractice cases the percentage is taken on what is left after case costs."}
         {later && ` Taken after costs, the fee is ${formatCurrency(later.feeUSD)} and ${formatCurrency(later.netUSD)} is left.`}
       </p>
       {!example && output.ok && (
@@ -261,15 +280,39 @@ export function SettlementEstimatorForm({ children, limits = [] }: { children?: 
   const unread = failed ? FIELD_OF[failed.error] : undefined;
   const errorOf = (field: keyof typeof fieldIds) => (unread === field ? failed?.message : undefined);
   const typed = gross.trim() !== "" || pct !== "" || costs !== "0" || bills !== "0";
+  const afterCostsState = limits.some((limit) => limit.state === "CA" || limit.state === "NY");
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
+    <div
+      className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10"
+      data-visit-calc="settlement_estimator"
+      data-visit-section="calculator"
+    >
+      {/* First in the page: a phone shows the figures before the boxes. */}
+      <div className="lg:col-start-2 lg:row-start-1">
+        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement results">
+          <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
+            {output && !unread ? (
+              <NetPanel amounts={amounts} output={output} afterCostsState={afterCostsState} />
+            ) : changed ? (
+              <p className="text-base text-slate-700">The amounts have changed. Press Show what is left for the new result.</p>
+            ) : (
+              <NetPanel
+                amounts={EXAMPLE}
+                output={estimateSettlementNet(EXAMPLE)}
+                example
+                pending={typed}
+                afterCostsState={afterCostsState}
+              />
+            )}
+          </div>
+        </div>
+      </div>
+
       {/* Ad-exclusion zone: fields, consent and button (docs/ad-exclusion-zones.md). */}
       <div
-        className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1"
+        className="mt-6 min-w-0 space-y-4 lg:col-start-1 lg:row-start-1 lg:mt-0"
         data-ad-exclusion-zone="calculator-widget"
-        data-visit-calc="settlement_estimator"
-        data-visit-section="calculator"
       >
         <div ref={fields} className="max-w-note space-y-4">
           <NumberField
@@ -294,6 +337,11 @@ export function SettlementEstimatorForm({ children, limits = [] }: { children?: 
             placeholder=""
             error={touched && !pct.trim() ? "Enter the percentage from the fee agreement." : errorOf("pct")}
           >
+            <p className="text-sm text-slate-600">
+              Some claims are capped by law or need court approval, whatever the agreement says. On a claim against the federal
+              government, the lawyer&apos;s fee is capped at 20% if the claim is settled with the agency and 25% after a lawsuit (
+              {sourceLink(FEDERAL_FEE_CAP)}).
+            </p>
             {limits.map((limit) => (
               <p key={limit.id} className="text-sm text-slate-600 [overflow-wrap:anywhere]">
                 {limit.label}: {limit.summary}{" "}
@@ -333,20 +381,6 @@ export function SettlementEstimatorForm({ children, limits = [] }: { children?: 
         <Button onClick={handleCalculate} className="h-11 w-full px-6 text-base hover:bg-teal-800 sm:w-auto">
           Show what is left
         </Button>
-      </div>
-
-      <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
-        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement results">
-          <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
-            {output && !unread ? (
-              <NetPanel amounts={amounts} output={output} />
-            ) : changed ? (
-              <p className="text-base text-slate-700">The amounts have changed. Press Show what is left for the new result.</p>
-            ) : (
-              <NetPanel amounts={EXAMPLE} output={estimateSettlementNet(EXAMPLE)} example pending={typed} />
-            )}
-          </div>
-        </div>
       </div>
 
       {output?.ok && (

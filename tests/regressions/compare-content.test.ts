@@ -66,7 +66,7 @@ describe("the difference line", () => {
 });
 
 describe("/api/costs/compare", () => {
-  const call = (query: string) => GET(new NextRequest(`http://localhost/api/costs/compare?${query}`), { params: Promise.resolve({}) } as never);
+  const call = (query: string) => GET(new NextRequest(`http://localhost/api/costs/compare?${query}`));
 
   it("returns the two picked states and nothing else", async () => {
     const { data } = await (await call("states=ca,TX&category=divorce")).json();

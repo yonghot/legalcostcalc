@@ -15,7 +15,7 @@ import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
-import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
+import { CATEGORIES, CATEGORY_MAP, hubTitle } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
 import { isIndexable } from "@/lib/index-policy";
@@ -26,7 +26,7 @@ import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { matterFactGroups } from "@/lib/services/official-facts-service";
 import { topTrafficPages } from "@/lib/top-traffic";
 import type { FaqLink } from "@/lib/types/category";
-import { aOrAn, formatCurrency } from "@/lib/utils/format";
+import { formatCurrency } from "@/lib/utils/format";
 import { PAGE_WIDTH, STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
 
 interface PageProps {
@@ -54,7 +54,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!categoryInfo) return { title: "Not Found", robots: { index: false, follow: false } };
 
   return buildMeta({
-    title: `${categoryInfo.displayName} Cost by State`,
+    title: hubTitle(categoryInfo.slug, categoryInfo.displayName),
     description: categoryDescription(categoryInfo.slug),
     path: `/category/${categoryInfo.slug}`,
   });
@@ -65,7 +65,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
   const categoryInfo = CATEGORY_MAP.get(categorySlug);
   if (!categoryInfo) notFound();
 
-  const { slug, displayName, proseLabel } = categoryInfo;
+  const { slug, displayName } = categoryInfo;
   const rows = categoryRows(slug);
   const dateRecord = latestFamily(categoryHubDateKeys(slug));
   const firstLink = FIRST_LINK[slug];
@@ -78,7 +78,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
   return (
     <div>
       <ArticleSchema
-        headline={`${displayName} Cost by State`}
+        headline={hubTitle(slug, displayName)}
         description={categoryDescription(slug)}
         url={`${CANONICAL_ORIGIN}/category/${slug}`}
         dateModified={dateRecord?.date ?? null}
@@ -90,19 +90,25 @@ export default async function CategoryHubPage({ params }: PageProps) {
       <div className={`${PAGE_WIDTH} pb-16`}>
         <PageHeader
           breadcrumbs={crumbs}
-          title={`${displayName} Cost by State`}
+          title={hubTitle(slug, displayName)}
           lead={
             slug === "personal-injury" ? (
               "A personal injury lawyer takes a share of the settlement instead of billing hours."
             ) : (
               <>
-                {aOrAn(proseLabel, true)} {proseLabel} costs what the court or government charges plus the lawyer&apos;s hours.
-                Across the country lawyers charge {formatCurrency(NATIONAL_LAWYER_RATE)} an hour on average (<RateCredit />), an
+                This page shows official figures from courts and government. The lawyer&apos;s hours, and other bills such as
+                experts or insurance, come on top. Across the country lawyers charge {formatCurrency(NATIONAL_LAWYER_RATE)} an hour on average (<RateCredit />), an
                 average over all kinds of legal work; each state has its own.
               </>
             )
           }
         />
+
+        {slug === "dui" && (
+          <p className="mt-3 max-w-read text-base text-slate-900">
+            Arrested? A license hearing can have a deadline of only days. Check the notice the officer gave.
+          </p>
+        )}
 
         {firstLink && (
           <p className="mt-3">
@@ -151,12 +157,15 @@ export default async function CategoryHubPage({ params }: PageProps) {
         </p>
         <PageMeta updated={dateRecord} style="day" byline={<AuthorByline lastUpdated={null} />} className="mt-3" />
 
-        <PopularPages
-          className="mt-16"
-          heading={`Popular ${displayName} cost pages`}
-          intro="The pages of this matter that visitors open most."
-          pages={topTrafficPages({ categorySlug: slug, limit: 3 })}
-        />
+        {/* With no table, the state list above already links the same pages. */}
+        {rows.length > 0 && (
+          <PopularPages
+            className="mt-16"
+            heading={`Popular ${displayName} cost pages`}
+            intro="The pages of this matter that visitors open most."
+            pages={topTrafficPages({ categorySlug: slug, limit: 3 })}
+          />
+        )}
 
         <HubNextStep className="mt-16" />
       </div>

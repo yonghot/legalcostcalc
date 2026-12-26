@@ -11,7 +11,7 @@ export const FILING_FEE_SCOPE =
 
 export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
   if (fact.status === "not-verified") {
-    return <span className="text-sm text-slate-600">Not verified</span>;
+    return <span className="text-sm text-slate-600">No official figure here yet</span>;
   }
   const quote = (
     <p className="break-words text-sm text-slate-600">&ldquo;{fact.text}&rdquo;</p>

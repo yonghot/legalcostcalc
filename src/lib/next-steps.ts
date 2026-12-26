@@ -35,11 +35,8 @@ export const PLEA_OR_TRIAL_BILLING: NextStep = {
   id: "guide",
   href: "/how-legal-fees-work#hourly-billing",
   title: "Flat fee or hourly: how a plea and a trial are usually billed",
-  hint: "General patterns. We have no dollar figure for either.",
+  hint: "",
 };
-
-/** Where the DUI figures stand without the box that says it. */
-export const NOT_PLEA_OR_TRIAL = { href: PLEA_OR_TRIAL_BILLING.href, label: "Not a plea or trial price: see how each is usually billed" };
 
 export const compareWithAnother = (stateCode: string, stateName: string, matter: string): NextStep => ({
   id: "compare_tool",

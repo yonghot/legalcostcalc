@@ -25,7 +25,7 @@ export function OrganizationSchema() {
         name: "LegalCostCalc",
         url: CANONICAL_ORIGIN,
         description:
-          "Free legal cost calculator providing modeled cost estimates across all 50 US states for 8 legal categories.",
+          "Official court and government figures for all 50 US states and DC, with a calculator for the lawyer's hours at the state's average rate.",
         ...(homeDate ? { dateModified: homeDate } : {}),
         publisher: publisherNode(),
       },

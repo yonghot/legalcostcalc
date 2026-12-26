@@ -400,6 +400,13 @@
  },
  {
   "state": "NY",
+  "fact": "filingFee",
+  "url": "https://www.nysenate.gov/legislation/laws/CVP/8018",
+  "quote": "A county clerk is entitled, for the assignment of an index number to an action pending in a court of which he or she is clerk, to a fee of: (i) one hundred ninety dollars Such fees are payable in advance. an additional five dollars, to be paid monthly by the county clerk to the commissioner of education and an additional fifteen dollars, after deducting seventy-five cents, for deposit to the cultural education account.",
+  "checkedOn": "2026-12-27"
+ },
+ {
+  "state": "NY",
   "fact": "residency",
   "url": "https://www.nysenate.gov/legislation/laws/DOM/230",
   "quote": "An action to annul a marriage, or to declare the nullity of a void marriage, or for divorce or separation may be maintained only when: 1. The parties were married in the state and either party is a resident thereof when the action is commenced and has been a resident for a continuous period of one year immediately preceding, or 2. The parties have resided in this state as husband and wife and either party is a resident thereof when the action is commenced and has been a resident for a continuous period of one year immediately preceding, or 3. The cause occurred in the state and either party has been a resident thereof for a continuous period of at least one year immediately preceding the commencement of the action, or 4. The cause occurred in the state and both parties are residents thereof at the time of the commencement of the action, or 5. Either party has been a resident of the state for a continuous period of at least two years immediately preceding the commencement of the action.",

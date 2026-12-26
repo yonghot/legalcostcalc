@@ -40,7 +40,7 @@ export function homeNextSteps(): NextStep[] {
       id: "top_page",
       href: top.path,
       title: `See ${lowerKeepAcronyms(top.categoryName)} figures in ${proseState(top.stateName)}`,
-      hint: "Ranked by page views.",
+      hint: "",
     });
   }
   steps.push(GUIDE, {

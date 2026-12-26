@@ -75,7 +75,6 @@ export function DatasetSchema({
   return (
     <script
       type="application/ld+json"
-      // eslint-disable-next-line react/no-danger -- static internal JSON-LD, escaped via safeJsonLd (see file-level note above)
       dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
     />
   );

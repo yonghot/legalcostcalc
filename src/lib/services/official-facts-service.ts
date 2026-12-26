@@ -11,6 +11,7 @@ import {
   type FactKey,
   type OfficialFact,
 } from "@/lib/repositories/official-facts-repository";
+import { datedAmount } from "@/lib/utils/dated-amount";
 
 export type { FactKey, OfficialFact };
 
@@ -26,6 +27,8 @@ export interface FilingFee {
   label: string;
   amount: number;
   source: { label: string; url: string };
+  /** The same filing's other amounts, so the added one is not read as the only one. */
+  note?: string;
 }
 
 /** Where both stand, the second says less than the first. */
@@ -51,11 +54,19 @@ function fill(groups: readonly FactGroupInfo[], stateCode: string, stateName: st
     .filter((group) => group.facts.length > 0);
 }
 
-export const matterFactGroups = (stateCode: string, stateName: string, categorySlug: string): FactGroup[] =>
-  fill(MATTER_FACT_GROUPS[categorySlug] ?? [], stateCode, stateName);
+export const matterFactGroups = (stateCode: string, stateName: string, categorySlug: string): FactGroup[] => {
+  // The state's own waiver stands under "Help with the cost"; the general one would say it twice.
+  const ownWaiver = findFacts(stateCode, "all/fee-waiver").length > 0;
+  return fill(MATTER_FACT_GROUPS[categorySlug] ?? [], stateCode, stateName).filter((group) => !(ownWaiver && group.id === "fee-waiver"));
+};
 
-export const payingLessGroup = (stateCode: string, stateName: string): FactGroup | null =>
-  fill([PAYING_LESS], stateCode, stateName)[0] ?? null;
+// A state civil court's fee waiver does not reach federal fees, a criminal case or a closing.
+const NO_STATE_WAIVER: ReadonlySet<string> = new Set(["bankruptcy", "immigration", "criminal-defense", "dui", "real-estate"]);
+
+export const payingLessGroup = (stateCode: string, stateName: string, categorySlug: string): FactGroup | null => {
+  const facts = NO_STATE_WAIVER.has(categorySlug) ? PAYING_LESS.facts.filter((key) => key !== "all/fee-waiver") : PAYING_LESS.facts;
+  return fill([{ ...PAYING_LESS, facts }], stateCode, stateName)[0] ?? null;
+};
 
 export const guideFactGroup = (): FactGroup => fill([GUIDE_FACTS], "US", "")[0]!;
 
@@ -81,15 +92,27 @@ const ADDABLE: Readonly<Record<string, readonly FactKey[]>> = {
   immigration: ["immigration/uscis-fee-i130", "immigration/uscis-fee-i485", "immigration/uscis-fee-n400"],
 };
 const ONE_AMOUNT = /^\$([\d,]+)(?=$| paper)/;
+const ONLINE_AMOUNT = /^\$[\d,]+ paper, (\$[\d,]+) online$/;
+const CHILD_ON_PAPER = /under 14 filing with a parent: (\$[\d,]+) paper/;
 
 /** The government fees a calculation can add. More than one: the visitor says which filing it is. */
 export function filingFees(stateCode: string, categorySlug: string): FilingFee[] {
   return (ADDABLE[categorySlug] ?? []).flatMap((key) =>
     getFacts(stateCode, key).flatMap((fact) => {
-      const amount = fact.amount?.match(ONE_AMOUNT)?.[1];
-      return amount
-        ? [{ id: fact.id, label: fact.label, amount: Number(amount.replace(/,/g, "")), source: fact.sources[0]! }]
-        : [];
+      // A fee about to change is not one plain amount.
+      const amount = datedAmount(fact)?.match(ONE_AMOUNT)?.[1];
+      if (!amount) return [];
+      const online = datedAmount(fact)!.match(ONLINE_AMOUNT)?.[1];
+      const child = fact.summary.match(CHILD_ON_PAPER)?.[1];
+      return [
+        {
+          id: fact.id,
+          label: online ? `${fact.label}, on paper` : fact.label,
+          amount: Number(amount.replace(/,/g, "")),
+          source: fact.sources[0]!,
+          note: online ? `${online} online${child ? `; ${child} on paper for a child under 14 filing with a parent` : ""}` : undefined,
+        },
+      ];
     }),
   );
 }

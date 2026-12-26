@@ -80,7 +80,7 @@ export function ComparisonForm(props: ComparisonFormProps) {
   const root = useRef<HTMLDivElement>(null);
   useEarlyInput(root);
   // Personal injury is not billed by the hour, so it is not on this list.
-  const { "personal-injury": _share, ...hourly } = MATTER_LABELS;
+  const hourly = Object.fromEntries(Object.entries(MATTER_LABELS).filter(([slug]) => slug !== "personal-injury"));
 
   return (
     <div ref={root} data-visit-calc="compare" data-visit-section="calculator" className="mt-4 space-y-4">

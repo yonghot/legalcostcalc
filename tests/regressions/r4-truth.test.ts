@@ -6,7 +6,6 @@ import StateCategoryPage from "@/app/[state]/[slug]/page";
 import AboutPage from "@/app/about/page";
 import CategoryHubPage from "@/app/category/[category]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { labelSources } from "@/lib/utils/format";
 import { GUIDE_FACTS } from "@/app/how-legal-fees-work/content";
 
 /* Round 4 (2026-10-28) truth findings that still apply without modeled figures. */
@@ -58,12 +57,5 @@ describe("R4-W10: the matter label reads as a noun phrase and keeps acronyms", (
       const body = text(await renderPage(CategoryHubPage, { category }));
       expect(body).not.toMatch(/\bdui \/ dwi\b|\bestate planning \/ probate costs\b(?! across)/);
     }
-  });
-});
-
-describe("R4-S01: source labels", () => {
-  it("never repeat for two pages of one host", () => {
-    expect(labelSources(["https://www.uscis.gov/a", "https://uscis.gov/b/"]).map((x) => x.label)).toEqual(["uscis.gov/a", "uscis.gov/b"]);
-    expect(labelSources(["https://www.uscis.gov/a", "https://courts.gov/b"]).map((x) => x.label)).toEqual(["uscis.gov", "courts.gov"]);
   });
 });

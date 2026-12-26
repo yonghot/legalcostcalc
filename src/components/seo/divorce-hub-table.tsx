@@ -62,7 +62,7 @@ export function DivorceHubTable({ rows }: { rows: DivorceHubRow[] }) {
               <td key={key} role="cell" className={TD}>
                 <span className="block text-sm font-semibold text-slate-700 md:hidden">{label}</span>{" "}
                 {row[key].length === 0 ? (
-                  <span className="text-sm text-slate-600">Not read yet</span>
+                  <span className="text-sm text-slate-600">No official figure here yet</span>
                 ) : (
                   row[key].map((fact) => <FactDetail key={fact.id + (fact.place ?? "")} fact={fact} />)
                 )}

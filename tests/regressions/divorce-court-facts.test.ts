@@ -24,7 +24,7 @@ type Raw = {
 };
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
-const READ_DAYS = ["2026-11-22", "2026-12-23"];
+const READ_DAYS = ["2026-11-22", "2026-12-23", "2026-12-27"];
 const PAGE_DATE = "2026-12-27";
 const RECORD = JSON.parse(
   readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-12-23.json"), "utf8"),
@@ -262,9 +262,9 @@ describe("divorce court facts: repository record", () => {
 });
 
 describe("divorce court facts: cell", () => {
-  it("a Not verified cell shows no digit and no dollar sign", () => {
+  it("a cell without a figure shows no digit and no dollar sign", () => {
     const html = renderToStaticMarkup(createElement(DivorceFactCell, { fact: { status: "not-verified" } }));
-    expect(plain(html)).toBe("Not verified");
+    expect(plain(html)).toBe("No official figure here yet");
     expect(plain(html)).not.toMatch(/[\d$]/);
   });
 
@@ -297,7 +297,7 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
       (["divorce/filing-fee", "divorce/residency", "divorce/waiting-period"] as const).forEach((key, i) => {
         const cell = cells[1 + i]!;
         const facts = getFacts(state.code, key);
-        if (facts.length === 0) expect(plain(cell), `${state.code} ${key}`).toContain("Not read yet");
+        if (facts.length === 0) expect(plain(cell), `${state.code} ${key}`).toContain("No official figure here yet");
         for (const fact of facts) {
           for (const source of fact.sources) expect(cell).toContain(`href="${esc(source.url)}"`);
           expect(cell).toContain(formatDate(fact.checkedOn, "day"));
@@ -366,7 +366,7 @@ describe("state overview pages", () => {
     KINDS.forEach((kind, i) => {
       const f = row[kind];
       if (!published(f)) {
-        expect(plain(dds[i]!)).toBe("Not verified");
+        expect(plain(dds[i]!)).toBe("No official figure here yet");
         expect(plain(dds[i]!)).not.toMatch(/[\d$]/);
       } else {
         expect(dds[i]).toContain(esc(f.summary!));

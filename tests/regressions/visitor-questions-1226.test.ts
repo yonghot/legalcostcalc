@@ -10,8 +10,6 @@ import CategoryPage from "@/app/category/[category]/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import SettlementPage from "@/app/settlement-estimator/page";
 import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
-import { CATEGORIES } from "@/lib/constants/categories";
-import { STATES } from "@/lib/constants/states";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { estimateSettlementNet } from "@/lib/utils/settlement-estimator";
 import { toTopOfOpenPage } from "@/lib/utils/to-top-of-open-page";

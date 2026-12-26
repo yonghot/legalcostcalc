@@ -712,7 +712,16 @@
   },
   "NY": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "$190 index number fee plus smaller added state charges; later court fees are extra",
+      "text": "A county clerk is entitled, for the assignment of an index number to an action pending in a court of which he or she is clerk, to a fee of: (i) one hundred ninety dollars ... Such fees are payable in advance. ... an additional five dollars, to be paid monthly by the county clerk to the commissioner of education ... and an additional fifteen dollars, after deducting seventy-five cents, for deposit to the cultural education account.",
+      "sources": [
+        {
+          "citation": "N.Y. CPLR 8018(a)",
+          "url": "https://www.nysenate.gov/legislation/laws/CVP/8018"
+        }
+      ],
+      "checkedOn": "2026-12-27"
     },
     "residency": {
       "status": "verified",

@@ -1,7 +1,9 @@
 import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
-import { getFacts, type OfficialFact } from "@/lib/services/official-facts-service";
+import { STATE_MAP } from "@/lib/constants/states";
+import { getFacts, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
+import { datedAmount } from "@/lib/utils/dated-amount";
 import { aOrAn, formatCurrency, proseState } from "@/lib/utils/format";
 
 const MAX_TITLE = 60;
@@ -10,49 +12,130 @@ const MAX_DESCRIPTION = 155;
 /** The court fees of the two chapters, as the federal schedule states them. */
 export function bankruptcyCourtFees(stateCode: string): { chapter7: string; chapter13: string } {
   return {
-    chapter7: getFacts(stateCode, "bankruptcy/filing-fee-chapter-7")[0]!.amount!,
-    chapter13: getFacts(stateCode, "bankruptcy/filing-fee-chapter-13")[0]!.amount!,
+    chapter7: datedAmount(getFacts(stateCode, "bankruptcy/filing-fee-chapter-7")[0]!)!,
+    chapter13: datedAmount(getFacts(stateCode, "bankruptcy/filing-fee-chapter-13")[0]!)!,
   };
 }
 
 /** "$5,000", or "$5,000 to $12,300" across a state's districts; null where no amount was read. */
 export function chapter13LawyerFee(stateCode: string): string | null {
-  const amounts = getFacts(stateCode, "bankruptcy/chapter-13-lawyer-fee")
-    .flatMap((fact) => (fact.amount ? [Number(fact.amount.replace(/[$,]/g, ""))] : []))
-    .sort((a, b) => a - b);
-  if (amounts.length === 0) return null;
-  const low = formatCurrency(amounts[0]!);
-  const high = formatCurrency(amounts[amounts.length - 1]!);
-  return low === high ? low : `${low} to ${high}`;
+  const facts = getFacts(stateCode, "bankruptcy/chapter-13-lawyer-fee").filter((fact) => fact.amount);
+  if (facts.length === 0) return null;
+  const range = (amounts: string[]): string => {
+    const sorted = amounts.map((amount) => Number(amount.replace(/[$,]/g, ""))).sort((a, b) => a - b);
+    const low = formatCurrency(sorted[0]!);
+    const high = formatCurrency(sorted[sorted.length - 1]!);
+    return low === high ? low : `${low} to ${high}`;
+  };
+  const changing = facts.find((fact) => fact.upcoming?.amount)?.upcoming;
+  return datedAmount({
+    amount: range(facts.map((fact) => fact.amount!)),
+    upcoming: changing ? { date: changing.date, amount: range(facts.map((fact) => fact.upcoming?.amount ?? fact.amount!)) } : null,
+  });
 }
 
 const SHORT_AMOUNT = 24;
+
+const sentences = (text: string): string[] => text.split(/(?<=[.)])\s+(?=[A-Z0-9])/);
+
+const shortFigures = (stateCode: string, keys: readonly FactKey[]): string[] =>
+  keys.flatMap((key) => {
+    const facts: readonly OfficialFact[] = getFacts(stateCode, key);
+    const amounts = new Set(facts.map((fact) => fact.amount));
+    const fact = facts[0];
+    if (!fact?.amount || amounts.size > 1 || fact.amount.length > SHORT_AMOUNT) return [];
+    return [`${fact.label}: ${datedAmount(fact)}.`];
+  });
+
+/** Chapter 13 in the lead: one court's own words, or the range where districts differ. */
+export function chapter13Lead(stateCode: string): string | null {
+  const range = chapter13LawyerFee(stateCode);
+  if (!range) return null;
+  const facts = getFacts(stateCode, "bankruptcy/chapter-13-lawyer-fee");
+  const paid = "Part of it can be paid through the repayment plan.";
+  if (facts.length === 1) return `${facts[0]!.summary} ${paid}`;
+  const unread = facts.filter((fact) => !fact.amount).map((fact) => ` We have no figure for the ${fact.place}.`);
+  return `Each bankruptcy court district here has its own rule for a Chapter 13 lawyer's fee, with figures of ${range}. They come with conditions and are not a quote.${unread.join("")} ${paid}`;
+}
+
+const NO_CHAPTER_7_FIGURE =
+  'We have no official figure for what a Chapter 7 lawyer charges. If you have a quote, enter it under "I have a flat-fee quote".';
+const NO_WILL_FIGURE = "We have no official figure for drafting a will or trust; the figures below are about probate.";
+
+const ESTATE_FEE_VERB: Readonly<Record<string, string>> = { CA: "sets", FL: "presumes", IA: "caps", WY: "sets" };
+
+function estateFigures(stateCode: string): string[] {
+  const verb = ESTATE_FEE_VERB[stateCode];
+  const fee = verb ? getFacts(stateCode, "estate-planning/probate-fee")[0] : undefined;
+  const agreed = stateCode === "FL" ? "; another fee can be agreed" : "";
+  return [
+    NO_WILL_FIGURE,
+    ...(fee ? [`${STATE_MAP.get(stateCode)!.name} law ${verb} the estate lawyer's ordinary probate fee: ${fee.amount}${agreed}.`] : []),
+    ...shortFigures(stateCode, ["estate-planning/small-estate-limit"]),
+  ];
+}
+
+function divorceFigures(stateCode: string): string[] {
+  const fee = getFacts(stateCode, "divorce/filing-fee")[0];
+  const where = proseState(STATE_MAP.get(stateCode)!.name);
+  const first = fee
+    ? `Court filing fee: ${fee.amount ? `${datedAmount(fee)}.` : fee.summary}`
+    : `We have not read ${where}'s divorce filing fee from an official page yet. The court clerk can tell it.`;
+  return [first, ...shortFigures(stateCode, ["divorce/waiting-period"])];
+}
+
+function duiFigures(stateCode: string): string[] {
+  const penalty = getFacts(stateCode, "dui/first-offense-penalty")[0] ?? getFacts(stateCode, "dui/first-offense-fine")[0];
+  const program = getFacts(stateCode, "dui/required-program-fee")[0];
+  if (!penalty) return [];
+  const [first, second] = sentences(penalty.summary);
+  const license = getFacts(stateCode, "dui/license-suspension")[0];
+  return [
+    /\$\d/.test(first!) || !second ? first! : `${first} ${second}`,
+    // A suspension that changes on a set date is said with its date; alone, a length misleads.
+    ...(license?.upcoming?.amount ? [`${license.label}: ${datedAmount(license)}.`] : []),
+    ...(program?.amount ? [`${program.label}: ${datedAmount(program)}.`] : []),
+  ];
+}
+
+/** The license rule's own sentence on the hearing deadline, where it has one. */
+export function hearingDeadline(stateCode: string): string | null {
+  const license = getFacts(stateCode, "dui/license-suspension")[0];
+  const found = sentences(license?.summary ?? "").filter(
+    (text) => /hearing|contest|review/i.test(text) && /\d+ (?:calendar |business )?days/.test(text),
+  );
+  return found.length > 0 ? found.join(" ") : null;
+}
 
 /** The state's main figures for a matter, as short sentences for the lead. */
 export function leadFigures(stateCode: string, categorySlug: string): string[] {
   if (categorySlug === "bankruptcy") {
     const { chapter7, chapter13 } = bankruptcyCourtFees(stateCode);
-    const lawyer = chapter13LawyerFee(stateCode);
+    const lawyer = chapter13Lead(stateCode);
     return [
       `The court fee is ${chapter7} for Chapter 7 and ${chapter13} for Chapter 13.`,
-      ...(lawyer
-        ? [`For Chapter 13, courts here name a lawyer's fee of ${lawyer}, and part of it can be paid through the repayment plan.`]
-        : []),
+      ...(lawyer ? [lawyer] : []),
+      NO_CHAPTER_7_FIGURE,
     ];
   }
   // No personal injury figure here: a deadline or fee limit cut to its amount drops the case it applies to.
   if (categorySlug === "personal-injury") return [];
-  const keys =
-    categorySlug === "immigration"
-        ? (["immigration/uscis-fee-i130"] as const)
-        : (MATTER_TABLE_FACTS[categorySlug] ?? []);
-  return keys.flatMap((key) => {
-    const facts: readonly OfficialFact[] = getFacts(stateCode, key);
-    const amounts = new Set(facts.map((fact) => fact.amount));
-    const fact = facts[0];
-    if (!fact?.amount || amounts.size > 1 || fact.amount.length > SHORT_AMOUNT) return [];
-    return [`${fact.label}: ${fact.amount}.`];
-  });
+  if (categorySlug === "divorce") return divorceFigures(stateCode);
+  if (categorySlug === "dui") return duiFigures(stateCode);
+  if (categorySlug === "estate-planning") return estateFigures(stateCode);
+  return shortFigures(
+    stateCode,
+    categorySlug === "immigration" ? ["immigration/uscis-fee-i130"] : (MATTER_TABLE_FACTS[categorySlug] ?? []),
+  );
+}
+
+/** The figures a search description may quote: never a sentence that only says one is missing. */
+function describedFigures(stateCode: string, categorySlug: string): string[] {
+  const figures = leadFigures(stateCode, categorySlug);
+  if (categorySlug === "divorce") return getFacts(stateCode, "divorce/filing-fee").length > 0 ? figures.slice(0, 1) : [];
+  if (categorySlug === "dui") return figures.slice(0, 1);
+  if (categorySlug === "estate-planning") return figures.slice(1);
+  return figures;
 }
 
 const fit = (candidates: readonly string[], max: number): string =>
@@ -85,23 +168,27 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
     const lead = `Bankruptcy lawyer costs in ${where}: average hourly rate, ${chapter7} and ${chapter13} court fees`;
     return fit(
       lawyer
-        ? [`${lead}, and a Chapter 13 lawyer fee of ${lawyer}.`, `${lead}, Chapter 13 lawyer fee ${lawyer}.`, `${lead}.`]
+        ? [`${lead}, and the court rule on a Chapter 13 lawyer's fee.`, `${lead}.`]
         : [`${lead}, and when the Chapter 7 fee can be waived.`, `${lead}.`],
       MAX_DESCRIPTION,
     );
   }
-  const own =
-    category.slug === "personal-injury"
-      ? getFacts(state.code, "fees/contingency-limit").length > 0
-        ? "How a settlement is split, the rule on the lawyer's share and court figures."
-        : "How a settlement is split, with official court figures."
-      : "Average hourly lawyer rate and official figures, with sources.";
+  if (category.slug === "personal-injury") {
+    const also = [
+      ...(getFacts(state.code, "personal-injury/time-limit").length > 0 ? ["the deadline to sue"] : []),
+      ...(getFacts(state.code, "personal-injury/court-filing-fee").length > 0 ? ["the court fee"] : []),
+    ];
+    const split = `What is left of an injury settlement in ${where} after the lawyer's share`;
+    return fit([...(also.length > 0 ? [`${split}, with ${also.join(" and ")}.`] : []), `${split}.`], MAX_DESCRIPTION);
+  }
+  const own = "Average hourly lawyer rate and official figures, with sources.";
   const lead = `What ${aOrAn(category.proseLabel)} ${category.proseLabel} costs in ${where}.`;
-  const figures = leadFigures(state.code, category.slug);
+  const figures = describedFigures(state.code, category.slug);
   return fit(
     [
       ...(figures.length > 1 ? [`${lead} ${figures.join(" ")} ${own}`] : []),
       ...figures.map((figure) => `${lead} ${figure} ${own}`),
+      ...figures.map((figure) => `${lead} ${figure}`),
       `${lead} ${own}`,
       `${category.displayName} in ${where}. ${own}`,
     ],

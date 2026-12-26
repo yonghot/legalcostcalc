@@ -12,7 +12,6 @@ import { AuthorByline } from "@/components/shared/author-byline";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
-import { Section } from "@/components/shared/section";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { latestFamily, stateHubDateKeys } from "@/lib/content-dates";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";

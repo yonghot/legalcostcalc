@@ -83,8 +83,8 @@ export default function SettlementEstimatorPage() {
                   defendant or insurer agrees to pay.
                 </li>
                 <li>
-                  <span className="font-semibold text-slate-900">Contingency fee</span> — a percentage of the gross
-                  that goes to your attorney. The fee agreement states it.
+                  <span className="font-semibold text-slate-900">Contingency fee</span> — the lawyer’s percentage, taken on the
+                  full settlement or on what is left after case costs, as the agreement or the law says.
                 </li>
                 <li>
                   <span className="font-semibold text-slate-900">Case costs</span> — out-of-pocket expenses advanced

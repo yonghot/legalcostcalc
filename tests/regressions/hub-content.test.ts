@@ -102,7 +102,7 @@ describe("a matter's table of states shows official figures or says it has none"
       }
     }
     const missing = STATES.filter((s) => getFacts(s.code, MATTER_TABLE_FACTS[category]![0]!).length === 0);
-    expect(text(html).includes("Not read yet")).toBe(missing.length > 0);
+    expect(text(html).includes("No official figure here yet")).toBe(missing.length > 0);
   });
 
   it("immigration has federal forms, not a table of states", async () => {

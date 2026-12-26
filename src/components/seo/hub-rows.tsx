@@ -11,7 +11,15 @@ import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
 
-const NOT_READ = "Not read yet";
+const NOT_READ = "No official figure here yet";
+
+const ROW_FIGURE: Readonly<Record<string, string>> = {
+  "first-offense-penalty": "first-offense penalty",
+  "first-offense-fine": "first-offense fine",
+  "offense-maximums": "longest sentences and highest fines",
+  "filing-fee-chapter-7": "Chapter 7 court fee",
+  "uscis-fee-n400": "naturalization (N-400) fee",
+};
 
 const anchor = (href: string, label: string) => (
   <a href={href} className={STANDALONE_LINK}>
@@ -31,6 +39,7 @@ export function stateRows(stateCode: string, stateName: string): FeeScheduleRow[
     .sort((a, b) => a.sortOrder - b.sortOrder)
     .map((category) => {
       const fact = (STATE_ROW_FACTS[category.slug] ?? []).flatMap((key) => getFacts(stateCode, key))[0];
+      const named = fact ? ROW_FIGURE[fact.id] : undefined;
       let detail: ReactNode = fact ? (
         <>
           <span className="block font-medium">{fact.label}</span> <FactDetail fact={fact} />
@@ -41,12 +50,14 @@ export function stateRows(stateCode: string, stateName: string): FeeScheduleRow[
       }
       const below = BELOW[category.slug];
       if (below && getFacts(stateCode, BELOW_FACT[category.slug]!).length > 0) detail = anchor(below.href, below.label);
+      const href = isIndexable(stateCode, category.slug) ? `/${STATE_SLUG.get(stateCode)}/${category.slug}-cost` : undefined;
+      // The row stays as the target of the tables' /state#matter links.
       return {
         id: category.slug,
-        name: `${category.displayName} Cost`,
-        href: isIndexable(stateCode, category.slug) ? `/${STATE_SLUG.get(stateCode)}/${category.slug}-cost` : undefined,
+        name: named ? `${category.displayName}: ${named}` : category.displayName,
+        href,
         amount: fact ? lineAmount(fact) : null,
-        detail,
+        detail: detail ?? (href ? undefined : NOT_READ),
       };
     });
 }
@@ -79,6 +90,15 @@ export function categoryRows(categorySlug: string): FeeScheduleRow[] {
           </span>
         ));
       });
+      if (categorySlug === "personal-injury") {
+        for (const fact of getFacts(state.code, "fees/contingency-limit")) {
+          details.push(
+            <span key={`fees/contingency-limit-${fact.id}`} className="block">
+              <span className="block font-medium">Limit on the lawyer&apos;s share</span> <FactDetail fact={fact} />
+            </span>,
+          );
+        }
+      }
       return {
         name: state.name,
         href: isIndexable(state.code, categorySlug) ? `/${state.slug}/${categorySlug}-cost` : `/${state.slug}#${categorySlug}`,

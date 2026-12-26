@@ -17,6 +17,7 @@ import divorceFacts from "@/data/divorce-court-facts.json";
 import facts from "@/data/state-facts.json";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { findAllFacts } from "@/lib/repositories/official-facts-repository";
 
 interface Partial {
   name: RegExp;
@@ -81,6 +82,12 @@ const OTHER_FIGURES = /charge per hour|^Common .+ Fees\b/;
 // A court's own "total" ("the total fault") is a quotation, not the site naming a figure.
 const QUOTED = [...facts.flatMap((fact) => [fact.summary, ...fact.exceptions]), JSON.stringify(divorceFacts)].join("\n").replace(/[ \t]+/g, " ");
 const quoted = (sentence: string) => QUOTED.includes(sentence.replace(/^(?:When it is different |[^:]{1,60}: )/, ""));
+// A row prints a fact's exceptions one after another without stops, so whole quotations are taken out before the sentences are cut.
+const QUOTATIONS = findAllFacts()
+  .flatMap((fact) => [fact.summary, ...fact.exceptions])
+  .filter((words) => /\btotals?\b/i.test(words))
+  .map((words) => words.replace(/\s+/g, " ").trim());
+const unquoted = (text: string) => QUOTATIONS.reduce((left, words) => left.split(words).join(" "), text);
 const callsItATotal = (sentence: string, covers: RegExp, official: ReadonlySet<string>) =>
   // The calculator's two lines that say what the total holds are the basis itself.
   /\btotals?\b/i.test(sentence.replace(/total closing costs|not in the total|what the total is made of|total amount before anything is taken out/gi, "")) ||
@@ -94,7 +101,7 @@ function ownPageProblems(html: string, meta: Metadata, { covers }: Partial, offi
   }
   for (const { tag, text } of blocks(html)) {
     if (tag === "a" && hasFigure(text, official) && !covers.test(text)) out.push(`link: ${text}`);
-    for (const sentence of text.split(/(?<=[.?!])\s+/)) {
+    for (const sentence of unquoted(text).split(/(?<=[.?!])\s+/)) {
       // A box's label asks for the visitor's own total; the site calls nothing a total there.
       if (tag !== "label" && !quoted(sentence) && callsItATotal(sentence, covers, official)) out.push(`called a total: ${sentence}`);
     }
@@ -173,10 +180,10 @@ describe("a personal injury or closing figure says what it covers wherever it ap
       "/updates": UpdatesPage,
     };
     const problems: string[] = [];
-    // The statistics table holds official figures of every state and nothing worked out.
+    // The statistics and divorce tables hold official figures of every state and nothing worked out.
     const every = new Set([...amountsIn(facts), ...amountsIn(divorceFacts)]);
     for (const [path, Page] of Object.entries(pages)) {
-      const official = path === "/legal-cost-statistics" ? every : NONE;
+      const official = path === "/legal-cost-statistics" || path === "/divorce-cost-by-state" ? every : NONE;
       problems.push(...report(path, otherPageProblems(await renderPage(Page), undefined, undefined, official)));
     }
     expect(problems).toEqual([]);

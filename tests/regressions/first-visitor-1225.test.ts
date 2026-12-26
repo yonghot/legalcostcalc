@@ -56,7 +56,9 @@ describe("bankruptcy: when each cost comes up", () => {
     const html = section(bankruptcy()[0]!);
     expect(plain(html)).toContain("depends on the fee agreement. We have no figure for it.");
     const links = [...html.matchAll(/href="([^"]+)"/g)].map((m) => m[1]!);
-    expect(links).toHaveLength(4);
+    expect(links).toHaveLength(5);
+    // The four court pages, then the U.S. Trustee memo behind the Chapter 7 lawyer fee sentence.
+    expect(links.pop()).toMatch(/^https:\/\/www\.justice\.gov\/ust\//);
     for (const link of links) expect(link).toMatch(/^https:\/\/www\.uscourts\.gov\/court-programs\//);
   });
 
@@ -95,7 +97,7 @@ describe("bankruptcy: the Chapter 7 fee waiver", () => {
     expect(body("florida")).toContain("That does not rule out a waiver, but a waiver does not cover the lawyer's fee.");
     expect(body("florida")).toContain("Their providers must serve people whether or not they can pay.");
     expect(body("florida")).toContain("does not get a discharge");
-    expect(plain(pages.get("florida/bankruptcy")!)).toContain("A filer pays a federal court filing fee, unless a court waives it in Chapter 7,");
+    expect(plain(pages.get("florida/bankruptcy")!)).not.toMatch(/(every|a) filer pays (a|the) (federal )?court( filing)? fee/i);
     expect([...section(bankruptcy()[0]!).matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1]!).host)).toEqual([
       ...Array(4).fill("www.uscourts.gov"),
       ...Array(2).fill("www.govinfo.gov"),

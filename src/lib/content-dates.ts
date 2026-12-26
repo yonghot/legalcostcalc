@@ -59,9 +59,3 @@ export function dateLabel(record: FamilyDate, style: "month" | "day" = "month"):
   const when = formatDate(record.date, style);
   return record.basis === "sources-rechecked" ? `Sources checked ${when}` : `Updated ${when}`;
 }
-
-export function isOlderThanOneYear(isoDate: string, now: Date = new Date()): boolean {
-  const limit = new Date(now);
-  limit.setUTCFullYear(limit.getUTCFullYear() - 1);
-  return new Date(`${isoDate}T00:00:00Z`) < limit;
-}

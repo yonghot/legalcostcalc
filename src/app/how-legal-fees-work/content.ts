@@ -66,28 +66,28 @@ export const GUIDE_FACTS: GuideFact[] = [
       "https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/comment_on_rule_1_5/",
   },
   {
-    fact: "Money paid upfront (a retainer) must sit in a separate client trust account, not the lawyer's own account",
+    fact: "Under the ABA model rule, money paid upfront (a retainer) goes into a separate client trust account until it is earned",
     detail:
-      "Model Rule 1.15 requires advance fees to be deposited into a trust account and withdrawn only as work is actually billed; most of these are IOLTA accounts, which pool small/short-term client balances and route the interest to legal-aid funding.",
+      "Model Rule 1.15 requires advance fees to be deposited into a trust account and withdrawn only as work is billed. States can differ: California lets a flat fee paid ahead go into the lawyer's own account after written disclosure.",
     sourceUrl:
       "https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_15_safekeeping_property/",
   },
   {
-    fact: "California requires a written fee agreement once a matter is expected to cost more than $1,000",
+    fact: "California generally requires a written fee agreement when the client's total cost is expected to exceed $1,000",
     detail:
-      "Business & Professions Code §6148 makes the written-contract requirement mandatory above that threshold and voidable at the client's option if skipped — one concrete, sourced example of a state-specific writing rule.",
+      "Business & Professions Code §6148 sets the rule, and a contract that breaks it is voidable at the client's option. There are exceptions, including when the client is a corporation and in emergencies.",
     sourceUrl: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=6148.&lawCode=BPC",
   },
   {
     fact: "California caps the contingency fee in medical-malpractice cases at 25% (pre-filing) or 33% (post-filing)",
     detail:
-      "Business & Professions Code §6146, as revised by AB 35 effective January 1, 2023, replaced the state's older sliding-scale formula with this simpler two-tier cap — a court may approve a higher fee for good cause if the case reaches trial or arbitration.",
+      "Business & Professions Code §6146, as revised by AB 35 effective January 1, 2023, replaced the state's older sliding-scale formula with this two-tier cap, taken on the sum recovered after case costs. A court may approve a higher fee for good cause if the case reaches trial or arbitration.",
     sourceUrl: "https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?sectionNum=6146.&lawCode=BPC",
   },
   {
     fact: "New York uses a five-tier sliding scale to cap medical-malpractice contingency fees",
     detail:
-      "Judiciary Law §474-a sets 30% of the first $250,000 recovered, 25% of the next $250,000, 20% of the next $500,000, 15% of the next $250,000, and 10% of anything above $1,250,000 — so the effective percentage falls as the recovery grows.",
+      "Judiciary Law §474-a sets, on the sum recovered after case expenses, 30% of the first $250,000, 25% of the next $250,000, 20% of the next $500,000, 15% of the next $250,000, and 10% of anything above $1,250,000 — so the effective percentage falls as the recovery grows.",
     sourceUrl: "https://www.nysenate.gov/legislation/laws/JUD/474-A",
   },
   {
@@ -138,7 +138,7 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     heading: "Retainers and trust accounts: where an upfront payment actually goes",
     prose:
       "We have no figure for a typical upfront payment. The amount is set in the fee agreement.\n\n" +
-      "A retainer is an upfront payment a client makes before hourly work begins, meant to fund the early stages of a matter rather than serve as the attorney's fee itself. Under Model Rule 1.15, the attorney must deposit that advance payment into a separate client trust account and can withdraw from it only as fees are actually earned or expenses actually incurred — the money legally remains the client's until it is billed against, not the lawyer's the moment it's received. Most of these accounts are IOLTA (Interest on Lawyers' Trust Accounts) accounts, which pool many clients' short-term or small balances into one interest-bearing account and route the pooled interest to state legal-aid programs, since an individual balance is usually too small or held too briefly to earn meaningful interest on its own.\n\n" +
+      "A retainer is an upfront payment a client makes before hourly work begins, meant to fund the early stages of a matter rather than serve as the attorney's fee itself. Under Model Rule 1.15, the attorney must deposit that advance payment into a separate client trust account and can withdraw from it only as fees are actually earned or expenses actually incurred — the money remains the client's until it is billed against. States can differ. In California a flat fee paid ahead may go into the lawyer's own account if the lawyer tells the client in writing of the right to have it held in trust and to a refund of what is not earned, and above $1,000 the client signs. Unearned money is still refunded. Most of these accounts are IOLTA (Interest on Lawyers' Trust Accounts) accounts, which pool many clients' short-term or small balances into one interest-bearing account and route the pooled interest to state legal-aid programs, since an individual balance is usually too small or held too briefly to earn meaningful interest on its own.\n\n" +
       "A retainer agreement should specify the deposit amount, how it will be billed against over time, and when and how the client is expected to replenish it once it runs low.",
   },
   {
@@ -153,13 +153,13 @@ export const GUIDE_SECTIONS: GuideSection[] = [
     contents: "What has to be in writing",
     heading: "The written fee agreement: what the law requires you to get in writing",
     prose:
-      "Beyond the general Model Rule 1.5 disclosure requirement, many states impose specific, mandatory writing rules once a matter crosses a certain size or fee type. California is a concrete, sourced example: Business & Professions Code §6148 requires a written fee contract whenever the total expected cost — including attorney fees — is reasonably foreseeable to exceed $1,000, and that contract must state the basis of compensation (hourly rate, flat fee, or other), the general scope of services, and each party's responsibilities; skipping this requirement makes the agreement voidable at the client's option. Contingency fee agreements face an even stricter, near-universal writing requirement under Model Rule 1.5(c) — the percentage, expense handling, and a post-case written accounting are all required elements, not optional disclosures.",
+      "Beyond the general Model Rule 1.5 disclosure requirement, many states impose specific, mandatory writing rules once a matter crosses a certain size or fee type. California is a concrete, sourced example: Business & Professions Code §6148 generally requires a written fee contract whenever the total expected cost — including attorney fees — is reasonably foreseeable to exceed $1,000, and that contract must state the basis of compensation (hourly rate, flat fee, or other), the general scope of services, and each party's responsibilities; skipping this requirement makes the agreement voidable at the client's option. There are exceptions, including when the client is a corporation, in emergencies and when the client waives the rule in writing. Contingency fee agreements face an even stricter, near-universal writing requirement under Model Rule 1.5(c) — the percentage, expense handling, and a post-case written accounting are all required elements, not optional disclosures.",
   },
   {
     id: "capped-percentages",
     heading: "Why some states cap the lawyer's percentage in certain contingency cases",
     prose:
-      "While contingency percentages are generally negotiable, a number of states place statutory limits on the percentage an attorney may charge specifically in medical malpractice cases. California's cap, revised by AB 35 effective January 1, 2023, limits the contingency fee to 25% of the recovery for cases that settle before a lawsuit or arbitration demand is filed, and 33% for cases resolved after a complaint or arbitration demand is filed, with a court able to approve a higher fee for good cause if the case proceeds to trial or arbitration. New York uses a five-tier sliding scale instead of a flat percentage: 30% of the first $250,000 recovered, 25% of the next $250,000, 20% of the next $500,000, 15% of the next $250,000, and 10% of any amount above $1,250,000 — so the attorney's effective percentage on a large recovery ends up lower than on a small one. These caps apply specifically to medical malpractice matters in the states that have enacted them; contingency fees in other case types are left to negotiation and the general reasonableness standard rather than a statutory limit, and cap structures vary — or don't exist — outside the states named here, so the applicable state's statute is the source to check for any other jurisdiction.",
+      "While contingency percentages are generally negotiable, a number of states place statutory limits on the percentage an attorney may charge specifically in medical malpractice cases. California's cap, revised by AB 35 effective January 1, 2023, limits the contingency fee to 25% of the recovery for cases that settle before a lawsuit or arbitration demand is filed, and 33% for cases resolved after a complaint or arbitration demand is filed, with a court able to approve a higher fee for good cause if the case proceeds to trial or arbitration. New York uses a five-tier sliding scale instead of a flat percentage: 30% of the first $250,000 recovered, 25% of the next $250,000, 20% of the next $500,000, 15% of the next $250,000, and 10% of any amount above $1,250,000 — so the attorney's effective percentage on a large recovery ends up lower than on a small one. In both states the percentage is taken on what is left after case costs. The fee is limited on some other claims too: claims against the federal government (20% if settled with the agency, 25% after a lawsuit), Social Security disability fee agreements (25% of past-due benefits, up to a dollar limit) and, in California, workers' compensation, where a judge must approve the fee. Some states limit other injury fees or require court approval, so the applicable state's statute is the source to check.",
   },
   {
     id: "limited-scope",
@@ -170,8 +170,8 @@ export const GUIDE_SECTIONS: GuideSection[] = [
   },
   {
     id: "hourly-rates",
-    contents: "What a lawyer's hour costs in each state",
-    heading: "What a lawyer's hour actually costs, state by state",
+    contents: "Why the hourly rate differs by state",
+    heading: "Why the hourly rate differs by state",
     prose:
       "Average hourly rates differ by place and by kind of work, and the two move separately. The one average named at the top of this page covers lawyers in all kinds of legal work across the United States; it is not the rate of divorce or criminal lawyers, and not a quote for any matter. Each state page on this site shows the average for that one state. Rate alone does not decide the total: a lower rate over more hours can cost more than a higher rate over fewer, so the calculator multiplies the hours you enter by the state's rate.",
   },
@@ -228,6 +228,20 @@ export const GUIDE_SOURCES: GuideSource[] = [
   {
     name: "New York Judiciary Law §474-a (medical malpractice contingency fee schedule)",
     url: "https://www.nysenate.gov/legislation/laws/JUD/474-A",
+  },
+  { name: "28 U.S.C. 2678 (fees on claims against the United States)", url: "https://uscode.house.gov/us/usc/t28/s2678/" },
+  { name: "42 U.S.C. 406 (Social Security representation fees)", url: "https://uscode.house.gov/us/usc/t42/s406/" },
+  {
+    name: "California Division of Workers' Compensation — guidebook for injured workers, attorneys",
+    url: "https://www.dir.ca.gov/injuredworkerguidebook/FAQsAttorney.pdf",
+  },
+  {
+    name: "The State Bar of California — Rule of Professional Conduct 1.15",
+    url: "https://www.calbar.ca.gov/Portals/0/documents/rules/Rule_1.15.pdf",
+  },
+  {
+    name: "The State Bar of California — sample written fee agreement instructions (exceptions to §6148)",
+    url: "https://www.calbar.ca.gov/sites/default/files/portals/0/documents/mfa/2015/2015_SampleWrittenFeeAgreementInstructions-070115_r.pdf",
   },
   {
     name: `Clio — average lawyer hourly rates by state (${LAWYER_RATE_SOURCE.updated})`,

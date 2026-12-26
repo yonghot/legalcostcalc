@@ -27,7 +27,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { isIndexable } from "@/lib/index-policy";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
+import { hearingDeadline, leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
 import { buildPairFaq } from "@/lib/seo/state-faq";
 import { costPair } from "@/lib/services/cost-pair-service";
 import { getFacts, matterFactGroups, payingLessGroup, type FactGroup } from "@/lib/services/official-facts-service";
@@ -74,22 +74,45 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /** The matter's fact groups; bankruptcy says where the Chapter 13 lawyer's fee is missing and keeps the fee timing after the court fees. */
 function MatterSections({ groups, categorySlug, stateCode, where }: { groups: FactGroup[]; categorySlug: string; stateCode: string; where: string }) {
-  if (categorySlug !== "bankruptcy") return groups.map((group) => <FactGroupSection key={group.id} group={group} />);
+  if (categorySlug === "divorce" && getFacts(stateCode, "divorce/filing-fee").length === 0) {
+    const unread = `We have not read ${where}'s divorce filing fee from an official page yet. The court clerk can tell it.`;
+    return (
+      <>
+        {!groups.some((group) => group.id === "court-fees") && (
+          <Section id="court-fees" heading={`What the court charges in ${where}`}>
+            <p className="max-w-read text-base text-slate-700">{unread}</p>
+          </Section>
+        )}
+        {groups.map((group) => (
+          <FactGroupSection key={group.id} group={group} own note={group.id === "court-fees" ? unread : undefined} />
+        ))}
+      </>
+    );
+  }
+  if (categorySlug === "criminal-defense" && !groups.some((group) => group.id === "public-defender")) {
+    return (
+      <>
+        {groups.map((group) => <FactGroupSection key={group.id} group={group} own />)}
+        <p className="mt-8 max-w-read text-base text-slate-700">We have not read what a public defender charges in {where}.</p>
+      </>
+    );
+  }
+  if (categorySlug !== "bankruptcy") return groups.map((group) => <FactGroupSection key={group.id} group={group} own />);
 
   const first = new Set(["court-fees", "lawyer-fee"]);
   const lawyerFee = groups.find((group) => group.id === "lawyer-fee");
   return (
     <>
-      {groups.filter((group) => group.id === "court-fees").map((group) => <FactGroupSection key={group.id} group={group} />)}
+      {groups.filter((group) => group.id === "court-fees").map((group) => <FactGroupSection key={group.id} group={group} own />)}
       {lawyerFee ? (
-        <FactGroupSection group={lawyerFee} />
+        <FactGroupSection group={lawyerFee} own />
       ) : (
         <Section id="lawyer-fee" heading={`What the court lets a Chapter 13 lawyer charge in ${where}`}>
           <p className="max-w-read text-base text-slate-700">We have no court figure for this fee in {where} yet.</p>
         </Section>
       )}
       <BankruptcyTiming stateCode={stateCode} />
-      {groups.filter((group) => !first.has(group.id)).map((group) => <FactGroupSection key={group.id} group={group} />)}
+      {groups.filter((group) => !first.has(group.id)).map((group) => <FactGroupSection key={group.id} group={group} own />)}
     </>
   );
 }
@@ -109,7 +132,9 @@ export default async function StateCategoryPage({ params }: PageProps) {
   const canonicalUrl = `${CANONICAL_ORIGIN}${path}`;
   const description = pairDescription(categoryInfo, stateInfo);
   const pair = costPair(categoryInfo.slug, stateInfo.code);
-  const help = payingLessGroup(stateInfo.code, where);
+  const help = payingLessGroup(stateInfo.code, where, categoryInfo.slug);
+  const hearing = categoryInfo.slug === "dui" ? hearingDeadline(stateInfo.code) : null;
+  const groups = matterFactGroups(stateInfo.code, where, categoryInfo.slug);
 
   const otherCategories = CATEGORIES.filter((c) => c.slug !== categoryInfo.slug && isIndexable(stateInfo.code, c.slug));
   const allOtherStates = rankStatesByTraffic(
@@ -121,12 +146,29 @@ export default async function StateCategoryPage({ params }: PageProps) {
     <>
       {!byHours && "A personal injury lawyer takes a share of the settlement instead of billing hours. "}
       {!byHours && getFacts(stateInfo.code, "fees/contingency-limit").length > 0 && `The official rule on that share in ${where} is below. `}
+      {!byHours && `We have no official figure for the usual share in ${where}. It is the percentage written in your fee agreement; enter it below.`}
       {byHours && pair.rate && (
         <>
           Lawyers in {where} charge {formatCurrency(pair.rate)} an hour on average (<RateCredit />).{" "}
         </>
       )}
       {leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
+      {categoryInfo.slug === "dui" && (
+        <>
+          {" "}
+          Arrested? {hearing ?? "A license hearing can have a deadline of only days."} Check the notice the officer gave
+          {groups.some((group) => group.id === "license") && (
+            <>
+              {" "}
+              and{" "}
+              <a href="#license" className={TEXT_LINK}>
+                the license rules
+              </a>
+            </>
+          )}
+          .
+        </>
+      )}
     </>
   );
 
@@ -181,7 +223,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
         <PageMeta updated={dateRecord} style="day" byline={<AuthorByline lastUpdated={null} />} className="mt-8" />
 
         <MatterSections
-          groups={matterFactGroups(stateInfo.code, where, categoryInfo.slug)}
+          groups={groups}
           categorySlug={categoryInfo.slug}
           stateCode={stateInfo.code}
           where={where}

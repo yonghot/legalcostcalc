@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { DivorceHubTable, type DivorceHubRow } from "@/components/seo/divorce-hub-table";
 import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
+import { FactDetail } from "@/components/seo/fact-group-section";
 import { PAGE_INDEX } from "@/lib/page-index";
 import { isIndexable } from "@/lib/index-policy";
 import { ArticleSchema } from "@/components/seo/article-schema";
@@ -64,7 +65,8 @@ export default function DivorceCostByStatePage() {
           lead={
             <>
               A divorce costs the court&rsquo;s filing fee plus any lawyer&rsquo;s hours. The fees and rules are below;
-              the <DivorceHubFaqLink /> adds a lawyer&rsquo;s hours to the fee.
+              the <DivorceHubFaqLink />{" "}
+              adds a lawyer&rsquo;s hours to the fee.
             </>
           }
           updated={DATE_RECORD}
@@ -73,6 +75,11 @@ export default function DivorceCostByStatePage() {
         />
 
         <Section id="by-state" heading="Filing fee, residency and waiting period">
+          {getFacts("US", "divorce/court-fee-waiver").map((fact) => (
+            <div key={fact.id} className="mb-4">
+              <FactDetail fact={fact} />
+            </div>
+          ))}
           <p className="mb-4 max-w-note text-sm text-slate-600">
             Filing fees read for {read("filingFee")} of {rows.length}, residency rules for {read("residency")}, waiting
             periods for {read("waiting")}. A filing fee entry covers only the charges its source states; service of papers

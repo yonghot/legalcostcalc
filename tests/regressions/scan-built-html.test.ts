@@ -44,9 +44,11 @@ interface Expect {
   categoryHubs: number;
 }
 interface ScanModule {
-  scanBuiltHtml(options: { appDir: string; expect?: Expect }): ScanResult;
+  scanBuiltHtml(options: { appDir: string; expect?: Expect; samples?: string[] }): ScanResult;
   DEFAULT_EXPECT: Expect;
   MIN_SAMPLE_MAIN_WORDS: number;
+  MIN_PAIR_OWN_FIGURES: number;
+  MIN_PAIR_OWN_WORDS: number;
 }
 
 const scriptPath = path.join(__dirname, "..", "..", "scripts", "scan-built-html.mjs");
@@ -192,11 +194,13 @@ describe("scan-built-html: the real render of the fixed code passes", () => {
     });
   });
 
-  it("measures the main-content words of the sampled templates above the floor, without the page chrome", async () => {
-    const { scanBuiltHtml, MIN_SAMPLE_MAIN_WORDS } = await loadScan();
+  it("finds the sampled state x matter pages above their own floors: two official figures and 700 words outside menus", async () => {
+    const { scanBuiltHtml, MIN_PAIR_OWN_FIGURES, MIN_PAIR_OWN_WORDS } = await loadScan();
+    expect([MIN_PAIR_OWN_FIGURES, MIN_PAIR_OWN_WORDS]).toEqual([2, 700]);
     const { stats } = scanBuiltHtml({ appDir: good, expect: EXPECT });
     for (const route of ["/california/divorce-cost", "/new-york/divorce-cost", "/massachusetts/bankruptcy-cost"]) {
-      expect(stats[`words:${route}`], route).toBeGreaterThanOrEqual(MIN_SAMPLE_MAIN_WORDS);
+      expect(stats[`words:${route}`], route).toBeGreaterThanOrEqual(MIN_PAIR_OWN_WORDS);
+      expect(stats[`figures:${route}`], route).toBeGreaterThanOrEqual(MIN_PAIR_OWN_FIGURES);
     }
   });
 
@@ -391,6 +395,36 @@ describe("scan-built-html: positive controls (each defect is caught)", () => {
   it("a thin sampled template", async () => {
     const r = await mutated((d) => edit(d, "california/divorce-cost.html", (h) => h.replace(/<main\b[\s\S]*<\/main>/, "<main><h1>Divorce cost</h1><p>Short.</p></main>")));
     expect(hit(r, "words", "/california/divorce-cost")).toBe(true);
+  });
+
+  const shell = (body: string) => (h: string) => h.replace(/<main\b[\s\S]*<\/main>/, () => `<main><h1>Divorce cost</h1>${body}</main>`);
+  const menus = `<nav>${"<a href=\"/texas\">Divorce cost in Texas and other states</a>".repeat(200)}</nav><select>${"<option>District of Columbia</option>".repeat(200)}</select><ul>${"<li><a href=\"/ohio\">Court fees and limits in Ohio</a></li>".repeat(200)}</ul>`;
+  const figure = (key: string) => `<table><tr data-own-figure="${key}"><td>$435</td></tr></table>`;
+  const prose = `<p>${"The court sets this fee and a lawyer bills by the hour. ".repeat(80)}</p>`;
+  const page = "/california/divorce-cost";
+
+  it("an empty shell filled with menus fails on both counts", async () => {
+    const r = await mutated((d) => edit(d, "california/divorce-cost.html", shell(menus)));
+    expect(hit(r, "figures", page)).toBe(true);
+    expect(hit(r, "words", page)).toBe(true);
+  });
+
+  it("menus do not count as the page's own words, however many figures it has", async () => {
+    const r = await mutated((d) => edit(d, "california/divorce-cost.html", shell(menus + figure("divorce/filing-fee") + figure("divorce/residency"))));
+    expect(hit(r, "figures", page)).toBe(false);
+    expect(hit(r, "words", page)).toBe(true);
+  });
+
+  it("long text with one official figure, even printed twice, fails", async () => {
+    const r = await mutated((d) => edit(d, "california/divorce-cost.html", shell(prose + figure("divorce/filing-fee").repeat(2))));
+    expect(hit(r, "words", page)).toBe(false);
+    expect(hit(r, "figures", page)).toBe(true);
+  });
+
+  it("any other kind of sampled page keeps the 1,500-word floor", async () => {
+    const { scanBuiltHtml } = await loadScan();
+    const r = scanBuiltHtml({ appDir: good, expect: EXPECT, samples: ["/about"] });
+    expect(r.violations.find((v) => v.check === "words" && v.page === "/about")?.detail).toContain("at least 1500");
   });
 
   it("an unclassified page file", async () => {

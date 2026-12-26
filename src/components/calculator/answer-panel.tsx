@@ -6,7 +6,6 @@ import { answerCaption } from "@/lib/case-caption";
 import { CATEGORY_MAP } from "@/lib/constants/categories";
 import { RATE_CREDIT } from "@/lib/constants/costs";
 import { STATE_MAP } from "@/lib/constants/states";
-import { PLEA_OR_TRIAL_BILLING } from "@/lib/next-steps";
 import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
 import { timeCost } from "@/lib/utils/time-cost";
@@ -34,7 +33,7 @@ export function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeS
       ? { name: "Flat-fee quote", amount: money(quote) }
       : { name: `Lawyer: ${hoursText(hours)} at ${money(rate)}`, amount: money(timeCost(hours, rate).lawyer) },
   ];
-  if (fee) rows.push({ name: fee.label, amount: money(fee.amount) });
+  if (fee) rows.push({ name: fee.label, amount: money(fee.amount), detail: fee.note });
   else if (feeNote) {
     const short = feeNote.length <= LONGEST_NOTE;
     rows.push({ name: "Court filing fee, not in the total", amount: short ? feeNote : null, detail: short ? undefined : feeNote });
@@ -87,6 +86,22 @@ export function AnswerPanel({ answer, kind, namePlace = false }: AnswerPanelProp
   );
 }
 
+const ESTATE_FEE_NOTICE: Readonly<Record<string, string>> = {
+  CA: "California sets the probate lawyer's fee by estate value, not by hours.",
+  FL: "Florida has a probate fee schedule by estate value. Another fee can be agreed.",
+  IA: "Iowa caps the estate lawyer's ordinary probate fee by estate value.",
+  WY: "Wyoming sets the estate lawyer's ordinary probate fee by estate value.",
+};
+
+/** A right or a deadline the total does not show. */
+function noticeFor({ category, stateCode, fee, feeNote }: Answer): string | null {
+  if (category === "dui") return "A license hearing can have a deadline of only days. Check the notice the officer gave.";
+  if (category === "divorce" && (fee || feeNote)) return "A court can waive the filing fee for a person who cannot pay.";
+  if (category === "bankruptcy" && fee?.id === "filing-fee-chapter-7") return "A court may waive the Chapter 7 filing fee for a person with a low income who cannot pay it in installments.";
+  if (category === "estate-planning") return ESTATE_FEE_NOTICE[stateCode] ?? null;
+  return null;
+}
+
 interface AnswerDetailsProps {
   answer: Answer;
   /** Where "what moves the hours" is answered: an id on this page, or the guide. */
@@ -98,8 +113,11 @@ interface AnswerDetailsProps {
 /** What the total leaves out, the same rate at other hours, the fee's source and where to read on. */
 export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsProps) {
   const { category, rate, fee } = answer;
+  // A DUI page says it in its lead already.
+  const notice = category === "dui" && causesHref?.startsWith("#") ? null : noticeFor(answer);
   return (
     <div className="space-y-3">
+      {notice && <p className="max-w-note text-base text-slate-900">{notice}</p>}
       <p className="max-w-note text-sm text-slate-700">
         Not in the total: {fee ? "" : "government fees, "}service of papers, experts, copies and other costs.
       </p>
@@ -114,11 +132,6 @@ export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsP
           <a href={timingHref} className={STANDALONE_LINK}>
             What is paid before filing
           </a>
-        )}{" "}
-        {causesHref && category === "dui" && (
-          <Link href={PLEA_OR_TRIAL_BILLING.href} className={STANDALONE_LINK}>
-            {PLEA_OR_TRIAL_BILLING.title}
-          </Link>
         )}{" "}
         {causesHref?.startsWith("#") ? (
           <a href={causesHref} className={STANDALONE_LINK}>

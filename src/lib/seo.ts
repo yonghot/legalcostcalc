@@ -4,8 +4,6 @@
  * unique description, an explicit canonical, and OG fields — used across every
  * route (including dynamic ones) so canonical/title conventions live in one place.
  *
- * Distinct from src/lib/utils/seo.ts (FAQ-schema / legacy title-template helpers).
- *
  * CRITICAL: canonical/OG URLs always resolve against the canonical production
  * domain (NEXT_PUBLIC_APP_URL when set, else the hardcoded legalcostcalc.co
  * fallback used sitewide) — never a *.vercel.app preview host.

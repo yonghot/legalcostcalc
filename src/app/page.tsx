@@ -38,6 +38,12 @@ export const metadata: Metadata = {
   },
 };
 
+// impact.com checks this tag on the home page and reads `value`, which React's meta type lacks.
+const IMPACT_VERIFICATION = {
+  name: "impact-site-verification",
+  value: "527ac271-80d1-4abd-aeba-ad3dd9e65407",
+};
+
 const STATE_GRID = "grid grid-cols-2 gap-x-4 sm:grid-cols-3 md:grid-cols-5";
 
 function StateLinks({ states, className }: { states: typeof STATES; className: string }) {
@@ -80,6 +86,7 @@ export default async function HomePage() {
 
   return (
     <div>
+      <meta {...IMPACT_VERIFICATION} />
       <OrganizationSchema />
       <SoftwareApplicationSchema
         name="LegalCostCalc — Legal Cost Calculator"

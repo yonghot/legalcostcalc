@@ -74,7 +74,7 @@ export default function EmbedIndexPage() {
               </li>
               <li>
                 Swap the state and category in the URL to embed any of our {CATEGORIES.length} categories across all 50
-                states (e.g. <code className="[overflow-wrap:anywhere]">/embed/texas/dui-cost</code>).
+                states and DC (e.g. <code className="[overflow-wrap:anywhere]">/embed/texas/dui-cost</code>).
               </li>
             </ul>
             <p className="mt-4 max-w-read text-base text-slate-700">

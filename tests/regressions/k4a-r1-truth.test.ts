@@ -11,7 +11,6 @@ import {
   rateGroupSentences,
   trajectorySentence,
 } from "@/lib/seo/state-context";
-import { buildStateFaq } from "@/lib/seo/state-faq";
 import {
   NAME_RE,
   collect,
@@ -268,20 +267,6 @@ describe("r1-truth-TXT-07/08/09: tier-trajectory claims agree with the tier tabl
       const table = seedTable(p.category, tier);
       return strictRank(table, table.find((r) => r.code === p.code)!.median);
     });
-  const complexityAnswer = (p: Page) =>
-    buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
-
-  it("FAQ: no complexity answer says the premium is concentrated in straightforward matters", () => {
-    let seen = 0;
-    const v = collect((p) => {
-      const text = complexityAnswer(p);
-      if (text) seen++;
-      return /concentrated in straightforward matters/.test(text) ? [text] : [];
-    });
-    expect(seen).toBeGreaterThan(0);
-    expect(v).toEqual([]);
-  });
-
   it("trajectory: no page calls the simple tier 'expensive to start' or 'ordinary', the gaps to the midpoints are printed instead", () => {
     let seen = 0;
     const v = collect((p) => {
@@ -296,7 +281,7 @@ describe("r1-truth-TXT-07/08/09: tier-trajectory claims agree with the tier tabl
   it("no sentence says the rank 'barely moves' or holds a 'similar position at every tier': the three ranks and their spread are printed", () => {
     let seen = 0;
     const v = collect((p) => {
-      const text = `${trajectorySentence(p.ctx) ?? ""} ${complexityAnswer(p)}`;
+      const text = trajectorySentence(p.ctx) ?? "";
       const ranks = tierRanks(p);
       if (Math.max(...ranks) - Math.min(...ranks) <= 3) seen++;
       return /barely moves|similar position|roughly the same relative position/.test(text) ? [text] : [];

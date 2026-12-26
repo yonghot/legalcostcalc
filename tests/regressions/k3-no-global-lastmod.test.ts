@@ -164,7 +164,7 @@ describe("K3: title and description year come from the record, not the clock", (
     vi.setSystemTime(new Date("2027-01-01T00:30:00Z"));
     const after = await sample();
     expect(after).toEqual(before);
-    expect(before.state).toContain("2026");
+    expect(before.state).toContain("How Much Does a Divorce Cost in California?");
     expect(before.generic).toContain("2026");
   });
 

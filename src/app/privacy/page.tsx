@@ -243,19 +243,6 @@ export default function PrivacyPage() {
                   . We do not control that retention period.
                 </li>
                 <li>
-                  <strong>Supabase.</strong> Supabase retains database query logs
-                  per its own data-retention schedule as described in the{" "}
-                  <a
-                    href="https://supabase.com/privacy"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-teal-700 underline"
-                  >
-                    Supabase Privacy Policy
-                  </a>
-                  . Visitor submissions are not stored in our database.
-                </li>
-                <li>
                   <strong>Google Analytics and Google AdSense.</strong> Google
                   retains analytics and advertising data in accordance with its
                   own policies — see{" "}
@@ -344,13 +331,6 @@ export default function PrivacyPage() {
                   <strong>Vercel</strong> — hosting and CDN; processes request
                   metadata (IP address, user agent) in server logs to deliver the
                   site.
-                </li>
-                <li>
-                  <strong>Supabase</strong> — database provider for the cost figures.
-                  Our servers, not your browser, query it with the category and state
-                  of a lookup; the figures can also be served from a
-                  copy bundled with the site. Visitor submissions are not stored
-                  there.
                 </li>
               </ul>
               <p className="mt-3 leading-relaxed">

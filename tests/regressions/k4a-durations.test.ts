@@ -1,10 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { casePhrase } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { divorceTiming, legalMinimumDuration } from "@/lib/constants/divorce-timing";
+import { legalMinimumDuration } from "@/lib/constants/divorce-timing";
 import { getCategoryTierFigures } from "@/lib/page-index";
 import { tempoSentence } from "@/lib/seo/state-context";
-import { buildStateFaq } from "@/lib/seo/state-faq";
 import { PAGES, collect, monthsOf, tierRow, usd, type Page, type Tier } from "./helpers/k4a-oracle";
 
 /*
@@ -37,34 +35,9 @@ function checkTempo(p: Page, text: string | null): string[] {
   return v;
 }
 
-function checkDurationFaq(p: Page, faq: { question: string; answer: string }[]): string[] {
-  const m = tierRow(p, "moderate")!;
-  const s = tierRow(p, "simple");
-  const entry = faq.find((f) => /^How long does/.test(f.question));
-  const timing = divorceTiming(p.ctx.stateCode, p.ctx.categorySlug);
-  if (timing?.minimum) return entry?.answer === timing.faq ? [] : ["the state's legal minimum is not the answer"];
-  if (!m.duration) return entry ? ["a duration answer without a duration"] : [];
-  if (!entry) return ["no duration answer"];
-  const v: string[] = [];
-  const a = entry.answer;
-  if (/sources record|recorded/.test(a)) v.push("attributes a national duration to the sources");
-  const { categorySlug } = p.ctx;
-  if (!a.startsWith(`The estimate assumes ${m.duration} ${casePhrase(categorySlug, "moderate")}`)) v.push("does not open with the duration the estimate assumes");
-  if (!/national figures? for this matter and complexity, not specific to/.test(a)) v.push("does not say the durations are national, not state-specific");
-  if (s?.duration && !a.includes(`, and ${s.duration} ${casePhrase(categorySlug, "simple")}`)) v.push("simple duration missing");
-  const mm = monthsOf(m.duration);
-  if (mm && !a.includes(`roughly ${usd(m.median / mm)} a month`)) v.push("per-month figure wrong");
-  if (mm && /\d-\d/.test(m.duration) && !a.includes(`the ${mm}-month midpoint of the ${m.duration}`)) v.push("the midpoint behind the per-month figure is not named");
-  return v;
-}
-
 describe("K4-a extension: durations are described as the national assumption they are", () => {
   it("tempoSentence assumes rather than records, and states the per-month figures without a comparison (every page)", () => {
     expect(collect((p) => checkTempo(p, tempoSentence(p.ctx, p.label)))).toEqual([]);
-  });
-
-  it("the duration FAQ answer opens with what the estimate assumes and says the figure is national (every page)", () => {
-    expect(collect((p) => checkDurationFaq(p, buildStateFaq(p.ctx, p.label)))).toEqual([]);
   });
 
   it("the durations really are one national value per matter and tier, which is what the sentences say", () => {
@@ -100,10 +73,5 @@ describe("K4-a extension: durations are described as the national assumption the
     const tempoText = tempoSentence(tempoPage.ctx, tempoPage.label)!;
     expect(checkTempo(tempoPage, tempoText)).toEqual([]);
     expect(checkTempo(tempoPage, `${tempoText} The sources record these durations.`).join(" ")).toMatch(/attributes a national duration to the sources/);
-    const faqPage = PAGES.find((p) => !!tierRow(p, "moderate")!.duration)!;
-    const faq = buildStateFaq(faqPage.ctx, faqPage.label);
-    expect(checkDurationFaq(faqPage, faq)).toEqual([]);
-    const old = faq.map((f) => ({ ...f, answer: f.answer.replace(/^The estimate assumes/, "The sources record") }));
-    expect(checkDurationFaq(faqPage, old).join(" ")).toMatch(/attributes a national duration to the sources/);
   });
 });

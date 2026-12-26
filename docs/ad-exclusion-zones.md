@@ -23,13 +23,13 @@ structural page order already enforced in code (ads only ever render inside
 
 | Selector | What it covers | Where it renders |
 |---|---|---|
-| `[data-ad-exclusion-zone="calculator-widget"]` | The full inputs + "Calculate" button card (category/state/complexity selects, gross/pct/costs fields, the Calculate button itself, and the clickwrap consent gate) | `CostCalculator` (home page `/`, every `/[state]/[slug]` spoke page) and `SettlementEstimatorForm` (`/settlement-estimator`) |
+| `[data-ad-exclusion-zone="calculator-widget"]` | The calculator's inputs and button (matter and state lists, hours, rate or quote, gross/pct/costs fields, the "Show the cost" button itself, and the clickwrap consent gate) | `CostCalculator` (home page `/`, every `/[state]/[slug]` spoke page) and `SettlementEstimatorForm` (`/settlement-estimator`) |
 | `.adsbygoogle` | The ad `<ins>` element itself — registering it is not an exclusion target, it's listed here so the owner can visually confirm in DevTools that it never appears inside a `[data-ad-exclusion-zone]` ancestor | Rendered only inside `ResultMonetization` → `DisplaySlot` → `AdProvider` → `AdUnit` |
 
 `data-ad-exclusion-zone="calculator-widget"` is a plain DOM attribute added
 in this wave (no visual/behavioral change) to:
 - `src/components/calculator/cost-calculator.tsx` (the `Card` wrapping the
-  category/state/complexity selects + Calculate button)
+  matter and state lists, hours boxes + button)
 - `src/components/calculator/settlement-estimator-form.tsx` (the `Card`
   wrapping the gross/pct/costs fields + Estimate button — this page has no
   ad slot today, but the marker future-proofs it if one is ever added)
@@ -52,7 +52,7 @@ in this wave (no visual/behavioral change) to:
    container is `mt-8 space-y-6`, and `DisplaySlot` reserves
    `min-h-[90px]` (mobile) / `min-h-[250px]` (`sm:` and up) — verified in
    `tests/ad-proximity.test.ts`, which asserts (a) the `adsbygoogle` marker
-   never appears before "Estimated Total Cost" in `CostResult`'s rendered
+   never appears before "Copy link to this page" in `CostResult`'s rendered
    HTML, and (b) the `CostCalculator`/`SettlementEstimatorForm` button
    markup never contains an ad marker.
 4. **Embed widget never serves ads.** `/embed/[state]/[slug]` passes

@@ -15,10 +15,6 @@ import { GET as getCsv } from "@/app/legal-cost-statistics/data.csv/route";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { dateLabel, formatDate, getFamilyDate } from "@/lib/content-dates";
-import { buildAnswerBlock } from "@/lib/seo/geo";
-import { getCostForPage } from "@/lib/services/cost-service";
-import { CATEGORY_MAP } from "@/lib/constants/categories";
-import { STATE_BY_SLUG } from "@/lib/constants/states";
 
 const text = (html: string) =>
   html
@@ -43,7 +39,6 @@ describe("K3: a state page's dates all come from its cost family record", () => 
     const html = text(raw);
     expect(fam.basis).toBe("content-changed");
     expect(fam.date).toBe("2026-12-27");
-    expect(html).toContain("Updated December 2026");
     expect(html).toContain("Updated December 27, 2026");
     expect(html).not.toMatch(OLD_DATE);
     expect(html).not.toMatch(/Data verified|Last verified|Verified (?:June|October|December)/);
@@ -135,30 +130,6 @@ describe("K3: a missing record renders no date", () => {
   it("AuthorByline omits the date line when no date is given", () => {
     const html = text(renderToStaticMarkup(createElement(AuthorByline, { lastUpdated: null })));
     expect(html).not.toMatch(/Last updated|Sources checked/);
-  });
-
-  it("the answer block has no freshness label and no 'As of' prefix without a record", async () => {
-    const costs = await getCostForPage("divorce", "CA");
-    const block = buildAnswerBlock({
-      category: CATEGORY_MAP.get("divorce")!,
-      state: STATE_BY_SLUG.get("california")!,
-      costs,
-      dateRecord: null,
-    });
-    expect(block.freshnessLabel).toBeNull();
-    expect(block.answer).not.toMatch(/^As of /);
-  });
-
-  it("an 'As of' prefix is only used for a source re-check", async () => {
-    const costs = await getCostForPage("divorce", "CA");
-    const base = { category: CATEGORY_MAP.get("divorce")!, state: STATE_BY_SLUG.get("california")!, costs };
-    const changed = buildAnswerBlock({ ...base, dateRecord: record("cost:divorce") });
-    const checked = buildAnswerBlock({
-      ...base,
-      dateRecord: { date: "2026-10-07", basis: "sources-rechecked" },
-    });
-    expect(changed.answer).not.toMatch(/^As of /);
-    expect(checked.answer).toMatch(/^As of October 7, 2026, /);
   });
 });
 

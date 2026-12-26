@@ -38,27 +38,19 @@ describe("UX P0-3: a server-rendered Next steps block follows the answer on ever
     const at = html.indexOf('data-next-step="answer"');
     expect(html.indexOf('data-ad-exclusion-zone="calculator-widget"')).toBeGreaterThan(-1);
     expect(at).toBeGreaterThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
-    expect(at).toBeGreaterThan(html.indexOf('id="case-costs"'));
+    expect(at).toBeGreaterThan(html.indexOf('id="court-fees"'));
   });
 
-  it("the compare step points at the other state with measured visits, never at the page itself", async () => {
+  it("the compare step opens the comparison, never the page itself", async () => {
     const ma = block(await renderPage(StateCategoryPage, { state: "massachusetts", slug: "bankruptcy-cost" }), "answer");
-    expect(hrefs(ma)).toContain("/florida/bankruptcy-cost");
+    expect(hrefs(ma)[0]).toBe("/compare");
     expect(hrefs(ma)).not.toContain("/massachusetts/bankruptcy-cost");
-    const fl = block(await renderPage(StateCategoryPage, { state: "florida", slug: "bankruptcy-cost" }), "answer");
-    expect(hrefs(fl)).toContain("/massachusetts/bankruptcy-cost");
-    expect(hrefs(fl)).not.toContain("/florida/bankruptcy-cost");
   });
 
-  it("a matter with no other measured page falls back to the compare tool", async () => {
-    const ns = block(await renderPage(StateCategoryPage, { state: "michigan", slug: "estate-planning-cost" }), "answer");
-    expect(hrefs(ns)).toContain("/compare");
-  });
-
-  it("personal injury leads with the settlement estimator", async () => {
-    const ns = block(await renderPage(StateCategoryPage, { state: "texas", slug: "personal-injury-cost" }), "answer");
-    expect(hrefs(ns)[0]).toBe("/settlement-estimator");
-    expect(hrefs(ns)).toHaveLength(3);
+  it("personal injury has the settlement calculator on the page, so no step leads away to it", async () => {
+    const html = await renderPage(StateCategoryPage, { state: "texas", slug: "personal-injury-cost" });
+    expect(html).toContain('data-visit-calc="settlement_estimator"');
+    expect(hrefs(block(html, "answer"))).toEqual(["/how-legal-fees-work", "/category/personal-injury"]);
   });
 
   it("every step on every matter, for a kept page of each matter, links a listed page and no external host", async () => {
@@ -67,7 +59,7 @@ describe("UX P0-3: a server-rendered Next steps block follows the answer on ever
     for (const page of onePerMatter) {
       const html = await renderPage(StateCategoryPage, { state: page.state.slug, slug: `${page.category.slug}-cost` });
       const links = hrefs(block(html, "answer"));
-      expect(links.length, page.path).toBe(page.category.slug === "divorce" ? 4 : 3);
+      expect(links.length, page.path).toBe(page.category.slug === "divorce" ? 4 : page.category.slug === "personal-injury" ? 2 : 3);
       for (const href of links) {
         expect(href.startsWith("/"), `${page.path} -> ${href}`).toBe(true);
         expect(listed.has(href.replace(/#.*$/, "")), `${page.path} -> ${href}`).toBe(true);
@@ -77,7 +69,7 @@ describe("UX P0-3: a server-rendered Next steps block follows the answer on ever
 
   it("the other-states list leads with the states that have measured visits, not the alphabet", async () => {
     const html = await renderPage(StateCategoryPage, { state: "massachusetts", slug: "bankruptcy-cost" });
-    const section = html.match(/Bankruptcy Cost in Other States[\s\S]*?<\/section>/)![0];
+    const section = html.match(/Bankruptcy cost in other states[\s\S]*?<\/section>/)![0];
     const states = hrefs(section).filter((h) => /^\/[a-z-]+\/bankruptcy-cost$/.test(h));
     expect(states.slice(0, 3)).toEqual(["/florida/bankruptcy-cost", "/california/bankruptcy-cost", "/colorado/bankruptcy-cost"]);
   });
@@ -108,11 +100,9 @@ describe("UX P0-3: clicks reuse related_click with the shared next_step module",
     const { pageNextSteps } = await import("@/lib/next-steps-server");
     const steps = pageNextSteps({
       stateCode: "MA",
-      stateSlug: "massachusetts",
       stateName: "Massachusetts",
       categorySlug: "bankruptcy",
       categoryName: "Bankruptcy",
-      moderateMedian: 4400,
     });
     const links: Array<{ href: string; onClick: () => void }> = [];
     const walk = (node: ReactNode): void => {
@@ -132,7 +122,7 @@ describe("UX P0-3: clicks reuse related_click with the shared next_step module",
       expect(call[2].link_module).toBe("next_step");
     }
     expect((calls as Array<[string, string, Record<string, unknown>]>).map((c) => c[2].link_context)).toEqual([
-      "answer_state_compare",
+      "answer_compare_tool",
       "answer_guide",
       "answer_category_hub",
     ]);

@@ -43,7 +43,7 @@ async function collect(): Promise<Entry[]> {
       add(
         `/${state.slug}/${category.slug}-cost`,
         await stateCategoryMetadata({ params: Promise.resolve({ state: state.slug, slug: `${category.slug}-cost` }) }),
-        category.slug === "bankruptcy" ? pairTitle(category, state) : `${category.displayName} Cost in ${state.name}`,
+        pairTitle(category, state),
       );
     }
   }
@@ -119,9 +119,9 @@ describe("K17: every page title fits without truncation or a doubled brand", () 
     expect(bad).toEqual([]);
   });
 
-  // The 51 bankruptcy titles are the question people type: no room for a year beside it.
-  it("most generated titles carry both the year and the brand", async () => {
-    const generated = (await collect()).filter((e) => e.core && !e.route.endsWith("/bankruptcy-cost"));
+  // The state x matter titles are the question people type: often no room for a year beside it.
+  it("most hub titles carry both the year and the brand", async () => {
+    const generated = (await collect()).filter((e) => e.core && !e.route.endsWith("-cost"));
     const full = generated.filter((e) => /\(\d{4}\) — LegalCostCalc$/.test(e.title));
     expect(full.length).toBeGreaterThan(generated.length * 0.75);
   });

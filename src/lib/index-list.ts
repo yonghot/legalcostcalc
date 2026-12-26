@@ -4,5 +4,5 @@ const { keep, exceptions, noindex } = policyData as { keep: string[] | null; exc
 const listed = keep === null ? null : new Set([...keep, ...exceptions]);
 const excluded = new Set(noindex);
 
-// Client-safe twin of index-policy's isIndexable, which imports the 1 MB cost seed.
+// Client-safe twin of index-policy's isIndexable, which pulls the facts and rate data.
 export const isListedPage = (path: string): boolean => !excluded.has(path) && (listed === null || listed.has(path));

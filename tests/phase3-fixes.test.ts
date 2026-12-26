@@ -15,24 +15,6 @@ import { describe, it, expect } from "vitest";
 import { safeJsonLd } from "@/lib/utils/json-ld";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import contentDates from "@/data/content-dates.json";
-import rawCosts from "../src/data/seed/costs.json";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface CostCell {
-  category: string;
-  state_code: string;
-  complexity: string;
-  hourly_rate_low?: number | null;
-  hourly_rate_median?: number | null;
-  hourly_rate_high?: number | null;
-  contingency_fee_low?: number | null;
-  contingency_fee_median?: number | null;
-  contingency_fee_high?: number | null;
-  [key: string]: unknown;
-}
-
-const costs = rawCosts as CostCell[];
 
 // ── SEC-001: safeJsonLd escape correctness ────────────────────────────────────
 
@@ -106,94 +88,6 @@ describe("isSafeUrl — SEC-003: https-only (http:// now blocked)", () => {
 });
 
 // ── CORR-001 & CORR-002: personal-injury contingency fee data ─────────────────
-
-describe("costs.json — personal-injury rows have contingency fee data", () => {
-  const piRows = costs.filter((c) => c.category === "personal-injury");
-
-  it("contains exactly 153 personal-injury rows (51 states × 3 complexities)", () => {
-    expect(piRows).toHaveLength(153);
-  });
-
-  it("every personal-injury row has hourly_rate values all equal to 0", () => {
-    const violations = piRows.filter(
-      (c) =>
-        c.hourly_rate_low !== 0 ||
-        c.hourly_rate_median !== 0 ||
-        c.hourly_rate_high !== 0,
-    );
-    expect(
-      violations,
-      `PI rows with non-zero hourly rates: ${violations.map((c) => `${c.state_code}/${c.complexity}`).join(", ")}`,
-    ).toHaveLength(0);
-  });
-
-  it("every personal-injury row has contingency_fee_low > 0", () => {
-    const violations = piRows.filter(
-      (c) => !c.contingency_fee_low || c.contingency_fee_low <= 0,
-    );
-    expect(
-      violations,
-      `PI rows missing contingency_fee_low: ${violations.map((c) => `${c.state_code}/${c.complexity}`).join(", ")}`,
-    ).toHaveLength(0);
-  });
-
-  it("every personal-injury row has contingency_fee_median > 0", () => {
-    const violations = piRows.filter(
-      (c) => !c.contingency_fee_median || c.contingency_fee_median <= 0,
-    );
-    expect(violations).toHaveLength(0);
-  });
-
-  it("every personal-injury row has contingency_fee_high > 0", () => {
-    const violations = piRows.filter(
-      (c) => !c.contingency_fee_high || c.contingency_fee_high <= 0,
-    );
-    expect(violations).toHaveLength(0);
-  });
-
-  it("contingency_fee_low <= contingency_fee_median <= contingency_fee_high", () => {
-    const violations = piRows.filter(
-      (c) =>
-        c.contingency_fee_low != null &&
-        c.contingency_fee_median != null &&
-        c.contingency_fee_high != null &&
-        (c.contingency_fee_low > c.contingency_fee_median ||
-          c.contingency_fee_median > c.contingency_fee_high),
-    );
-    expect(violations).toHaveLength(0);
-  });
-
-  it("contingency fee values are between 1 and 100 (percentage range)", () => {
-    const violations = piRows.filter((c) => {
-      const vals = [c.contingency_fee_low, c.contingency_fee_median, c.contingency_fee_high];
-      return vals.some((v) => v != null && (v < 1 || v > 100));
-    });
-    expect(violations).toHaveLength(0);
-  });
-
-  it("sample: AL/simple has contingency_fee_low=25, median=33, high=33", () => {
-    const cell = piRows.find((c) => c.state_code === "AL" && c.complexity === "simple");
-    expect(cell).toBeDefined();
-    expect(cell?.contingency_fee_low).toBe(25);
-    expect(cell?.contingency_fee_median).toBe(33);
-    expect(cell?.contingency_fee_high).toBe(33);
-  });
-});
-
-// ── CORR-003: non-PI rows do NOT have contingency fee data ────────────────────
-
-describe("costs.json — non-personal-injury rows do not have contingency fee data", () => {
-  const nonPiRows = costs.filter((c) => c.category !== "personal-injury");
-
-  it("all non-PI rows have contingency_fee_low null or missing", () => {
-    const violations = nonPiRows.filter(
-      (c) => c.contingency_fee_low != null && c.contingency_fee_low !== 0,
-    );
-    expect(violations).toHaveLength(0);
-  });
-});
-
-// ── MINOR: per-family content dates replace the single data-version date ─────
 
 describe("content-dates — real fixed dates replace DATA_VERSION_DATE", () => {
   const records = Object.entries(contentDates as Record<string, { date: string }>);

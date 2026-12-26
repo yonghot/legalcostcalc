@@ -24,7 +24,6 @@ import {
   trajectorySentence,
   type StateCostContext,
 } from "@/lib/seo/state-context";
-import { buildStateFaq } from "@/lib/seo/state-faq";
 import { formatCurrency } from "@/lib/utils/format";
 import { wordsOf } from "./helpers/k4a-oracle";
 
@@ -304,26 +303,6 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
     expect(v).toEqual([]);
   });
 
-  it("the FAQ headline answer states the strict count of states above or below", () => {
-    const v = collect((p) => {
-      const list = rows(p.category, "moderate");
-      const s = standing(list, p.code)!;
-      const answer = buildStateFaq(p.ctx, p.label)[0]!.answer;
-      const out: string[] = [];
-      const more = answer.match(/with (no state|(\d+) states?) above it/);
-      const less = answer.match(/with (no state|(\d+) states?) below it/);
-      if (Boolean(more) === Boolean(less) && !/within a percent of/.test(answer)) out.push(`no single tally: ${answer}`);
-      if (more && (more[2] ? Number(more[2]) : 0) !== s.higher) out.push(`says ${more[1]} record more, strict ${s.higher}`);
-      if (less && (less[2] ? Number(less[2]) : 0) !== s.lower) out.push(`says ${less[1]} record less, strict ${s.lower}`);
-      if (more || less) {
-        const rank = answer.match(/(\d+)(?:st|nd|rd|th),? with|ranks .+? (\d+)(?:st|nd|rd|th)/);
-        if (!rank) out.push("rank missing from the tallied answer");
-      }
-      return out;
-    });
-    expect(v).toEqual([]);
-  });
-
   it("every sentence shape the checkers parse occurs on at least one page, so none of the checks is vacuous", () => {
     const seen = new Map<string, number>();
     const hit = (name: string, text: string | null | undefined, re: RegExp) => {
@@ -348,9 +327,6 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
       hit("neighbor between", nb, /falls between/);
       hit("neighbor no higher", nb, /^No tracked state has a higher/);
       hit("neighbor no lower", nb, /^No tracked state has a lower/);
-      const faq = buildStateFaq(p.ctx, p.label)[0]!.answer;
-      hit("faq more", faq, /states? above it/);
-      hit("faq less", faq, /states? below it/);
       hit("sensitivity tie", sensitivitySentence(p.ctx), /^(?:Another tracked state has|\d+ other tracked states have) the same /);
       hit("movement fall", movementSentences(p.ctx, p.label).join(" "), /Passing under the \d+ nearest states below/);
       hit("movement climb", movementSentences(p.ctx, p.label).join(" "), /Passing the \d+ nearest states above/);
@@ -378,7 +354,7 @@ describe("K4-a: tie handling in the rank statements (every state x matter page)"
     const missing = [...new Set([
       "lower count", "higher count (quartile 3)", "higher count (quartile 4)", "within a percent", "trails", "neighbor tie", "neighbor tie of several",
       "neighbor bracket", "neighbor top edge", "neighbor several below", "neighbor several up", "neighbor several immediately above", "neighbor bottom edge", "neighbor between", "neighbor no higher", "neighbor no lower",
-      "faq more", "faq less", "sensitivity tie", "movement fall", "movement climb", "dataset straddle", "movement nothing above", "category largest",
+      "sensitivity tie", "movement fall", "movement climb", "dataset straddle", "movement nothing above", "category largest",
       "category smallest", "category highest tied", "category lowest tied", "category between", "consistency with denominators", "consistency with a tie", "tier under/over", "tier up", "tier down",
       "thirds tally", "hourly position", "hours rank", "rate group", "cluster", "tier cluster", "trajectory", "dataset quartile",
     ])].filter((name) => !seen.get(name));

@@ -40,10 +40,10 @@ export function leadFigures(stateCode: string, categorySlug: string): string[] {
         : []),
     ];
   }
+  // No personal injury figure here: a deadline or fee limit cut to its amount drops the case it applies to.
+  if (categorySlug === "personal-injury") return [];
   const keys =
-    categorySlug === "personal-injury"
-      ? (["fees/contingency-limit", "personal-injury/time-limit"] as const)
-      : categorySlug === "immigration"
+    categorySlug === "immigration"
         ? (["immigration/uscis-fee-i130"] as const)
         : (MATTER_TABLE_FACTS[categorySlug] ?? []);
   return keys.flatMap((key) => {
@@ -58,10 +58,21 @@ export function leadFigures(stateCode: string, categorySlug: string): string[] {
 const fit = (candidates: readonly string[], max: number): string =>
   candidates.find((text) => text.length <= max) ?? candidates[candidates.length - 1]!;
 
+// The question people type, then a shorter form for long state names.
+const TITLES: Readonly<Record<string, readonly string[]>> = {
+  divorce: ["How Much Does a Divorce Cost in {s}?"],
+  dui: ["How Much Does a DUI Lawyer Cost in {s}?"],
+  "personal-injury": ["What Does a Personal Injury Lawyer Charge in {s}?", "Personal Injury Lawyer Fees in {s}"],
+  bankruptcy: ["How Much Does a Bankruptcy Lawyer Cost in {s}?", "What Does a Bankruptcy Lawyer Cost in {s}?"],
+  "real-estate": ["How Much Does a Real Estate Lawyer Cost in {s}?", "Real Estate Lawyer Cost in {s}"],
+  "estate-planning": ["How Much Does Estate Planning Cost in {s}?"],
+  "criminal-defense": ["How Much Does a Criminal Defense Lawyer Cost in {s}?", "Criminal Defense Lawyer Cost in {s}"],
+  immigration: ["How Much Does an Immigration Lawyer Cost in {s}?", "Immigration Lawyer Cost in {s}"],
+};
+
 export function pairTitle(category: CategoryInfo, state: StateInfo): string {
-  if (category.slug !== "bankruptcy") return `${category.displayName} Cost in ${state.name}`;
   return fit(
-    [`How Much Does a Bankruptcy Lawyer Cost in ${state.name}?`, `What Does a Bankruptcy Lawyer Cost in ${state.name}?`],
+    TITLES[category.slug]!.map((title) => title.replace("{s}", state.name)),
     MAX_TITLE,
   );
 }
@@ -81,8 +92,19 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
   }
   const own =
     category.slug === "personal-injury"
-      ? "how a settlement is split, court figures and limits, each with its source."
-      : "the average hourly lawyer rate and official court figures, each with its source.";
-  const lead = `What ${aOrAn(category.proseLabel)} ${category.proseLabel} costs in ${where}`;
-  return fit([`${lead}: ${own}`, `${category.displayName} in ${where}: ${own}`], MAX_DESCRIPTION);
+      ? getFacts(state.code, "fees/contingency-limit").length > 0
+        ? "How a settlement is split, the rule on the lawyer's share and court figures."
+        : "How a settlement is split, with official court figures."
+      : "Average hourly lawyer rate and official figures, with sources.";
+  const lead = `What ${aOrAn(category.proseLabel)} ${category.proseLabel} costs in ${where}.`;
+  const figures = leadFigures(state.code, category.slug);
+  return fit(
+    [
+      ...(figures.length > 1 ? [`${lead} ${figures.join(" ")} ${own}`] : []),
+      ...figures.map((figure) => `${lead} ${figure} ${own}`),
+      `${lead} ${own}`,
+      `${category.displayName} in ${where}. ${own}`,
+    ],
+    MAX_DESCRIPTION,
+  );
 }

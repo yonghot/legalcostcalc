@@ -11,7 +11,6 @@
  *   - Invalid contingencyPct (0, 100, negative, > 100, NaN) => INVALID_CONTINGENCY_PCT
  *   - Invalid caseCosts (negative, NaN) => INVALID_CASE_COSTS
  *   - Boundary: gross == caseCosts after attorney fee (net == 0)
- *   - Default contingency constant is 33.33
  */
 
 import { describe, it, expect } from "vitest";

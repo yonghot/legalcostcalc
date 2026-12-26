@@ -50,11 +50,9 @@ vi.mock("next/link", async () => {
 import HowLegalFeesWorkPage from "@/app/how-legal-fees-work/page";
 import { GUIDE_SECTIONS, GUIDE_UPDATED } from "@/app/how-legal-fees-work/content";
 import { CostResult } from "@/components/calculator/cost-result";
-import { CostDetailsSection } from "@/components/seo/cost-details-section";
 import { CATEGORY_MAP } from "@/lib/constants/categories";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import sitemap from "@/app/sitemap";
-import type { LegalCostData } from "@/lib/types";
 
 const IN_CONTEXT_MATTERS = ["dui", "estate-planning", "personal-injury"];
 const STATISTICS_PATH = "/legal-cost-statistics";
@@ -107,24 +105,9 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
 });
 
 describe("U-05 — calculator -> guide link (result area)", () => {
-  const COST: LegalCostData = {
-    id: "test-divorce-ca-moderate",
-    category: "divorce",
-    stateCode: "CA",
-    complexity: "moderate",
-    costRange: { low: 5900, median: 8000, high: 10600 },
-    hourlyRate: { low: 250, median: 320, high: 450 },
-    contingencyFee: null,
-    typicalDuration: "6-12 months",
-    commonFees: ["Filing fee", "Service of process"],
-    sources: ["https://example.com/source-1", "https://example.com/source-2"],
-    lastVerifiedAt: "2026-04-01",
-  };
-
   it("CostResult renders a link to /how-legal-fees-work", () => {
     const html = renderToStaticMarkup(
       createElement(CostResult, {
-        results: [COST],
         stateName: "California",
         categoryName: "Divorce",
         categorySlug: "divorce",
@@ -135,16 +118,6 @@ describe("U-05 — calculator -> guide link (result area)", () => {
     expect(html).toContain('href="/how-legal-fees-work"');
   });
 
-  it("CostDetailsSection (the server-rendered result area present on every spoke page, curl/JS-off visible without a user-driven calculation) also links to /how-legal-fees-work", () => {
-    const html = renderToStaticMarkup(
-      createElement(CostDetailsSection, {
-        categoryName: "Divorce",
-        stateName: "California",
-        commonFees: ["Filing fee", "Service of process"],
-      }),
-    );
-    expect(html).toContain('href="/how-legal-fees-work"');
-  });
 });
 
 describe("U-03 — sitemap lastmod reflects the guide's own real verification date", () => {

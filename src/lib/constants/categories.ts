@@ -9,7 +9,7 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for contested and uncontested divorce proceedings",
     seoTitleTemplate: "Divorce Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does a divorce cost in {state}? The median estimate, the low-to-high range and hourly rates, from simple to complex, with sources and dates.",
+      "What a divorce costs in {state}: the average hourly lawyer rate and official court figures, each with its source.",
     sortOrder: 1,
     faqTemplates: [
       {
@@ -36,18 +36,13 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for DUI and DWI defense",
     seoTitleTemplate: "DUI Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does a DUI cost in {state}? The median estimate, the low-to-high range and hourly rates for DUI/DWI cases, with sources and dates.",
+      "What a DUI case costs in {state}: the average hourly lawyer rate and official penalties and fees, each with its source.",
     sortOrder: 2,
     faqTemplates: [
       {
         questionTemplate: "What costs beyond attorney fees can a DUI in {state} involve?",
         answerTemplate:
           "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees.",
-      },
-      {
-        questionTemplate: "Is a first-time DUI in {state} a misdemeanor or felony?",
-        answerTemplate:
-          "How a first-time DUI in {state} is classified (as a misdemeanor, as a lesser traffic offense, or, with aggravating factors such as very high BAC, accidents with injuries or minors in the vehicle, as a felony) depends on {state} law and the facts of the case, and this page does not say which applies. The classification affects legal costs. This is general information only, not legal advice.",
       },
     ],
     costFormationNotes: [
@@ -63,7 +58,7 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for personal injury claims and lawsuits",
     seoTitleTemplate: "Personal Injury Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does a personal injury lawyer cost in {state}? The contingency percentage and estimated case expenses, with sources and dates.",
+      "What a personal injury lawyer charges in {state}: how the settlement is split, court figures and limits, with sources.",
     sortOrder: 3,
     faqTemplates: [
       {
@@ -73,8 +68,7 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "In a personal injury matter the attorney fee is a percentage of any settlement or verdict rather than an hourly bill. Case costs (filing fees, expert reports) are separate from that percentage, and whether they are owed if there is no recovery depends on the retainer agreement. A claim can resolve through a settlement agreement or through a verdict after trial.",
-      "Separate from the attorney's percentage, a personal injury case can carry its own case costs: expert witness fees (medical experts, accident reconstructionists), records requests, deposition transcription, and court filing fees if a lawsuit is filed. A claim that settles with an insurer before litigation does not involve court filing fees.",
+      "Separate from the lawyer's percentage, a personal injury case can carry its own case costs: expert witness fees (medical experts, accident reconstructionists), records requests, deposition transcription, and court filing fees if a lawsuit is filed. A claim can resolve through a settlement or through a verdict after trial, and one that settles with an insurer before a lawsuit does not involve court filing fees.",
     ],
   },
   {
@@ -91,11 +85,11 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "Which courses are required with a bankruptcy filing in {state}, and are they part of the attorney fee?",
         answerTemplate:
-          "Federal law requires an approved credit counseling course within 180 days before filing and a debtor education course after filing. The course fees are paid in addition to the attorney fee and the federal court filing fee. This is general information, not legal advice.",
+          "Federal law requires an approved credit counseling course before filing and a debtor education course after filing. The course fees are paid in addition to the attorney fee and the federal court filing fee. This is general information, not legal advice.",
       },
     ],
     costFormationNotes: [
-      "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period. Within either chapter, multiple creditors, contested exemptions, business assets or a means-test dispute can add attorney hours.",
+      "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 runs on a repayment plan. Within either chapter, multiple creditors, contested exemptions, business assets or a means-test dispute can add attorney hours.",
       "A filer pays a federal court filing fee, unless a court waives it in Chapter 7, as well as the attorney fee. The court fee is the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate.",
     ],
   },
@@ -107,7 +101,7 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for real estate transactions and closings",
     seoTitleTemplate: "Real Estate Closing Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does a real estate closing cost in {state}? The median estimate, the low-to-high range and hourly rates, with sources and dates.",
+      "What a real estate closing costs in {state}: the average hourly lawyer rate and official taxes and fees, with sources.",
     sortOrder: 5,
     faqTemplates: [
       {
@@ -116,7 +110,7 @@ export const CATEGORIES: CategoryInfo[] = [
           "Attorney fees are one line within total closing costs in {state}, alongside title search and title insurance, appraisal, recording fees, and any survey. Some states require an attorney to be present at closing and others do not, so whether that line appears at all varies by state. This is general information, not legal advice.",
       },
       {
-        questionTemplate: "What closing costs does a buyer typically pay in {state}?",
+        questionTemplate: "What can a buyer's closing costs include in {state}?",
         answerTemplate:
           "Closing costs for a buyer in {state} can include title insurance, appraisal fees, home inspection, loan origination fees, and attorney fees.",
       },
@@ -134,7 +128,7 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for wills, trusts, and probate proceedings",
     seoTitleTemplate: "Estate Planning Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does estate planning cost in {state}? The median estimate, the low-to-high range and hourly rates, with sources and dates.",
+      "What estate planning costs in {state}: the average hourly lawyer rate and official probate figures, with sources.",
     sortOrder: 6,
     faqTemplates: [
       {
@@ -161,7 +155,7 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for misdemeanor and felony criminal defense",
     seoTitleTemplate: "Criminal Defense Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does a criminal defense lawyer cost in {state}? The median estimate, the low-to-high range and hourly rates, with sources and dates.",
+      "What a criminal defense lawyer costs in {state}: the average hourly rate and official court figures, with sources.",
     sortOrder: 7,
     faqTemplates: [
       {
@@ -188,14 +182,9 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for immigration applications and proceedings",
     seoTitleTemplate: "Immigration Lawyer Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does an immigration lawyer cost in {state}? The median estimate, the low-to-high range and hourly rates, with sources and dates.",
+      "What an immigration lawyer costs in {state}: the average hourly rate and USCIS filing fees, each with its source.",
     sortOrder: 8,
     faqTemplates: [
-      {
-        questionTemplate: "What government filing fees are required in addition to attorney fees for immigration in {state}?",
-        answerTemplate:
-          "USCIS filing fees are set federally and apply regardless of state. Each form has its own fee. These fees change periodically; check USCIS.gov for the current fee schedule.",
-      },
       {
         questionTemplate: "What drives the attorney cost of a green card application from {state}?",
         answerTemplate:

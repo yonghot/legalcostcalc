@@ -66,7 +66,7 @@ export default function LegalCostStatisticsPage() {
 
         <Section id="download" heading="Download the figures">
           <p className="max-w-read text-base text-slate-700">
-            One row for each figure of a state, with its source and the day it was read. The{" "}
+            One line for each figure of a state, with its source and the day it was read. The{" "}
             <Link href="/terms" className={TEXT_LINK}>
               terms
             </Link>{" "}

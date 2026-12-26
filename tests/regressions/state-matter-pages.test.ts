@@ -6,6 +6,7 @@ import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { chapter13LawyerFee } from "@/lib/seo/pair-text";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
+import { getFacts } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 
 vi.mock("@/components/calculator/cost-calculator", () => ({ CostCalculator: () => "[hours calculator]" }));
@@ -36,6 +37,10 @@ describe("the state x matter page", () => {
   it("shows no modeled figure on any of the 408 pages", () => {
     expect(pages.size).toBe(408);
     expect(wrongOn((html) => !/median (?:cost|estimate)|\bmodeled\b|typical(?:ly)? \$|#common-fees|fee list on this page/i.test(plain(html)))).toEqual([]);
+  });
+
+  it("never says that data is still being collected", () => {
+    expect(wrongOn((html) => !/currently being collected/i.test(plain(html)))).toEqual([]);
   });
 
   it("has the hours calculator, or the settlement form for personal injury", () => {
@@ -109,5 +114,34 @@ describe("a bankruptcy page", () => {
     expect(faq).toContain("Chapter 7 filing fee: $338.");
     expect(faq).toContain("How much does a bankruptcy lawyer charge per hour in Florida?");
     expect(faq).toContain("We have no average for bankruptcy lawyers alone.");
+  });
+});
+
+describe("the other matters' pages", () => {
+  it("have the question people type as title and a description that fits, each its own, with no modeled wording", async () => {
+    const titles: string[] = [];
+    const descriptions: string[] = [];
+    for (const { slug: state } of STATES)
+      for (const { slug: matter } of CATEGORIES) {
+        const meta = await generateMetadata({ params: Promise.resolve({ state, slug: `${matter}-cost` }) });
+        titles.push((meta.title as { absolute: string }).absolute);
+        descriptions.push(meta.description!);
+      }
+    expect(titles.filter((title) => title.length > 60)).toEqual([]);
+    expect(descriptions.filter((text) => text.length > 155 || text.length < 70)).toEqual([]);
+    expect(descriptions.filter((text) => /median|estimate|range|typical/i.test(text))).toEqual([]);
+    expect([new Set(titles).size, new Set(descriptions).size]).toEqual([408, 408]);
+  });
+
+  it("answers the fee of an injury claim as a share, naming a limit only where one was read", () => {
+    for (const { code, slug } of STATES) {
+      const text = plain(pages.get(`${slug}/personal-injury`)!);
+      expect(text, slug).toContain("takes a share of the settlement instead of billing hours");
+      expect(text, slug).toContain("What is the fee for an injury claim in");
+      const limited = getFacts(code, "fees/contingency-limit").length > 0;
+      expect(text.includes("The official rule on that share in"), slug).toBe(limited);
+      expect(text.includes("We have no official limit on that share"), slug).toBe(!limited);
+      expect(text, slug).not.toMatch(/\$[\d,]+ an hour|there is no limit/i);
+    }
   });
 });

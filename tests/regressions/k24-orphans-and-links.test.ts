@@ -133,7 +133,7 @@ describe("K26: next steps right after the result", () => {
     const { nextStepsFor } = await import("@/components/calculator/next-steps");
     const texas = { code: "TX", name: "Texas" };
     expect(nextStepsFor("personal-injury", "Personal Injury", texas).map((s) => s.id)).toEqual([
-      "category_hub", "compare_tool", "guide", "settlement_estimator",
+      "category_hub", "guide", "settlement_estimator",
     ]);
     expect(nextStepsFor("divorce", "Divorce", texas).map((s) => s.id)).toEqual([
       "category_hub", "compare_tool", "divorce_court_facts", "guide",

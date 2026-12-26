@@ -5,7 +5,6 @@
  * Tests cover:
  *   - findCategoryBySlug (category-repository) — static data lookup
  *   - findStateByCode / findStateBySlug (state-repository) — static data lookup
- *   - costs.json direct lookup by category/state/complexity (data-integrity cross-check)
  */
 
 import { describe, it, expect } from "vitest";
@@ -18,41 +17,6 @@ import {
   findStateByCode,
   findStateBySlug,
 } from "@/lib/repositories/state-repository";
-import rawCosts from "../src/data/seed/costs.json";
-
-// ── Types ─────────────────────────────────────────────────────────────────────
-
-interface CostCell {
-  category: string;
-  state_code: string;
-  complexity: string;
-  cost_low: number;
-  cost_median: number;
-  cost_high: number;
-  hourly_rate_low?: number | null;
-  hourly_rate_median?: number | null;
-  hourly_rate_high?: number | null;
-  sources?: string[];
-}
-
-const costs = rawCosts as CostCell[];
-
-// ── Helper: in-memory cost lookup (mirrors what the DB does) ──────────────────
-
-function lookupCost(
-  category: string,
-  stateCode: string,
-  complexity: string,
-): CostCell | undefined {
-  return costs.find(
-    (c) =>
-      c.category === category &&
-      c.state_code === stateCode &&
-      c.complexity === complexity,
-  );
-}
-
-// ── Suite: category-repository (static data) ──────────────────────────────────
 
 describe("findAllCategories — static data", () => {
   it("returns a non-empty array", async () => {
@@ -178,70 +142,5 @@ describe("findStateBySlug — normal, boundary, missing cases", () => {
   it("returns null for an empty string", async () => {
     const s = await findStateBySlug("");
     expect(s).toBeNull();
-  });
-});
-
-// ── Suite: in-memory cost lookup (category/state/complexity) ──────────────────
-
-describe("in-memory cost lookup — normal, boundary, missing", () => {
-  it("finds a cost cell for divorce/CA/simple", () => {
-    const cell = lookupCost("divorce", "CA", "simple");
-    expect(cell).toBeDefined();
-    expect(cell?.category).toBe("divorce");
-    expect(cell?.state_code).toBe("CA");
-    expect(cell?.complexity).toBe("simple");
-  });
-
-  it("finds a cost cell for immigration/NY/complex", () => {
-    const cell = lookupCost("immigration", "NY", "complex");
-    expect(cell).toBeDefined();
-    expect(cell?.category).toBe("immigration");
-  });
-
-  it("finds a cost cell for dui/TX/moderate", () => {
-    const cell = lookupCost("dui", "TX", "moderate");
-    expect(cell).toBeDefined();
-    expect(cell?.cost_median).toBeGreaterThan(0);
-  });
-
-  it("all 8 categories x 51 states x 3 complexities = 1224 cells are reachable", () => {
-    const categories = ["divorce", "dui", "personal-injury", "bankruptcy", "real-estate", "estate-planning", "criminal-defense", "immigration"];
-    const states = (rawCosts as CostCell[])
-      .map((c) => c.state_code)
-      .filter((v, i, a) => a.indexOf(v) === i);
-    const complexities = ["simple", "moderate", "complex"];
-
-    let found = 0;
-    for (const cat of categories) {
-      for (const state of states) {
-        for (const complexity of complexities) {
-          const cell = lookupCost(cat, state, complexity);
-          if (cell) found++;
-        }
-      }
-    }
-    expect(found).toBe(1224);
-  });
-
-  it("returns undefined for a non-existent combination", () => {
-    const cell = lookupCost("divorce", "ZZ", "simple");
-    expect(cell).toBeUndefined();
-  });
-
-  it("returns undefined for an invalid complexity value", () => {
-    const cell = lookupCost("divorce", "CA", "impossible");
-    expect(cell).toBeUndefined();
-  });
-
-  it("boundary: finds first state alphabetically (AL)", () => {
-    const cell = lookupCost("divorce", "AL", "simple");
-    expect(cell).toBeDefined();
-    expect(cell?.state_code).toBe("AL");
-  });
-
-  it("boundary: finds last state alphabetically (WY)", () => {
-    const cell = lookupCost("divorce", "WY", "complex");
-    expect(cell).toBeDefined();
-    expect(cell?.state_code).toBe("WY");
   });
 });

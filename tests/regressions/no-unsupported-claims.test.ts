@@ -1,5 +1,4 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
-import costs from "@/data/seed/costs.json";
 import facts from "@/data/state-facts.json";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -62,9 +61,6 @@ const FACT_TEXTS = (facts as Array<{ label: string; summary: string; exceptions:
   .map((quoted) => quoted.replace(/\s+/g, " "))
   .sort((a, b) => b.length - a.length);
 
-const METHOD_NOTE = /modeled from published national fee guides and rate surveys/i;
-const NOT_QUOTES = /not quotes from (?:law )?firms/i;
-
 describe("K3/K4: pages describe the figures as modeled estimates, never as recorded or verified data", () => {
   const SINGLE_PAGES: Array<[string, () => Promise<string>]> = [
     ["/", () => renderPage(HomePage)],
@@ -78,7 +74,7 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
   ];
 
   it.each(SINGLE_PAGES)("%s", async (path, render) => {
-    expectClean(path, text(await render()));
+    expectClean(path, withoutFactText(text(await render())));
   });
 
   it("the layout metadata (description, Open Graph, Twitter) makes no unsupported claim", () => {
@@ -153,7 +149,7 @@ describe("K3/K4: a short plain-language method note replaces the claims", () => 
   it("every category hub carries the same note", async () => {
     for (const category of CATEGORIES) {
       const html = text(await renderPage(CategoryHubPage, { category: category.slug }));
-      expect(html, category.slug).toMatch(METHOD_NOTE);
+      expect(html, category.slug).toContain("court and government figures come from the page linked beside each one, on the day shown.");
     }
   });
 
@@ -164,18 +160,11 @@ describe("K3/K4: a short plain-language method note replaces the claims", () => 
     expect(html).not.toMatch(/refreshed|reviewed and updated|we (?:review|update)/i);
   });
 
-  it("the divorce hub says its figures are modeled and names exactly the sources the divorce rows cite", async () => {
-    const html = text(await renderPage(DivorceCostByStatePage));
-    expect(html).toMatch(METHOD_NOTE);
-    expect(html).toMatch(NOT_QUOTES);
-    const hosts = new Set(
-      (costs as Array<{ category: string; sources?: string[] }>)
-        .filter((row) => row.category === "divorce")
-        .flatMap((row) => row.sources ?? [])
-        .map((url) => new URL(url).hostname.replace(/^www\./, "")),
-    );
-    expect([...hosts].sort()).toEqual(["bls.gov", "clio.com", "legalzoom.com", "nolo.com"]);
-    for (const name of ["Nolo", "LegalZoom", "Clio", "Bureau of Labor Statistics"]) expect(html, name).toContain(name);
+  it("the divorce hub shows court figures with their links, no modeled total and no price guide", async () => {
+    const raw = await renderPage(DivorceCostByStatePage);
+    expect(text(raw)).not.toMatch(/modeled|median|Nolo|LegalZoom|Bureau of Labor Statistics/i);
+    expect(raw).not.toMatch(/href="https?:\/\/[^"]*(?:nolo|legalzoom|alllaw|findlaw)\./i);
+    expect(raw).toMatch(/href="https:\/\/[^"]*courts/i);
   });
 
   it("the home page and About page promise no update cadence", async () => {

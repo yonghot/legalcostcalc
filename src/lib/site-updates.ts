@@ -14,7 +14,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     date: "2026-12-27",
     title: "The dollar totals are gone; the pages show official fees and rules, and work out your own sum",
     body:
-      "The cost totals on this site were worked out from other companies' price guides. They are gone: the low, middle and high totals, the three case sizes, the hourly bands, the case lengths and the charts. In their place are figures read from court, law and agency pages, each with its link and the day it was read, one average hourly lawyer rate for each state from Clio, and a calculator that multiplies the hours you enter by a rate and adds the court fee. The statistics files have new columns: each row is one official figure for one state, with its source and the day it was read.",
+      "The cost totals on this site were worked out from other companies' price guides. They are gone: the low, middle and high totals, the three case sizes, the hourly bands, the case lengths and the charts. In their place are figures read from court, law and agency pages, each with its link and the day it was read, one average hourly lawyer rate for each state from Clio, and a calculator that multiplies the hours you enter by a rate and adds the court fee. The statistics files have new columns: each line is one official figure for one state, with its source and the day it was read.",
     commits: [],
     files: [{ path: "src/lib/seo/statistics.ts", marker: "export function statisticsRows(" }],
   },

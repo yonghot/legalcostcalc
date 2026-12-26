@@ -149,7 +149,7 @@ describe("ad-proximity — SettlementEstimatorForm never renders an ad slot", ()
   it("has zero AdUnit/AdProvider call sites — no proximity risk on this page", () => {
     const html = renderToStaticMarkup(createElement(SettlementEstimatorForm, {}));
 
-    expect(html).toContain("Estimate My Net");
+    expect(html).toContain("Show what is left");
     for (const marker of AD_MARKERS) {
       expect(html).not.toContain(marker);
     }

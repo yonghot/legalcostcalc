@@ -107,7 +107,7 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
       await renderPage(CategoryHubPage, { category: "bankruptcy" }),
       await renderPage(StateHubPage, { state: "florida" }),
     ]) {
-      const link = html.match(/<a\b[^>]*href="\/"[^>]*>Calculate your own estimate<\/a>/);
+      const link = html.match(/<a\b[^>]*href="\/"[^>]*>Work out your own cost<\/a>/);
       expect(link, "next step").not.toBeNull();
       expect(classOf(link![0])).toContain("min-h-11");
     }

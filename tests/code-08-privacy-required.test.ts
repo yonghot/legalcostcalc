@@ -46,7 +46,6 @@ describe("CODE-08 — privacy policy required elements", () => {
       "Google AdSense",
       "Google Analytics",
       "Vercel",
-      "Supabase",
     ]) {
       expect(PRIVACY_SOURCE, `${vendor} must be named in the vendor list`).toContain(vendor);
     }

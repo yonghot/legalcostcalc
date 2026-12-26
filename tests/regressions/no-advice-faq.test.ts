@@ -30,7 +30,8 @@ const templates = CATEGORIES.flatMap((c) => (c.faqTemplates ?? []).map((t) => ({
 describe("advice-type FAQ templates are cost or general-information questions", () => {
   it("covers the category FAQ templates of all 8 matter types", () => {
     expect(new Set(templates.map((t) => t.slug)).size).toBe(8);
-    expect(templates.length).toBeGreaterThanOrEqual(16);
+    // Questions that leaned on modeled figures are gone; the official-figure questions are built per page.
+    expect(templates.length).toBeGreaterThanOrEqual(12);
   });
 
   it.each(ADVICE_QUESTION)("no template question asks '%s'", (_name, pattern) => {

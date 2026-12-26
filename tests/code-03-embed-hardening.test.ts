@@ -115,10 +115,11 @@ describe("CODE-03 — GA4 embed_loaded still fires with the referring host param
   });
 });
 
-describe("CODE-03 — the same GEO answer block is wired into the embed page", () => {
-  it("embed page imports and renders <AnswerBlock> built via buildAnswerBlock", () => {
-    const embedPageSrc = readSource("src/app/embed/[state]/[slug]/page.tsx");
-    expect(embedPageSrc).toMatch(/<AnswerBlock/);
-    expect(embedPageSrc).toMatch(/buildAnswerBlock/);
+describe("CODE-03 — the embed holds the calculator and nothing modeled", () => {
+  it("passes the page's own pair, and the state limit to the settlement form, with no answer block", () => {
+    const src = readSource("src/app/embed/[state]/[slug]/page.tsx");
+    expect(src).toMatch(/pair=\{costPair\(categoryInfo\.slug, stateInfo\.code\)\}/);
+    expect(src).toMatch(/<SettlementEstimatorForm limits=\{getFacts\(stateInfo\.code, "fees\/contingency-limit"\)\}/);
+    expect(src).not.toMatch(/AnswerBlock|getCostForPage/);
   });
 });

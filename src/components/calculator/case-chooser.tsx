@@ -6,6 +6,7 @@ import { MissingChoice, missingProps } from "@/components/shared/missing-choice"
 import { MAX_QUOTE, type CalcMode, type EntryBox, type EntryProblem } from "@/lib/calculator-answer";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import type { FilingFee } from "@/lib/services/official-facts-service";
+import { proseState } from "@/lib/utils/format";
 import { BUTTON_OUTLINE, FOCUS_RING } from "@/lib/utils/styles";
 import { HOUR_STEPS, MAX_HOURS, MAX_RATE } from "@/lib/utils/time-cost";
 
@@ -173,7 +174,7 @@ export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName,
         <Amount id="rate" label="Hourly rate" prefix="$" value={rate} problem={problem} onType={onType} />
         {stateName && (
           <p className="text-sm text-slate-600">
-            {ownRate ? "Your rate." : `Filled in with the average in ${stateName} over all kinds of legal work. Change it if you know the rate.`}
+            {ownRate ? "Your rate." : `Filled in with the average in ${proseState(stateName)} over all kinds of legal work. Change it if you know the rate.`}
           </p>
         )}
       </div>

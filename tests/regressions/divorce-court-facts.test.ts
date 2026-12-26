@@ -25,7 +25,7 @@ type Raw = {
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
 const READ_DAYS = ["2026-11-22", "2026-12-23"];
-const PAGE_DATE = "2026-12-25";
+const PAGE_DATE = "2026-12-27";
 const RECORD = JSON.parse(
   readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-12-23.json"), "utf8"),
 ) as Array<{ state: string; fact: string; url: string; quote: string; checkedOn: string }>;
@@ -287,32 +287,20 @@ describe("divorce court facts: cell", () => {
 });
 
 describe("/divorce-cost-by-state: table cells equal the data", () => {
-  it("every state row shows its published text, link and date, and unverified cells only say Not verified", async () => {
-    const html = await renderPage(DivorceCostByStatePage);
-    const rows = html.split("<tr").slice(2);
+  it("every state row shows each fact with its links and day, and says so where none was read", async () => {
+    const rows = (await renderPage(DivorceCostByStatePage)).split("<tr").slice(2);
     expect(rows).toHaveLength(STATES.length);
     for (const state of STATES) {
       const row = rows.find((r) => r.includes(`>${esc(state.name)}<`))!;
-      expect(row, state.name).toBeDefined();
       const cells = row.split("<td").slice(1);
-      expect(cells).toHaveLength(5);
-      const neither = KINDS.every((kind) => !published(DATA[state.code]![kind]));
-      KINDS.forEach((kind, i) => {
-        const cell = cells[3 + i]!;
-        const f = DATA[state.code]![kind];
-        const label = kind === "residency" ? "Residency requirement:" : neither ? "Court filing fee and residency requirement:" : "Court filing fee:";
-        const body = plain(cell.replace(/^[^>]*>/, "")).replace(label, "").trim();
-        if (!published(f)) {
-          expect(body, `${state.code} ${kind}`).toBe("Not verified");
-          expect(body).not.toMatch(/[\d$]/);
-        } else {
-          expect(cell).toContain(esc(f.summary!));
-          expect(cell).toContain(esc(f.text!));
-          for (const s of f.sources!) {
-            expect(cell).toContain(`href="${esc(s.url)}"`);
-            expect(cell).toContain(esc(s.citation));
-          }
-          expect(cell).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
+      expect(cells).toHaveLength(4);
+      (["divorce/filing-fee", "divorce/residency", "divorce/waiting-period"] as const).forEach((key, i) => {
+        const cell = cells[1 + i]!;
+        const facts = getFacts(state.code, key);
+        if (facts.length === 0) expect(plain(cell), `${state.code} ${key}`).toContain("Not read yet");
+        for (const fact of facts) {
+          for (const source of fact.sources) expect(cell).toContain(`href="${esc(source.url)}"`);
+          expect(cell).toContain(formatDate(fact.checkedOn, "day"));
         }
       });
     }
@@ -320,14 +308,8 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
 
   it("stacks under md so the table needs no horizontal page scroll at 320px", async () => {
     const html = await renderPage(DivorceCostByStatePage);
-    expect(html).toContain('<table role="table" class="block w-full text-sm md:table md:min-w-full">');
-    const alwaysScrolls = /<div class="(?:[^"]*\s)?overflow-x-auto/;
-    expect(html).not.toMatch(alwaysScrolls);
-    for (const list of ["overflow-x-auto", "mt-4 overflow-x-auto", "overflow-x-auto rounded-lg"]) expect(`<div class="${list}">`).toMatch(alwaysScrolls);
-    expect('<div class="md:overflow-x-auto">').not.toMatch(alwaysScrolls);
-    expect(html).toContain("md:overflow-x-auto");
-    expect(html).toMatch(/<tr[^>]*class="grid grid-cols-\[minmax\(0,1fr\)_[^"]*md:table-row/);
-    expect(html).toMatch(/<td role="cell" class="md:table-cell [^"]*col-span-3/);
+    expect(html).toContain('<table role="table" class="block w-full md:table">');
+    expect(html).not.toContain("overflow-x-auto");
   });
 
   it("the prose counts equal the data", async () => {
@@ -338,39 +320,30 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
     const local = all.filter((r) => r.filingFee.status === "set-locally").length;
     const res = all.filter((r) => published(r.residency)).length;
     expect(divorceFactCounts()).toEqual({ filingFee: fee, filingFeeStated: stated, filingFeeSetLocally: local, residency: res });
-    expect(html).toContain(
-      `${fee} of ${STATES.length} jurisdictions have a filing fee entry (${stated} with an amount in the source and ${local} set locally) and ${res} of ${STATES.length} have a residency requirement entry.`,
-    );
+    expect(html).toContain(`Filing fees read for ${fee} of ${STATES.length}, residency rules for ${res}, `);
     expect(fee).toBe(stated + local);
-    expect(html).not.toContain(`${fee + 1} of ${STATES.length} jurisdictions have a filing fee`);
   });
 
-  it("intro, method paragraph and FAQ describe both kinds of figure and the new text has no advice vocabulary", async () => {
-    const html = plain(await renderPage(DivorceCostByStatePage)).replace(/&#x27;/g, "'");
-    expect(html.indexOf("Figures shown are median estimated total costs")).toBeLessThan(html.indexOf("How these estimates are built"));
-    expect(html).toContain("cost estimates above are modeled from published national fee guides");
-    expect(html).toContain("The court filing fee and residency requirement columns are not estimates");
-    expect(html).toMatch(/The cost estimates are medians modeled from national guides and rate surveys.*quoted from each state.s court, government or legislature page/);
-    expect(html).toContain("a state marked Not verified has no figure in those columns");
-    const prose = html.replace(/“[^”]*”/g, " ");
-    expect(prose).not.toMatch(ADVICE);
+  it("the page shows no modeled money and has no advice vocabulary", async () => {
+    const html = plain(await renderPage(DivorceCostByStatePage)).replace(/&#x27;/g, "\x27");
+    expect(html).not.toMatch(/modeled|median|estimated total/i);
+    expect(html.replace(/“[^”]*”/g, " ")).not.toMatch(ADVICE);
   });
 });
 
 describe("the scope of a filing fee entry is stated next to it", () => {
   const SCOPE = "A filing fee entry covers the charges stated in the source linked with it";
   it("on the comparison page and on a state page that has one", async () => {
-    expect(plain(await renderPage(DivorceCostByStatePage))).toContain(SCOPE);
+    expect(plain(await renderPage(DivorceCostByStatePage))).toContain("A filing fee entry covers only the charges its source states");
     for (const state of STATES) {
       const html = plain(await renderPage(StateHubPage, { state: state.slug } as never));
       expect(html.includes(SCOPE), state.slug).toBe(published(DATA[state.code]!.filingFee));
     }
   });
 
-  it("the page description counts only states with an amount", async () => {
-    const stated = Object.values(DATA).filter((r) => r.filingFee.status === "verified").length;
+  it("the page description names the three rules and fits", async () => {
     const description = String((await divorceMetadata()).description);
-    expect(description).toContain(`filing fee amounts for ${stated} `);
+    expect(description).toMatch(/filing fee, residency rule and waiting period for each state and DC/);
     expect(description.length).toBeLessThanOrEqual(160);
   });
 });

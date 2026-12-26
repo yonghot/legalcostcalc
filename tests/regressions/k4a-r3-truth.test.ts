@@ -18,7 +18,6 @@ import {
   stateShapeSentences,
   trajectorySentence,
 } from "@/lib/seo/state-context";
-import { buildStateFaq } from "@/lib/seo/state-faq";
 import { NAME_RE, collect, middle, money, nameToCode, seedTable, strictRank, tierRow, usd, wordsOf, type Page, type Tier } from "./helpers/k4a-oracle";
 
 /*
@@ -212,74 +211,6 @@ describe("r3-truth-R3-TXT-03 / R3C-01: the tier trajectory sentence prices each 
       return Number(m[1] ?? 0) === Math.max(...ranks) - Math.min(...ranks) ? [] : [`says ${m[1] ?? "the same rank"} for ranks ${ranks.join("/")}`];
     });
     expect(seen).toBeGreaterThan(100);
-    expect(v).toEqual([]);
-  });
-});
-
-describe("r3-truth-R3-TXT-04/05 and R3C-02: the complexity FAQ states the three prices and the tier ranks and concludes nothing from them", () => {
-  const complexityAnswer = (p: Page) => buildStateFaq(p.ctx, p.label).find((e) => /vary by complexity/.test(e.question))?.answer ?? "";
-  const O = "(\\d+)(?:st|nd|rd|th)";
-  const CASES = (category: string) => perCase(category, { simple: "(\\$[\\d,]+)", moderate: "(\\$[\\d,]+)", complex: "(\\$[\\d,]+)" });
-  const CLIMB = (median: string, category: string) => new RegExp(`^.+? has ${median}s of ${CASES(category)}, and its rank moves from ${O} of (\\d+) up to ${O}\\.$`);
-  const FALL = (median: string, category: string) => new RegExp(`^The three ${median}s are ${CASES(category)}, and the rank falls from ${O} of (\\d+) for the first to ${O} for the last\\.$`);
-  const FLAT = (median: string, category: string) => new RegExp(`^Yes: the ${median} is ${CASES(category)}, so the last is ([\\d.]+) times the first\\. The rank across the three is ${O}, ${O} and ${O} of (\\d+), (?:a spread of (\\d+) places?|the same rank for all three)\\.$`);
-
-  it("no page draws a conclusion from the ranks or prices: distinctive, concentrated, substantially, similar position", () => {
-    let seen = 0;
-    const v = collect((p) => {
-      const text = complexityAnswer(p);
-      if (text) seen++;
-      return /distinctive|concentrated|Substantially|similar position|standing|does not stand for every tier|moves the price/.test(text) ? [text] : [];
-    });
-    expect(seen).toBeGreaterThan(300);
-    expect(v).toEqual([]);
-  });
-
-  it("the prices, ranks, table size, span and spread equal the seed, and the variant follows the strict rank shift", () => {
-    const seen = { climb: 0, fall: 0, flat: 0 };
-    const v = collect((p) => {
-      const text = complexityAnswer(p);
-      const s = tierRow(p, "simple")!;
-      const m = tierRow(p, "moderate")!;
-      const c = tierRow(p, "complex")!;
-      const strict = (["simple", "moderate", "complex"] as const).map((tier) => {
-        const table = seedTable(p.category, tier);
-        return { rank: strictRank(table, table.find((r) => r.code === p.code)!.median), of: table.length };
-      });
-      const shift = strict[0]!.rank - strict[2]!.rank;
-      const out: string[] = [];
-      const prices = (a: string, b: string, c3: string) => {
-        if (money(a) !== s.median || money(b) !== m.median || money(c3) !== c.median) out.push(`prices ${a}/${b}/${c3}, seed ${s.median}/${m.median}/${c.median}`);
-      };
-      const { median } = wordsOf(p.category);
-      const climb = text.match(CLIMB(median, p.category));
-      const fall = text.match(FALL(median, p.category));
-      const flat = text.match(FLAT(median, p.category));
-      if (shift >= 4) {
-        seen.climb++;
-        if (!climb) return [`expected the climb form: ${text}`];
-        prices(climb[1]!, climb[2]!, climb[3]!);
-        if (Number(climb[4]) !== strict[0]!.rank || Number(climb[5]) !== strict[0]!.of || Number(climb[6]) !== strict[2]!.rank) out.push(`ranks ${climb[4]} of ${climb[5]} up to ${climb[6]}, seed ${strict[0]!.rank} of ${strict[0]!.of} to ${strict[2]!.rank}`);
-      } else if (shift <= -4) {
-        seen.fall++;
-        if (!fall) return [`expected the fall form: ${text}`];
-        prices(fall[1]!, fall[2]!, fall[3]!);
-        if (Number(fall[4]) !== strict[0]!.rank || Number(fall[5]) !== strict[0]!.of || Number(fall[6]) !== strict[2]!.rank) out.push(`ranks ${fall[4]} of ${fall[5]} to ${fall[6]}, seed ${strict[0]!.rank} of ${strict[0]!.of} to ${strict[2]!.rank}`);
-      } else {
-        seen.flat++;
-        if (!flat) return [`expected the flat form: ${text}`];
-        prices(flat[1]!, flat[2]!, flat[3]!);
-        const ranks = strict.map((x) => x.rank);
-        if (!(c.median > s.median)) out.push("answers Yes although the complex tier does not cost more");
-        if (Number(flat[4]) !== Math.round((c.median / s.median) * 10) / 10) out.push(`span ${flat[4]}x, seed ${Math.round((c.median / s.median) * 10) / 10}x`);
-        if ([flat[5], flat[6], flat[7]].join() !== ranks.join() || Number(flat[8]) !== strict[0]!.of) out.push(`ranks ${flat[5]}/${flat[6]}/${flat[7]} of ${flat[8]}, seed ${ranks.join("/")} of ${strict[0]!.of}`);
-        if (Number(flat[9] ?? 0) !== Math.max(...ranks) - Math.min(...ranks)) out.push(`spread ${flat[9] ?? 0}, seed ${Math.max(...ranks) - Math.min(...ranks)}`);
-      }
-      return out;
-    });
-    expect(seen.climb).toBeGreaterThan(20);
-    expect(seen.fall).toBeGreaterThan(20);
-    expect(seen.flat).toBeGreaterThan(100);
     expect(v).toEqual([]);
   });
 });

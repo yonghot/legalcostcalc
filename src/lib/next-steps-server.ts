@@ -1,4 +1,3 @@
-import { figureBasis } from "@/lib/constants/matter-basis";
 import { lowerKeepAcronyms, proseState } from "@/lib/utils/format";
 import { topTrafficPages } from "@/lib/top-traffic";
 import { compareWithAnother, DIVORCE_COURT_FACTS, PLEA_OR_TRIAL_BILLING, type NextStep } from "@/lib/next-steps";
@@ -40,7 +39,7 @@ export function homeNextSteps(): NextStep[] {
     steps.push({
       id: "top_page",
       href: top.path,
-      title: `See ${lowerKeepAcronyms(top.categoryName)} ${figureBasis(top.categorySlug).inTitles} in ${proseState(top.stateName)}`,
+      title: `See ${lowerKeepAcronyms(top.categoryName)} figures in ${proseState(top.stateName)}`,
       hint: "Ranked by page views.",
     });
   }

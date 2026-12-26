@@ -30,7 +30,7 @@ import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
 import { buildPairFaq } from "@/lib/seo/state-faq";
 import { costPair } from "@/lib/services/cost-pair-service";
-import { matterFactGroups, payingLessGroup, type FactGroup } from "@/lib/services/official-facts-service";
+import { getFacts, matterFactGroups, payingLessGroup, type FactGroup } from "@/lib/services/official-facts-service";
 import { rankStatesByTraffic } from "@/lib/top-traffic";
 import { aOrAn, formatCurrency, proseState, titleCase } from "@/lib/utils/format";
 import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
@@ -119,7 +119,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
   const lead = (
     <>
-      {!byHours && "On this site a personal injury case is worked out from the settlement. "}
+      {!byHours && "A personal injury lawyer takes a share of the settlement instead of billing hours. "}
+      {!byHours && getFacts(stateInfo.code, "fees/contingency-limit").length > 0 && `The official rule on that share in ${where} is below. `}
       {byHours && pair.rate && (
         <>
           Lawyers in {where} charge {formatCurrency(pair.rate)} an hour on average (<RateCredit />).{" "}
@@ -173,7 +174,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
               featuredPartners={getFeaturedPartners()}
             />
           ) : (
-            <SettlementEstimatorForm />
+            <SettlementEstimatorForm limits={getFacts(stateInfo.code, "fees/contingency-limit")} />
           )}
         </div>
 

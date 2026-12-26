@@ -13,8 +13,10 @@ const COVERAGE_CLAIM = /\bevery state\b|\ball (?:50|51) states\b|\ball states\b|
 const stepText = (steps: NextStep[]) => steps.map((s) => `${s.title} ${s.hint}`).join(" | ");
 const decode = (s: string) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&amp;/g, "&");
 
+const TABLED = CATEGORIES.filter((c) => c.slug !== "immigration");
+
 function hubRows(html: string): number {
-  const body = html.match(/<tbody[\s\S]*?<\/tbody>/)?.[0] ?? "";
+  const body = html.match(/<tbody[\s\S]*?<\/tbody>/g)?.find((t) => t.includes(">Alabama<")) ?? "";
   return (body.match(/scope="row"/g) ?? []).length;
 }
 
@@ -27,9 +29,9 @@ describe("UX P0-3 / K4: the category tables cover every state, and the Next step
 
   it("every category table lists all 50 states and DC", async () => {
     const rowsByCategory = await Promise.all(
-      CATEGORIES.map(async (c) => hubRows(await renderPage(CategoryHubPage, { category: c.slug }))),
+      TABLED.map(async (c) => hubRows(await renderPage(CategoryHubPage, { category: c.slug }))),
     );
-    expect(rowsByCategory).toEqual(CATEGORIES.map(() => STATES.length));
+    expect(rowsByCategory).toEqual(TABLED.map(() => STATES.length));
   });
 
   for (const category of CATEGORIES) {
@@ -42,7 +44,7 @@ describe("UX P0-3 / K4: the category tables cover every state, and the Next step
       expect(decode(block.replace(/<[^>]+>/g, " "))).not.toMatch(COVERAGE_CLAIM);
       const hub = hubRows(await renderPage(CategoryHubPage, { category: category.slug }));
       expect(block).toContain(`href="/category/${category.slug}"`);
-      expect(hub).toBe(STATES.length);
+      expect(hub).toBe(TABLED.includes(category) ? STATES.length : 0);
     });
 
     it(`${category.slug}: the server and client step builders make no all-states claim`, () => {

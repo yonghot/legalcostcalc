@@ -43,6 +43,18 @@ export function buildPairFaq(category: CategoryInfo, state: StateInfo): FaqEntry
     }
   }
 
+  if (category.slug === "personal-injury") {
+    const limited = getFacts(state.code, "fees/contingency-limit").length > 0;
+    entries.push({
+      question: `What is the fee for an injury claim in ${where}?`,
+      answer: `It is a share of any settlement or verdict, set in the agreement with the lawyer. ${
+        limited
+          ? `The official rule on that share in ${where} is under "Limits on the lawyer's share".`
+          : `We have no official limit on that share for ${where} here.`
+      }`,
+    });
+  }
+
   const rate = getLawyerRate(state.code);
   if (rate && category.slug !== "personal-injury") {
     entries.push({

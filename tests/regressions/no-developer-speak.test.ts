@@ -24,7 +24,7 @@ const BROKEN_PROSE = new RegExp(
     String.raw`\b[A-Za-z]+court's`,
     String.raw`\ba (?:estate|immigration)\b|\ban (?:divorce|dui|personal|bankruptcy|real|criminal)\b`,
     String.raw`\b\d*[02-9][123]th\b`,
-    String.raw`\bundefined\b|\bNaN\b|\[object|\$-\d|\$0(?!\d|,\d)|(?<![\d.])1 more hours|\b0 (?:states|places)\b|\b0 hours apart`,
+    String.raw`\bundefined\b|\bNaN\b|\[object|\$-\d|(?<!\bpay )\$0(?!\d|[.,]\d)|(?<![\d.])1 more hours|\b0 (?:states|places)\b|\b0 hours apart`,
   ].join("|"),
   "gi",
 );

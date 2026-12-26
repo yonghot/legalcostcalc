@@ -4,13 +4,9 @@ import * as slugRoute from "@/app/[state]/[slug]/page";
 import * as stateRoute from "@/app/[state]/page";
 import * as categoryRoute from "@/app/category/[category]/page";
 import * as embedRoute from "@/app/embed/[state]/[slug]/page";
-import costsSeed from "@/data/seed/costs.json";
+import { CATEGORIES } from "@/lib/constants/categories";
 
-type SeedRow = { state_code: string; category: string };
 
-const SEED_PAIRS = new Set((costsSeed as SeedRow[]).map((r) => `${r.state_code}:${r.category}`));
-const SEED_STATES = new Set((costsSeed as SeedRow[]).map((r) => r.state_code));
-const SEED_CATEGORIES = new Set((costsSeed as SeedRow[]).map((r) => r.category));
 
 interface DynamicRoute {
   dynamicParams?: boolean;
@@ -28,12 +24,6 @@ const ROUTES: Array<[string, DynamicRoute]> = [
 describe("K7: unknown paths under the dynamic routes are real 404s", () => {
   it.each(ROUTES)("%s exports dynamicParams = false", (_name, route) => {
     expect(route.dynamicParams).toBe(false);
-  });
-
-  it("the seed covers 51 states and 8 categories", () => {
-    expect(SEED_STATES.size).toBe(51);
-    expect(SEED_CATEGORIES.size).toBe(8);
-    expect(SEED_PAIRS.size).toBe(408);
   });
 
   it.each([
@@ -63,7 +53,7 @@ describe("K7: unknown paths under the dynamic routes are real 404s", () => {
 
   it("/category/[category] statically generates the 8 matter categories", async () => {
     const params = (await categoryRoute.generateStaticParams()) as Array<{ category: string }>;
-    expect(params.map((p) => p.category).sort()).toEqual([...SEED_CATEGORIES].sort());
+    expect(params.map((p) => p.category).sort()).toEqual(CATEGORIES.map((c) => c.slug).sort());
   });
 
   it.each([

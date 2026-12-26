@@ -59,9 +59,10 @@ import DivorceCostByStatePage, {
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { STATES } from "@/lib/constants/states";
-import { PAGE_INDEX, getCostByComplexity } from "@/lib/page-index";
+import { PAGE_INDEX } from "@/lib/page-index";
 import { isIndexable } from "@/lib/index-policy";
-import { formatCurrency } from "@/lib/utils/format";
+import { getFacts } from "@/lib/services/official-facts-service";
+import { Footer } from "@/components/layout/footer";
 import { titleText } from "./regressions/helpers/title";
 
 const ADVICE_VERB_PATTERNS = [
@@ -80,23 +81,17 @@ describe("/divorce-cost-by-state — real data, no fabrication", () => {
     for (const state of STATES) expect(body, state.name).toContain(`>${state.name}</a>`);
   });
 
-  it("every row's uncontested/contested figures are the REAL simple/complex costs.json values", () => {
+  it("prints each state's court fee, residency rule and waiting period as read, and no modeled money", () => {
     const html = renderToStaticMarkup(createElement(DivorceCostByStatePage));
-
-    // Spot-check a handful of states across the alphabet.
-    const sample = ["CA", "TX", "NY", "FL", "WY"];
-    for (const code of sample) {
-      const state = STATES.find((s) => s.code === code);
-      if (!state) continue;
-      const uncontested = getCostByComplexity(code, "divorce", "simple");
-      const contested = getCostByComplexity(code, "divorce", "complex");
-      if (uncontested != null) {
-        expect(html).toContain(formatCurrency(uncontested));
-      }
-      if (contested != null) {
-        expect(html).toContain(formatCurrency(contested));
+    const rows = html.match(/<tbody[\s\S]*?<\/tbody>/)![0].match(/<tr\b[\s\S]*?<\/tr>/g)!;
+    const bare = (text: string) => text.replace(/<[^>]+>/g, "").replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    for (const state of STATES) {
+      const row = bare(rows.find((r) => r.includes(`>${state.name}</a>`))!);
+      for (const key of ["divorce/filing-fee", "divorce/residency", "divorce/waiting-period"] as const) {
+        for (const fact of getFacts(state.code, key)) expect(row, state.code).toContain(fact.summary);
       }
     }
+    expect(html).not.toMatch(/median|>(?:Uncontested|Contested) \(/i);
   });
 
   it("links every row to the state's divorce page when the index policy keeps it, and to the state hub otherwise", () => {
@@ -115,9 +110,10 @@ describe("/divorce-cost-by-state — real data, no fabrication", () => {
 
 describe("/divorce-cost-by-state — UPL-safe copy + disclaimer invariant", () => {
   it("renders the disclaimer (top and bottom)", () => {
-    const html = renderToStaticMarkup(createElement(DivorceCostByStatePage));
-    const disclaimerCount = (html.match(/Not legal advice|NOT legal advice/gi) || []).length;
-    expect(disclaimerCount).toBeGreaterThanOrEqual(2);
+    const page = renderToStaticMarkup(createElement(DivorceCostByStatePage));
+    expect(page).toMatch(/Not legal advice/i);
+    expect(page).toContain('href="#disclaimer"');
+    expect(renderToStaticMarkup(createElement(Footer))).toContain('id="disclaimer"');
   });
 
   it("contains no advice-verb language", () => {

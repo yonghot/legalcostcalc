@@ -2,12 +2,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 import ContactPage from "@/app/contact/page";
-import EmbedPage from "@/app/embed/[state]/[slug]/page";
 import SearchPage from "@/app/search/page";
 import { ContactForm, fieldOfError, validateContactFields } from "@/components/shared/contact-form";
 import { SearchResults } from "@/components/shared/site-search";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { feeLineText } from "@/lib/fee-lines";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import { renderPage } from "./helpers/render";
 
@@ -62,16 +60,5 @@ describe("the search page", () => {
     const [matter, state] = example.toLowerCase().split(" cost in ");
     expect(html).toContain(`href="/${state}/${matter}-cost"`);
     expect(html).not.toContain('href="/category/bankruptcy"');
-  });
-});
-
-describe("the widget's list of costs", () => {
-  it("gives dates in words and ranges with a dash, as the page does", async () => {
-    expect(feeLineText("USCIS filing fee ($675-$1,440, varies by form; as of 2024-04-01)")).toBe(
-      "USCIS filing fee ($675–$1,440, varies by form; as of April 1, 2024)",
-    );
-    const text = (await renderPage(EmbedPage as never, { state: "california", slug: "immigration-cost" })).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
-    expect(text).toContain("since April 1, 2024");
-    expect(text).not.toMatch(/\b20\d\d-\d\d-\d\d\b/);
   });
 });

@@ -5,8 +5,6 @@ import { ownFactCount } from "@/lib/services/official-facts-service";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 
-export * from "@/lib/modeled-figures";
-
 /** Official figures of the state's own, the average lawyer rate counted as one. Below it a page repeats its neighbours. */
 const MIN_OWN_FIGURES = 2;
 

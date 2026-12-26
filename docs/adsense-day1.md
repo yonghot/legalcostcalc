@@ -21,7 +21,7 @@ as of this report:
    surfaced 2/9, and a third ("30-seconds-of-inactivity + interaction")
    auto-activated 3/9. (A back-button trigger that also shipped was removed
    6/15.) The 30-second-inactivity trigger is a real risk on this site
-   because users pause mid-calculation (reviewing category/state/complexity
+   because users pause mid-calculation (reviewing matter, state and hours
    selections before hitting Calculate) — a vignette firing there is a
    textbook accidental-click trap.
 2. The in-page ad **load-frequency slider** was removed 4/16 and replaced by

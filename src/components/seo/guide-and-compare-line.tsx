@@ -5,7 +5,7 @@ export function HubNextStep({ className }: { className?: string }) {
   return (
     <div data-visit-section="next-steps" className={className}>
       <Link href="/" className={BUTTON_OUTLINE}>
-        Calculate your own estimate
+        Work out your own cost
       </Link>
       <p className="mt-3 max-w-read text-base text-slate-700">
         How these fees are billed is explained in{" "}

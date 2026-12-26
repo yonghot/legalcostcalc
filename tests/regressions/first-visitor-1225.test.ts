@@ -5,23 +5,15 @@ import { renderPage } from "./helpers/render";
 import MatterPage from "@/app/[state]/[slug]/page";
 import StatePage from "@/app/[state]/page";
 import CategoryPage from "@/app/category/[category]/page";
-import AboutPage from "@/app/about/page";
-import ByStatePage from "@/app/divorce-cost-by-state/page";
-import { AnswerPanel } from "@/components/calculator/answer-panel";
-import { CaseChooser } from "@/components/calculator/case-chooser";
-import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { CompareTool } from "@/components/compare/compare-tool";
 import { Footer } from "@/components/layout/footer";
-import { CASE_WORDS } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { figureBasis } from "@/lib/constants/matter-basis";
 import { STATES } from "@/lib/constants/states";
-import { rangeText, splitFeeLine } from "@/lib/fee-lines";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
-import { getCostForPage } from "@/lib/services/cost-service";
-import { aOrAn, proseState } from "@/lib/utils/format";
+import { costPair } from "@/lib/services/cost-pair-service";
+import { proseState } from "@/lib/utils/format";
 
 const plain = (html: string) =>
   html
@@ -30,7 +22,6 @@ const plain = (html: string) =>
     .replace(/&#x27;/g, "'")
     .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ");
-const REPAID = "It does not include what is repaid to creditors.";
 const COURT_FACTS = "Court filing fee and residency rule in each state";
 const MATTERS = CATEGORIES.map((c) => c.slug);
 
@@ -167,15 +158,20 @@ describe("the link to the comparison brings the state and the matter along", () 
     return props.href === "/compare" ? props : compareLink(props.children);
   };
   const form = () => plain(renderToStaticMarkup(createElement(CompareTool)));
+  /** The page's memory as it stands after a comparison of one matter in two states. */
+  const compared = (matter: string, first: string, second: string) => {
+    remember("compare|state-1", first);
+    remember("compare|state-2", second);
+    remember("compare|matter-1", matter);
+    remember("compare|hours", "10");
+    remember("compare|pairs", [costPair(matter, first), costPair(matter, second)]);
+  };
 
   it("in the page's memory only: the address and the count stay without them", async () => {
     const sent: unknown[][] = [];
     vi.stubGlobal("window", { localStorage: { getItem: () => null }, gtag: (...args: unknown[]) => sent.push(args) });
-    remember("compare|mode", "categories");
-    remember("compare|state-2", "TX");
-    const side = async (code: string, name: string) => ({ stateCode: code, stateName: name, costs: await getCostForPage("dui", code) });
-    remember("compare|states", { category: "dui", states: [await side("OH", "Ohio"), await side("TX", "Texas")] });
-    expect(form()).toContain("Your choice: DUI / DWI in Ohio and Texas");
+    compared("dui", "OH", "TX");
+    expect(form()).toContain("Your numbers: DUI / DWI, 10 hours");
 
     const link = compareLink(
       NextSteps({ categorySlug: "divorce", categoryName: "Divorce", state: { code: "CA", name: "California" } }),
@@ -190,13 +186,12 @@ describe("the link to the comparison brings the state and the matter along", () 
     expect(JSON.stringify(sent)).toContain('"link_url":"/compare"');
   });
 
-  it("a comparison of two states for divorce leads on to the court fees and residency rules", async () => {
-    const compared = async (matter: string) => {
-      const side = async (code: string, name: string) => ({ stateCode: code, stateName: name, costs: await getCostForPage(matter, code) });
-      remember("compare|states", { category: matter, states: [await side("CA", "California"), await side("NV", "Nevada")] });
+  it("a comparison of two states for divorce leads on to the court fees and residency rules", () => {
+    const shown = (matter: string) => {
+      compared(matter, "CA", "NV");
       return renderToStaticMarkup(createElement(CompareTool));
     };
-    expect(await compared("divorce")).toMatch(new RegExp(`<a href="/divorce-cost-by-state"[^>]*>${COURT_FACTS}</a>`));
-    expect(await compared("dui")).not.toContain("/divorce-cost-by-state");
+    expect(shown("divorce")).toMatch(new RegExp(`<a [^>]*href="/divorce-cost-by-state"[^>]*>${COURT_FACTS}</a>`));
+    expect(shown("dui")).not.toContain("/divorce-cost-by-state");
   });
 });

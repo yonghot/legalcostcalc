@@ -106,11 +106,11 @@ describe("K8: shipped policy keeps traffic-earning and sourced pages, noindexes 
     expect(policyData.noindex).toEqual([]);
   });
 
-  it("counts: 369 pass the information-gain gate, 69 stay indexable, 300 become noindex,follow", () => {
-    expect(INDEXABLE_PAGES).toHaveLength(369);
+  it("counts: 205 pass the information-gain gate, 69 stay indexable, 136 become noindex,follow", () => {
+    expect(INDEXABLE_PAGES).toHaveLength(205);
     expect(INDEXED_PAGES).toHaveLength(69);
     const dropped = INDEXABLE_PAGES.filter((p) => !isIndexable(p.state.code, p.category.slug));
-    expect(dropped).toHaveLength(300);
+    expect(dropped).toHaveLength(136);
     expect(INDEXED_PAGES.map((p) => p.path).sort()).toEqual([...KEPT].sort());
   });
 
@@ -161,7 +161,7 @@ const NOINDEXED_SAMPLE = [
   "/texas/personal-injury-cost",
   "/new-york/dui-cost",
   "/ohio/estate-planning-cost",
-  "/wyoming/immigration-cost",
+  "/texas/bankruptcy-cost",
   "/illinois/real-estate-cost",
 ];
 const KEPT_SAMPLE = [

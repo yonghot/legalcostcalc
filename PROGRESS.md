@@ -1,5 +1,11 @@
 # PROGRESS.md — LegalCostCalc
 
+## 지금 상태 (2026-12-26 21:25, AppFarm 3)
+- **라이브**: `40ae700`, `dpl_4T1Eq3DuxU4Lf6mXcmLmJE6fukgb`(12/26 20:00). 되돌릴 번호 `dpl_Gr1CWn8RgyvTmGYZibKZkqCm415X`(72b95bd). `feature/mvp-prototype`에 푸시하면 Vercel이 배포한다.
+- **라이브에 없는 것**: 1단계 가지 `fix/official-figures-only-20261226`(`630bcf7`, 만드는 중). 우리가 셈한 변호사 비용 1,224줄을 없애고, 방문자가 넣는 시간 × 그 주 요율 + 법원 공식 비용으로 바꾼다. 파산 쪽 먼저.
+- **어디까지**: 일감 A1·C1 끝, A2·B1·C2는 고치기 끝(자기 시험을 돌리던 중), B2·B3은 시작 안 함. 이어 가는 법은 `.claude/work/AppFarm3/STATE.md`의 "legal 1단계".
+- **날짜가 정해진 일**: 1/4~8 캘리포니아·오리건 법원 수수료표, 1월 첫 주 Clio 요율(`.claude/work/AppFarm1/JANUARY-2027.md`).
+
 ## 2026-12-26 — 방문 기록 모듈, 주소에 남지 않는 찾기 (배포 전, 가지 `next/contact-search-20261226`, AppFarm 3)
 
 - **상태: 배포하지 않았다.** 리더가 차례를 알리면 빌드한다(dentalcostfinder.co 다음). 바로 아래 항목(문의, 찾기, 이민 위젯)과 한 판으로 나간다. 돌린 것은 타입, 문법, 관련 시험이고, 전체 시험·빌드·휴대폰 폭은 그때 한다.

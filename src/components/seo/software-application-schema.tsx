@@ -15,9 +15,7 @@ interface SoftwareApplicationSchemaProps {
  * Schema.org SoftwareApplication (WebApplication subtype) JSON-LD for a
  * calculator/tool page. Helps Google/AI surface the interactive tool.
  *
- * NOTE: We deliberately do NOT emit aggregateRating/review — there is no real
- * rating data, and inventing it would be a structured-data policy violation.
- * `offers` advertises the tool as free (price 0), which is factual.
+ * No aggregateRating, review or Offer: structured data only says what the page shows.
  *
  * T11 E-E-A-T: adds `author`/`publisher` Organization linkage (mirrors
  * OrganizationSchema on the home page) and `dateModified` driven by the
@@ -42,11 +40,6 @@ export function SoftwareApplicationSchema({
     url,
     applicationCategory: "FinanceApplication",
     operatingSystem: "Web Browser",
-    offers: {
-      "@type": "Offer",
-      price: "0",
-      priceCurrency: "USD",
-    },
     ...(dateModified ? { dateModified } : {}),
     author: publisherNode(),
     publisher: publisherNode(),

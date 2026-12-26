@@ -1,5 +1,4 @@
 import type { ComparePreset } from "@/lib/compare-preset";
-import { figureBasis } from "@/lib/constants/matter-basis";
 import { proseState } from "@/lib/utils/format";
 
 export type NextStepId =
@@ -60,8 +59,8 @@ export function nextStepsFor(
     steps.push({
       id: "category_hub",
       href: `/category/${categorySlug}`,
-      title: `Compare ${categoryName} ${figureBasis(categorySlug).inTitles} across states`,
-      hint: "Estimates by state in one table.",
+      title: categorySlug === "immigration" ? "USCIS fees for the main immigration forms" : `${categoryName} fees and limits across states`,
+      hint: categorySlug === "immigration" ? "Federal figures, each with its source." : "Official figures, state by state.",
     });
     if (state) steps.push(compareWithAnother(state.code, state.name, categorySlug));
   }
@@ -79,7 +78,7 @@ export function nextStepsFor(
       id: "settlement_estimator",
       href: "/settlement-estimator",
       title: "See how much of a settlement is left after fees and costs",
-      hint: "An illustrative amount after the fee, case costs and any medical bills you enter.",
+      hint: "What is left after the fee, case costs and any medical bills you enter.",
     });
   }
   return steps;

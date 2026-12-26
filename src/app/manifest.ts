@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "LegalCostCalc — Legal Cost Calculator",
     short_name: "LegalCostCalc",
     description:
-      "Free legal cost calculator for all 50 US states. Get estimated costs for divorce, DUI, bankruptcy, personal injury, and more.",
+      "Free legal cost calculator for all 50 US states: hours times the state's average lawyer rate, plus the court fee.",
     start_url: "/",
     display: "standalone",
     background_color: "#ffffff",

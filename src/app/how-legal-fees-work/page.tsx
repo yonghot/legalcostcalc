@@ -1,5 +1,5 @@
 import { Metadata } from "next";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import Link from "next/link";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
@@ -7,11 +7,16 @@ import { ArticleSchema } from "@/components/seo/article-schema";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { PageContents } from "@/components/shared/page-contents";
 import { PageHeader } from "@/components/shared/page-header";
+import { FeeSchedule } from "@/components/shared/fee-schedule";
+import { factRow } from "@/components/seo/fact-group-section";
+import { RateCredit } from "@/components/seo/rate-credit";
 import { Section } from "@/components/shared/section";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { formatDate, getFamilyDate } from "@/lib/content-dates";
 import type { NextStep } from "@/lib/next-steps";
+import { guideFactGroup } from "@/lib/services/official-facts-service";
+import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 import { DEFAULT_STATE_SLUG } from "@/lib/constants/costs";
 import {
@@ -28,13 +33,7 @@ const PAGE_PATH = "/how-legal-fees-work";
 const TITLE = "How Legal Fees Work (2026): Hourly vs. Flat vs. Contingency";
 const DESCRIPTION = GUIDE_DESCRIPTION;
 
-// U-02 (부속U §4/§5) — original editorial guide, INFORMATIONAL ONLY. Explains
-// fee structures and the professional-conduct rules that govern them; makes
-// no claim about what a specific case will cost. Modeled on LaunchCostCalc's
-// /how-to-start-an-llc guide (commit 2746a0a). Static, hand-authored content
-// (skipFit — this is a fixed guide title, not a generated one, matching the
-// convention already used by about/page.tsx, contact/page.tsx, and
-// settlement-estimator/page.tsx for hand-crafted static titles).
+// skipFit: a fixed, hand-written title.
 export const metadata: Metadata = buildMeta({
   title: TITLE,
   description: DESCRIPTION,
@@ -53,26 +52,26 @@ const RELATED: NextStep[] = [
   {
     id: "calculator",
     href: "/",
-    title: "Estimate a cost by state and matter",
-    hint: "Estimated cost ranges by state, matter type, and complexity.",
+    title: "Work out a cost for your state and matter",
+    hint: "Your hours times your state's average rate, plus the court's filing fee.",
   },
   {
     id: "example_page",
     href: `/${DEFAULT_STATE_SLUG}/divorce-cost`,
-    title: "California divorce cost estimate",
-    hint: "Three kinds of case, each with its range, fees and sources.",
+    title: "California divorce: court fees and rules",
+    hint: "Official figures, each with its source and the day it was read.",
   },
   {
     id: "category_hub",
     href: "/category/personal-injury",
-    title: "Personal injury cost by state",
-    hint: "A contingency-fee example: the amounts are case expenses, not attorney fees.",
+    title: "Personal injury rules by state",
+    hint: "Time limits to sue and court filing fees.",
   },
   {
     id: "about",
     href: "/about",
-    title: "Where the estimates come from",
-    hint: "The data sources, the method and the publisher.",
+    title: "How the figures are read",
+    hint: "The sources, the hourly rate and what we do not have.",
   },
 ];
 
@@ -80,22 +79,20 @@ const RELATED: NextStep[] = [
 const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   "why-costs-differ": (
     <p>
-      Want an estimated dollar range for a specific matter and state? Use the{" "}
+      For one matter and state, the{" "}
       <Link href="/" className={TEXT_LINK}>
         legal cost calculator
       </Link>{" "}
-      — it gives a modeled estimate by state, matter type, and complexity. Personal injury figures cover case
-      expenses only, and real estate closing figures cover attorney fees only.
+      multiplies the hours you enter by the state&apos;s average hourly rate and adds the court&apos;s filing fee.
     </p>
   ),
   "hourly-billing": (
     <p>
-      Our{" "}
+      The{" "}
       <Link href="/category/dui" className={TEXT_LINK}>
-        DUI / DWI cost estimates by state
+        DUI / DWI pages by state
       </Link>{" "}
-      carry hourly rates, but they are neither plea prices nor trial prices. A first-time misdemeanor expected to end in a
-      plea is commonly billed as a{" "}
+      show what a first conviction can bring. A first-time misdemeanor expected to end in a plea can be billed as a{" "}
       <a href="#flat-fees" className={TEXT_LINK}>
         flat fee
       </a>
@@ -104,21 +101,20 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   ),
   "flat-fees": (
     <p>
-      Drafting a will is a classic flat-fee task:{" "}
+      Drafting a will is a classic flat-fee task. The{" "}
       <Link href="/category/estate-planning" className={TEXT_LINK}>
-        estate planning cost by state
+        estate planning pages by state
       </Link>{" "}
-      shows modeled total-cost estimates by complexity and hourly rates, not flat-fee quotes.
+      show when an estate can skip full probate.
     </p>
   ),
   "contingency-fees": (
     <p>
-      See the contingency-fee model in practice:{" "}
+      State limits on the lawyer&apos;s share are on the{" "}
       <Link href="/category/personal-injury" className={TEXT_LINK}>
-        personal injury cost by state
-      </Link>{" "}
-      — no hourly rate, just a percentage of any recovery. To see what a settlement could net after that
-      percentage and case expenses, use the{" "}
+        personal injury pages
+      </Link>
+      . To see what a settlement could leave after the share and case expenses, use the{" "}
       <Link href="/settlement-estimator" className={TEXT_LINK}>
         settlement estimator
       </Link>
@@ -131,13 +127,15 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
       <Link href="/legal-cost-statistics" className={TEXT_LINK}>
         legal cost statistics
       </Link>{" "}
-      page compares median estimated costs by matter type, built from the same estimates used throughout this
-      site, with the data available to download.
+      page lists official figures by state, such as small claims limits and time limits to sue, with the files to
+      download.
     </p>
   ),
 };
 
 export default function HowLegalFeesWorkPage() {
+  const rates = guideFactGroup();
+
   return (
     <div className="pb-16">
       <BreadcrumbSchema items={BREADCRUMBS} />
@@ -153,7 +151,12 @@ export default function HowLegalFeesWorkPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title="How Legal Fees Work: Hourly vs. Flat vs. Contingency (2026)"
-          lead={GUIDE_LEAD}
+          lead={
+            <>
+              {GUIDE_LEAD} Across the US, lawyers average ${NATIONAL_LAWYER_RATE} an hour (<RateCredit />), across all
+              kinds of legal work.
+            </>
+          }
           updated={getFamilyDate("guide")}
           style="day"
           byline={<AuthorByline lastUpdated={null} />}
@@ -176,21 +179,31 @@ export default function HowLegalFeesWorkPage() {
         </Section>
 
         {GUIDE_SECTIONS.map((s) => (
-          <Section key={s.id} id={s.id} heading={s.heading}>
-            <div className="max-w-read space-y-4 text-base text-slate-700">
-              {s.prose.split("\n\n").map((text) => (
-                <p key={text}>{text}</p>
-              ))}
-              {s.bullets && (
-                <ul className="list-disc space-y-2 pl-5">
-                  {s.bullets.map((b) => (
-                    <li key={b}>{b}</li>
-                  ))}
-                </ul>
-              )}
-              {IN_CONTEXT_LINKS[s.id]}
-            </div>
-          </Section>
+          <Fragment key={s.id}>
+            <Section id={s.id} heading={s.heading}>
+              <div className="max-w-read space-y-4 text-base text-slate-700">
+                {s.prose.split("\n\n").map((text) => (
+                  <p key={text}>{text}</p>
+                ))}
+                {s.bullets && (
+                  <ul className="list-disc space-y-2 pl-5">
+                    {s.bullets.map((b) => (
+                      <li key={b}>{b}</li>
+                    ))}
+                  </ul>
+                )}
+                {IN_CONTEXT_LINKS[s.id]}
+              </div>
+            </Section>
+            {s.id === "hourly-rates" && (
+              <Section id={rates.id} heading={rates.heading}>
+                <p className="max-w-read text-base text-slate-700">
+                  These are rates the government pays or accepts. They are not what a consumer pays for a lawyer.
+                </p>
+                <FeeSchedule caption={rates.heading} rows={rates.facts.map(factRow)} className="mt-3 max-w-4xl" />
+              </Section>
+            )}
+          </Fragment>
         ))}
 
         <section aria-labelledby="verify-notes" data-visit-section="verify-notes" className="mt-16 rounded-md border border-amber-200 bg-amber-50 p-4">

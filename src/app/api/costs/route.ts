@@ -1,51 +1,25 @@
 import { NextResponse } from "next/server";
-import { getCosts } from "@/lib/services/cost-service";
+import { z } from "zod";
+import { costPair } from "@/lib/services/cost-pair-service";
 import { successResponse } from "@/lib/types";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { VALID_COMPLEXITIES } from "@/lib/constants/costs";
-import { sanitizeForErrorMessage } from "@/lib/utils/api-security";
 import { withApiHandler, badRequest } from "@/lib/utils/api-handler";
 
+const Query = z.object({
+  category: z.string().refine((slug) => CATEGORIES.some((c) => c.slug === slug), "Invalid category"),
+  state: z
+    .string()
+    .transform((code) => code.toUpperCase())
+    .refine((code) => STATES.some((s) => s.code === code), "Invalid state code"),
+});
+
+/** One matter in one state: no other endpoint returns rates. */
 export const GET = withApiHandler(async ({ request, rateLimitRemaining }) => {
-  const { searchParams } = request.nextUrl;
-  const category = searchParams.get("category");
-  const state = searchParams.get("state");
-  const complexity = searchParams.get("complexity");
-
-  if (category && !CATEGORIES.some((c) => c.slug === category)) {
-    return badRequest(
-      `Invalid category: ${sanitizeForErrorMessage(category)}`,
-      rateLimitRemaining,
-    );
+  const query = Query.safeParse(Object.fromEntries(request.nextUrl.searchParams));
+  if (!query.success) {
+    const { path, code, message } = query.error.issues[0]!;
+    return badRequest(code === "custom" ? message : `The '${String(path[0])}' parameter is required`, rateLimitRemaining);
   }
-
-  if (state && !STATES.some((s) => s.code === state.toUpperCase())) {
-    return badRequest(
-      `Invalid state code: ${sanitizeForErrorMessage(state)}`,
-      rateLimitRemaining,
-    );
-  }
-
-  if (
-    complexity &&
-    !VALID_COMPLEXITIES.includes(
-      complexity as (typeof VALID_COMPLEXITIES)[number],
-    )
-  ) {
-    return badRequest(
-      `Invalid complexity. Must be one of: ${VALID_COMPLEXITIES.join(", ")}`,
-      rateLimitRemaining,
-    );
-  }
-
-  const costs = await getCosts({
-    category: category ?? undefined,
-    stateCode: state?.toUpperCase() ?? undefined,
-    complexity: complexity ?? undefined,
-  });
-
-  return NextResponse.json(
-    successResponse(costs, { count: costs.length }),
-  );
+  return NextResponse.json(successResponse(costPair(query.data.category, query.data.state)));
 });

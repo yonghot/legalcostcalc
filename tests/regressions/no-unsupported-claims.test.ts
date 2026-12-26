@@ -142,10 +142,12 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
 });
 
 describe("K3/K4: a short plain-language method note replaces the claims", () => {
-  it("the About page says the figures are modeled estimates shown as ranges, not firm quotes", async () => {
+  it("the About page says how the figures are read, what the rate is, and claims no modeled figure", async () => {
     const html = text(await renderPage(AboutPage));
-    expect(html).toMatch(METHOD_NOTE);
-    expect(html).toMatch(NOT_QUOTES);
+    expect(html).toContain("a second reader checks it against the same page");
+    expect(html).toContain("average over all kinds of legal work");
+    expect(html).toContain("What we do not have");
+    expect(html).not.toMatch(/modeled|median|Nolo/i);
   });
 
   it("every category hub carries the same note", async () => {

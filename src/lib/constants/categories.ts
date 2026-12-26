@@ -42,8 +42,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What costs beyond attorney fees can a DUI in {state} involve?",
         answerTemplate:
-          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees. Nationwide ranges for the education program, license reinstatement and the interlock device are in the fee list on this page. We have no figure for court fines, higher insurance premiums, or towing and impound.",
-        link: { href: "#common-fees", label: "See the fee list" },
+          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees.",
       },
       {
         questionTemplate: "Is a first-time DUI in {state} a misdemeanor or felony?",
@@ -70,12 +69,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "How do contingency fees work for personal injury cases in {state}?",
         answerTemplate:
-          "The cost data on this page expresses the attorney fee in a personal injury matter as a percentage of any settlement or verdict (a contingency fee) rather than an hourly bill. Whether court costs and expenses are owed if there is no recovery depends on the fee agreement.",
-      },
-      {
-        questionTemplate: "Is there a deadline to file a personal injury claim in {state}?",
-        answerTemplate:
-          "Yes. Each state sets its own statute of limitations for personal injury claims, so the deadline that applies in {state} is set by {state} law, and this page does not list it. Filing deadlines affect the ability to seek compensation and can impact legal costs. This is general information only, not legal advice.",
+          "On this site the attorney fee in a personal injury matter is worked out as a percentage of any settlement or verdict (a contingency fee) rather than an hourly bill. Whether court costs and expenses are owed if there is no recovery depends on the fee agreement.",
       },
     ],
     costFormationNotes: [
@@ -91,14 +85,9 @@ export const CATEGORIES: CategoryInfo[] = [
     description: "Legal costs for Chapter 7 and Chapter 13 bankruptcy filings",
     seoTitleTemplate: "Bankruptcy Cost in {state} {year} — LegalCostCalc",
     seoDescriptionTemplate:
-      "How much does bankruptcy cost in {state}? The median estimate, the low-to-high range and hourly rates, from simple to complex, with sources and dates.",
+      "What bankruptcy costs in {state}: the court fees, the average hourly lawyer rate and the court's figures, each with its source.",
     sortOrder: 4,
     faqTemplates: [
-      {
-        questionTemplate: "What is the difference between Chapter 7 and Chapter 13 bankruptcy costs in {state}?",
-        answerTemplate:
-          "The federal court filing fee is $338 for Chapter 7 and $313 for Chapter 13, the same in every state. Chapter 7 is a liquidation bankruptcy and Chapter 13 is a repayment-plan bankruptcy that runs over 3-5 years. Attorney fees can also differ between the two chapters. Both are filed in federal bankruptcy court.",
-      },
       {
         questionTemplate: "Which courses are required with a bankruptcy filing in {state}, and are they part of the attorney fee?",
         answerTemplate:
@@ -106,8 +95,8 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "Bankruptcy estimates cover the two common filing types. Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period, during which attorney fees can be split into an upfront portion plus amounts paid through the repayment plan itself.",
-      "A filer pays a federal court filing fee, unless a court waives it in Chapter 7, as well as the attorney fee. The court fee is the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate. Case complexity within either chapter — multiple creditors, contested exemptions, business assets, or a means-test dispute — can add attorney hours.",
+      "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 (repayment plan) runs over a 3-5 year repayment period. Within either chapter, multiple creditors, contested exemptions, business assets or a means-test dispute can add attorney hours.",
+      "A filer pays a federal court filing fee, unless a court waives it in Chapter 7, as well as the attorney fee. The court fee is the same nationwide: an amount set by statute plus charges from the federal bankruptcy court fee schedule. Credit counseling and debtor education course fees are separate.",
     ],
   },
   {
@@ -134,7 +123,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "A real estate closing is the point at which ownership of a property transfers from the seller to the buyer. A closing can be a standard residential purchase or one involving title problems, a short sale, new construction, or commercial elements. In a closing, the attorney's role can include contract review, title coordination, and attending the closing itself. A title defect that needs curing, a dispute between buyer and seller, or financing contingencies falling through can add attorney hours.",
-      "Attorney fees are one line item inside total closing costs, next to title search and title insurance, appraisal, recording fees, and any survey costs. The estimates on this page are for the attorney's fee, not the total closing costs. In some states an attorney is a required participant at closing; in others their involvement is optional.",
+      "Attorney fees are one line item inside total closing costs, next to title search and title insurance, appraisal, recording fees, and any survey costs. In some states an attorney is a required participant at closing; in others their involvement is optional.",
     ],
   },
   {
@@ -178,7 +167,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What is the difference between a public defender and a private attorney in {state}?",
         answerTemplate:
-          "A defendant in {state} who cannot afford a private attorney may qualify for a court-appointed public defender at no cost. Eligibility for a public defender depends on income level.",
+          "A defendant in {state} who cannot afford a private attorney may qualify for a court-appointed public defender. Eligibility depends on income, and some states charge a fee or order repayment.",
       },
       {
         questionTemplate: "Do criminal defense attorneys in {state} charge flat fees or hourly rates?",
@@ -188,7 +177,7 @@ export const CATEGORIES: CategoryInfo[] = [
     ],
     costFormationNotes: [
       "Criminal defense work depends on the charge and on how the case resolves, whether through a plea negotiation or at trial. A criminal case can include an arraignment, pretrial motions, plea negotiations, a trial, and sentencing. Misdemeanor charges and felony charges are classified separately under state law. An attorney's work at each stage can include evidence review, witness preparation, and court appearances, and a case with multiple counts, or one that proceeds to trial, can involve all of these stages.",
-      "Court-appointed public defenders are available at no direct cost to defendants who qualify financially. A public defender is an attorney appointed by the court to represent such a defendant. The figures on this page are for a case with a private attorney.",
+      "A public defender is an attorney appointed by the court to represent a defendant who qualifies financially.",
     ],
   },
   {
@@ -205,8 +194,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What government filing fees are required in addition to attorney fees for immigration in {state}?",
         answerTemplate:
-          "USCIS filing fees are set federally and apply regardless of state. Each form has its own fee. The range in the fee list on this page runs from the paper filing fee for a relative's petition (Form I-130) to the one for adjustment of status (Form I-485). Others are outside it: the general filing fee for a work permit (Form I-765), for example, is lower. These fees change periodically; check USCIS.gov for the current fee schedule.",
-        link: { href: "#common-fees", label: "See the fee list" },
+          "USCIS filing fees are set federally and apply regardless of state. Each form has its own fee. These fees change periodically; check USCIS.gov for the current fee schedule.",
       },
       {
         questionTemplate: "What drives the attorney cost of a green card application from {state}?",

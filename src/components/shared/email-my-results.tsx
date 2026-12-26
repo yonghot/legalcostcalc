@@ -88,7 +88,7 @@ export function EmailMyResults({ calcType, className }: EmailMyResultsProps) {
         role="status"
       >
         <p className="text-sm font-semibold text-slate-900">
-          Sent — check your inbox for a link to this result.
+          Sent. Check your inbox for a link to this page.
         </p>
       </div>
     );
@@ -96,9 +96,9 @@ export function EmailMyResults({ calcType, className }: EmailMyResultsProps) {
 
   return (
     <div className={className}>
-      <h3 className="text-base font-semibold text-slate-900">Email my results</h3>
+      <h3 className="text-base font-semibold text-slate-900">Email me this page</h3>
       <p className="mt-1 max-w-note text-sm text-slate-600">
-        We&apos;ll send you a link to this result. No promotional content — just the estimate.
+        We&apos;ll send a link to this page and its calculator. Your hours, rate and amounts are not sent.
       </p>
 
       <form method="dialog" onSubmit={handleSubmit} className="mt-3 flex max-w-read flex-col gap-3 sm:flex-row">
@@ -116,7 +116,7 @@ export function EmailMyResults({ calcType, className }: EmailMyResultsProps) {
           className={`min-w-0 flex-1 rounded-md border border-slate-300 px-3 py-2 text-base text-slate-900 placeholder:text-slate-400 ${FOCUS_RING}`}
         />
         <Button type="submit" variant="outline" disabled={status === "submitting"} className="h-11 flex-shrink-0 px-4 text-base">
-          {status === "submitting" ? "Sending..." : "Email me this result"}
+          {status === "submitting" ? "Sending..." : "Email me the link"}
         </Button>
       </form>
 
@@ -129,7 +129,7 @@ export function EmailMyResults({ calcType, className }: EmailMyResultsProps) {
           className={`mt-0.5 h-4 w-4 flex-shrink-0 rounded border-slate-300 text-teal-600 ${FOCUS_RING}`}
         />
         <label htmlFor={marketingCheckboxId} className="text-sm text-slate-600">
-          Also email me when 2026 legal cost data changes (separate from this one-time result email).
+          Also email me when the fees and rates on this site change (separate from this one-time email).
         </label>
       </div>
 

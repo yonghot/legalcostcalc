@@ -13,43 +13,29 @@ import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
 import { CompareTool } from "@/components/compare/compare-tool";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { caseCaption, isOtherChoice } from "@/lib/case-caption";
+import { buildAnswer, exampleAnswer } from "@/lib/calculator-answer";
 import { clearAllCalculatorData } from "@/lib/hooks/use-calculator-persistence";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { nextStepsFor } from "@/lib/next-steps";
 import { getCostForPage } from "@/lib/services/cost-service";
+import { costPair } from "@/lib/services/cost-pair-service";
 import { estimateSettlementNet } from "@/lib/utils/settlement-estimator";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-const ON_PAGE = "What makes it cost more or less";
+const ON_PAGE = "What moves the hours";
 const IN_GUIDE = "Why two similar cases can cost different amounts";
 
-const moderate = async (category: string, state: string) =>
-  (await getCostForPage(category, state)).find((c) => c.complexity === "moderate")!;
-
 describe("an example never looks like the visitor's own answer", () => {
-  const row = { category: "divorce", stateCode: "CA", complexity: "moderate" } as const;
-
-  it("knows when the lists say something else than the row that is shown", () => {
-    expect(isOtherChoice(row, row)).toBe(false);
-    expect(isOtherChoice(row, { ...row, category: "", stateCode: "" })).toBe(false);
-    expect(isOtherChoice(row, { ...row, category: "dui" })).toBe(true);
-    expect(isOtherChoice(row, { ...row, stateCode: "TX" })).toBe(true);
-    expect(isOtherChoice(row, { ...row, complexity: "simple" })).toBe(true);
-  });
-
-  it("says so above the number, and the number loses its colour", async () => {
-    expect(caseCaption({ ...row, example: true, pending: true, namePlace: true })).toBe(
-      "Example, not your choice: divorce in California, some terms to settle",
-    );
-    const cost = await moderate("divorce", "CA");
-    const panel = (pending: boolean) =>
-      renderToStaticMarkup(
-        createElement(AnswerPanel, { cost, categoryName: "Divorce", stateName: "California", example: true, pending }),
-      );
-    expect(panel(false)).toMatch(/text-5xl[^"]*text-teal-700/);
-    expect(panel(true)).toMatch(/text-5xl[^"]*text-slate-600/);
-    expect(panel(true)).toContain("Example, not your choice: ");
+  it("says whose figure it is above the number, and loses its colour beside another choice", () => {
+    const answer = exampleAnswer(costPair("divorce", "CA"))!;
+    const panel = (kind: "example" | "pending" | "yours") =>
+      renderToStaticMarkup(createElement(AnswerPanel, { answer, kind, namePlace: true }));
+    expect(panel("example")).toMatch(/text-5xl[^"]*text-teal-700/);
+    expect(panel("example")).toContain("Example, not your numbers: divorce in California, if the lawyer spends 10 hours");
+    expect(panel("pending")).toMatch(/text-5xl[^"]*text-slate-600/);
+    expect(panel("pending")).toContain("Example, not your choice: ");
+    expect(panel("yours")).toContain("Your numbers: divorce in California");
+    expect(panel("yours")).not.toContain("Example");
   });
 });
 
@@ -66,18 +52,17 @@ describe("K65-13: a link and Back do not lose the answer", () => {
     remember("settlement|output", estimateSettlementNet({ grossSettlement: 250_000, contingencyPct: 40, caseCosts: 10_000 }));
   };
 
-  it("cost calculator: on the page where it was asked, and on no other", async () => {
-    const example = await moderate("divorce", "CA");
+  it("cost calculator: on the page where it was asked, and on no other", () => {
     const page = (more: object = {}) =>
-      shown(createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example, ...more }));
-    expect(page()).toContain("Example: ");
-    const [simple] = (await getCostForPage("divorce", "CA")).filter((c) => c.complexity === "simple");
-    remember("cost||divorce|CA|complexity", "simple");
-    remember("cost||divorce|CA|answer", { rows: [simple], category: "divorce", state: "CA" });
-    expect(page()).toContain("Your choice: ");
+      shown(createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", pair: costPair("divorce", "CA"), ...more }));
+    expect(page()).toContain("Example, ");
+    remember("cost||divorce|CA|hours", "7");
+    remember("cost||divorce|CA|answer", buildAnswer(costPair("divorce", "CA"), { mode: "hours", hours: "7", rate: null, quote: "", filing: "" }));
+    expect(page()).toContain("Your numbers");
+    expect(page()).toContain("Lawyer: 7 hours");
     expect(page()).not.toContain("Example");
-    expect(page({ askPlace: true })).toContain("Example: ");
-    expect(page({ initialState: "TX", example: await moderate("divorce", "TX") })).toContain("Example: ");
+    expect(page({ askPlace: true })).toContain("Example, ");
+    expect(page({ initialState: "TX", pair: costPair("divorce", "TX") })).toContain("Example, ");
   });
 
   it("settlement estimator: the amounts and the answer", () => {
@@ -111,8 +96,8 @@ describe("K65-13: a link and Back do not lose the answer", () => {
 });
 
 describe("the answer leads to the next question", () => {
-  it("on a matter page, to the part of that page that answers it", async () => {
-    for (const { slug } of CATEGORIES) {
+  it("on a matter page billed by the hour, to the part of that page that answers it", async () => {
+    for (const { slug } of CATEGORIES.filter((c) => c.slug !== "personal-injury")) {
       const html = await renderPage(MatterPage, { state: "california", slug: `${slug}-cost` });
       const link = html.match(new RegExp(`<a href="#([a-z-]+)"[^>]*>${ON_PAGE}</a>`));
       expect(link, slug).not.toBeNull();
@@ -129,11 +114,10 @@ describe("the answer leads to the next question", () => {
   });
 
   it("not in the embedded calculator", async () => {
-    const example = await moderate("divorce", "CA");
     const html = renderToStaticMarkup(
-      createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example, monetizationDisabled: true }),
+      createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", pair: costPair("divorce", "CA"), monetizationDisabled: true }),
     );
-    expect(html).toContain("Example: ");
+    expect(html).toContain("Example, ");
     expect(html).not.toContain(ON_PAGE);
     expect(html).not.toContain(IN_GUIDE);
   });

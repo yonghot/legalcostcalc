@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "LegalCostCalc — How Much Will Your Legal Matter Really Cost?";
+export const alt = "LegalCostCalc: your hours times your state's average lawyer rate, plus the court fee";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -65,10 +65,7 @@ export default function OGImage() {
             marginBottom: "16px",
           }}
         >
-          How Much Will Your Legal
-          <br />
-          Matter{" "}
-          <span style={{ color: "#0D9488" }}>Really</span> Cost?
+          How much do legal fees cost?
         </h1>
         <p
           style={{
@@ -78,7 +75,7 @@ export default function OGImage() {
             maxWidth: "800px",
           }}
         >
-          Free cost estimates for 50 states &middot; 8 legal categories
+          Your hours times your state&apos;s average lawyer rate, plus the court fee
         </p>
         <div
           style={{

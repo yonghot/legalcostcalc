@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
-import { MethodNote } from "@/components/seo/method-note";
+import { RateCredit } from "@/components/seo/rate-credit";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 import Link from "next/link";
 import { SITE_NAME, buildMeta } from "@/lib/seo";
@@ -11,10 +11,12 @@ import { getFamilyDate } from "@/lib/content-dates";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 
+const DESCRIPTION =
+  "How LegalCostCalc reads its figures: official sources with the day read, one average hourly lawyer rate per state, and what we do not have.";
+
 export const metadata: Metadata = buildMeta({
-  title: "About LegalCostCalc: Our Data Sources & Methodology",
-  description:
-    "Learn how LegalCostCalc provides transparent legal cost estimates across all 50 US states. Our methodology, reference sources, and how to request a correction.",
+  title: "About LegalCostCalc: how the figures are read",
+  description: DESCRIPTION,
   path: "/about",
   skipFit: true,
 });
@@ -22,23 +24,6 @@ export const metadata: Metadata = buildMeta({
 const BREADCRUMBS = [
   { name: "Home", href: "/" },
   { name: "About", href: "/about" },
-];
-
-const SOURCES = [
-  { name: "Bureau of Labor Statistics (BLS) — Lawyers Occupational Outlook", url: "https://www.bls.gov/ooh/legal/lawyers.htm" },
-  {
-    name: "Clio Legal Trends Report — Lawyer Rate Benchmarks",
-    url: "https://www.clio.com/resources/legal-trends/compare-lawyer-rates/",
-  },
-  {
-    name: "U.S. Courts — Bankruptcy Basics & Fee Schedule",
-    url: "https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics",
-  },
-  { name: "USCIS — Immigration Filing Fees", url: "https://www.uscis.gov/forms/filing-fees" },
-  {
-    name: "Nolo — Legal Cost Research & Guides",
-    url: "https://www.nolo.com/legal-encyclopedia/ctp/cost-of-divorce.html",
-  },
 ];
 
 const BODY = "max-w-read space-y-4 text-base text-slate-700";
@@ -51,7 +36,7 @@ export default function AboutPage() {
       <WebPageSchema
         type="AboutPage"
         name="About LegalCostCalc"
-        description="Learn how LegalCostCalc provides transparent legal cost estimates across all 50 US states."
+        description={DESCRIPTION}
         path="/about"
         dateModified={dateRecord?.date}
       />
@@ -61,71 +46,46 @@ export default function AboutPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title="About LegalCostCalc"
-          lead="We provide transparent, data-driven legal cost estimates to help Americans understand what legal services cost in their state."
+          lead="Court and agency figures with their sources, one average hourly lawyer rate per state, and a calculator that works from the hours you enter."
           updated={dateRecord}
           style="day"
         />
 
-        <Section heading="Our Mission">
-          <p className={BODY}>
-            LegalCostCalc provides modeled cost ranges for common legal matters across all 50 states and the District of
-            Columbia, each shown with its sources and date.
-          </p>
-        </Section>
-
-        <Section heading="Our Data Sources">
+        <Section heading="How the figures are read">
           <div className={BODY}>
             <p>
-              Our cost estimates are illustrative estimates modeled from published national fee guides and rate surveys.
-              Key reference sources include:
+              Filing fees, limits, penalties and time limits come from court, statute and agency pages. One reader takes
+              each figure from the page and a second reader checks it against the same page. The link and the day it was
+              read stand beside the figure.
             </p>
-            <ul className="list-disc space-y-2 pl-5">
-              {SOURCES.map(({ name, url }) => (
-                <li key={url}>
-                  <a href={url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
-                    {name}
-                  </a>
-                </li>
-              ))}
-            </ul>
             <p>
-              Divorce court filing fees and residency requirements are not estimates. The{" "}
-              <Link href="/divorce-cost-by-state" className={TEXT_LINK}>
-                divorce cost by state
-              </Link>{" "}
-              table quotes each one from a state court, government or legislature page, with a link to that page and the
-              date it was read. An entry with no confirmed quote is marked Not verified.
+              A page shows the day its figures were read, not today&apos;s date. A court or agency can change a fee
+              after that day, so the linked page is the one that counts.
             </p>
           </div>
         </Section>
 
-        <Section heading="Methodology">
+        <Section heading="What the hourly rate is">
           <div className={BODY}>
             <p>
-              We present cost estimates as ranges (low, median, high) because legal costs vary significantly based on case
-              complexity, attorney experience, and local market conditions.
+              Each state has one average hourly rate, from <RateCredit />. It is an average over all kinds of legal
+              work. It is not the rate of divorce, criminal or any other kind of lawyer, and not a quote from a firm.
             </p>
-            <MethodNote scope="each state" className="" />
             <p>
-              Each estimate is one modeled figure for the whole matter. We have no split between lawyer and court costs, so
-              we cannot say how much of an estimate is court fees. Where a page turns an estimate into hours, it treats the
-              whole figure as lawyer time, which is arithmetic and not a count of hours billed. Two matters differ: personal
-              injury figures are case expenses without the attorney&apos;s fee, and real estate figures are the attorney&apos;s
-              fee without the other closing costs.
+              The calculator multiplies the hours you enter by that rate, or by a rate you type, and adds the
+              court&apos;s filing fee where it is one plain amount. Service of papers, experts and copies are not in the
+              total.
             </p>
-            <ol className="list-decimal space-y-2 pl-5">
-              <li>Start from published national fee guides and rate surveys</li>
-              <li>Segment by case complexity (simple, moderate, complex)</li>
-              <li>Publish each estimate as a range, with the public sources it draws on</li>
-            </ol>
           </div>
         </Section>
 
-        <Section heading="Data Freshness">
-          <p className={BODY}>
-            Each cost page shows the date its content was last updated. Legal fees change over time, so treat every figure
-            as a starting point and confirm current fees with attorneys in your area.
-          </p>
+        <Section heading="What we do not have">
+          <ul className="max-w-read list-disc space-y-2 pl-5 text-base text-slate-700">
+            <li>How many hours a case takes. That number is yours, from a lawyer or a fee agreement.</li>
+            <li>Hourly rates by kind of lawyer or by city.</li>
+            <li>What any firm charges, or what a whole case ends up costing.</li>
+            <li>Every figure for every state. One that was not read is left out or marked as not read.</li>
+          </ul>
         </Section>
 
         <Section heading="Publisher">
@@ -141,7 +101,7 @@ export default function AboutPage() {
             <p>{PUBLISHER.correctionText}</p>
             <p>
               LegalCostCalc is free to use and may be funded by advertising, including Google AdSense. If we add affiliate
-              links, they will be labeled. Advertising and any affiliate links do not influence our cost estimates.
+              links, they will be labeled. Advertising and any affiliate links do not influence the figures shown.
             </p>
           </div>
         </Section>

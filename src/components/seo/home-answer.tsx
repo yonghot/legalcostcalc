@@ -1,29 +1,12 @@
-import { buildStatisticsAggregate } from "@/lib/seo/statistics";
-import { formatCurrency, lowerKeepAcronyms } from "@/lib/utils/format";
-import { HOURLY_RATE_BENCHMARK } from "@/lib/constants/benchmarks";
-import { TEXT_LINK } from "@/lib/utils/styles";
+import { RateCredit } from "@/components/seo/rate-credit";
+import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 
 export function HomeAnswer() {
   return (
     <>
-      The average lawyer hourly rate was about {HOURLY_RATE_BENCHMARK.national} in{" "}
-      <a href={HOURLY_RATE_BENCHMARK.sourceUrl} className={TEXT_LINK} target="_blank" rel="noopener noreferrer">
-        {HOURLY_RATE_BENCHMARK.sourceLabel}
-      </a>
-      . The total depends on the matter, the state and how the lawyer bills.
+      The calculator multiplies your hours by your state&apos;s average hourly lawyer rate and adds the court&apos;s
+      filing fee. Across the US that rate averages ${NATIONAL_LAWYER_RATE} an hour (<RateCredit />); the total depends on the
+      matter, the state and the hours.
     </>
-  );
-}
-
-export function HomeMatterSpan() {
-  const { categoryRows } = buildStatisticsAggregate();
-  const costliest = categoryRows[0];
-  const cheapest = categoryRows[categoryRows.length - 1];
-  if (!costliest || !cheapest || costliest === cheapest) return null;
-
-  return (
-    <p className="max-w-read text-base text-slate-700">
-      {`In our modeled estimates the average of the state medians runs from ${formatCurrency(cheapest.nationalAverage)} for ${lowerKeepAcronyms(cheapest.categoryDisplayName)} to ${formatCurrency(costliest.nationalAverage)} for ${lowerKeepAcronyms(costliest.categoryDisplayName)}.`}
-    </p>
   );
 }

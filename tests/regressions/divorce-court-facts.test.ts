@@ -1,5 +1,4 @@
 import { describe, expect, it } from "vitest";
-import { feeRow } from "@/lib/fee-lines";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -14,7 +13,7 @@ import facts from "@/data/divorce-court-facts.json";
 import { getFamilyDate, formatDate } from "@/lib/content-dates";
 import dateEvidence from "../../docs/verification/content-dates.json";
 import { divorceFactCounts } from "@/lib/services/divorce-court-facts-service";
-import { findVerifiedFee, verifiedFeeLine } from "@/lib/verified-fees";
+import { getFacts } from "@/lib/services/official-facts-service";
 
 type Raw = {
   status: string;
@@ -416,40 +415,15 @@ describe("state overview pages", () => {
 describe("state divorce cost pages: the filing fee line comes from the same data", () => {
   it.each(STATES.map((s) => [s.name, s.slug, s.code] as const))("%s", async (_n, slug, code) => {
     const raw = await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never);
-    const html = plain(raw).replace(/&#x27;/g, "'").replace(/&amp;/g, "&");
-    const f = DATA[code]!.filingFee;
-    const fee = findVerifiedFee(code, "divorce");
-    if (!published(f)) {
-      expect(fee).toBeNull();
-      expect(html).toContain("Court filing fee depends on the state, court and case type");
-      expect(html).not.toMatch(/[Cc]ourt filing fee \(?\$/);
-      return;
+    const html = plain(raw).replace(/&#x27;/g, "'").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+    const shown = getFacts(code, "divorce/filing-fee");
+    expect(shown.length > 0).toBe(published(DATA[code]!.filingFee));
+    if (shown.length === 0) expect(html).not.toMatch(/filing fee:? \$/i);
+    for (const fact of shown) {
+      expect(html).toContain(fact.summary);
+      for (const source of fact.sources) expect(raw).toContain(`href="${esc(source.url)}"`);
     }
-    const line = verifiedFeeLine(fee!);
-    expect(line.toLowerCase()).toContain(f.summary!.toLowerCase());
-    // The schedule prints the line as its name and what stood in parentheses.
-    const { name, amount, detail } = feeRow(line);
-    expect(html).toContain(`${name} ${amount ?? detail}`);
-    expect(html).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
-    for (const s of f.sources!) expect(raw).toContain(`href="${esc(s.url)}"`);
-    expect(html).not.toContain("varies by county");
-  });
-
-  it("a share of the median is printed only for a single amount or a plain range", async () => {
-    const share = /Court filing fee (?:is|runs) \$[\d,]+(?:–\$[\d,]+)?, or [\d.]+%(?:–[\d.]+%)? of the ([A-Za-z. ]+) median/;
-    const page = async (slug: string) => plain(await renderPage(StateCategoryPage, { state: slug, slug: "divorce-cost" } as never));
-    expect(await page("colorado")).toMatch(/Court filing fee is \$260, or \d+(\.\d)?% of the Colorado median\./);
-    for (const slug of ["california", "florida", "west-virginia", "tennessee", "oklahoma", "nevada", "alabama", "texas", "minnesota", "delaware"]) {
-      expect(await page(slug), slug).not.toMatch(share);
-    }
-  });
-
-  it("a single-amount fee prints once, with its source and date, and no zero-width range", async () => {
-    const raw = await renderPage(StateCategoryPage, { state: "colorado", slug: "divorce-cost" } as never);
-    const text = plain(raw);
-    expect(text).toContain("Court filing fee $260");
-    expect(text).not.toMatch(/\$260\s*[–-]\s*\$260/);
-    expect(raw).toContain('href="https://www.coloradojudicial.gov/self-help/list-fees"');
+    expect(html).not.toMatch(/\bmedian (?:cost|estimate)\b/);
   });
 });
 

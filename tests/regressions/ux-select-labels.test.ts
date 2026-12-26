@@ -32,13 +32,13 @@ describe("UX P0-2d: the selects show labels, not raw values", () => {
     expect(triggerValue(html, "state")).toBe("Massachusetts");
   });
 
-  it("the case rows start at the middle estimate under its capitalised name", () => {
-    expect(html).toMatch(/id="case-moderate"[^>]*checked=""/);
-    expect(html).toContain(">Moderate</span>");
+  it("starts on hours, not on a quote", () => {
+    expect(html).toMatch(/id="mode-hours"[^>]*checked=""/);
+    expect(html).not.toMatch(/id="mode-quote"[^>]*checked=""/);
   });
 
   it("no trigger shows a category slug or a state code", () => {
-    const raw = new Set([...CATEGORIES.map((c) => c.slug), ...STATES.map((s) => s.code), "simple", "moderate", "complex"]);
+    const raw = new Set([...CATEGORIES.map((c) => c.slug), ...STATES.map((s) => s.code)]);
     for (const id of ["category", "state"]) {
       expect(raw.has(triggerValue(html, id)), id).toBe(false);
     }

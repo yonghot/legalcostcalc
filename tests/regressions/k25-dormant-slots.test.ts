@@ -4,7 +4,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import "./helpers/render";
-import type { LegalCostData } from "@/lib/types";
 import { AffiliateCTA } from "@/components/shared/affiliate-cta";
 import { ResultMonetization } from "@/components/monetization/ResultMonetization";
 import { CostResult } from "@/components/calculator/cost-result";
@@ -41,20 +40,6 @@ const MONETIZATION_ENVS = [
   "MON_FEATURED_PARTNERS",
   ...AFFILIATE_ENVS,
 ] as const;
-
-const COST: LegalCostData = {
-  id: "test-divorce-ca-moderate",
-  category: "divorce",
-  stateCode: "CA",
-  complexity: "moderate",
-  costRange: { low: 5900, median: 8000, high: 10600 },
-  hourlyRate: { low: 250, median: 320, high: 450 },
-  contingencyFee: null,
-  typicalDuration: "6-12 months",
-  commonFees: ["Filing fee", "Service of process"],
-  sources: ["https://example.com/source-1", "https://example.com/source-2"],
-  lastVerifiedAt: "2026-04-01",
-};
 
 const PARTNER_ROWS = [{ label: "ExamplePartner", figure: "From $79", href: "https://partner.example.com/x" }];
 
@@ -172,7 +157,6 @@ describe("K25: featured partners reach the client only as a server-parsed prop",
     unsetAll();
     const html = renderToStaticMarkup(
       createElement(CostResult, {
-        results: [COST],
         stateName: "California",
         categoryName: "Divorce",
         categorySlug: "divorce",

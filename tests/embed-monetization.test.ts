@@ -19,7 +19,6 @@ import { describe, it, expect, beforeEach, afterEach, vi } from "vitest";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { LegalCostData } from "@/lib/types";
 
 // The components under test are client components; outside the Next.js
 // runtime the navigation/link modules need inert stand-ins.
@@ -68,24 +67,9 @@ function withEnv(key: string, value: string | undefined): () => void {
   };
 }
 
-const COST: LegalCostData = {
-  id: "test-divorce-ca-moderate",
-  category: "divorce",
-  stateCode: "CA",
-  complexity: "moderate",
-  costRange: { low: 5900, median: 8000, high: 10600 },
-  hourlyRate: { low: 250, median: 320, high: 450 },
-  contingencyFee: null,
-  typicalDuration: "6-12 months",
-  commonFees: ["Filing fee", "Service of process"],
-  sources: ["https://example.com/source-1", "https://example.com/source-2"],
-  lastVerifiedAt: "2026-04-01",
-};
-
 function renderCostResult(monetizationDisabled: boolean | undefined): string {
   return renderToStaticMarkup(
     createElement(CostResult, {
-      results: [COST],
       stateName: "California",
       categoryName: "Divorce",
       categorySlug: "divorce",
@@ -163,12 +147,11 @@ describe("embed monetization gate (monetizationDisabled)", () => {
     }
   });
 
-  it("CostResult with monetizationDisabled keeps the result figures fully intact", () => {
+  it("CostResult with monetizationDisabled keeps what belongs to the answer", () => {
     const html = renderCostResult(true);
-    expect(html).toContain("Estimated Total Cost");
-    expect(html).toContain("Divorce Cost in California");
-    expect(html).toContain("Typical Duration");
-    expect(html).toContain("Data Sources:");
+    expect(html).toContain("Copy link to this page");
+    expect(html).toContain("not legal advice");
+    expect(html).toContain("Next steps");
   });
 
   it("embed route SSR output contains no adsbygoogle even with the AdSense client id set", async () => {

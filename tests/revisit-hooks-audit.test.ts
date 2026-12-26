@@ -23,7 +23,6 @@ import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
-import type { LegalCostData } from "@/lib/types";
 
 vi.mock("next/navigation", () => ({
   usePathname: () => "/california/divorce-cost",
@@ -54,20 +53,6 @@ function readSource(relPath: string): string {
   return readFileSync(path.resolve(__dirname, "..", relPath), "utf8");
 }
 
-const COST: LegalCostData = {
-  id: "test-divorce-ca-simple",
-  category: "divorce",
-  stateCode: "CA",
-  complexity: "simple",
-  costRange: { low: 1900, median: 3800, high: 6300 },
-  hourlyRate: { low: 175, median: 265, high: 350 },
-  contingencyFee: null,
-  typicalDuration: "1-3 months",
-  commonFees: ["Court filing fee"],
-  sources: ["https://example.com/source-1", "https://example.com/source-2"],
-  lastVerifiedAt: "2026-04-01",
-};
-
 describe("U-04 audit — T15 ResultShare renders in the result area", () => {
   it("[grep] cost-result.tsx renders <ResultShare gated on categorySlug", () => {
     const src = readSource("src/components/calculator/cost-result.tsx");
@@ -77,7 +62,6 @@ describe("U-04 audit — T15 ResultShare renders in the result area", () => {
   it("[render] CostResult with a categorySlug actually mounts the share button in its output", () => {
     const html = renderToStaticMarkup(
       createElement(CostResult, {
-        results: [COST],
         stateName: "California",
         categoryName: "Divorce",
         categorySlug: "divorce",
@@ -91,7 +75,6 @@ describe("U-04 audit — T15 ResultShare renders in the result area", () => {
   it("[render] CostResult with NO categorySlug (generic homepage path) does not render ResultShare (matches the documented sensitive-site scoping, not a bug)", () => {
     const html = renderToStaticMarkup(
       createElement(CostResult, {
-        results: [COST],
         stateName: "California",
         categoryName: "Divorce",
       }),

@@ -1,59 +1,51 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import { ApiResponse, LegalCostData } from "@/lib/types";
+import { useCallback, useRef, useState } from "react";
+import type { ApiResponse } from "@/lib/types";
+import type { CostPair } from "@/lib/types/cost-pair";
 import { useKept } from "./use-kept";
-import { useRequestTracker } from "./use-request-tracker";
 
-interface CalculateParams {
-  category: string;
-  state: string;
-  complexity?: string;
-}
-
-const FAILED = "Failed to calculate costs. Please try again.";
+const FAILED = "Could not load the figures for this state. Please try again.";
 
 /**
- * Hook encapsulating the /api/costs fetch used by the calculator.
- * A failed request leaves the last answer (and the pair it was asked for) in place.
+ * The rate and filing fees of the chosen matter and state: the page's own pair, or /api/costs for another.
+ * A failed request leaves what is on screen in place.
  */
-export function useCalculateCost(keepAs: string) {
-  const { loading, error, execute } = useRequestTracker();
-  const [answer, setAnswer] = useKept<{ rows: LegalCostData[]; category: string; state: string } | null>(`${keepAs}|answer`, null);
-  const [refused, setRefused] = useState(false);
+export function useCostPair(keepAs: string, own: CostPair | null, category: string, stateCode: string) {
+  const [fetched, setFetched] = useKept<CostPair | null>(`${keepAs}|pair`, null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const latest = useRef(0);
 
-  const calculate = useCallback(
-    async ({ category, state, complexity }: CalculateParams) => {
-      if (!category || !state) return { stale: false, failed: false, hasResults: false };
-
-      const params = new URLSearchParams({
-        category,
-        state,
-        ...(complexity && { complexity }),
-      });
-
-      setRefused(false);
-      const outcome = await execute(
-        async () => {
-          const res = await fetch(`/api/costs?${params}`);
-          return (await res.json()) as ApiResponse<LegalCostData[]>;
-        },
-        { errorMessage: FAILED }
-      );
-
-      if (outcome.stale) return { stale: true as const, failed: false, hasResults: false };
-
-      if (!outcome.data || outcome.data.error || !outcome.data.data) {
-        setRefused(true);
-        return { stale: false as const, failed: true, hasResults: false };
-      }
-
-      const rows = outcome.data.data;
-      setAnswer({ rows, category, state });
-      return { stale: false as const, failed: false, hasResults: rows.length > 0 };
-    },
-    [execute, setAnswer]
+  const find = useCallback(
+    (category: string, stateCode: string) =>
+      [own, fetched].find((pair) => pair?.category === category && pair.stateCode === stateCode) ?? null,
+    [own, fetched],
   );
 
-  return { loading, error: error ?? (refused ? FAILED : null), answer, calculate };
+  /** `stale`: a later choice was made while this one was loading. */
+  const load = useCallback(
+    async (category: string, stateCode: string): Promise<{ stale: boolean; pair: CostPair | null }> => {
+      const ticket = ++latest.current;
+      let pair = find(category, stateCode);
+      setError(null);
+      if (!pair && category && stateCode) {
+        setLoading(true);
+        try {
+          const response = await fetch(`/api/costs?${new URLSearchParams({ category, state: stateCode })}`);
+          pair = ((await response.json()) as ApiResponse<CostPair>).data;
+        } catch {
+          pair = null;
+        }
+        if (ticket !== latest.current) return { stale: true, pair: null };
+        if (pair) setFetched(pair);
+        else setError(FAILED);
+      }
+      setLoading(false);
+      return { stale: false, pair };
+    },
+    [find, setFetched],
+  );
+
+  return { pair: find(category, stateCode), load, loading, error };
 }

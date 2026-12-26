@@ -13,7 +13,7 @@ import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 export const metadata: Metadata = buildMeta({
   title: "Contact Us — Questions, Corrections & Feedback",
   description:
-    "Questions, corrections, or feedback about our legal cost estimates? Send a message through the form or email the publisher.",
+    "Questions, corrections or feedback about a figure, its source or the calculator? Send a message through the form or email the publisher.",
   path: "/contact",
   skipFit: true,
 });
@@ -29,7 +29,7 @@ export default function ContactPage() {
     "@type": "ContactPage",
     name: "Contact LegalCostCalc",
     description:
-      "Questions, corrections, or feedback about our legal cost estimates? Send us a message.",
+      "Questions, corrections or feedback about a figure, its source or the calculator? Send us a message.",
     url: "https://legalcostcalc.co/contact",
     isPartOf: {
       "@type": "WebSite",
@@ -50,7 +50,7 @@ export default function ContactPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title="Contact Us"
-          lead="Questions, corrections, or feedback about our estimates? Send us a message."
+          lead="Questions, corrections or feedback about a figure or the calculator? Send us a message."
         />
         <p className="mt-3 max-w-read text-base text-slate-700">
           We do not provide legal advice, represent clients, or comment on individual legal matters. Please consult a
@@ -62,7 +62,7 @@ export default function ContactPage() {
 
         <Section heading="What we can help with">
           <ul className="max-w-read list-disc space-y-2 pl-5 text-base text-slate-700">
-            <li>Questions about our cost estimates or methodology</li>
+            <li>Questions about a figure, its source or the calculator</li>
             <li>Corrections or data errors you have noticed</li>
             <li>Suggestions to improve the calculator</li>
             <li>General feedback about the site</li>

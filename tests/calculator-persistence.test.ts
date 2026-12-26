@@ -206,8 +206,11 @@ describe("T16 sensitive-site allowlist gate (CostCalculator field set)", () => {
   // matter-detail fields (settlement gross/pct/costs, compare state1/state2/
   // category2) are never in any allowlist in this wave (no explicit-toggle
   // UI exists yet to authorize them per the spec's "OFF by default" rule).
-  const COST_CALCULATOR_ALLOWED_FIELDS = ["category", "stateCode", "complexity"];
+  const COST_CALCULATOR_ALLOWED_FIELDS = ["category", "stateCode"];
   const SENSITIVE_FIELD_NAMES_NEVER_ALLOWED = [
+    "hours",
+    "rate",
+    "quote",
     "gross",
     "pct",
     "costs",
@@ -222,9 +225,9 @@ describe("T16 sensitive-site allowlist gate (CostCalculator field set)", () => {
     }
   });
 
-  it("the CostCalculator allowlist contains only the three non-sensitive route-level selector fields", () => {
+  it("the CostCalculator allowlist contains only the two route-level selector fields", () => {
     expect(COST_CALCULATOR_ALLOWED_FIELDS.sort()).toEqual(
-      ["category", "complexity", "stateCode"].sort(),
+      ["category", "stateCode"].sort(),
     );
   });
 });

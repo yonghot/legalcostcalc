@@ -2,8 +2,8 @@ import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
 import { formatDate } from "@/lib/content-dates";
-import { splitFeeLine } from "@/lib/fee-lines";
 import { FAMILY_SIZES, waiverIncomeLine, waiverIncomePlace, waiverIncomeStep } from "@/lib/constants/chapter7-waiver";
+import { bankruptcyCourtFees } from "@/lib/seo/pair-text";
 
 const READ_ON = "2026-12-25";
 const COURTS = "https://www.uscourts.gov/court-programs";
@@ -29,16 +29,16 @@ const WAIVER_SOURCES = [
 
 const toCents = (amount: number) => amount.toLocaleString("en-US", { style: "currency", currency: "USD" });
 
-const STEPS: readonly { fee: string; name: string }[] = [
-  { fee: "Credit counseling course", name: "Before filing: credit counseling course" },
-  { fee: "Chapter 7 filing fee", name: "With the filing: court fee for Chapter 7" },
-  { fee: "Chapter 13 filing fee", name: "With the filing: court fee for Chapter 13" },
-  { fee: "Debtor education course", name: "After filing: debtor education course" },
-];
 
-export function BankruptcyTiming({ feeLines, stateCode }: { feeLines: readonly string[]; stateCode: string }) {
-  const amounts = new Map(feeLines.map((line) => [splitFeeLine(line).name, splitFeeLine(line).amount]));
-  const rows: FeeScheduleRow[] = STEPS.map(({ fee, name }) => ({ name, amount: amounts.get(fee) }));
+export function BankruptcyTiming({ stateCode }: { stateCode: string }) {
+  const fees = bankruptcyCourtFees(stateCode);
+  // No official figure for either course fee: the two lines carry none.
+  const rows: FeeScheduleRow[] = [
+    { name: "Before filing: credit counseling course" },
+    { name: "With the filing: court fee for Chapter 7", amount: fees.chapter7 },
+    { name: "With the filing: court fee for Chapter 13", amount: fees.chapter13 },
+    { name: "After filing: debtor education course" },
+  ];
 
   return (
     <>
@@ -62,7 +62,7 @@ export function BankruptcyTiming({ feeLines, stateCode }: { feeLines: readonly s
       <Section id="chapter-7-waiver" heading="When a court can waive the Chapter 7 fee">
         <div className="max-w-read space-y-4 text-base text-slate-700">
           <p>
-            {`A court may waive the ${amounts.get("Chapter 7 filing fee") ?? ""} fee if a family's monthly income is less than 150% of the poverty line for its size and the fee cannot be paid in installments. Income under the line does not settle it: the court decides. The rule covers Chapter 7 cases, not Chapter 13.`}
+            {`A court may waive the ${fees.chapter7} fee if a family's monthly income is less than 150% of the poverty line for its size and the fee cannot be paid in installments. Income under the line does not settle it: the court decides. The rule covers Chapter 7 cases, not Chapter 13.`}
           </p>
           <FeeSchedule
             caption={`Monthly income line for the waiver, ${waiverIncomePlace(stateCode)}, 2026`}

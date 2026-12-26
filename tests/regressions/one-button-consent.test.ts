@@ -12,7 +12,7 @@ import { TermsGateRow } from "@/components/compliance/TermsGate";
 
 const src = (file: string) => readFileSync(`src/components/${file}.tsx`, "utf8");
 const TOOLS: [string, () => string, string, string][] = [
-  ["cost calculator", () => renderToStaticMarkup(createElement(CostCalculator, {})), "Calculate Cost", "calculator/cost-calculator"],
+  ["cost calculator", () => renderToStaticMarkup(createElement(CostCalculator, {})), "Show the cost", "calculator/cost-calculator"],
   ["compare tool", () => renderToStaticMarkup(createElement(CompareTool, {})), "Compare", "compare/compare-tool"],
   ["settlement estimator", () => renderToStaticMarkup(createElement(SettlementEstimatorForm, {})), "Estimate My Net", "calculator/settlement-estimator-form"],
 ];
@@ -48,8 +48,7 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
     expect(reveal.indexOf("setTimeout(")).toBeLessThan(reveal.indexOf("getBoundingClientRect()"));
     expect(reveal).toContain('scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })');
     if (file === "calculator/cost-calculator") {
-      expect(code).toContain("panelRef={resultRef}");
-      expect(src("calculator/cost-result")).toMatch(/<div ref=\{panelRef\} className="scroll-mt-20"/);
+      expect(code).toMatch(/<div ref=\{resultRef\} data-visit-section="answer" className="[^"]*scroll-mt-20/);
       return;
     }
     expect(code).toMatch(/<div ref=\{resultRef\} className="scroll-mt-20"/);

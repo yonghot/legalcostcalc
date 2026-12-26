@@ -100,11 +100,11 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
     expect(html.indexOf("On this page")).toBeGreaterThan(full);
   });
 
-  it("the home page keeps the full text under the figures, ahead of the FAQ", async () => {
+  it("the home page keeps the full text under the figures, ahead of the page lists", async () => {
     const html = await renderPage(HomePage);
-    expect(html.indexOf('id="matter-costs"')).toBeGreaterThan(-1);
-    expect(html.indexOf(DISCLAIMER_TEXT)).toBeGreaterThan(html.indexOf('id="matter-costs"'));
-    expect(html.indexOf(DISCLAIMER_TEXT)).toBeLessThan(html.indexOf("Frequently Asked Questions"));
+    expect(html.indexOf('id="official-figures"')).toBeGreaterThan(-1);
+    expect(html.indexOf(DISCLAIMER_TEXT)).toBeGreaterThan(html.indexOf('id="official-figures"'));
+    expect(html.indexOf(DISCLAIMER_TEXT)).toBeLessThan(html.indexOf("Most viewed pages"));
   });
 
   it("a calculated result does not repeat the page-level text above the card; the result-adjacent notice stays", () => {

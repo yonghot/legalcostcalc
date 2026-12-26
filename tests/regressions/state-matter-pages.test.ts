@@ -1,0 +1,113 @@
+import { readFileSync } from "node:fs";
+import { beforeAll, describe, expect, it, vi } from "vitest";
+import { renderPage } from "./helpers/render";
+import MatterPage, { generateMetadata } from "@/app/[state]/[slug]/page";
+import { CATEGORIES } from "@/lib/constants/categories";
+import { STATES } from "@/lib/constants/states";
+import { chapter13LawyerFee } from "@/lib/seo/pair-text";
+import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
+import { formatCurrency, proseState } from "@/lib/utils/format";
+
+vi.mock("@/components/calculator/cost-calculator", () => ({ CostCalculator: () => "[hours calculator]" }));
+
+const plain = (html: string) =>
+  html
+    .replace(/<script[\s\S]*?<\/script>/g, " ")
+    .replace(/<[^>]+>/g, " ")
+    .replace(/&#x27;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/\s+/g, " ");
+
+const pages = new Map<string, string>();
+beforeAll(async () => {
+  for (const { slug: state } of STATES)
+    for (const { slug: matter } of CATEGORIES)
+      pages.set(`${state}/${matter}`, await renderPage(MatterPage, { state, slug: `${matter}-cost` }));
+}, 240_000);
+const wrongOn = (check: (html: string, key: string) => boolean) => [...pages].filter(([key, html]) => !check(html, key)).map(([key]) => key);
+const lead = (html: string) => plain(html.match(/<\/h1><p[^>]*>([\s\S]*?)<\/p>/)?.[1] ?? "");
+
+describe("the state x matter page", () => {
+  it("reads nothing from the modeled cost data", () => {
+    for (const file of ["src/app/[state]/[slug]/page.tsx", "src/lib/seo/pair-text.ts", "src/lib/seo/state-faq.ts", "src/lib/next-steps-server.ts"])
+      expect(readFileSync(file, "utf8"), file).not.toMatch(/cost-service|costs\.json|verified-fees|case-rows|modeled-figures/);
+  });
+
+  it("shows no modeled figure on any of the 408 pages", () => {
+    expect(pages.size).toBe(408);
+    expect(wrongOn((html) => !/median (?:cost|estimate)|\bmodeled\b|typical(?:ly)? \$|#common-fees|fee list on this page/i.test(plain(html)))).toEqual([]);
+  });
+
+  it("has the hours calculator, or the settlement form for personal injury", () => {
+    expect(wrongOn((html, key) => html.includes("[hours calculator]") !== key.endsWith("/personal-injury"))).toEqual([]);
+    expect(wrongOn((html, key) => html.includes('data-visit-calc="settlement_estimator"') === key.endsWith("/personal-injury"))).toEqual([]);
+  });
+
+  it("keeps the order: lead, calculator, figures, what moves the hours, help, questions", () => {
+    const html = pages.get("florida/bankruptcy")!;
+    const marks = ["</h1>", 'id="calculator"', 'id="court-fees"', 'id="lawyer-fee"', 'id="when-costs-come-up"', 'id="chapter-7-waiver"', 'id="keep"', 'id="courts"', 'id="how-costs-work"', 'id="paying-less"', 'id="faq"', 'id="other-costs"', 'id="embed-this"'];
+    const at = marks.map((mark) => html.indexOf(mark));
+    expect(at.every((position) => position >= 0), String(at)).toBe(true);
+    expect([...at].sort((a, b) => a - b)).toEqual(at);
+  });
+});
+
+describe("a bankruptcy page", () => {
+  it("opens with the state's rate and credit, the court fees and the Chapter 13 lawyer's fee where one was read", () => {
+    for (const { code, slug, name } of STATES) {
+      const text = lead(pages.get(`${slug}/bankruptcy`)!);
+      expect(text, slug).toContain(`Lawyers in ${proseState(name)} charge ${formatCurrency(getLawyerRate(code)!)} an hour on average ( ${LAWYER_RATE_SOURCE.name}, ${LAWYER_RATE_SOURCE.updated} )`);
+      expect(text, slug).toContain("$338 for Chapter 7 and $313 for Chapter 13");
+      const fee = chapter13LawyerFee(code);
+      expect(text.includes("courts here name a lawyer's fee of"), slug).toBe(Boolean(fee));
+      if (fee) expect(text, slug).toContain(fee);
+    }
+    expect(chapter13LawyerFee("FL")).toBe("$5,000");
+    expect(chapter13LawyerFee("CA")).toBe("$5,000 to $12,300");
+  });
+
+  it("says once, under its own heading, that a Chapter 13 lawyer's fee is missing", () => {
+    for (const { code, slug } of STATES) {
+      const html = pages.get(`${slug}/bankruptcy`)!;
+      expect(html.match(/id="lawyer-fee"/g), slug).toHaveLength(1);
+      const hasRows = !plain(html).includes("We have no court figure for this fee in");
+      expect(hasRows || chapter13LawyerFee(code) === null, slug).toBe(true);
+    }
+    expect(plain(pages.get("texas/bankruptcy")!).split("We have no court figure for this fee in Texas")).toHaveLength(2);
+  });
+
+  it("prices no course, having no official figure", () => {
+    const section = pages.get("florida/bankruptcy")!.match(/<section id="when-costs-come-up"[\s\S]*?<\/section>/)![0];
+    expect(plain(section).match(/\$\d+/g)).toEqual(["$338", "$313"]);
+  });
+
+  it("has a title of the question people type and a description that fits, each its own", async () => {
+    const titles = new Set<string>();
+    const descriptions = new Set<string>();
+    for (const { slug, name } of STATES) {
+      const meta = await generateMetadata({ params: Promise.resolve({ state: slug, slug: "bankruptcy-cost" }) });
+      const title = (meta.title as { absolute: string }).absolute;
+      expect(title.length, title).toBeLessThanOrEqual(60);
+      expect(title).toMatch(/^(?:How Much|What) Does a Bankruptcy Lawyer Cost in /);
+      expect(title).toContain(name);
+      expect(meta.description!.length, meta.description!).toBeLessThanOrEqual(155);
+      titles.add(title);
+      descriptions.add(meta.description!);
+    }
+    expect([titles.size, descriptions.size]).toEqual([51, 51]);
+  });
+
+  it("describes itself in structured data without a price", () => {
+    const html = pages.get("florida/bankruptcy")!;
+    expect(html).toContain('"@type":"SoftwareApplication"');
+    expect(html).not.toMatch(/"@type":"(?:Offer|MonetaryAmount|AggregateRating)"/);
+  });
+
+  it("answers the filing cost and the hourly rate in its questions", () => {
+    const faq = plain(pages.get("florida/bankruptcy")!.match(/<section id="faq"[\s\S]*?<\/section>/)![0]);
+    expect(faq).toContain("What does it cost to file for bankruptcy in Florida?");
+    expect(faq).toContain("Chapter 7 filing fee: $338.");
+    expect(faq).toContain("How much does a bankruptcy lawyer charge per hour in Florida?");
+    expect(faq).toContain("We have no average for bankruptcy lawyers alone.");
+  });
+});

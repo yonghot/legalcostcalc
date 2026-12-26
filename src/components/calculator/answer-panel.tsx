@@ -1,121 +1,128 @@
 import Link from "next/link";
+import { HoursCostTable } from "@/components/seo/hours-cost-table";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
-import { caseCaption } from "@/lib/case-caption";
-import { costFamilyKey, dateLabel, getFamilyDate, isOlderThanOneYear } from "@/lib/content-dates";
-import { durationCaveat } from "@/lib/constants/divorce-timing";
-import { coverageLine, figureBasis } from "@/lib/constants/matter-basis";
-import { feeRow } from "@/lib/fee-lines";
-import type { LegalCostData } from "@/lib/types";
+import { hoursText, money, totalOf, type Answer } from "@/lib/calculator-answer";
+import { answerCaption } from "@/lib/case-caption";
+import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { RATE_CREDIT } from "@/lib/constants/costs";
+import { STATE_MAP } from "@/lib/constants/states";
 import { PLEA_OR_TRIAL_BILLING } from "@/lib/next-steps";
-import { formatCurrency, labelSources, proseState } from "@/lib/utils/format";
-import { isSafeUrl } from "@/lib/utils/sanitize";
+import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK, TEXT_LINK } from "@/lib/utils/styles";
+import { timeCost } from "@/lib/utils/time-cost";
 import { trackEvent } from "@/lib/analytics";
 
-function handleSourceClick(url: string) {
-  const linkDomain = (() => {
-    try {
-      return new URL(url).hostname;
-    } catch {
-      return url;
-    }
-  })();
-  trackEvent("outbound_click", { link_domain: linkDomain, link_type: "citation" });
+const LONGEST_NOTE = 24;
+
+function Outside({ url, label }: { url: string; label: string }) {
+  return (
+    <a
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      onClick={() => trackEvent("outbound_click", { link_domain: new URL(url).hostname, link_type: "citation" })}
+      className={TEXT_LINK}
+    >
+      {label}
+    </a>
+  );
 }
 
-// Hourly values are all 0 where attorneys charge a share of the recovery instead.
-function attorneyRow(cost: LegalCostData, stateName: string): FeeScheduleRow {
-  const { hourlyRate, contingencyFee } = cost;
-  if (hourlyRate.low !== 0 || hourlyRate.median !== 0 || hourlyRate.high !== 0) {
-    return {
-      name: "Hourly Rate",
-      amount: `${formatCurrency(hourlyRate.low)}-${formatCurrency(hourlyRate.high)}`,
-      detail: `Median: ${formatCurrency(hourlyRate.median)}/hr`,
-    };
+function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeScheduleRow[] {
+  const rows: FeeScheduleRow[] = [
+    mode === "quote"
+      ? { name: "Flat-fee quote", amount: money(quote) }
+      : { name: `Lawyer: ${hoursText(hours)} at ${money(rate)}`, amount: money(timeCost(hours, rate).lawyer) },
+  ];
+  if (fee) rows.push({ name: fee.label, amount: money(fee.amount) });
+  else if (feeNote) {
+    const short = feeNote.length <= LONGEST_NOTE;
+    rows.push({ name: "Court filing fee, not in the total", amount: short ? feeNote : null, detail: short ? undefined : feeNote });
   }
-  if (!contingencyFee) return { name: "Attorney Fees", detail: "Contingency basis — see the fees below" };
-  return {
-    name: "Contingency Fee",
-    amount: `${contingencyFee.low}% – ${contingencyFee.high}%`,
-    detail: `Median: ${contingencyFee.median}% of any recovery. Typical nationwide range, not specific to ${proseState(stateName)}.`,
-  };
+  return rows;
 }
+
+const totalLabel = ({ mode, fee }: Answer) => {
+  if (mode === "quote") return fee ? "Quote and filing fee" : "The quote";
+  return fee ? "Lawyer and filing fee" : "Lawyer's time";
+};
 
 interface AnswerPanelProps {
-  cost: LegalCostData;
-  categoryName: string;
-  stateName: string;
-  /** Shown before the visitor has agreed and pressed. */
-  example?: boolean;
-  /** The example is still shown beside another choice. */
-  pending?: boolean;
+  answer: Answer;
+  kind: "example" | "pending" | "yours";
   /** Name the matter and state in the words above the number. */
   namePlace?: boolean;
-  /** Where "what makes it cost more or less" is answered: an id on this page, or the guide. */
+}
+
+/** The figure and what it is made of. It stands first on a phone, so nothing else is in it. */
+export function AnswerPanel({ answer, kind, namePlace = false }: AnswerPanelProps) {
+  const { category, stateCode, mode, hours, rate, ownRate } = answer;
+  const state = proseState(STATE_MAP.get(stateCode)?.name ?? stateCode);
+
+  return (
+    <div className="rounded-md bg-teal-50 p-3 sm:p-6">
+      <h2 className="sr-only">
+        {CATEGORY_MAP.get(category)?.displayName ?? category}: lawyer time and filing fee in {state}
+      </h2>
+      <p className="text-base text-slate-700">{answerCaption({ kind, mode, category, stateCode, namePlace })}</p>
+      <p className="mt-2 text-base font-semibold text-slate-900">{totalLabel(answer)}</p>
+      <p
+        data-visit-answer="cost_calculator"
+        className={`text-5xl font-bold tabular-nums lg:text-6xl ${kind === "pending" ? "text-slate-600" : "text-teal-700"}`}
+      >
+        {money(totalOf(answer))}
+      </p>
+      <FeeSchedule caption="What the total is made of" rows={rowsOf(answer)} className="mt-2" />
+      {mode === "quote" && (
+        <p className="mt-2 text-base text-slate-900">
+          That quote equals about {hoursText(hours)} at {money(rate)} an hour, the average in {state}.
+        </p>
+      )}
+      {!ownRate && (
+        <p className="mt-2 text-sm text-slate-600">
+          Average lawyer rate in {state}: {money(rate)} an hour (<Outside url={RATE_CREDIT.url} label={RATE_CREDIT.label} />)
+        </p>
+      )}
+    </div>
+  );
+}
+
+interface AnswerDetailsProps {
+  answer: Answer;
+  /** Where "what moves the hours" is answered: an id on this page, or the guide. */
   causesHref?: string;
   /** Where a bankruptcy page says what is paid before, with and after the filing. */
   timingHref?: string;
 }
 
-export function AnswerPanel({
-  cost,
-  categoryName,
-  stateName,
-  example = false,
-  pending = false,
-  namePlace = false,
-  causesHref,
-  timingHref,
-}: AnswerPanelProps) {
-  const basis = figureBasis(cost.category);
-  const sources = cost.sources.filter(isSafeUrl);
-  const dateRecord = getFamilyDate(costFamilyKey(cost.category));
-  const rows: FeeScheduleRow[] = [
-    attorneyRow(cost, stateName),
-    ...cost.commonFees.map(feeRow),
-    { name: "Typical Duration", amount: cost.typicalDuration, detail: durationCaveat(cost.stateCode, cost.category) },
-  ];
-
+/** What the total leaves out, the same rate at other hours, the fee's source and where to read on. */
+export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsProps) {
+  const { category, rate, fee } = answer;
   return (
-    <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
-      <h2 className="sr-only">
-        {categoryName} {basis.heading} in {proseState(stateName)}
-      </h2>
-      <p className="text-base text-slate-700">
-        {caseCaption({
-          example,
-          pending,
-          namePlace,
-          category: cost.category,
-          stateCode: cost.stateCode,
-          complexity: cost.complexity,
-        })}
+    <div className="space-y-3">
+      <p className="max-w-note text-sm text-slate-700">
+        Not in the total: {fee ? "" : "government fees, "}service of papers, experts, copies and other costs.
       </p>
-      <p className="mt-3 text-base font-semibold text-slate-900">{basis.resultLabel}</p>
-      <p
-        data-visit-answer="cost_calculator"
-        className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}
-      >
-        {formatCurrency(cost.costRange.median)}
-      </p>
-      <p className="mt-1 text-base tabular-nums text-slate-700">
-        Range {formatCurrency(cost.costRange.low)} to {formatCurrency(cost.costRange.high)}
-      </p>
-      <p className="mt-2 max-w-note text-sm text-slate-700">{coverageLine(cost.category, cost.complexity)}</p>
+      <HoursCostTable rate={rate} caption={`The lawyer's time alone at ${money(rate)} an hour`} showCaption />
+      {fee && (
+        <p className="text-sm text-slate-600 [overflow-wrap:anywhere]">
+          Source of the filing fee: <Outside url={fee.source.url} label={fee.source.label} />
+        </p>
+      )}
       <div className="flex flex-wrap gap-x-5">
         {timingHref && (
           <a href={timingHref} className={STANDALONE_LINK}>
             What is paid before filing
           </a>
         )}{" "}
-        {causesHref && cost.category === "dui" && (
+        {causesHref && category === "dui" && (
           <Link href={PLEA_OR_TRIAL_BILLING.href} className={STANDALONE_LINK}>
             {PLEA_OR_TRIAL_BILLING.title}
           </Link>
         )}{" "}
         {causesHref?.startsWith("#") ? (
           <a href={causesHref} className={STANDALONE_LINK}>
-            What makes it cost more or less
+            What moves the hours
           </a>
         ) : (
           causesHref && (
@@ -125,39 +132,6 @@ export function AnswerPanel({
           )
         )}
       </div>
-
-      <FeeSchedule caption="Attorney fee, common fees and duration for this kind of case" rows={rows} className="mt-4" />
-
-      {sources.length < 2 && <p className="mt-3 text-sm text-slate-600">Estimated range (single source)</p>}
-      {dateRecord && isOlderThanOneYear(dateRecord.date) && (
-        <p className="mt-3 text-sm font-semibold text-amber-800">
-          This data may be outdated. This page has not been updated in over a year.
-        </p>
-      )}
-      {sources.length > 0 && (
-        <p className="mt-3 text-sm leading-6 text-slate-600 [overflow-wrap:anywhere]">
-          Data Sources:{" "}
-          {labelSources(sources).map(({ url: source, label }, i) => (
-            <span key={source}>
-              {i > 0 && ", "}
-              <a
-                href={source}
-                target="_blank"
-                rel="noopener noreferrer"
-                onClick={() => handleSourceClick(source)}
-                className={TEXT_LINK}
-              >
-                {label}
-              </a>
-            </span>
-          ))}
-        </p>
-      )}
-      {dateRecord && <p className="mt-1 text-sm text-slate-600">{dateLabel(dateRecord)}</p>}
-      <p className="mt-3 max-w-note text-sm text-slate-600">
-        Simple, Moderate and Complex are our names for three kinds of case. They do not decide whether a real matter is legally
-        simple or complex.
-      </p>
     </div>
   );
 }

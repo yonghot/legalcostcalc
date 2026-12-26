@@ -173,7 +173,7 @@ describe("/how-legal-fees-work — rendered page (curl JS-off simulation)", () =
   it("renders AuthorByline and UpdatedBadge from the real GUIDE_UPDATED date (E-E-A-T, no fabricated credentials)", () => {
     expect(html).toContain("Published by");
     expect(html).toContain("Not reviewed by a licensed attorney");
-    expect(html).toContain("Updated December 26, 2026");
+    expect(html).toContain("Updated December 27, 2026");
     expect(html).not.toMatch(/J\.?D\.?,?\s*Esq\.?/); // no invented attorney credential
   });
 
@@ -195,13 +195,16 @@ describe("/how-legal-fees-work — rendered page (curl JS-off simulation)", () =
     expect(html).toContain('href="/california/divorce-cost"');
   });
 
-  it("describes the statistics page by what it shows: median cost by matter type, not per-state hourly rates (K4)", () => {
+  it("describes the statistics page by what it shows: official figures, no rates by state", () => {
     const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-    expect(text).not.toMatch(/hourly-rate data across all 50 states/i);
-    expect(text).toMatch(/legal cost statistics page compares median estimated costs by matter type/);
-    const stats = readFileSync(path.join(process.cwd(), "src", "app", "legal-cost-statistics", "page.tsx"), "utf8");
-    expect(stats).toContain("Median Cost by Matter Type");
-    expect(stats).not.toMatch(/hourly/i);
+    expect(text).not.toMatch(/hourly-rate data across all 50 states|median|modeled estimate/i);
+    expect(text).toMatch(/legal cost statistics page lists official figures by state/);
+  });
+
+  it("shows the federal hourly rates and says a consumer does not pay them", () => {
+    const text = html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
+    expect(text).toContain("$177 an hour");
+    expect(text).toContain("They are not what a consumer pays for a lawyer.");
   });
 });
 

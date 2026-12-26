@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { renderPage } from "./regressions/helpers/render";
 import raw from "@/data/seed/costs.json";
-import MatterPage from "@/app/[state]/[slug]/page";
 import { CaseChooser } from "@/components/calculator/case-chooser";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
-import { CostResult } from "@/components/calculator/cost-result";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { PageContents } from "@/components/shared/page-contents";
 import { PageHeader } from "@/components/shared/page-header";
@@ -14,14 +11,12 @@ import { caseCaption, collectingSentence, titleInSentence } from "@/lib/case-cap
 import { caseRows } from "@/lib/case-rows";
 import { CASE_NOTES, CASE_WORDS } from "@/lib/constants/case-words";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { DISCLAIMER_TEXT } from "@/lib/constants/disclaimer";
 import { STATES } from "@/lib/constants/states";
 import { feeRow, splitFeeLine } from "@/lib/fee-lines";
 import { getCostForPage } from "@/lib/services/cost-service";
 import { presentCommonFees } from "@/lib/verified-fees";
 
 const TIERS = ["simple", "moderate", "complex"] as const;
-const DECIDE = "They do not decide whether a real matter is legally simple or complex.";
 
 const seeded = raw as { category: string; state_code: string; common_fees: string[] }[];
 
@@ -161,60 +156,6 @@ describe("the calculator before anything is pressed", () => {
     const html = renderToStaticMarkup(createElement(CostCalculator, {}));
     expect(html).not.toContain("Example:");
     expect(html).not.toContain("currently being collected");
-  });
-});
-
-describe("the matter page", () => {
-  const page = (slug: string) => renderPage(MatterPage, { state: "california", slug });
-
-  it.each(["divorce-cost", "bankruptcy-cost", "personal-injury-cost", "real-estate-cost"])(
-    "%s shows an example, never a verdict on the visitor's case",
-    async (slug) => {
-      const html = await page(slug);
-      const words = text(html);
-      expect(words).toContain("Example: ");
-      expect(words).not.toContain("Your choice:");
-      expect(words).not.toMatch(/your case is\b|you have a (?:simple|moderate|complex)/i);
-      expect(words.split(DECIDE)).toHaveLength(2);
-      expect(html.split(DISCLAIMER_TEXT)).toHaveLength(2);
-      expect(words.includes(CASE_NOTES.bankruptcy!)).toBe(slug === "bankruptcy-cost");
-    },
-  );
-
-  it("puts the answer before the schedule of cases, with the calculator first", async () => {
-    const html = await page("divorce-cost");
-    const at = (marker: string) => html.indexOf(marker);
-    expect(at("</h1>")).toBeLessThan(at('id="calculator"'));
-    expect(at('id="calculator"')).toBeLessThan(at('id="case-costs"'));
-    expect(html).not.toContain("Estimate your own case");
-  });
-
-  it("names what the figure holds directly above it", async () => {
-    expect(text(await page("personal-injury-cost"))).toMatch(/expenses[^$]{0,60}\$[\d,]+ Range/i);
-    expect(text(await page("real-estate-cost"))).toMatch(/attorney fees[^$]{0,60}\$[\d,]+ Range/i);
-  });
-
-  it("after a calculation calls the row the visitor's choice", () => {
-    const [cost] = [
-      {
-        category: "bankruptcy",
-        stateCode: "CA",
-        complexity: "simple" as const,
-        costRange: { low: 1, median: 2, high: 3 },
-        hourlyRate: { low: 1, median: 2, high: 3 },
-        commonFees: [],
-        typicalDuration: "4 months",
-        sources: [],
-        lastUpdated: "2026-01-01",
-      },
-    ];
-    const words = text(
-      renderToStaticMarkup(
-        createElement(CostResult, { results: [cost as never], stateName: "California", categoryName: "Bankruptcy" }),
-      ),
-    );
-    expect(words).toContain("Your choice: Chapter 7");
-    expect(words).not.toContain("Example:");
   });
 });
 

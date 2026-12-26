@@ -1,58 +1,161 @@
 "use client";
 
-import { useRef } from "react";
-import { CASE_NOTES, CASE_WORDS, TIER_NAMES } from "@/lib/constants/case-words";
+import { useRef, type ReactNode } from "react";
+import { Label } from "@/components/ui/label";
+import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
+import { MAX_QUOTE, type CalcMode, type EntryBox, type EntryProblem } from "@/lib/calculator-answer";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
-import type { Complexity } from "@/lib/types";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import type { FilingFee } from "@/lib/services/official-facts-service";
+import { BUTTON_OUTLINE, FOCUS_RING } from "@/lib/utils/styles";
+import { HOUR_STEPS, MAX_HOURS, MAX_RATE } from "@/lib/utils/time-cost";
 
-const TIERS: readonly Complexity[] = ["simple", "moderate", "complex"];
+const upTo = (max: number) => max.toLocaleString("en-US");
+const MESSAGES: Record<EntryBox, Record<EntryProblem["reason"], string>> = {
+  hours: { missing: "Enter the number of hours.", invalid: `Enter a number of hours above 0, up to ${upTo(MAX_HOURS)}.` },
+  rate: { missing: "Enter an hourly rate.", invalid: `Enter a rate above 0, up to $${upTo(MAX_RATE)} an hour.` },
+  quote: { missing: "Enter the amount of the quote.", invalid: `Enter an amount above 0, up to $${upTo(MAX_QUOTE)}.` },
+};
 
-interface CaseChooserProps {
-  category: string;
-  value: Complexity;
-  onChange: (tier: Complexity) => void;
+const MODES: readonly (readonly [CalcMode, string])[] = [
+  ["hours", "I know the hours"],
+  ["quote", "I have a flat-fee quote"],
+];
+
+const CHOICE = "flex min-h-11 cursor-pointer items-center gap-2 text-base text-slate-900";
+const DOT = `size-5 shrink-0 accent-teal-700 ${FOCUS_RING}`;
+
+function Choices({ field, legend, children }: { field: string; legend: string; children: ReactNode }) {
+  return (
+    <fieldset data-visit-field={field} className="min-w-0">
+      <legend className="mb-1 text-base font-semibold text-slate-900">{legend}</legend>
+      <div className="flex flex-wrap gap-x-6">{children}</div>
+    </fieldset>
+  );
 }
 
-/** Three native radios: which described estimate is closest. It never says which tier a real matter belongs to. */
-export function CaseChooser({ category, value, onChange }: CaseChooserProps) {
-  const fieldset = useRef<HTMLFieldSetElement>(null);
-  useEarlyInput(fieldset);
-  const words = CASE_WORDS[category];
-  if (!words) return null;
-  const note = CASE_NOTES[category];
+interface AmountProps {
+  id: EntryBox;
+  label: string;
+  prefix?: string;
+  value: string;
+  problem: EntryProblem | null;
+  onType: (box: EntryBox, value: string) => void;
+}
 
+function Amount({ id, label, prefix, value, problem, onType }: AmountProps) {
+  const wrong = problem?.box === id ? problem : null;
   return (
-    <fieldset ref={fieldset} data-visit-field="case" className="min-w-0">
-      <legend className="mb-3 text-base font-semibold text-slate-900">Which is closest to your case?</legend>
+    <div className="space-y-2">
+      <Label htmlFor={id} className="text-base font-semibold text-slate-900">
+        {label}
+      </Label>
+      <div className="flex h-11 items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-600 focus-within:ring-1 focus-within:ring-teal-600">
+        {prefix && <span className="select-none pl-3 text-base text-slate-600">{prefix}</span>}
+        <input
+          id={id}
+          type="text"
+          inputMode="decimal"
+          autoComplete="off"
+          value={value}
+          onFocus={(e) => e.currentTarget.select()}
+          onChange={(e) => onType(id, e.target.value)}
+          className="h-full min-w-0 flex-1 rounded-md bg-transparent px-3 text-base tabular-nums text-slate-900 outline-none"
+          {...missingProps(id, Boolean(wrong))}
+        />
+      </div>
+      {wrong && <MissingChoice id={id}>{MESSAGES[id][wrong.reason]}</MissingChoice>}
+    </div>
+  );
+}
+
+interface CaseChooserProps {
+  fees: readonly FilingFee[];
+  filing: string;
+  mode: CalcMode;
+  hours: string;
+  rate: string;
+  quote: string;
+  stateName: string;
+  ownRate: boolean;
+  problem: EntryProblem | null;
+  onFiling: (id: string) => void;
+  onMode: (mode: CalcMode) => void;
+  onType: (box: EntryBox, value: string) => void;
+}
+
+/** What the visitor brings to the calculation: the filing, the hours or a quote, and the rate. */
+export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName, ownRate, problem, onFiling, onMode, onType }: CaseChooserProps) {
+  const root = useRef<HTMLDivElement>(null);
+  useEarlyInput(root);
+
+  // A box that is not shown stays in the page: the visit events count a field's place among all of them.
+  return (
+    <div ref={root} className="space-y-4">
       {/* When Back loads the page anew, Chrome refills the radios alone, except in a form with autocomplete="off". */}
       <form id="case-form" method="dialog" autoComplete="off" hidden />
-      <div className="divide-y divide-slate-200 rounded-md border border-slate-300">
-        {TIERS.map((tier) => (
-          <label key={tier} htmlFor={`case-${tier}`} className="flex min-h-15 cursor-pointer items-start gap-3 p-3 sm:px-4">
+      {fees.length > 1 ? (
+        <Choices field="filing" legend="Which filing?">
+          {fees.map((fee, index) => (
+            <label key={fee.id} htmlFor={`filing-${fee.id}`} className={CHOICE}>
+              <input
+                type="radio"
+                form="case-form"
+                id={`filing-${fee.id}`}
+                name="filing"
+                value={fee.id}
+                checked={fees.some((f) => f.id === filing) ? filing === fee.id : index === 0}
+                onChange={() => onFiling(fee.id)}
+                className={DOT}
+              />
+              {fee.label}
+            </label>
+          ))}
+        </Choices>
+      ) : (
+        <div hidden data-visit-field="filing" />
+      )}
+      <Choices field="mode" legend="What do you have?">
+        {MODES.map(([option, label]) => (
+          <label key={option} htmlFor={`mode-${option}`} className={CHOICE}>
             <input
               type="radio"
               form="case-form"
-              id={`case-${tier}`}
-              name="case-choice"
-              value={tier}
-              checked={value === tier}
-              onChange={() => onChange(tier)}
-              className={`mt-0.5 size-6 shrink-0 accent-teal-700 ${FOCUS_RING}`}
+              id={`mode-${option}`}
+              name="mode"
+              value={option}
+              checked={mode === option}
+              onChange={() => onMode(option)}
+              className={DOT}
             />
-            <span className="min-w-0 flex-1">
-              <span className="flex items-baseline justify-between gap-3">
-                <span className="text-base font-semibold text-slate-900">{words[tier].title}</span>{" "}
-                <span className="shrink-0 text-sm text-slate-600">{TIER_NAMES[tier]}</span>
-              </span>{" "}
-              <span className="block text-sm text-slate-600">
-                {words[tier].kind ? `${words[tier].kind}. ${words[tier].includes}` : words[tier].includes}
-              </span>
-            </span>
+            {label}
           </label>
         ))}
+      </Choices>
+
+      <div data-visit-field="hours" hidden={mode !== "hours"} className="space-y-2">
+        <Amount id="hours" label="How many hours?" value={hours} problem={problem} onType={onType} />
+        <p className="text-sm text-slate-600">A quote or a fee agreement may name the hours. No idea? Try 5, 10, 20 or 40:</p>
+        <div className="grid grid-cols-4 gap-2">
+          {HOUR_STEPS.map((step) => (
+            <button key={step} type="button" aria-label={`${step} hours`} onClick={() => onType("hours", String(step))} className={BUTTON_OUTLINE}>
+              {step}
+            </button>
+          ))}
+        </div>
       </div>
-      {note && <p className="mt-2 max-w-note text-sm text-slate-700">{note}</p>}
-    </fieldset>
+
+      <div data-visit-field="rate" hidden={mode !== "hours"} className="space-y-2">
+        <Amount id="rate" label="Hourly rate" prefix="$" value={rate} problem={problem} onType={onType} />
+        {stateName && (
+          <p className="text-sm text-slate-600">
+            {ownRate ? "Your rate." : `Filled in with the average in ${stateName} over all kinds of legal work. Change it if you know the rate.`}
+          </p>
+        )}
+      </div>
+
+      <div data-visit-field="quote" hidden={mode !== "quote"}>
+        <Amount id="quote" label="The quote" prefix="$" value={quote} problem={problem} onType={onType} />
+      </div>
+    </div>
   );
 }

@@ -39,8 +39,8 @@ export default function PrivacyPage() {
             <section>
               <h2 className="text-xl font-semibold text-slate-900">Overview</h2>
               <p className="mt-2 leading-relaxed">
-                LegalCostCalc (&quot;we&quot;, &quot;us&quot;) provides free, informational
-                estimates of legal costs. We do not require accounts and you do not need to
+                LegalCostCalc (&quot;we&quot;, &quot;us&quot;) provides a free, informational
+                calculator of legal costs and figures from courts and agencies. We do not require accounts and you do not need to
                 give us personal information to use the calculator. This policy explains what
                 is collected automatically, what you may choose to send us, the cookies and
                 browser storage the site uses, and your choices.
@@ -68,9 +68,9 @@ export default function PrivacyPage() {
                   .
                 </li>
                 <li>
-                  <strong>Calculator inputs.</strong>{" "}The category, state, and case-complexity
-                  selections you make in the cost calculator are sent to our servers to
-                  request matching cost ranges. The category you choose is also sent to Google
+                  <strong>Calculator inputs.</strong>{" "}The legal matter and state you
+                  choose in the cost calculator are sent to our servers to request that state&apos;s
+                  rate and court fees. The category you choose is also sent to Google
                   Analytics when you use the calculator. The Settlement Net Estimator&apos;s gross
                   settlement, contingency percentage, case-cost, and medical bill or lien figures are
                   processed entirely in your browser and are not transmitted to or stored on our
@@ -184,8 +184,8 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <code className="text-sm">cc_state_</code> entries and{" "}
-                  <code className="text-sm">cc_recent_calculations</code>: your last category,
-                  state, and complexity selections and a short list of recent calculations, kept
+                  <code className="text-sm">cc_recent_calculations</code>: your last category
+                  and state selections and a short list of recent calculations, kept
                   only on this device. The &quot;Clear my calculator data&quot; link in the
                   footer removes them.
                 </li>
@@ -212,7 +212,7 @@ export default function PrivacyPage() {
               <p className="mt-2 leading-relaxed">
                 If we add affiliate links to legal-service providers, they will be labeled, and we
                 may earn a commission at no extra cost to you if you use them. Affiliate
-                relationships would not influence our cost data or estimates.
+                relationships would not influence the figures shown.
               </p>
             </section>
 
@@ -347,8 +347,8 @@ export default function PrivacyPage() {
                 </li>
                 <li>
                   <strong>Supabase</strong> — database provider for the cost figures.
-                  Our servers, not your browser, query it with the category, state,
-                  and complexity of a lookup; the figures can also be served from a
+                  Our servers, not your browser, query it with the category and state
+                  of a lookup; the figures can also be served from a
                   copy bundled with the site. Visitor submissions are not stored
                   there.
                 </li>

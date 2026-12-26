@@ -27,7 +27,6 @@ import { describe, it, expect, beforeEach, afterEach } from "vitest";
 import { createElement } from "react";
 import type { ReactNode } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import type { LegalCostData } from "@/lib/types";
 
 // Client components under test call usePathname()/Link — stand in for the
 // Next.js App Router runtime, matching tests/embed-monetization.test.ts.
@@ -58,23 +57,10 @@ vi.mock("next/link", async () => {
 import { CostResult } from "@/components/calculator/cost-result";
 import { ResultMonetization } from "@/components/monetization/ResultMonetization";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
+import { costPair } from "@/lib/services/cost-pair-service";
 import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
 
 const AD_MARKERS = ["adsbygoogle", "<ins"];
-
-const COST: LegalCostData = {
-  id: "test-divorce-ca-moderate",
-  category: "divorce",
-  stateCode: "CA",
-  complexity: "moderate",
-  costRange: { low: 5900, median: 8000, high: 10600 },
-  hourlyRate: { low: 250, median: 320, high: 450 },
-  contingencyFee: null,
-  typicalDuration: "6-12 months",
-  commonFees: ["Filing fee", "Service of process"],
-  sources: ["https://example.com/source-1", "https://example.com/source-2"],
-  lastVerifiedAt: "2026-04-01",
-};
 
 function withEnv(key: string, value: string | undefined): () => void {
   const original = process.env[key];
@@ -111,7 +97,6 @@ describe("ad-proximity — CostResult source order", () => {
   it("the ad marker never appears before the result content", () => {
     const html = renderToStaticMarkup(
       createElement(CostResult, {
-        results: [COST],
         stateName: "California",
         categoryName: "Divorce",
         categorySlug: "divorce",
@@ -120,7 +105,7 @@ describe("ad-proximity — CostResult source order", () => {
       }),
     );
 
-    const resultIdx = html.indexOf("Estimated Total Cost");
+    const resultIdx = html.indexOf("Copy link to this page");
     expect(resultIdx).toBeGreaterThan(-1);
 
     const adIdx = html.indexOf("adsbygoogle");
@@ -146,36 +131,14 @@ describe("ad-proximity — CostResult source order", () => {
 });
 
 describe("ad-proximity — CostCalculator button has no ad marker nearby", () => {
-  it("CostCalculator's Calculate button markup is free of ad markers before any result exists", () => {
-    // No result yet (fresh render) — CostResult/ResultMonetization aren't
-    // mounted at all, so this asserts the pre-calculation state (inputs +
-    // button) never carries any ad content structurally.
-    const html = renderToStaticMarkup(createElement(CostCalculator, {}));
-
-    expect(html).toContain("Calculate Cost");
-    for (const marker of AD_MARKERS) {
-      expect(html).not.toContain(marker);
-    }
-  });
-
-  // The example answer shown before a press carries no ad either (dataset checks: tests/calculator-presets.test.ts).
-  it("the example answer renders in the same ad-marker-free pre-calculation markup", () => {
-    const example = {
-      category: "divorce",
-      stateCode: "CA",
-      complexity: "moderate" as const,
-      costRange: { low: 1000, median: 2000, high: 3000 },
-      hourlyRate: { low: 100, median: 200, high: 300 },
-      commonFees: ["Court filing fee ($435)"],
-      typicalDuration: "6 months",
-      sources: [],
-      id: "example", contingencyFee: null, lastVerifiedAt: "2026-01-01",
-    };
+  it("the boxes, the button and the example before a press carry no ad", () => {
+    // No answer yet: CostResult/ResultMonetization are not mounted at all.
     const html = renderToStaticMarkup(
-      createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", example }),
+      createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", pair: costPair("divorce", "CA") }),
     );
 
-    expect(html).toContain("Example: some terms to settle");
+    expect(html).toContain("Show the cost");
+    expect(html).toContain("Example, not your numbers");
     for (const marker of AD_MARKERS) {
       expect(html).not.toContain(marker);
     }

@@ -191,6 +191,6 @@ describe("K09 — existing OG images (pre-K09) remain 1200x630", () => {
       await entityMetadata({ params: Promise.resolve({ state: "new-york", slug: "dui-cost" }) }),
     );
     expect(image).toMatchObject({ width: 1200, height: 630 });
-    expect(await renderChart(image!.url.replace("/charts/", ""))).toEqual(HUB_IMAGE);
+    expect(image!.url).toBe("/opengraph-image");
   });
 });

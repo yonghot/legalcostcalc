@@ -46,7 +46,7 @@ export const metadata: Metadata = {
         url: "/opengraph-image",
         width: 1200,
         height: 630,
-        alt: "LegalCostCalc — How Much Will Your Legal Matter Really Cost?",
+        alt: "LegalCostCalc: your hours times your state's average lawyer rate, plus the court fee",
       },
     ],
   },

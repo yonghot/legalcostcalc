@@ -15,7 +15,7 @@ import { buildMeta } from "@/lib/seo";
 export const metadata: Metadata = buildMeta({
   title: "Terms of Service",
   description:
-    "Terms of Service for LegalCostCalc — informational cost estimates only, not legal advice.",
+    "Terms of Service for LegalCostCalc — informational figures only, not legal advice.",
   path: "/terms",
   skipFit: true,
 });
@@ -63,11 +63,13 @@ export default function TermsPage() {
               </h2>
               <div className="mt-2 space-y-2 leading-relaxed">
                 <p>
-                  All content on this Site, including cost estimates, ranges,
+                  All content on this Site, including figures, calculations,
                   data, and any other materials, is provided for{" "}
                   <strong>general informational purposes only</strong>. The
-                  Site provides cost estimates based on aggregated, publicly
-                  available data. These estimates are approximations and{" "}
+                  Site shows figures read from court, statute and agency
+                  pages, an average hourly lawyer rate published by Clio, and
+                  sums worked out from the numbers you enter. They are{" "}
+                  general information and{" "}
                   <strong>
                     do not constitute legal advice, legal representation, or a
                     prediction of the outcome of any legal matter
@@ -188,7 +190,7 @@ export default function TermsPage() {
                 other text, design, layout, or cost data on the Site is
                 licensed under {DATA_LICENSE.shortName}; the paragraph above
                 continues to apply to everything else. The figures are
-                estimates for general information, not quotes or legal advice;
+                for general information, not quotes or legal advice;
                 see the{" "}
                 <a href="#disclaimer" className={linkCls}>
                   disclaimer
@@ -213,7 +215,7 @@ export default function TermsPage() {
                 that appear, and we do not control the content of any
                 third-party site or the outcome of any engagement you enter
                 into with them. Advertising and any affiliate relationships do
-                not influence our cost data or estimates.
+                not influence the figures shown on the Site.
               </p>
             </section>
 

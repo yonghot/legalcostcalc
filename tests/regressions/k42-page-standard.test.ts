@@ -89,9 +89,7 @@ const entity = (state: string, category: string): Page => ({
 // One state per matter type, spread over the alphabet.
 const ENTITIES = CATEGORIES.map((category, i) => entity(STATES[i * 6]!.slug, category.slug));
 
-const CHARTED: Array<[path: string, page: Page, file: string, sharedCard?: boolean]> = [
-  // Next.js gives the root opengraph-image file precedence over metadata, so the home page keeps the site card.
-  ["/", SINGLE[0]!, "average-legal-cost-by-matter-type.png", true],
+const CHARTED: Array<[path: string, page: Page, file: string]> = [
   ["/legal-cost-statistics", SINGLE[1]!, "average-legal-cost-by-matter-type.png"],
   ["/divorce-cost-by-state", SINGLE[2]!, "uncontested-vs-contested-divorce-cost-by-state.png"],
   ["/compare", SINGLE[3]!, "average-legal-cost-by-matter-type.png"],
@@ -103,7 +101,7 @@ const CHARTED: Array<[path: string, page: Page, file: string, sharedCard?: boole
 ];
 
 describe("K42 S3: one data chart per page, the same file in the page, the share image and the structured data", () => {
-  it.each(CHARTED)("%s", async (path, page, file, sharedCard = false) => {
+  it.each(CHARTED)("%s", async (path, page, file) => {
     const html = await page.render();
     const figures = html.match(/<figure\b[\s\S]*?<\/figure>/g) ?? [];
     expect(figures).toHaveLength(1);
@@ -116,7 +114,7 @@ describe("K42 S3: one data chart per page, the same file in the page, the share 
     expect(alt.match(/\$[\d,]+/g)!.length).toBeGreaterThanOrEqual(2);
     expect(alt.trim()).toMatch(/\.$/);
     expect(text(figures[0]!.match(/<figcaption[\s\S]*?<\/figcaption>/)![0])).toMatch(
-      path === "/" ? /Source: .+\.$/ : /Source: .+ Updated [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
+      /Source: .+ Updated [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
     );
 
     const images = jsonLd(html).flatMap((node) => (node.image ? [node.image] : []));
@@ -126,8 +124,7 @@ describe("K42 S3: one data chart per page, the same file in the page, the share 
     expect(new Set(updated), "one update date on the page, the chart included").toEqual(new Set([formatDate(page.date, "day")]));
 
     const og = ogImages(await page.meta());
-    if (sharedCard) expect(og.map((image) => image.url)).toEqual(["/opengraph-image"]);
-    else expect(og).toEqual([{ url: `/charts/${file}`, width: 1200, height: 630, alt: alt.replace(/&#x27;/g, "'") }]);
+    expect(og).toEqual([{ url: `/charts/${file}`, width: 1200, height: 630, alt: alt.replace(/&#x27;/g, "'") }]);
     expect(path).toBe(page.path);
   });
 });
@@ -155,7 +152,7 @@ describe("K42 S4 and S5: share image and description length", () => {
 });
 
 describe("K42 S6: a page that prints figures links to an outside source", () => {
-  it.each(CHARTED.map(([path, page]) => [path, page] as const))("%s", async (_path, page) => {
+  it.each([["/", SINGLE[0]!] as const, ...CHARTED.map(([path, page]) => [path, page] as const)])("%s", async (_path, page) => {
     expect(sourceLinks(await page.render()).length).toBeGreaterThan(0);
   });
 

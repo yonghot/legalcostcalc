@@ -1,23 +1,14 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+import Link from "next/link";
 import { Button } from "@/components/ui/button";
-import { Label } from "@/components/ui/label";
-import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
-import { CATEGORIES } from "@/lib/constants/categories";
-import { STATES, STATE_MAP } from "@/lib/constants/states";
-import { VALID_COMPLEXITIES } from "@/lib/constants/costs";
-import { figureBasis } from "@/lib/constants/matter-basis";
-import { CostResult } from "./cost-result";
+import { STATE_MAP } from "@/lib/constants/states";
+import { AnswerDetails, AnswerPanel } from "./answer-panel";
 import { CaseChooser } from "./case-chooser";
-import { useCalculateCost } from "@/lib/hooks/use-calculate-cost";
+import { CostResult } from "./cost-result";
+import { CATEGORY_LABELS, PlaceLists, STATE_LABELS } from "./place-lists";
+import { useCostPair } from "@/lib/hooks/use-calculate-cost";
 import { useKept } from "@/lib/hooks/use-kept";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
@@ -25,59 +16,39 @@ import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence";
 import { ContinueBanner } from "@/components/shared/continue-banner";
-import { caseCaption, collectingSentence, isOtherChoice } from "@/lib/case-caption";
-import { formatCurrency } from "@/lib/utils/format";
+import { buildAnswer, entryProblem, exampleAnswer, isHourly, money, totalOf, type Answer, type Entries } from "@/lib/calculator-answer";
+import { answerCaption } from "@/lib/case-caption";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
-import { BUTTON_TEXT } from "@/lib/utils/styles";
+import { BUTTON_TEXT, STANDALONE_LINK } from "@/lib/utils/styles";
 import type { FeaturedPartner } from "@/lib/monetization";
-import type { Complexity, LegalCostData } from "@/lib/types";
+import type { CostPair } from "@/lib/types/cost-pair";
 
 interface CostCalculatorProps {
   initialCategory?: string;
   initialState?: string;
-  /** The moderate row the server page already has. null: no data for the pair. Left out: no panel before a press. */
-  example?: LegalCostData | null;
+  /** Rate and filing fees of the page's own matter and state: the example before a press is made from it. */
+  pair?: CostPair | null;
   /** The two lists come first even though matter and state are filled in (home). */
   askPlace?: boolean;
-  /**
-   * True on embed/iframe surfaces (/embed/[state]/[slug]) — threads through
-   * CostResult to ResultMonetization so no ads/CTA/partner content ever
-   * renders inside a third-party iframe. Defaults to false everywhere else.
-   */
+  /** True on embed/iframe surfaces: no ads, CTA or partner content inside a third-party frame. */
   monetizationDisabled?: boolean;
   /** Parsed on the server by the page; threads to the partner table below the result. */
   featuredPartners?: FeaturedPartner[];
 }
 
-interface Choice {
-  category: string;
-  stateCode: string;
-  complexity: Complexity;
-}
+type Choice = Entries & { category: string; stateCode: string };
 
-// Only these selector values are ever saved (sensitive site): never free text or amounts.
+// Only these selector values are ever saved (sensitive site): never hours, rate, quote or amounts.
 type PersistedCostCalculatorFields = {
   category: string;
   stateCode: string;
-  complexity: string;
 };
-const PERSISTENCE_ALLOWED_FIELDS: readonly (keyof PersistedCostCalculatorFields)[] = [
-  "category",
-  "stateCode",
-  "complexity",
-];
-
-const CATEGORY_LABELS: Record<string, string> = Object.fromEntries(
-  CATEGORIES.map((c) => [c.slug, c.displayName]),
-);
-const STATE_LABELS: Record<string, string> = Object.fromEntries(STATES.map((s) => [s.code, s.name]));
-
-const isComplexity = (value: string): value is Complexity => (VALID_COMPLEXITIES as readonly string[]).includes(value);
+const PERSISTENCE_ALLOWED_FIELDS: readonly (keyof PersistedCostCalculatorFields)[] = ["category", "stateCode"];
 
 export function CostCalculator({
   initialCategory,
   initialState,
-  example,
+  pair: own = null,
   askPlace,
   monetizationDisabled,
   featuredPartners,
@@ -85,18 +56,25 @@ export function CostCalculator({
   const keepAs = ["cost", askPlace && "home", initialCategory, initialState].join("|");
   const [category, setCategory] = useKept(`${keepAs}|category`, initialCategory || "");
   const [stateCode, setStateCode] = useKept(`${keepAs}|state`, initialState || "");
-  const [complexity, setComplexity] = useKept<Complexity>(`${keepAs}|complexity`, "moderate");
+  const [mode, setMode] = useKept<Entries["mode"]>(`${keepAs}|mode`, "hours");
+  const [hours, setHours] = useKept(`${keepAs}|hours`, "");
+  const [rate, setRate] = useKept<string | null>(`${keepAs}|rate`, null);
+  const [quote, setQuote] = useKept(`${keepAs}|quote`, "");
+  const [filing, setFiling] = useKept(`${keepAs}|filing`, "");
+  const [answer, setAnswer] = useKept<Answer | null>(`${keepAs}|answer`, null);
   const [pressed, setPressed] = useState(false);
   const [changing, setChanging] = useState(false);
   const placeFirst = Boolean(askPlace || !initialCategory || !initialState);
   const missing = !category ? "category" : !stateCode ? "state" : null;
   const asked = pressed ? missing : null;
+  const hourly = isHourly(category);
+  const problem = pressed ? entryProblem({ mode, hours, rate, quote, filing }) : null;
 
-  const { loading, error, answer, calculate } = useCalculateCost(keepAs);
+  const { pair, load, loading, error } = useCostPair(keepAs, own, category, stateCode);
   const [cameBack] = useState(() => answer !== null);
   const resultRef = useRef<HTMLDivElement>(null);
   const termsGate = useTermsGate();
-  // True once a press has passed the consent box: from then on a changed choice calculates by itself.
+  // True once a press has passed the consent box: from then on a change calculates by itself.
   const armedRef = useRef(cameBack);
 
   const persistence = useCalculatorPersistence<PersistedCostCalculatorFields>({
@@ -114,27 +92,30 @@ export function CostCalculator({
     trackEvent("calc_input_start", { calc_type: category || "unset" });
   }, [category]);
 
+  /** `show`: a press. `count`: a press or a list, not each key typed. */
   const runCalculate = useCallback(
-    async (choice: Choice, show: boolean) => {
-      const outcome = await calculate({ category: choice.category, state: choice.stateCode, complexity: choice.complexity });
-      if (show && !outcome.stale && !outcome.failed) {
-        revealAnswer(resultRef);
-        if (!outcome.hasResults) calcBlocked("unmatched", "state");
+    async (choice: Choice, show: boolean, count: boolean) => {
+      const { stale, pair } = await load(choice.category, choice.stateCode);
+      if (stale || !pair) return;
+      const next = buildAnswer(pair, choice);
+      if (!next) {
+        if (show && !pair.rate) calcBlocked("unmatched", "state");
+        return;
       }
-      if (outcome.hasResults) {
-        const effCategory = choice.category;
-        const now = Date.now();
-        if (shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current[effCategory], now)) {
-          lastCompleteAtRef.current[effCategory] = now;
-          // Sensitive site: the event carries its name, calc_type and site, never an input-derived value.
-          trackEvent("calculator_complete", { calc_type: effCategory });
-        }
-
-        persistence.save({ category: choice.category, stateCode: choice.stateCode, complexity: choice.complexity });
-        persistence.recordRecent(effCategory);
+      setAnswer(next);
+      if (show) revealAnswer(resultRef);
+      if (!count) return;
+      const effCategory = choice.category;
+      const now = Date.now();
+      if (shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current[effCategory], now)) {
+        lastCompleteAtRef.current[effCategory] = now;
+        // Sensitive site: the event carries its name, calc_type and site, never an input-derived value.
+        trackEvent("calculator_complete", { calc_type: effCategory });
       }
+      persistence.save({ category: choice.category, stateCode: choice.stateCode });
+      persistence.recordRecent(effCategory);
     },
-    [calculate, persistence],
+    [load, setAnswer, persistence],
   );
 
   const handleCalculate = useCallback(async () => {
@@ -144,123 +125,95 @@ export function CostCalculator({
       document.getElementById(missing)?.focus();
       return;
     }
+    const wrong = entryProblem({ mode, hours, rate, quote, filing });
+    if (wrong) {
+      calcBlocked(wrong.reason, wrong.box);
+      document.getElementById(wrong.box)?.focus();
+      return;
+    }
     if (!termsGate.requireConsent()) return;
     armedRef.current = true;
     markInteracted();
-    await runCalculate({ category, stateCode, complexity }, true);
-  }, [missing, termsGate, markInteracted, runCalculate, category, stateCode, complexity]);
+    await runCalculate({ category, stateCode, mode, hours, rate, quote, filing }, true, true);
+  }, [missing, termsGate, markInteracted, runCalculate, category, stateCode, mode, hours, rate, quote, filing]);
 
   const apply = useCallback(
-    (next: Partial<Choice>) => {
+    (next: Partial<Choice>, count: boolean) => {
       if (next.category !== undefined) setCategory(next.category);
       if (next.stateCode !== undefined) setStateCode(next.stateCode);
-      if (next.complexity !== undefined) setComplexity(next.complexity);
-      const choice = { category, stateCode, complexity, ...next };
-      if (armedRef.current && termsGate.agreed && choice.category && choice.stateCode) void runCalculate(choice, false);
+      if (next.mode !== undefined) setMode(next.mode);
+      if (next.hours !== undefined) setHours(next.hours);
+      if (next.rate !== undefined) setRate(next.rate);
+      if (next.quote !== undefined) setQuote(next.quote);
+      if (next.filing !== undefined) setFiling(next.filing);
+      const choice = { category, stateCode, mode, hours, rate, quote, filing, ...next };
+      if (!isHourly(choice.category)) return;
+      if (armedRef.current && termsGate.agreed && choice.category && choice.stateCode) void runCalculate(choice, false, count);
+      // The rate box follows the state before any press.
+      else if (next.category !== undefined || next.stateCode !== undefined) void load(choice.category, choice.stateCode);
     },
-    [category, stateCode, complexity, termsGate.agreed, runCalculate, setCategory, setStateCode, setComplexity],
+    [category, stateCode, mode, hours, rate, quote, filing, termsGate.agreed, runCalculate, load,
+      setCategory, setStateCode, setMode, setHours, setRate, setQuote, setFiling],
   );
 
   const choose = useCallback(
-    (next: Partial<Choice>) => {
+    (next: Partial<Choice>, count = true) => {
       markInteracted();
-      apply(next);
+      apply(next, count);
     },
     [markInteracted, apply],
   );
 
   const handleApplySavedState = useCallback(() => {
     persistence.restore((fields) => {
-      apply({
-        ...(fields.category !== undefined && { category: fields.category }),
-        ...(fields.stateCode !== undefined && { stateCode: fields.stateCode }),
-        ...(fields.complexity !== undefined && isComplexity(fields.complexity) && { complexity: fields.complexity }),
-      });
+      apply(
+        {
+          ...(fields.category !== undefined && { category: fields.category }),
+          ...(fields.stateCode !== undefined && { stateCode: fields.stateCode }),
+        },
+        true,
+      );
     }, persistence.savedState?.fields.category);
   }, [persistence, apply]);
 
-  // What the panel shows comes from the row or the request, never from what is selected now.
-  const rows = answer ? answer.rows : example ? [example] : [];
-  const row = rows[0];
-  const isExample = !answer;
-  const pending = isExample && row !== undefined && isOtherChoice(row, { category, stateCode, complexity });
-  const collecting = answer
-    ? answer.rows.length === 0 && collectingSentence(answer.category, answer.state)
-    : example === null && initialCategory && initialState && collectingSentence(initialCategory, initialState);
-  const ofThisPage = !placeFirst && row?.category === initialCategory && row?.stateCode === initialState;
-  const namePlace = Boolean(row) && (pending || !ofThisPage);
+  // The example is the page's own pair; the answer is what was asked, never what is selected now.
+  const example = own && isHourly(own.category) ? exampleAnswer(own) : null;
+  const shown = hourly ? (answer ?? example) : null;
+  const other = shown && ((category && category !== shown.category) || (stateCode && stateCode !== shown.stateCode) || mode === "quote");
+  const kind = answer ? "yours" : other ? "pending" : "example";
+  const ofThisPage = !placeFirst && shown?.category === initialCategory && shown?.stateCode === initialState;
+  const namePlace = Boolean(shown) && (kind === "pending" || !ofThisPage);
   // Never a link with the chosen matter or state in it (sensitive site).
-  const causesHref = monetizationDisabled
-    ? undefined
-    : ofThisPage && example?.commonFees.length
-      ? "#cost-factors"
-      : "/how-legal-fees-work";
-  const timingHref = causesHref?.startsWith("#") && row?.category === "bankruptcy" ? "#when-costs-come-up" : undefined;
-
-  const chooser = <CaseChooser category={category} value={complexity} onChange={(tier) => choose({ complexity: tier })} />;
-
-  const lists = (
-    <div id="calculator-choices" hidden={!placeFirst && !changing} className="grid gap-4 sm:grid-cols-2">
-      <div data-visit-field="matter" className="space-y-2">
-        <Label htmlFor="category" className="text-base font-semibold">Legal matter</Label>
-        <Select items={CATEGORY_LABELS} value={category} onValueChange={(v) => choose({ category: v ?? "" })}>
-          <SelectTrigger id="category" className="border-slate-300 text-base" {...missingProps("category", asked === "category")}>
-            <SelectValue placeholder="Select category..." />
-          </SelectTrigger>
-          <SelectContent>
-            {CATEGORIES.map((cat) => (
-              <SelectItem key={cat.slug} value={cat.slug}>
-                {cat.displayName}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {asked === "category" && <MissingChoice id="category">Select a legal category first.</MissingChoice>}
-      </div>
-
-      <div data-visit-field="state" className="space-y-2">
-        <Label htmlFor="state" className="text-base font-semibold">State</Label>
-        <Select items={STATE_LABELS} value={stateCode} onValueChange={(v) => choose({ stateCode: v ?? "" })}>
-          <SelectTrigger id="state" className="border-slate-300 text-base" {...missingProps("state", asked === "state")}>
-            <SelectValue placeholder="Select state..." />
-          </SelectTrigger>
-          <SelectContent>
-            {STATES.map((state) => (
-              <SelectItem key={state.code} value={state.code}>
-                {state.name}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-        {asked === "state" && <MissingChoice id="state">Select a state first.</MissingChoice>}
-      </div>
-    </div>
-  );
+  const causesHref = monetizationDisabled ? undefined : ofThisPage ? "#how-costs-work" : "/how-legal-fees-work";
+  const timingHref = causesHref?.startsWith("#") && shown?.category === "bankruptcy" ? "#when-costs-come-up" : undefined;
 
   return (
-    <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
-      {/* Ad-exclusion zone: choices, consent and button (docs/ad-exclusion-zones.md). */}
+    <>
       <div
-        className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1"
-        data-ad-exclusion-zone="calculator-widget"
+        className="grid gap-y-4 lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:grid-rows-[auto_1fr] lg:gap-x-10"
         data-visit-calc="cost_calculator"
         data-visit-section="calculator"
       >
-        {persistence.savedState && !cameBack && (
-          <ContinueBanner
-            onApply={handleApplySavedState}
-            onDismiss={persistence.dismissBanner}
-          />
-        )}
+        {/* First in the page: a phone shows the figure before the boxes. */}
+        <div ref={resultRef} data-visit-section="answer" className="min-w-0 scroll-mt-20 lg:col-start-2 lg:row-start-1">
+          {shown && <AnswerPanel answer={shown} kind={kind} namePlace={namePlace} />}
+          {!hourly && (
+            <div className="rounded-md bg-teal-50 p-3 sm:p-6">
+              <p className="text-base text-slate-900">On this site a personal injury case is worked out from the settlement, not from hours.</p>
+              <Link href="/settlement-estimator" className={STANDALONE_LINK}>
+                Work out what is left of a settlement
+              </Link>
+            </div>
+          )}
+        </div>
 
-        {placeFirst ? (
-          <>
-            {lists}
-            {chooser}
-          </>
-        ) : (
-          <>
-            {chooser}
+        {/* Ad-exclusion zone: choices, consent and button (docs/ad-exclusion-zones.md). */}
+        <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-span-2 lg:row-start-1" data-ad-exclusion-zone="calculator-widget">
+          {persistence.savedState && !cameBack && (
+            <ContinueBanner onApply={handleApplySavedState} onDismiss={persistence.dismissBanner} />
+          )}
+
+          {!placeFirst && (
             <p className="flex flex-wrap items-center gap-x-3 text-base text-slate-900">
               <span>
                 {CATEGORY_LABELS[category] ?? category}, {STATE_LABELS[stateCode] ?? stateCode}
@@ -275,53 +228,70 @@ export function CostCalculator({
                 Change
               </button>
             </p>
-            {lists}
-          </>
-        )}
+          )}
+          <PlaceLists
+            hidden={!placeFirst && !changing}
+            category={category}
+            stateCode={stateCode}
+            missing={asked}
+            onCategory={(value) => choose({ category: value })}
+            // A rate box that was emptied follows the new state again.
+            onState={(value) => choose({ stateCode: value, ...(rate?.trim() === "" && { rate: null }) })}
+          />
 
-        <TermsGateRow gate={termsGate} />
-        <Button onClick={handleCalculate} disabled={loading} className="h-11 w-full px-6 text-base hover:bg-teal-800 sm:w-auto">
-          {loading ? "Calculating..." : "Calculate Cost"}
-        </Button>
-        {error && (
-          <p className="text-sm font-medium text-red-700" role="alert">
-            {error}
-          </p>
+          {hourly && (
+            <>
+              <CaseChooser
+                fees={pair?.fees ?? []}
+                filing={filing}
+                mode={mode}
+                hours={hours}
+                rate={rate ?? String(pair?.rate ?? "")}
+                quote={quote}
+                stateName={STATE_MAP.get(stateCode)?.name ?? ""}
+                ownRate={rate !== null}
+                problem={problem}
+                onFiling={(id) => choose({ filing: id })}
+                onMode={(next) => choose({ mode: next })}
+                onType={(box, value) => choose({ [box]: value }, false)}
+              />
+              <TermsGateRow gate={termsGate} />
+              <Button onClick={handleCalculate} disabled={loading} className="h-11 w-full px-6 text-base hover:bg-teal-800 sm:w-auto">
+                {loading ? "Loading..." : "Show the cost"}
+              </Button>
+            </>
+          )}
+          {error && (
+            <p className="text-sm font-medium text-red-700" role="alert">
+              {error}
+            </p>
+          )}
+        </div>
+
+        {shown && (
+          <div className="min-w-0 self-start lg:col-start-2 lg:row-start-2">
+            <AnswerDetails answer={shown} causesHref={causesHref} timingHref={timingHref} />
+          </div>
         )}
       </div>
 
       <p className="sr-only" aria-live="polite">
-        {answer && row
-          ? `${caseCaption({ example: false, namePlace: true, category: row.category, stateCode: row.stateCode, complexity: row.complexity })}. ${figureBasis(row.category).resultLabel} ${formatCurrency(row.costRange.median)}.`
-          : answer && collecting}
+        {answer && hourly
+          ? `${answerCaption({ kind: "yours", mode: answer.mode, category: answer.category, stateCode: answer.stateCode, namePlace: true })}. Total ${money(totalOf(answer))}.`
+          : ""}
       </p>
 
-      {row && (
+      {answer && hourly && (
         <CostResult
-          results={rows}
-          example={isExample}
-          pending={pending}
-          namePlace={namePlace}
-          causesHref={causesHref}
-          timingHref={timingHref}
-          panelRef={resultRef}
-          stateName={STATE_MAP.get(row.stateCode)?.name ?? row.stateCode}
-          categoryName={CATEGORY_LABELS[row.category] ?? row.category}
-          categorySlug={row.category}
-          stateCode={row.stateCode}
-          stateSlug={STATE_MAP.get(row.stateCode)?.slug}
+          stateName={STATE_MAP.get(answer.stateCode)?.name ?? answer.stateCode}
+          categoryName={CATEGORY_LABELS[answer.category] ?? answer.category}
+          categorySlug={answer.category}
+          stateCode={answer.stateCode}
+          stateSlug={STATE_MAP.get(answer.stateCode)?.slug}
           monetizationDisabled={monetizationDisabled}
           featuredPartners={featuredPartners}
         />
       )}
-
-      {!row && collecting && (
-        <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
-          <div ref={resultRef} className="scroll-mt-20 rounded-md bg-teal-50 p-4 sm:p-6">
-            <p className="text-base text-slate-700">{collecting}</p>
-          </div>
-        </div>
-      )}
-    </div>
+    </>
   );
 }

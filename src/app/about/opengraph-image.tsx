@@ -1,7 +1,7 @@
 import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
-export const alt = "About LegalCostCalc — Our Data & Methodology";
+export const alt = "About LegalCostCalc: how the figures are read";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -60,7 +60,7 @@ export default function OGImage() {
             marginBottom: "16px",
           }}
         >
-          Our Data &amp; Methodology
+          How the figures are read
         </h1>
         <p
           style={{
@@ -70,33 +70,9 @@ export default function OGImage() {
             maxWidth: "700px",
           }}
         >
-          Transparent legal cost estimates across all 50 US states
+          A source and the day it was read beside each official figure
         </p>
 
-        <div
-          style={{
-            display: "flex",
-            gap: "24px",
-            marginTop: "40px",
-          }}
-        >
-          {["Data Sources", "Methodology", "Corrections", "Transparency"].map((item) => (
-            <div
-              key={item}
-              style={{
-                background: "white",
-                border: "1px solid #E2E8F0",
-                borderRadius: "8px",
-                padding: "8px 20px",
-                fontSize: "16px",
-                color: "#0D9488",
-                fontWeight: 600,
-              }}
-            >
-              {item}
-            </div>
-          ))}
-        </div>
       </div>
     ),
     { ...size }

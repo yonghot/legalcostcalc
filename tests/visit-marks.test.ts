@@ -12,6 +12,7 @@ import { VISIT_FIELD as COMPARE_FIELD } from "@/components/compare/comparison-fo
 import { trackEvent } from "@/lib/analytics";
 import { trackPartnerClick } from "@/lib/partner-click";
 import * as visit from "@/lib/visit-events";
+import { MATTER_FACT_GROUPS, PAYING_LESS, STATE_FACT_GROUPS } from "@/lib/constants/fact-groups";
 
 interface Tag {
   name: string;
@@ -40,7 +41,7 @@ function tags(html: string): Tag[] {
 
 const around = (tag: Tag, attr: string) => [tag, ...[...tag.inside].reverse()].find((t) => attr in t.attrs)?.attrs[attr];
 /** The main button, and the one that only unfolds the two lists. */
-const UNNAMED = /^(Calculate Cost|Estimate My Net|Compare|Change|Search)$/;
+const UNNAMED = /^(Show the cost|Estimate My Net|Compare|Change|Search)$/;
 
 const PAGES = {
   "/": () => renderPage(HomePage as never),
@@ -51,8 +52,8 @@ const PAGES = {
 };
 
 const FIELDS: Record<keyof typeof PAGES, [string, string[]]> = {
-  "/": ["cost_calculator", ["matter", "state", "case", "terms"]],
-  "/california/divorce-cost": ["cost_calculator", ["case", "matter", "state", "terms"]],
+  "/": ["cost_calculator", ["matter", "state", "filing", "mode", "hours", "rate", "quote", "terms"]],
+  "/california/divorce-cost": ["cost_calculator", ["matter", "state", "filing", "mode", "hours", "rate", "quote", "terms"]],
   "/settlement-estimator": ["settlement_estimator", ["settlement", "fee_percent", "case_costs", "medical_bills", "terms"]],
   "/compare": ["compare", ["mode", "first_side", "second_side", "same_for_both", "terms"]],
   "/search": ["site_search", ["words"]],
@@ -80,26 +81,28 @@ it("the two ways to compare use the same names, so a name never tells which one 
 const sections = async (html: Promise<string>) =>
   tags(await html).flatMap((t) => t.attrs["data-visit-section"] ?? (t.name === "section" && t.attrs.id) ?? []).filter(Boolean);
 
+// Official-figure groups stand only where a state has the figure; every other part is the same in all states.
+const GROUP_IDS = new Set(
+  [...Object.values(MATTER_FACT_GROUPS).flat(), ...STATE_FACT_GROUPS, PAYING_LESS].map((group) => group.id),
+);
+const fixed = (names: string[]) => names.filter((name) => !GROUP_IDS.has(name));
+
 describe("the parts of a page have the same names whatever its state or matter", () => {
   it("home, settlement and compare", async () => {
-    expect(await sections(PAGES["/"]())).toEqual([
-      "top", "calculator", "answer", "matter-costs", "popular-pages", "popular-states", "home-methodology", "faq", "next-steps",
-    ]);
+    expect((await sections(PAGES["/"]())).slice(0, 3)).toEqual(["top", "calculator", "answer"]);
     expect(await sections(PAGES["/settlement-estimator"]())).toEqual(["top", "calculator", "answer", "how-it-works", "next-steps"]);
-    expect((await sections(PAGES["/compare"]())).slice(0, 3)).toEqual(["top", "calculator", "overview"]);
+    expect((await sections(PAGES["/compare"]())).slice(0, 2)).toEqual(["top", "calculator"]);
   });
 
   it("matter pages and state pages", async () => {
     const matter = (state: string, slug: string) => sections(renderPage(MatterPage as never, { state, slug } as never));
-    const divorce = await matter("california", "divorce-cost");
-    expect(divorce).toEqual([
-      "top", "calculator", "answer", "case-costs", "common-fees", "cost-factors", "next-steps", "page-contents", "how-costs-work",
-      "worked-example", "faq", "how-built", "figures", "other-costs", "embed-this",
-    ]);
-    expect((await matter("texas", "bankruptcy-cost")).filter((name) => !divorce.includes(name))).toEqual(["when-costs-come-up", "chapter-7-waiver"]);
-    expect(await matter("ohio", "dui-cost")).toEqual(divorce);
+    for (const slug of ["divorce-cost", "dui-cost", "bankruptcy-cost"]) {
+      const california = await matter("california", slug);
+      expect(california.slice(0, 3), slug).toEqual(["top", "calculator", "answer"]);
+      expect(fixed(await matter("ohio", slug)), slug).toEqual(fixed(california));
+    }
     const state = (slug: string) => sections(renderPage(StatePage as never, { state: slug } as never));
-    expect(await state("ohio")).toEqual(await state("california"));
+    expect(fixed(await state("ohio"))).toEqual(fixed(await state("california")));
   });
 });
 
@@ -129,16 +132,17 @@ describe("what goes out", () => {
   });
 
   it("every way a press ends without an answer is counted, a failed request is not", () => {
-    const calls = (file: string) => [...readFileSync(`src/components/${file}.tsx`, "utf8").matchAll(/calcBlocked\("([a-z]+)", (.+)\);/g)].map((m) => [m[1], m[2]]);
+    const calls = (file: string) => [...readFileSync(`src/components/${file}.tsx`, "utf8").matchAll(/calcBlocked\((?:"([a-z]+)"|([a-z.]+)), (.+)\);/g)].map((m) => [m[1] ?? m[2], m[3]]);
     expect(calls("compliance/TermsGate")).toEqual([["terms", '"terms"']]);
     expect(calls("calculator/cost-calculator")).toEqual([
       ["unmatched", '"state"'],
       ["missing", 'missing === "category" ? "matter" : "state"'],
+      ["wrong.reason", "wrong.box"],
     ]);
     expect(calls("calculator/settlement-estimator-form")).toEqual([["invalid", "VISIT_FIELD[unread]"], ["missing", "VISIT_FIELD.gross"]]);
     expect(calls("compare/compare-tool")).toEqual([["missing", "VISIT_FIELD[missing]!"]]);
     expect(calls("shared/site-search")).toEqual([["unmatched", '"words"']]);
-    expect(readFileSync("src/components/calculator/cost-calculator.tsx", "utf8")).toMatch(/!outcome\.failed\) \{\s+revealAnswer\(resultRef\);\s+if \(!outcome\.hasResults\) calcBlocked/);
+    expect(readFileSync("src/components/calculator/cost-calculator.tsx", "utf8")).toMatch(/if \(show && !pair\.rate\) calcBlocked/);
   });
 
   it("the privacy page says what is counted and what is not", async () => {

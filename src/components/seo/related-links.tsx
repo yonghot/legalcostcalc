@@ -29,7 +29,7 @@ export function RelatedLinks({ stateInfo, categoryInfo, otherCategories, allOthe
   return (
     <>
       {otherCategories.length > 0 && (
-        <Section heading={`Other Legal Costs in ${proseState(stateInfo.name)}`}>
+        <Section heading={`Other legal costs in ${proseState(stateInfo.name)}`}>
           <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
             {otherCategories.map((cat) => {
               const href = `/${stateInfo.slug}/${cat.slug}-cost`;
@@ -45,7 +45,7 @@ export function RelatedLinks({ stateInfo, categoryInfo, otherCategories, allOthe
         </Section>
       )}
 
-      <Section heading={`${categoryInfo.displayName} Cost ${stateInfo.code === "DC" ? "by State" : "in Other States"}`}>
+      <Section heading={`${categoryInfo.displayName} cost ${stateInfo.code === "DC" ? "by state" : "in other states"}`}>
         <ul className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           {displayedStates.map((state) => {
             const href = `/${state.slug}/${categoryInfo.slug}-cost`;

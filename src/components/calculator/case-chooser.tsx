@@ -23,7 +23,7 @@ export function CaseChooser({ category, value, onChange }: CaseChooserProps) {
   const note = CASE_NOTES[category];
 
   return (
-    <fieldset ref={fieldset} className="min-w-0">
+    <fieldset ref={fieldset} data-visit-field="case" className="min-w-0">
       <legend className="mb-3 text-base font-semibold text-slate-900">Which is closest to your case?</legend>
       {/* When Back loads the page anew, Chrome refills the radios alone, except in a form with autocomplete="off". */}
       <form id="case-form" method="dialog" autoComplete="off" hidden />

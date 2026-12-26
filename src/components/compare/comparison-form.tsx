@@ -25,6 +25,15 @@ const MODES: ReadonlyArray<[CompareMode, string]> = [
   ["categories", "Two legal matters"],
 ];
 
+export const VISIT_FIELD: Record<string, string> = {
+  "compare-state-1": "first_side",
+  "compare-state-2": "second_side",
+  "compare-category": "same_for_both",
+  "compare-category-1": "first_side",
+  "compare-category-2": "second_side",
+  "compare-state": "same_for_both",
+};
+
 interface PickProps {
   id: string;
   label: string;
@@ -39,7 +48,7 @@ interface PickProps {
 
 function Pick({ id, label, items, without, value, onChange, missing, ask }: PickProps) {
   return (
-    <div className="space-y-2">
+    <div data-visit-field={VISIT_FIELD[id]} className="space-y-2">
       <Label htmlFor={id} className="text-base font-semibold">{label}</Label>
       <Select items={items} value={value} onValueChange={(v) => onChange(v ?? "")}>
         <SelectTrigger id={id} className="border-slate-300 text-base" {...missingProps(id, missing === id)}>
@@ -93,8 +102,8 @@ export function ComparisonForm({
   loading,
 }: ComparisonFormProps) {
   return (
-    <div className="mt-4 space-y-4">
-      <div role="group" aria-label="What to compare" className="flex flex-wrap gap-x-6">
+    <div data-visit-calc="compare" data-visit-section="calculator" className="mt-4 space-y-4">
+      <div role="group" aria-label="What to compare" data-visit-field="mode" className="flex flex-wrap gap-x-6">
         {MODES.map(([key, name]) => (
           <button
             key={key}

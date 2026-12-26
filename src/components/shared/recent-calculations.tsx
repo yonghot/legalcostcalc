@@ -45,7 +45,7 @@ export function RecentCalculations() {
   if (entries.length === 0) return null;
 
   return (
-    <section className="mt-8" aria-labelledby="recent-calculations-heading">
+    <section data-visit-section="recent-calculations" className="mt-8" aria-labelledby="recent-calculations-heading">
       <h2 id="recent-calculations-heading" className="text-base font-semibold text-slate-900">
         Recent calculations
       </h2>

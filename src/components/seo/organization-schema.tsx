@@ -6,9 +6,6 @@
  * founding date, team, or review. `dateModified` comes from the home page's
  * content-dates record, never a render-time stamp.
  *
- * The WebSite node carries `potentialAction: SearchAction` pointing at the
- * real /search route.
- *
  * Content is serialised with safeJsonLd() (escapes '<', '>' and '&'); every
  * field is an internal constant, none is user or request derived.
  */
@@ -30,14 +27,6 @@ export function OrganizationSchema() {
         description:
           "Free legal cost calculator providing modeled cost estimates across all 50 US states for 8 legal categories.",
         ...(homeDate ? { dateModified: homeDate } : {}),
-        potentialAction: {
-          "@type": "SearchAction",
-          target: {
-            "@type": "EntryPoint",
-            urlTemplate: `${CANONICAL_ORIGIN}/search?q={search_term_string}`,
-          },
-          "query-input": "required name=search_term_string",
-        },
         publisher: publisherNode(),
       },
       {

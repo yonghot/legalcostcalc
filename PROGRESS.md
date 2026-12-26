@@ -1,8 +1,20 @@
 # PROGRESS.md — LegalCostCalc
 
+## 2026-12-26 — 방문 기록 모듈, 주소에 남지 않는 찾기 (배포 전, 가지 `next/contact-search-20261226`, AppFarm 3)
+
+- **상태: 배포하지 않았다.** 리더가 차례를 알리면 빌드한다(dentalcostfinder.co 다음). 바로 아래 항목(문의, 찾기, 이민 위젯)과 한 판으로 나간다. 돌린 것은 타입, 문법, 관련 시험이고, 전체 시험·빌드·휴대폰 폭은 그때 한다.
+- **왜.** 사용자 지시(계약 K68): 무엇을 먼저 고칠지는 방문 기록으로 정한다. 그러려면 방문자가 어디까지 왔고 어느 칸에서 멈췄는지가 남아야 한다.
+- `src/lib/visit-events.ts`와 `tests/visit-events.test.ts`는 공용 모듈(dental `33c145e`)의 사본이다. 여기서 고치지 않는다. 이름표는 `.claude/work/AppFarm1/tracking/legalcostcalc.md`, 뜻은 `TRACKING-PLAN.md`.
+- **나가는 것은 정해 둔 이름, 단계, 시간 구간, 쪽마다 뽑는 번호뿐이다.** 비교 계산기의 두 방식은 칸 이름이 같다(`first_side`, `second_side`, `same_for_both`): 이름으로 고른 방식을 알 수 없게.
+- **찾기 쪽**: 찾은 말이 주소(`/search?q=…`)와 제목에 있어 구글 태그가 그대로 가져갔다. 이제 화면에서만 찾는다(`src/lib/site-search.ts`, `site-search.tsx`). 주소가 없어졌으므로 WebSite 구조화 데이터의 SearchAction도 뺐다. 되돌리지 말 것: 민감한 사이트다(K58).
+- **세지 않던 답**: 뺄 돈이 합의금보다 커서 $0인 답도 `calculator_complete`를 보낸다. 수치가 없는 주는 `calc_blocked` `unmatched`.
+- 제휴 링크와 전화 단추는 `partner`와 `place`를 함께 보낸다(`src/lib/partner-click.ts`).
+- /privacy에 무엇을 세고 무엇을 세지 않는지 한 문장. 시행일(12/26)은 그대로다. 쪽 날짜는 옮기지 않는다(보이는 글이 바뀐 쪽은 /privacy와 /search뿐).
+- 이 사이트의 시험: `tests/visit-marks.test.ts`.
+
 ## 2026-12-26 — 문의 쪽, 찾기 쪽, 이민 위젯의 날짜 (배포 전, 가지 `next/contact-search-20261226`, AppFarm 3)
 
-- **상태: 배포하지 않았다.** 12/30 11:00(사용량 초기화) 뒤 다음 판에 넣는다(`.claude/work/AppFarm1/AFTER-1230.md`). 관련 시험만 돌렸고 타입·전체 시험·빌드·휴대폰 폭은 아직이다.
+- **상태: 배포하지 않았다.** 위의 방문 기록 모듈과 한 판으로 나간다. 전체 시험·빌드·휴대폰 폭은 아직이다.
 - `/contact`: 폼이 휴대폰에서 1,087px 아래에 있던 것을 거절 문장 바로 아래로. 칸과 이름표 16px(iOS가 확대하지 않는 크기). 틀린 칸은 그 칸 아래에서 알리고 그 칸으로 간다(`fieldOfError`).
 - `/search`: 보이는 이름표, 44px 칸, 찾는 말이 없거나 결과가 없으면 분야 여덟 가지를 바로 준다. 예시는 실제로 쪽이 있는 "Divorce cost in California".
 - 이민 위젯 51쪽: "What affects this cost"의 날짜가 2024-04-01이던 것을 말로(`feeLineText`).

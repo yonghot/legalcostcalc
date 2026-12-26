@@ -14,7 +14,7 @@ interface PageContentsProps {
 export function PageContents({ items, className }: PageContentsProps) {
   if (items.length === 0) return null;
   return (
-    <nav aria-labelledby="page-contents" className={className}>
+    <nav aria-labelledby="page-contents" data-visit-section="page-contents" className={className}>
       <p id="page-contents" className="text-base font-semibold text-slate-900">
         On this page
       </p>

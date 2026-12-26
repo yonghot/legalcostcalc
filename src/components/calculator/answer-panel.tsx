@@ -77,7 +77,7 @@ export function AnswerPanel({
   ];
 
   return (
-    <div className="rounded-md bg-teal-50 p-3 sm:p-6">
+    <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
       <h2 className="sr-only">
         {categoryName} {basis.heading} in {proseState(stateName)}
       </h2>
@@ -92,7 +92,10 @@ export function AnswerPanel({
         })}
       </p>
       <p className="mt-3 text-base font-semibold text-slate-900">{basis.resultLabel}</p>
-      <p className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}>
+      <p
+        data-visit-answer="cost_calculator"
+        className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}
+      >
         {formatCurrency(cost.costRange.median)}
       </p>
       <p className="mt-1 text-base tabular-nums text-slate-700">

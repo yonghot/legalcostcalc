@@ -103,7 +103,7 @@ export default async function StateHubPage({ params }: PageProps) {
           lead={lead}
         />
 
-        <div className="mt-6 max-w-4xl">
+        <div data-visit-section="matters" className="mt-6 max-w-4xl">
           <HubLinks
             rows={rows.map((row) => ({
               ...hubLinkRow(row, `${row.matter} Cost`, casePhrase(row.categorySlug, "moderate")),
@@ -131,17 +131,17 @@ export default async function StateHubPage({ params }: PageProps) {
           className="mt-8"
         />
 
-        <Section heading={`How much does a lawyer cost in ${where}?`}>
+        <Section id="cost" heading={`How much does a lawyer cost in ${where}?`}>
           <p className="max-w-read text-base text-slate-700">{stateTierAnswer(stateInfo.name, rows)}</p>
         </Section>
 
         {hourly && (
-          <Section heading={`How much do lawyers charge per hour in ${where}?`}>
+          <Section id="hourly" heading={`How much do lawyers charge per hour in ${where}?`}>
             <p className="max-w-read text-base text-slate-700">{hourly}</p>
           </Section>
         )}
 
-        <Section heading={`Are legal costs in ${where} higher than in other states?`}>
+        <Section id="against-other-states" heading={`Are legal costs in ${where} higher than in other states?`}>
           <p className="max-w-read text-base text-slate-700">{stateComparisonAnswer(stateInfo.name, rows)}</p>
           {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
           <div className="mt-8 max-w-4xl">

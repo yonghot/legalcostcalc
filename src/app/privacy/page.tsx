@@ -84,8 +84,11 @@ export default function PrivacyPage() {
                 <li>
                   <strong>Analytics.</strong> We use Google Analytics 4 to understand how the
                   site is used: pages viewed, how calculators and links are used, the site that
-                  referred you, and page-speed measurements (Core Web Vitals). Google also
-                  receives your IP address and browser details with each request and can derive
+                  referred you, and page-speed measurements (Core Web Vitals). We also count which
+                  parts of a page were on screen, which boxes of a calculator were used, and where
+                  a visit stopped. These counts carry our own names for the parts and boxes, a range
+                  of seconds and a number drawn for that one page view, never what you typed or
+                  selected. Google also receives your IP address and browser details with each request and can derive
                   an approximate location from them. Whether Google Analytics may store cookies
                   on your device depends on the consent settings described below.
                 </li>

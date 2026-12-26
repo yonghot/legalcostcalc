@@ -41,7 +41,7 @@ export function NextSteps({
   const headingId = `next-steps-${placement}`;
 
   return (
-    <section data-next-step={placement} aria-labelledby={headingId} className={className}>
+    <section data-next-step={placement} data-visit-section="next-steps" aria-labelledby={headingId} className={className}>
       <h2 id={headingId} className="text-xl font-semibold text-slate-900">
         Next steps
       </h2>

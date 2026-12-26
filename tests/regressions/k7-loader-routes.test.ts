@@ -107,9 +107,9 @@ const EXCLUDED: Array<[string, string, () => ReactNode | Promise<ReactNode>]> = 
     () => EmbedCalculatorPage(params({ state: "california", slug: "divorce-cost" })),
   ],
   [
-    "/search with no results",
     "/search",
-    () => SearchPage({ searchParams: Promise.resolve({ q: "zzzzqq" }) }),
+    "/search",
+    () => SearchPage(),
   ],
   ["/updates", "/updates", () => UpdatesPage()],
   ["404 (not-found)", "/texas/not-a-real-cost", () => NotFound()],

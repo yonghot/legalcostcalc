@@ -318,7 +318,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           complex={costs.find((c) => c.complexity === "complex")}
         />
 
-        <div id="other-costs" className="scroll-mt-20">
+        <div id="other-costs" data-visit-section="other-costs" className="scroll-mt-20">
           <RelatedLinks
             stateInfo={stateInfo}
             categoryInfo={categoryInfo}

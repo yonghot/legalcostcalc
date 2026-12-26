@@ -12,14 +12,12 @@ const files = ["src/app", "src/components"].flatMap(tsx).map((file) => ({ file, 
 const HOOK = "src/lib/hooks/use-early-input.ts";
 /** Fields that exist only after a click or a result, so nobody can fill them before hydration. */
 const DRAWN_LATER = ["email-my-results", "email-capture", "feedback-widget"];
-/** Its form works without any script. */
-const PLAIN_HTML = ["src/app/search/page.tsx"];
 const nameOf = (file: string) => file.split("/").at(-1)!.replace(".tsx", "");
 
 describe("what a visitor does before the script has loaded", () => {
-  const typed = files.filter(({ file, src }) => /<(?:input|select|textarea)\b(?![^>]*\breadOnly\b)/.test(src) && !DRAWN_LATER.includes(nameOf(file)) && !PLAIN_HTML.includes(file));
-  it("is looked for in the consent box, the case rows, the settlement fields and the contact form", () => {
-    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "settlement-estimator-form"]);
+  const typed = files.filter(({ file, src }) => /<(?:input|select|textarea)\b(?![^>]*\breadOnly\b)/.test(src) && !DRAWN_LATER.includes(nameOf(file)));
+  it("is looked for in the consent box, the case rows, the settlement fields, the contact form and the search", () => {
+    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "settlement-estimator-form", "site-search"]);
   });
   it.each(typed)("what was typed, picked or ticked in $file is replayed", ({ src }) => {
     expect(src).toMatch(/useEarlyInput\(/);

@@ -5,12 +5,16 @@ import ContactPage from "@/app/contact/page";
 import EmbedPage from "@/app/embed/[state]/[slug]/page";
 import SearchPage from "@/app/search/page";
 import { ContactForm, fieldOfError, validateContactFields } from "@/components/shared/contact-form";
+import { SearchResults } from "@/components/shared/site-search";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { feeLineText } from "@/lib/fee-lines";
+import { INDEXED_PAGES } from "@/lib/index-policy";
 import { renderPage } from "./helpers/render";
 
 const search = async (q?: string) =>
-  renderToStaticMarkup(await SearchPage({ searchParams: Promise.resolve(q === undefined ? {} : { q }) }));
+  renderToStaticMarkup(
+    q === undefined ? createElement(SearchPage) : createElement(SearchResults, { asked: q, pages: INDEXED_PAGES.map((p) => [p.state.code, p.category.slug] as const) }),
+  );
 const fields = (html: string) => html.match(/<(?:input|textarea)\b[^>]*>/g) ?? [];
 
 describe("the contact page starts with the form", () => {

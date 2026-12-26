@@ -21,6 +21,7 @@ import { Phone, ExternalLink } from "lucide-react";
 import { EmailCapture } from "@/components/shared/email-capture";
 import { AdProvider } from "@/components/monetization/AdProvider";
 import { getMonetizationConfig, parseAdProvider, type FeaturedPartner } from "@/lib/monetization";
+import { trackPartnerClick } from "@/lib/partner-click";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { DISCLAIMER_SHORT } from "@/lib/constants/disclaimer";
@@ -66,13 +67,14 @@ function PrimaryIntentCTA({
     // Normalize: strip non-digit chars for tel: href but keep label as-is.
     const telHref = `tel:${num.replace(/[^\d+]/g, "")}`;
     return (
-      <div className="rounded-lg border border-teal-200 bg-teal-50 p-5">
+      <div data-visit-section="partner" className="rounded-lg border border-teal-200 bg-teal-50 p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
           Free Consultation Available
         </p>
         <AffiliateDisclosure className="mt-1 text-teal-700" />
         <a
           href={telHref}
+          onClick={() => trackPartnerClick(telHref, "call", "button")}
           className={`mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto ${FOCUS_RING}`}
           rel="noopener"
         >
@@ -89,13 +91,14 @@ function PrimaryIntentCTA({
     if (!url || !isSafeUrl(url)) return null;
     const label = cfg.cplLabel || "Get a Free Case Evaluation";
     return (
-      <div className="rounded-lg border border-teal-200 bg-teal-50 p-5">
+      <div data-visit-section="partner" className="rounded-lg border border-teal-200 bg-teal-50 p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
           Attorney Advertising
         </p>
         <AffiliateDisclosure className="mt-1 text-teal-700" />
         <a
           href={url}
+          onClick={() => trackPartnerClick(url, "cpl", "button")}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className={`mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto ${FOCUS_RING}`}
@@ -113,13 +116,14 @@ function PrimaryIntentCTA({
     const first = getActivePartners(categorySlug, isSafeUrl)[0];
     if (!first) return null;
     return (
-      <div className="rounded-lg border border-teal-200 bg-teal-50 p-5">
+      <div data-visit-section="partner" className="rounded-lg border border-teal-200 bg-teal-50 p-5">
         <p className="text-xs font-medium uppercase tracking-wide text-teal-700">
           Legal Service Advertisement
         </p>
         <AffiliateDisclosure className="mt-1 text-teal-700" />
         <a
           href={first.trackingUrl}
+          onClick={() => trackPartnerClick(first.trackingUrl, first.partner.slug, "button")}
           target="_blank"
           rel="noopener noreferrer nofollow"
           className={`mt-3 flex w-full items-center justify-center gap-2 rounded-md bg-teal-700 px-5 py-3 text-base font-semibold text-white transition-colors hover:bg-teal-800 sm:w-auto ${FOCUS_RING}`}
@@ -137,6 +141,8 @@ function PrimaryIntentCTA({
 
 // ── (c) FeaturedPartnerTable ─────────────────────────────────────────────────
 
+const partnerName = (label: string) => label.toLowerCase().replace(/[^a-z0-9]+/g, "_");
+
 function FeaturedPartnerTableBlock({
   partners,
 }: {
@@ -144,7 +150,7 @@ function FeaturedPartnerTableBlock({
 }) {
   if (partners.length === 0) return null;
   return (
-    <div>
+    <div data-visit-section="partner">
       {/* FTC advertiser disclosure — inline directly ABOVE the table, not in footer */}
       <AffiliateDisclosure className="mb-3" />
       <div className="overflow-hidden rounded-lg border border-slate-200 bg-white">
@@ -184,6 +190,7 @@ function FeaturedPartnerTableBlock({
                     {safeSrc ? (
                       <a
                         href={safeSrc}
+                        onClick={() => trackPartnerClick(safeSrc, partnerName(p.label), "table")}
                         target="_blank"
                         rel="noopener noreferrer nofollow"
                         className={`inline-flex items-center gap-1 rounded-md bg-teal-700 px-3 py-1.5 text-xs font-medium text-white transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
@@ -214,7 +221,7 @@ function SponsorSlot() {
   // The env var value is treated as a plain-text message from the owner.
   if (cfg.sponsorHtml) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <div data-visit-section="partner" className="rounded-lg border border-slate-200 bg-slate-50 p-4">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
           Sponsored
         </p>
@@ -226,13 +233,14 @@ function SponsorSlot() {
 
   if (cfg.sponsorBackfillUrl && isSafeUrl(cfg.sponsorBackfillUrl)) {
     return (
-      <div className="rounded-lg border border-slate-200 bg-slate-50 p-4">
+      <div data-visit-section="partner" className="rounded-lg border border-slate-200 bg-slate-50 p-4">
         <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide text-slate-600">
           Sponsored
         </p>
         <AffiliateDisclosure className="mb-2" />
         <a
           href={cfg.sponsorBackfillUrl}
+          onClick={() => trackPartnerClick(cfg.sponsorBackfillUrl!, "sponsor", "sponsor")}
           target="_blank"
           rel="noopener noreferrer nofollow sponsored"
           className={`text-sm font-medium text-teal-700 underline hover:text-teal-800 ${FOCUS_RING}`}

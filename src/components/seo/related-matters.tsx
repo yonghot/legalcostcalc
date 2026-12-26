@@ -30,7 +30,7 @@ export function RelatedMatters({ stateSlug, stateName, categorySlug }: RelatedMa
   if (candidates.length < MIN_LINKS) return null;
 
   return (
-    <section className="pt-4" aria-labelledby="related-matters-heading">
+    <section data-visit-section="related-matters" className="pt-4" aria-labelledby="related-matters-heading">
       <h2 id="related-matters-heading" className="text-xl font-semibold text-slate-900">
         More calculators
       </h2>

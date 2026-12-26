@@ -1,11 +1,14 @@
 "use client";
 
 import { useEffect } from "react";
+import { usePathname } from "next/navigation";
 import {
   initHumanSessionSignal,
   initTrafficMarker,
+  trackEvent,
   trackReferralSource,
 } from "@/lib/analytics";
+import { startVisitEvents, visitPage } from "@/lib/visit-events";
 
 /**
  * Mounts once at the root layout to read the `?crew=1` / `?crew=0`
@@ -24,11 +27,16 @@ import {
  * cloaking warning in lib/analytics.ts. Renders nothing — side-effect only.
  */
 export function AnalyticsInit() {
+  const path = usePathname();
+
   useEffect(() => {
     initTrafficMarker();
     trackReferralSource();
     initHumanSessionSignal();
+    startVisitEvents(trackEvent);
   }, []);
+
+  useEffect(() => visitPage(path), [path]);
 
   return null;
 }

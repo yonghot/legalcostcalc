@@ -3,7 +3,7 @@
  *
  * CODE-02 (부속P §4) — replace deprecated FAQPage/HowTo JSON-LD with the
  * still-supported 2026 rich-result set: Article + BreadcrumbList +
- * SoftwareApplication/WebApplication + WebSite/SearchAction (root).
+ * SoftwareApplication/WebApplication + WebSite (root).
  *
  * Acceptance criteria under test:
  *   - No page renders <FaqSchema> (FAQPage JSON-LD) into <head> anymore.
@@ -152,21 +152,11 @@ describe("CODE-02 — SoftwareApplication never fabricates aggregateRating", () 
   });
 });
 
-describe("CODE-02 — WebSite + SearchAction on root", () => {
-  it("OrganizationSchema emits a WebSite node with potentialAction SearchAction", () => {
+describe("CODE-02 — WebSite on root", () => {
+  it("offers no search address: the site search keeps the words off the address (K58)", () => {
     const html = renderToStaticMarkup(createElement(OrganizationSchema, {}));
     expect(html).toContain('"@type":"WebSite"');
-    expect(html).toContain('"@type":"SearchAction"');
-    expect(html).toContain('"query-input":"required name=search_term_string"');
-  });
-
-  it("SearchAction target points at a real, implemented route (not a fabricated dead-end)", () => {
-    const html = renderToStaticMarkup(createElement(OrganizationSchema, {}));
-    expect(html).toContain("/search?q={search_term_string}");
-
-    // The target route must actually exist in the app tree.
-    const searchPageSrc = readSource("src/app/search/page.tsx");
-    expect(searchPageSrc).toMatch(/searchParams/);
+    expect(html).not.toMatch(/SearchAction|search_term_string|\?q=/);
   });
 
   it("never emits FAQPage in the WebSite/Organization graph", () => {

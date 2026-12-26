@@ -6,18 +6,7 @@ import { CARD_HOVER, FOCUS_RING } from "@/lib/utils/styles";
 import { proseState } from "@/lib/utils/format";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { AffiliateDisclosure } from "@/components/compliance/AffiliateDisclosure";
-import { trackEvent } from "@/lib/analytics";
-
-function handleOutboundClick(url: string) {
-  const linkDomain = (() => {
-    try {
-      return new URL(url).hostname;
-    } catch {
-      return url;
-    }
-  })();
-  trackEvent("outbound_click", { link_domain: linkDomain, link_type: "affiliate" });
-}
+import { trackPartnerClick } from "@/lib/partner-click";
 
 interface AffiliateCTAProps {
   categorySlug?: string;
@@ -47,7 +36,7 @@ export function AffiliateCTA({ categorySlug, stateName }: AffiliateCTAProps) {
   if (activePartners.length === 0) return null;
 
   return (
-    <div className="rounded-lg border border-slate-200 bg-white p-6">
+    <div data-visit-section="partner" className="rounded-lg border border-slate-200 bg-white p-6">
       <h3 className="text-lg font-semibold text-slate-900">
         Legal Service Providers{stateName ? ` in ${proseState(stateName)}` : ""}
       </h3>
@@ -67,7 +56,7 @@ export function AffiliateCTA({ categorySlug, stateName }: AffiliateCTAProps) {
             href={trackingUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            onClick={() => handleOutboundClick(trackingUrl)}
+            onClick={() => trackPartnerClick(trackingUrl, partner.slug, "list")}
             className={`flex flex-col gap-3 rounded-lg border border-slate-200 p-4 ${CARD_HOVER} ${FOCUS_RING} sm:flex-row sm:items-center sm:justify-between`}
           >
             <div>

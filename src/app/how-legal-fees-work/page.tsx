@@ -193,7 +193,7 @@ export default function HowLegalFeesWorkPage() {
           </Section>
         ))}
 
-        <section aria-labelledby="verify-notes" className="mt-16 rounded-md border border-amber-200 bg-amber-50 p-4">
+        <section aria-labelledby="verify-notes" data-visit-section="verify-notes" className="mt-16 rounded-md border border-amber-200 bg-amber-50 p-4">
           <h2 id="verify-notes" className="text-base font-semibold text-amber-800">
             Rates, caps, and dollar thresholds change — verify before relying on them
           </h2>

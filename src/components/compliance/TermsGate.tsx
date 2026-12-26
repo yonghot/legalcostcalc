@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { FOCUS_RING } from "@/lib/utils/styles";
+import { calcBlocked } from "@/lib/visit-events";
 
 const STORAGE_KEY = "terms_gate_consent";
 
@@ -51,6 +52,7 @@ export function useTermsGate() {
   /** True when a calculation may run. Otherwise the row says what is missing and takes the cursor. */
   const requireConsent = useCallback(() => {
     if (hasConsented) return true;
+    calcBlocked("terms", "terms");
     setAttempts((n) => n + 1);
     return false;
   }, [hasConsented]);
@@ -77,7 +79,7 @@ export function TermsGateRow({
   }, [attempts]);
 
   return (
-    <div ref={row} data-compliance="terms-gate" className={className}>
+    <div ref={row} data-compliance="terms-gate" data-visit-field="terms" className={className}>
       <label htmlFor="terms-gate-checkbox" className="flex min-h-11 cursor-pointer items-start gap-3 py-2 text-sm text-slate-700">
         <input
           ref={box}

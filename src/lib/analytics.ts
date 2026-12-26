@@ -13,6 +13,8 @@
  * below and the T03 calculator funnel implementation).
  */
 
+import { noteEvent, type VisitEvent } from "@/lib/visit-events";
+
 /** Per-repo site identifier, stamped on every event as the `site` param. */
 export const SITE_ID = process.env.NEXT_PUBLIC_SITE_ID || "legalcostcalc";
 
@@ -39,7 +41,8 @@ export type EventName =
   | "web_vitals"
   | "email_signup"
   | "ai_referral"
-  | "human_session";
+  | "human_session"
+  | VisitEvent;
 
 const MAX_PARAMS = 25;
 const TRAFFIC_MARKER_KEY = "cc_traffic_type";
@@ -211,6 +214,7 @@ function isInternalTraffic(): boolean {
  */
 export function trackEvent(name: EventName, params?: EventParams): void {
   if (typeof window === "undefined") return;
+  noteEvent(name);
   if (!hasGtag()) return;
 
   const merged: EventParams = {

@@ -71,7 +71,7 @@ export default function SettlementEstimatorPage() {
 
         <div className="mt-6">
           <SettlementEstimatorForm>
-            <Section heading="How the estimate works">
+            <Section id="how-it-works" heading="How the estimate works">
               <p className="max-w-read text-base text-slate-700">The calculator applies a simple formula:</p>
               <p className="mt-3 max-w-read text-base font-semibold tabular-nums text-slate-900">
                 Amount left for the client = gross settlement &minus; contingency fee &minus; case costs &minus; medical

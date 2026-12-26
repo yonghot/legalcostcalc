@@ -1,3 +1,4 @@
+import { createElement } from "react";
 import { describe, expect, it } from "vitest";
 import { renderPage } from "./helpers/render";
 import NotFound from "@/app/not-found";
@@ -17,6 +18,7 @@ import SearchPage from "@/app/search/page";
 import SettlementPage from "@/app/settlement-estimator/page";
 import TermsPage from "@/app/terms/page";
 import UpdatesPage from "@/app/updates/page";
+import { SearchResults } from "@/components/shared/site-search";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { INDEXED_PAGES } from "@/lib/index-policy";
@@ -25,10 +27,9 @@ const kept = new Set(INDEXED_PAGES.map((p) => p.path));
 const costLinks = (html: string) => [...new Set([...html.matchAll(/<a\b[^>]*\bhref="(\/[a-z-]+\/[a-z-]+-cost)["#?]/g)].map((m) => m[1]!))];
 const strays = (html: string) => costLinks(html).filter((href) => !kept.has(href));
 
-const search = async (q?: string) => {
-  const element = await SearchPage({ searchParams: Promise.resolve(q === undefined ? {} : { q }) });
+const search = async (q = "") => {
   const { renderToStaticMarkup } = await import("react-dom/server");
-  const html = renderToStaticMarkup(element);
+  const html = renderToStaticMarkup(createElement(SearchResults, { asked: q, pages: INDEXED_PAGES.map((p) => [p.state.code, p.category.slug] as const) }));
   const list = html.match(/<ul aria-label="Search results"[\s\S]*?<\/ul>/)?.[0] ?? "";
   return { html, results: [...list.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]] as const) };
 };
@@ -44,6 +45,7 @@ describe("no page links to a cost page the index policy leaves out", () => {
     ["/how-legal-fees-work", GuidePage],
     ["/legal-cost-statistics", StatisticsPage],
     ["/privacy", PrivacyPage],
+    ["/search", SearchPage],
     ["/settlement-estimator", SettlementPage],
     ["/terms", TermsPage],
     ["/updates", UpdatesPage],

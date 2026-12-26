@@ -92,7 +92,7 @@ export default function DivorceCostByStatePage() {
           byline={<AuthorByline lastUpdated={null} />}
         />
 
-        <Section heading="Divorce Cost by State">
+        <Section id="by-state" heading="Divorce Cost by State">
           <ChartFigure chart={chart} pageRecord={DATE_RECORD} className="mb-6 max-w-4xl" />
           <p className="mb-4 max-w-note text-sm text-slate-600">
             Each row also shows the state&apos;s court filing fee and residency requirement where an official page stating
@@ -106,7 +106,7 @@ export default function DivorceCostByStatePage() {
           </p>
         </Section>
 
-        <Section heading="How these estimates are built">
+        <Section id="how-built" heading="How these estimates are built">
           <div className="max-w-read space-y-4 text-base text-slate-700">
             <p>
               Each state&apos;s cost estimates above are modeled from published national fee guides and rate surveys, not
@@ -133,7 +133,7 @@ export default function DivorceCostByStatePage() {
           </div>
         </Section>
 
-        <Section heading="Frequently Asked Questions">
+        <Section id="faq" heading="Frequently Asked Questions">
           <div className="max-w-read space-y-6 text-base text-slate-700">
             <div>
               <h3 className="font-semibold text-slate-900">

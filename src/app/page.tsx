@@ -148,7 +148,7 @@ export default async function HomePage() {
           pages={popularPages}
         />
 
-        <Section heading="Popular States">
+        <Section id="popular-states" heading="Popular States">
           <p className="max-w-read text-base text-slate-700">
             Browse legal costs by state. Each page shows costs for all legal categories.
           </p>
@@ -167,7 +167,7 @@ export default async function HomePage() {
       <div className={`${PAGE_WIDTH} pb-16`}>
         <HomePublisherContent />
 
-        <Section heading="Frequently Asked Questions">
+        <Section id="faq" heading="Frequently Asked Questions">
           <dl className="max-w-read space-y-6">
             <div>
               <dt className="text-base font-semibold text-slate-900">

@@ -15,7 +15,7 @@ export function PopularPages({ heading, intro, pages, className }: PopularPagesP
   if (pages.length === 0) return null;
 
   return (
-    <section aria-labelledby="popular-pages-heading" className={className}>
+    <section aria-labelledby="popular-pages-heading" data-visit-section="popular-pages" className={className}>
       <h2 id="popular-pages-heading" className="text-2xl font-bold text-slate-900">
         {heading}
       </h2>

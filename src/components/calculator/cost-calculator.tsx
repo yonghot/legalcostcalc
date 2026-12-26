@@ -21,6 +21,7 @@ import { useCalculateCost } from "@/lib/hooks/use-calculate-cost";
 import { useKept } from "@/lib/hooks/use-kept";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
+import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence";
 import { ContinueBanner } from "@/components/shared/continue-banner";
@@ -116,7 +117,10 @@ export function CostCalculator({
   const runCalculate = useCallback(
     async (choice: Choice, show: boolean) => {
       const outcome = await calculate({ category: choice.category, state: choice.stateCode, complexity: choice.complexity });
-      if (show && !outcome.stale && !outcome.failed) revealAnswer(resultRef);
+      if (show && !outcome.stale && !outcome.failed) {
+        revealAnswer(resultRef);
+        if (!outcome.hasResults) calcBlocked("unmatched", "state");
+      }
       if (outcome.hasResults) {
         const effCategory = choice.category;
         const now = Date.now();
@@ -136,6 +140,7 @@ export function CostCalculator({
   const handleCalculate = useCallback(async () => {
     setPressed(true);
     if (missing) {
+      calcBlocked("missing", missing === "category" ? "matter" : "state");
       document.getElementById(missing)?.focus();
       return;
     }
@@ -196,7 +201,7 @@ export function CostCalculator({
 
   const lists = (
     <div id="calculator-choices" hidden={!placeFirst && !changing} className="grid gap-4 sm:grid-cols-2">
-      <div className="space-y-2">
+      <div data-visit-field="matter" className="space-y-2">
         <Label htmlFor="category" className="text-base font-semibold">Legal matter</Label>
         <Select items={CATEGORY_LABELS} value={category} onValueChange={(v) => choose({ category: v ?? "" })}>
           <SelectTrigger id="category" className="border-slate-300 text-base" {...missingProps("category", asked === "category")}>
@@ -213,7 +218,7 @@ export function CostCalculator({
         {asked === "category" && <MissingChoice id="category">Select a legal category first.</MissingChoice>}
       </div>
 
-      <div className="space-y-2">
+      <div data-visit-field="state" className="space-y-2">
         <Label htmlFor="state" className="text-base font-semibold">State</Label>
         <Select items={STATE_LABELS} value={stateCode} onValueChange={(v) => choose({ stateCode: v ?? "" })}>
           <SelectTrigger id="state" className="border-slate-300 text-base" {...missingProps("state", asked === "state")}>
@@ -235,7 +240,12 @@ export function CostCalculator({
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
       {/* Ad-exclusion zone: choices, consent and button (docs/ad-exclusion-zones.md). */}
-      <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1" data-ad-exclusion-zone="calculator-widget">
+      <div
+        className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1"
+        data-ad-exclusion-zone="calculator-widget"
+        data-visit-calc="cost_calculator"
+        data-visit-section="calculator"
+      >
         {persistence.savedState && !cameBack && (
           <ContinueBanner
             onApply={handleApplySavedState}

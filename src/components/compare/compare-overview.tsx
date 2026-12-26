@@ -24,7 +24,7 @@ export function CompareOverview() {
   const gap = widest.highestState.median - widest.lowestState.median;
 
   return (
-    <section aria-labelledby="compare-overview-heading" className="mt-16 text-base [&_p]:max-w-read [&_ul]:max-w-read">
+    <section aria-labelledby="compare-overview-heading" data-visit-section="overview" className="mt-16 text-base [&_p]:max-w-read [&_ul]:max-w-read">
       <div className="flex flex-wrap items-center gap-3">
         <h2 id="compare-overview-heading" className="text-2xl font-bold text-slate-900">
           How far apart state estimates sit

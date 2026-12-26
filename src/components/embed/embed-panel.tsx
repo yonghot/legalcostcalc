@@ -9,7 +9,7 @@ interface EmbedPanelProps {
 
 export function EmbedPanel({ embedPath, label }: EmbedPanelProps) {
   return (
-    <Section heading="Embed this calculator">
+    <Section id="embed-this" heading="Embed this calculator">
       <p className="max-w-read text-base text-slate-700">
         Want the {label} on your own site? The{" "}
         <Link href="/embed" className={TEXT_LINK}>

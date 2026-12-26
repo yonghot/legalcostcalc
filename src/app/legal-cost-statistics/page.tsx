@@ -96,7 +96,7 @@ export default function LegalCostStatisticsPage() {
           byline={<AuthorByline lastUpdated={null} />}
         />
 
-        <Section heading="Key Findings">
+        <Section id="key-findings" heading="Key Findings">
           <ul className="max-w-read list-disc space-y-3 pl-5 text-base text-slate-700">
             {findings.map((finding) => (
               <li key={finding}>{finding}</li>
@@ -104,7 +104,7 @@ export default function LegalCostStatisticsPage() {
           </ul>
         </Section>
 
-        <Section heading="Median Cost by Matter Type">
+        <Section id="by-matter" heading="Median Cost by Matter Type">
           <ChartFigure chart={chart} pageRecord={DATE_RECORD} className="mb-6 max-w-4xl" />
           <StatisticsTable rows={categoryRows} />
           <p className="mt-4 max-w-read text-sm text-slate-600">
@@ -118,7 +118,7 @@ export default function LegalCostStatisticsPage() {
           </p>
         </Section>
 
-        <Section heading="Download the Data">
+        <Section id="download" heading="Download the Data">
           <p className="max-w-read text-base text-slate-700">
             The figures above are available as machine-readable feeds for research, journalism, and data-storytelling use —
             the same numbers shown on this page, with no additional processing.

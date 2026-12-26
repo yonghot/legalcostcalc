@@ -3,7 +3,7 @@
 import { useState, useCallback, useRef, useEffect, type ReactNode } from "react";
 import Link from "next/link";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
-import { ComparisonForm, CompareMode } from "@/components/compare/comparison-form";
+import { ComparisonForm, CompareMode, VISIT_FIELD } from "@/components/compare/comparison-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { PageHeader } from "@/components/shared/page-header";
@@ -24,6 +24,7 @@ import { getActivePartners } from "@/lib/constants/affiliates";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { trackEvent } from "@/lib/analytics";
+import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 
 // calc_type slug for this page's analytics events.
@@ -112,10 +113,12 @@ export function CompareTool({ children }: { children?: ReactNode }) {
   const handleCompare = () => {
     setPressed(true);
     if (missing) {
+      calcBlocked("missing", VISIT_FIELD[missing]!);
       document.getElementById(missing)?.focus();
       return;
     }
     if (!termsGate.requireConsent()) return;
+    markInteracted();
     runCompare();
   };
 
@@ -294,7 +297,7 @@ function ComparisonResult({ title, choice, sides, against, words }: ComparisonRe
   const known = comparable && a > 0 && b > 0;
 
   return (
-    <section className="mt-8 rounded-md bg-teal-50 p-3 sm:p-6">
+    <section data-visit-section="answer" data-visit-answer={CALC_TYPE} className="mt-8 rounded-md bg-teal-50 p-3 sm:p-6">
       <h2 className="sr-only">{title}</h2>
       <p className="text-base text-slate-700">{`Your choice: ${choice}`}</p>
       {known && a !== b && (

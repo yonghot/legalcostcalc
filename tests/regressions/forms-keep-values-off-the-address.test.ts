@@ -9,14 +9,13 @@ const tsx = (dir: string): string[] =>
 const forms = tsx("src").flatMap((file) =>
   [...readFileSync(file, "utf8").matchAll(/<form\b(?:=>|[^>])*>/g)].map((m) => ({ file, tag: m[0] })),
 );
-const SEARCH = "src/app/search/page.tsx";
 
 describe("a submit button pressed before the script has loaded", () => {
   it("is looked for in every form of the site", () => {
     expect(forms.length).toBeGreaterThanOrEqual(5);
   });
 
-  it.each(forms.filter((f) => f.file !== SEARCH))(
+  it.each(forms)(
     "sends nothing from $file (a form without a method puts its values into the address)",
     ({ tag }) => {
       expect(tag).toContain('method="dialog"');
@@ -24,9 +23,9 @@ describe("a submit button pressed before the script has loaded", () => {
     },
   );
 
-  it("site search is the one form that puts its value in the address, on purpose", () => {
-    const search = forms.filter((f) => f.file === SEARCH);
-    expect(search).toHaveLength(1);
-    expect(search[0]!.tag).toContain('action="/search" method="get"');
+  it("the site search keeps its words on the screen: no page reads a query, none writes one", () => {
+    expect(forms.map((f) => f.file)).toContain("src/components/shared/site-search.tsx");
+    const search = ["src/app/search/page.tsx", "src/components/shared/site-search.tsx", "src/lib/site-search.ts"].map((file) => readFileSync(file, "utf8")).join("\n");
+    expect(search).not.toMatch(/searchParams|useSearchParams|useRouter|replaceState|pushState|location\./);
   });
 });

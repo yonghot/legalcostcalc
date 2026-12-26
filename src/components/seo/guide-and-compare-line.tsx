@@ -3,7 +3,7 @@ import { BUTTON_OUTLINE, TEXT_LINK } from "@/lib/utils/styles";
 
 export function HubNextStep({ className }: { className?: string }) {
   return (
-    <div className={className}>
+    <div data-visit-section="next-steps" className={className}>
       <Link href="/" className={BUTTON_OUTLINE}>
         Calculate your own estimate
       </Link>

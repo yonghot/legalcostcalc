@@ -50,7 +50,7 @@ describe("the answer number of the calculator fits a 320px phone", () => {
     const over = [...new Set((costs as Row[]).map((r) => r.cost_median)), 1234567].filter((median) => {
       const html = panel(median, median, median);
       expect(html).toContain('class="rounded-md bg-teal-50 p-3 sm:p-6"');
-      const [, className, amount] = html.match(/<p class="([^"]*text-teal-700[^"]*)">([^<]+)<\/p>/)!;
+      const [, className, amount] = html.match(/<p\b[^>]* class="([^"]*text-teal-700[^"]*)"[^>]*>([^<]+)<\/p>/)!;
       return amount!.length * 0.6 * PX[className!.split(" ").find((c) => c in PX)!]! > ROOM;
     });
     expect(over).toEqual([]);

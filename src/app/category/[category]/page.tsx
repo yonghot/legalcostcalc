@@ -144,16 +144,16 @@ export default async function CategoryHubPage({ params }: PageProps) {
           className="mt-3"
         />
 
-        <Section heading={`How much does ${proseLabelWithArticle(categoryInfo)} cost in each state?`}>
+        <Section id="by-state" heading={`How much does ${proseLabelWithArticle(categoryInfo)} cost in each state?`}>
           <p className="max-w-read text-base text-slate-700">{categoryTableAnswer(categoryInfo, rows)}</p>
         </Section>
 
-        <Section heading={categoryExtremesQuestion(categoryInfo)}>
+        <Section id="highest-lowest" heading={categoryExtremesQuestion(categoryInfo)}>
           <p className="max-w-read text-base text-slate-700">{categoryExtremesAnswer(categoryInfo, rows)}</p>
           {chart && <ChartFigure chart={chart} className="mt-8 max-w-4xl" />}
         </Section>
 
-        <Section heading={categoryHourlyQuestion(categoryInfo)}>
+        <Section id="hourly" heading={categoryHourlyQuestion(categoryInfo)}>
           <p className="max-w-read text-base text-slate-700">{categoryHourlyAnswer(categoryInfo, rows)}</p>
         </Section>
 

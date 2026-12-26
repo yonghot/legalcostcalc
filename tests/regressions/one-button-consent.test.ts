@@ -87,7 +87,7 @@ describe("a list without a choice", () => {
   );
 
   it.each(["calculator/cost-calculator", "compare/compare-tool"])("%s puts the cursor on it", (file) => {
-    expect(src(file)).toMatch(/if \(missing\) \{\s*document\.getElementById\(missing\)\?\.focus\(\);\s*return;/);
+    expect(src(file)).toMatch(/if \(missing\) \{\s*calcBlocked\("missing", [^;]+;\s*document\.getElementById\(missing\)\?\.focus\(\);\s*return;/);
   });
 });
 

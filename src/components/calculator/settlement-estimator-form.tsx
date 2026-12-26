@@ -21,6 +21,7 @@ import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
 import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { trackEvent } from "@/lib/analytics";
+import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
@@ -43,6 +44,7 @@ const SETTLEMENT_DISCLAIMER =
 
 interface FieldProps {
   id: string;
+  name: string;
   label: string;
   hint: string;
   value: string;
@@ -53,9 +55,9 @@ interface FieldProps {
   error?: string;
 }
 
-function NumberField({ id, label, hint, value, onChange, prefix, suffix, placeholder, error }: FieldProps) {
+function NumberField({ id, name, label, hint, value, onChange, prefix, suffix, placeholder, error }: FieldProps) {
   return (
-    <div className="space-y-1">
+    <div data-visit-field={name} className="space-y-1">
       <Label htmlFor={id} className="text-base font-semibold text-slate-900">
         {label}
       </Label>
@@ -103,7 +105,10 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
       <p className="mt-3 text-base font-semibold text-slate-900">
         {medicalBills > 0 ? "Estimated amount left for the client" : "Estimated amount left before medical bills and liens"}
       </p>
-      <p className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}>
+      <p
+        data-visit-answer={CALC_TYPE}
+        className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}
+      >
         {formatCurrency(net)}
       </p>
       {output.ok ? (
@@ -156,6 +161,8 @@ const FIELD_OF: Partial<Record<SettlementEstimatorError, "gross" | "pct" | "cost
   INVALID_CASE_COSTS: "costs",
   INVALID_MEDICAL_BILLS: "bills",
 };
+
+const VISIT_FIELD = { gross: "settlement", pct: "fee_percent", costs: "case_costs", bills: "medical_bills" } as const;
 
 /** `children` explain the estimate: they stand between the result and the notices. */
 export function SettlementEstimatorForm({ children }: { children?: ReactNode }) {
@@ -210,29 +217,31 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
     setChanged(false);
     const unread = result.ok ? undefined : FIELD_OF[result.error];
     if (unread) {
+      calcBlocked("invalid", VISIT_FIELD[unread]);
       document.getElementById(fieldIds[unread])?.focus();
       return;
     }
     revealAnswer(resultRef);
 
-    if (result.ok) {
-      const now = Date.now();
-      if (shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) {
-        lastCompleteAtRef.current = now;
-        // SENSITIVE SITE (legalcostcalc): never include result_bucket or any
-        // input-derived value — event name + calc_type + site only.
-        trackEvent("calculator_complete", { calc_type: CALC_TYPE });
-      }
+    const now = Date.now();
+    if (shouldFireCalculatorComplete(hasUserInteractedRef.current, lastCompleteAtRef.current, now)) {
+      lastCompleteAtRef.current = now;
+      // SENSITIVE SITE (legalcostcalc): never include result_bucket or any
+      // input-derived value — event name + calc_type + site only.
+      trackEvent("calculator_complete", { calc_type: CALC_TYPE });
     }
   }
 
   function handleCalculate() {
     setTouched(true);
     if (!gross.trim()) {
+      calcBlocked("missing", VISIT_FIELD.gross);
       document.getElementById(fieldIds.gross)?.focus();
       return;
     }
-    if (termsGate.requireConsent()) runCalculate();
+    if (!termsGate.requireConsent()) return;
+    markInteracted();
+    runCalculate();
   }
 
   const failed = output && !output.ok ? output : null;
@@ -243,10 +252,16 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
       {/* Ad-exclusion zone: fields, consent and button (docs/ad-exclusion-zones.md). */}
-      <div className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1" data-ad-exclusion-zone="calculator-widget">
+      <div
+        className="min-w-0 space-y-4 lg:col-start-1 lg:row-start-1"
+        data-ad-exclusion-zone="calculator-widget"
+        data-visit-calc="settlement_estimator"
+        data-visit-section="calculator"
+      >
         <div ref={fields} className="max-w-note space-y-4">
           <NumberField
             id={fieldIds.gross}
+            name={VISIT_FIELD.gross}
             label="Gross Settlement Amount"
             hint="Total amount before any deductions"
             value={gross}
@@ -257,6 +272,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
           />
           <NumberField
             id={fieldIds.pct}
+            name={VISIT_FIELD.pct}
             label="Attorney Contingency Fee"
             hint="Commonly 33–40%; default is 33.33%"
             value={pct}
@@ -267,6 +283,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
           />
           <NumberField
             id={fieldIds.costs}
+            name={VISIT_FIELD.costs}
             label="Total Case Costs"
             hint="Expenses advanced by the attorney (medical records, experts, filing fees)"
             value={costs}
@@ -277,6 +294,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
           />
           <NumberField
             id={fieldIds.bills}
+            name={VISIT_FIELD.bills}
             label="Medical Bills or Liens to Be Repaid"
             hint="Only amounts to be paid out of this settlement. Leave 0 if none or not known."
             value={bills}
@@ -295,7 +313,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
 
       <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
         <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement estimate results">
-          <div className="rounded-md bg-teal-50 p-3 sm:p-6">
+          <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
             {output && !unread ? (
               <NetPanel amounts={amounts} output={output} />
             ) : changed ? (

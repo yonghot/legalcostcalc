@@ -146,11 +146,23 @@ describe("bankruptcy: the Chapter 7 fee waiver", () => {
     }
   });
 
-  it("counts the family's take-home income, and says that the court decides", () => {
-    expect(body("california")).toContain("A court may waive the$338 fee if a family's average monthly take-home income is less than 150% of the poverty line for its size and the fee cannot be paid in installments.");
+  it("counts the family's combined income, and says that the court decides", () => {
+    expect(body("california")).toContain("A court may waive the$338 fee if a family's monthly income is less than 150% of the poverty line for its size and the fee cannot be paid in installments.");
     expect(body("california")).toContain("the court decides");
     expect(body("california")).toContain("Chapter 7 cases, not Chapter 13");
-    expect([...section(bankruptcy()[0]!).matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1]!).host)).toEqual(["www.uscourts.gov", "www.uscourts.gov", "www.govinfo.gov"]);
+    expect(body("california")).toContain("Social Security, unemployment, support and pensions, and regular help with household expenses from other people");
+    expect(body("california")).toContain("A spouse who is separated and not filing is left out of both.");
+  });
+
+  it("covers a lawyer already paid, the two courses and a denial, and nothing on the page says that every filer pays the court fee", () => {
+    expect(body("florida")).toContain("That does not rule out a waiver, but a waiver does not cover the lawyer's fee.");
+    expect(body("florida")).toContain("Their providers must serve people whether or not they can pay.");
+    expect(body("florida")).toContain("does not get a discharge");
+    expect(plain(pages.get("florida/bankruptcy")!)).toContain("A filer pays a federal court filing fee, unless a court waives it in Chapter 7,");
+    expect([...section(bankruptcy()[0]!).matchAll(/href="([^"]+)"/g)].map((m) => new URL(m[1]!).host)).toEqual([
+      ...Array(4).fill("www.uscourts.gov"),
+      ...Array(2).fill("www.govinfo.gov"),
+    ]);
   });
 });
 

@@ -10,6 +10,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "chapter-7-fee-waiver",
+    date: "2026-12-26",
+    title: "The bankruptcy pages show the income line for a waiver of the Chapter 7 court fee",
+    body:
+      "Each state's bankruptcy page said that the court fee can be paid in installments, but not that a court can waive it in Chapter 7. It now gives the income line by family size, for one month's income, from the federal courts' 2026 table, says whose income counts on the official form, and says what the waiver does not cover. Alaska and Hawaii have their own lines.",
+    commits: [],
+    files: [{ path: "src/components/seo/bankruptcy-timing.tsx", marker: "When a court can waive the Chapter 7 fee" }],
+  },
+  {
     id: "settlement-medical-bills",
     date: "2026-12-26",
     title: "The settlement estimator can subtract medical bills or liens, and says when it does not",

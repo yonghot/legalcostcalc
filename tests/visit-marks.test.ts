@@ -96,7 +96,7 @@ describe("the parts of a page have the same names whatever its state or matter",
       "top", "calculator", "answer", "case-costs", "common-fees", "cost-factors", "next-steps", "page-contents", "how-costs-work",
       "worked-example", "faq", "how-built", "figures", "other-costs", "embed-this",
     ]);
-    expect((await matter("texas", "bankruptcy-cost")).filter((name) => !divorce.includes(name))).toEqual(["when-costs-come-up"]);
+    expect((await matter("texas", "bankruptcy-cost")).filter((name) => !divorce.includes(name))).toEqual(["when-costs-come-up", "chapter-7-waiver"]);
     expect(await matter("ohio", "dui-cost")).toEqual(divorce);
     const state = (slug: string) => sections(renderPage(StatePage as never, { state: slug } as never));
     expect(await state("ohio")).toEqual(await state("california"));

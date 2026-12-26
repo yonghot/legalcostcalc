@@ -24,7 +24,7 @@ export function FactSources({ fact }: { fact: OfficialFact }) {
 export function FactDetail({ fact }: { fact: OfficialFact }) {
   return (
     <>
-      <span className="block max-w-read text-base text-slate-700">{fact.summary}</span>
+      <span className="block max-w-read text-base text-slate-700">{fact.summary}</span>{" "}
       {fact.upcoming && (
         <span className="mt-1 block max-w-read text-base text-slate-900">
           <span className="font-semibold">From {formatDate(fact.upcoming.date, "day")}:</span> {fact.upcoming.change}
@@ -45,6 +45,7 @@ export function FactDetail({ fact }: { fact: OfficialFact }) {
           </ul>
         </details>
       )}
+      {" "}
       <FactSources fact={fact} />
     </>
   );

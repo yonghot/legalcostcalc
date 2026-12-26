@@ -1,5 +1,7 @@
 # PRD Analysis — LegalCostCalc
 
+> Outdated on costs since 2026-12-27: the modeled cost rows, complexity tiers and ranges described here are gone. The site uses official figures (`src/data/state-facts.json`, `divorce-court-facts.json`), one hourly rate per state (`lawyer-rates.json`) and the visitor's own hours.
+
 ## Feature Priority Matrix
 
 ### P0 (MVP — Must Ship)

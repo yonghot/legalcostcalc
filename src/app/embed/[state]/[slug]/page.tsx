@@ -4,12 +4,12 @@ import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { EmbedLoadedTracker } from "@/components/embed/embed-loaded-tracker";
 import { EmbedResizeReporter } from "@/components/embed/embed-resize-reporter";
-import { AnswerBlock } from "@/components/seo/answer-block";
-import { buildAnswerBlock } from "@/lib/seo/geo";
+import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
 import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
-import { getCostForPage } from "@/lib/services/cost-service";
-import { costFamilyKey, getFamilyDate } from "@/lib/content-dates";
+import { costPair } from "@/lib/services/cost-pair-service";
+import { getFacts } from "@/lib/services/official-facts-service";
+import { isHourly } from "@/lib/calculator-answer";
 import { STATES, STATE_BY_SLUG } from "@/lib/constants/states";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 
@@ -69,19 +69,6 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
   // rel must stay nofollow ugc: a followed widget link is a link-scheme violation.
   const attributionUrl = `${canonicalUrl}?utm_source=embed&utm_medium=widget&utm_campaign=embed`;
 
-  let costs: Awaited<ReturnType<typeof getCostForPage>> = [];
-  try {
-    costs = await getCostForPage(categoryInfo.slug, stateInfo.code);
-  } catch {
-    costs = [];
-  }
-  const answerBlockData = buildAnswerBlock({
-    category: categoryInfo,
-    state: stateInfo,
-    costs,
-    dateRecord: getFamilyDate(costFamilyKey(categoryInfo.slug)) ?? null,
-  });
-
   return (
     <div className="bg-white">
       <EmbedLoadedTracker />
@@ -90,19 +77,22 @@ export default async function EmbedCalculatorPage({ params }: PageProps) {
       {/* The calculator comes first: it has to show inside the snippet's frame height without the resize script. */}
       <div className="mx-auto max-w-3xl px-4 py-4 sm:px-6">
         <h1 className="text-xl font-bold text-slate-900">
-          {categoryInfo.displayName} Cost in {proseState(stateInfo.name)}
+          {isHourly(categoryInfo.slug)
+            ? `${categoryInfo.displayName} Cost in ${proseState(stateInfo.name)}`
+            : `What is left of a settlement in ${proseState(stateInfo.name)}`}
         </h1>
 
         <div className="mt-3">
-          <CostCalculator
-            initialCategory={categoryInfo.slug}
-            initialState={stateInfo.code}
-            monetizationDisabled
-          />
-        </div>
-
-        <div className="mt-16">
-          <AnswerBlock block={answerBlockData} />
+          {isHourly(categoryInfo.slug) ? (
+            <CostCalculator
+              initialCategory={categoryInfo.slug}
+              initialState={stateInfo.code}
+              pair={costPair(categoryInfo.slug, stateInfo.code)}
+              monetizationDisabled
+            />
+          ) : (
+            <SettlementEstimatorForm limits={getFacts(stateInfo.code, "fees/contingency-limit")} />
+          )}
         </div>
 
         <div className="mt-8 text-center">

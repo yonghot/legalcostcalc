@@ -16,8 +16,8 @@ import type { NextStep } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 
 const DESCRIPTION =
-  "Estimate your net settlement after attorney contingency fees and case costs. " +
-  "Illustrative only: your signed attorney agreement sets the actual amounts.";
+  "Work out what is left of a settlement after the lawyer's share, case costs and any medical bills or liens. " +
+  "Your signed fee agreement sets the actual amounts.";
 const DATE_RECORD = getFamilyDate("page:settlement-estimator");
 
 const NEXT: NextStep[] = [
@@ -30,8 +30,8 @@ const NEXT: NextStep[] = [
   {
     id: "category_hub",
     href: "/category/personal-injury",
-    title: "What case expenses run in each state",
-    hint: "Our estimates for three kinds of case. The attorney's fee is not in them.",
+    title: "Injury claim rules and fee limits across states",
+    hint: "Official figures, state by state.",
   },
 ];
 
@@ -66,13 +66,13 @@ export default function SettlementEstimatorPage() {
             { name: "Settlement Net Estimator", href: "/settlement-estimator" },
           ]}
           title="How Much of a Settlement Is Left After Fees and Costs?"
-          lead="Estimate how much of a personal-injury settlement may be left after the attorney's contingency fee, case costs, and any medical bills or liens you enter."
+          lead="Enter the settlement and the share in your fee agreement. Case costs and any medical bills or liens come out too."
         />
 
         <div className="mt-6">
           <SettlementEstimatorForm>
-            <Section id="how-it-works" heading="How the estimate works">
-              <p className="max-w-read text-base text-slate-700">The calculator applies a simple formula:</p>
+            <Section id="how-it-works" heading="How it is worked out">
+              <p className="max-w-read text-base text-slate-700">The calculator does this arithmetic:</p>
               <p className="mt-3 max-w-read text-base font-semibold tabular-nums text-slate-900">
                 Amount left for the client = gross settlement &minus; contingency fee &minus; case costs &minus; medical
                 bills or liens
@@ -84,8 +84,7 @@ export default function SettlementEstimatorPage() {
                 </li>
                 <li>
                   <span className="font-semibold text-slate-900">Contingency fee</span> — a percentage of the gross
-                  that goes to your attorney (commonly 33–40%; some attorneys agree to about 25% when a
-                  claim settles without a lawsuit).
+                  that goes to your attorney. The fee agreement states it.
                 </li>
                 <li>
                   <span className="font-semibold text-slate-900">Case costs</span> — out-of-pocket expenses advanced
@@ -94,7 +93,7 @@ export default function SettlementEstimatorPage() {
                 </li>
                 <li>
                   <span className="font-semibold text-slate-900">Medical bills or liens</span> — amounts repaid out of
-                  the settlement. They are subtracted only if you enter them; we do not estimate them.
+                  the settlement. They are subtracted only if you enter them.
                 </li>
               </ul>
             </Section>

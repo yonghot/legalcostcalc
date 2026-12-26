@@ -5,9 +5,8 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import {
   estimateSettlementNet,
-  netAtOtherFees,
+  netAfterCostsFirst,
   readTypedNumber,
-  DEFAULT_CONTINGENCY_PCT,
   type SettlementEstimatorError,
   type SettlementEstimatorInput,
   type SettlementEstimatorOutput,
@@ -19,7 +18,6 @@ import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { TEXT_LINK } from "@/lib/utils/styles";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
 import { ResultDisclaimer } from "@/components/compliance/ResultDisclaimer";
-import { SETTLEMENT_CONTINGENCY_FIGURE } from "@/lib/constants/figures";
 import { trackEvent } from "@/lib/analytics";
 import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
@@ -31,16 +29,28 @@ import { EmailMyResults } from "@/components/shared/email-my-results";
 // calc_type slug for this calculator's analytics events.
 const CALC_TYPE = "settlement_estimator";
 
-const EXAMPLE: SettlementEstimatorInput = { grossSettlement: 100_000, contingencyPct: DEFAULT_CONTINGENCY_PCT, caseCosts: 5_000 };
+// The share in the example is a round number picked for the arithmetic, not a usual one.
+const EXAMPLE: SettlementEstimatorInput = { grossSettlement: 100_000, contingencyPct: 30, caseCosts: 5_000 };
+
+const ABA_RULE = {
+  url: "https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/",
+  label: "ABA Model Rule 1.5 (Fees)",
+};
+
+/** A state's limit on the lawyer's share, as the official-facts data words it. */
+export interface FeeLimit {
+  id: string;
+  label: string;
+  summary: string;
+  sources: readonly { label: string; url: string }[];
+}
 
 const SETTLEMENT_DISCLAIMER =
   "Illustrative estimate for general informational purposes only, not legal " +
   "advice; we are not a law firm and no attorney-client relationship is " +
   "created by using this tool. Actual fees and costs vary by case and " +
   "jurisdiction and are set by the signed attorney-client agreement (ABA " +
-  "Model Rule 1.5(c)). The one-third contingency shown here is the share " +
-  "AllLaw reports for the majority of personal injury cases, not a prediction " +
-  "or recommendation for any specific agreement.";
+  "Model Rule 1.5(c)).";
 
 interface FieldProps {
   id: string;
@@ -53,9 +63,10 @@ interface FieldProps {
   suffix?: string;
   placeholder: string;
   error?: string;
+  children?: ReactNode;
 }
 
-function NumberField({ id, name, label, hint, value, onChange, prefix, suffix, placeholder, error }: FieldProps) {
+function NumberField({ id, name, label, hint, value, onChange, prefix, suffix, placeholder, error, children }: FieldProps) {
   return (
     <div data-visit-field={name} className="space-y-1">
       <Label htmlFor={id} className="text-base font-semibold text-slate-900">
@@ -80,6 +91,7 @@ function NumberField({ id, name, label, hint, value, onChange, prefix, suffix, p
         {suffix && <span className="select-none pr-3 text-base text-slate-600">{suffix}</span>}
       </div>
       {error && <MissingChoice id={id}>{error}</MissingChoice>}
+      {children}
     </div>
   );
 }
@@ -95,6 +107,7 @@ interface NetPanelProps {
 function NetPanel({ amounts, output, example = false, pending = false }: NetPanelProps) {
   const { grossSettlement, contingencyPct, caseCosts, medicalBills = 0 } = amounts;
   const net = output.ok ? output.result.estimatedNetUSD : 0;
+  const later = netAfterCostsFirst(amounts);
   const whose = !example ? "Your numbers" : pending ? "Example, not your numbers" : "Example";
   const billsText = medicalBills > 0 ? `, ${formatCurrency(medicalBills)} in medical bills or liens` : "";
   return (
@@ -103,7 +116,7 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
         {`${whose}: ${formatCurrency(grossSettlement)} settlement, ${contingencyPct}% fee, ${formatCurrency(caseCosts)} in case costs${billsText}`}
       </p>
       <p className="mt-3 text-base font-semibold text-slate-900">
-        {medicalBills > 0 ? "Estimated amount left for the client" : "Estimated amount left before medical bills and liens"}
+        {medicalBills > 0 ? "Amount left for the client" : "Amount left before medical bills and liens"}
       </p>
       <p
         data-visit-answer={CALC_TYPE}
@@ -123,10 +136,10 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
       <p className="mt-2 max-w-note text-sm text-slate-700">
         {medicalBills > 0
           ? "This page does not cover state rules on medical bills or liens."
-          : "Medical bills or liens paid out of the settlement are not subtracted. We do not estimate them, and this page does not cover state rules on them."}
+          : "Medical bills or liens paid out of the settlement are not subtracted unless you enter them. This page does not cover state rules on them."}
       </p>
       <FeeSchedule
-        caption="Estimated breakdown"
+        caption="What comes out of the settlement"
         rows={[
           { name: "Gross Settlement", amount: formatCurrency(grossSettlement) },
           { name: `Attorney Fee (${contingencyPct}%)`, amount: `− ${formatCurrency(grossSettlement * (contingencyPct / 100))}` },
@@ -136,15 +149,14 @@ function NetPanel({ amounts, output, example = false, pending = false }: NetPane
         className="mt-4"
       />
       <p className="mt-2 max-w-note text-sm text-slate-700">
-        The fee here is taken on the full settlement, before costs. Some agreements take it after costs.
+        The fee here is taken on the full settlement, before costs. Some agreements and state rules take it after costs.
+        {later && ` Taken after costs, the fee is ${formatCurrency(later.feeUSD)} and ${formatCurrency(later.netUSD)} is left.`}
       </p>
       {!example && output.ok && (
         <>
           <h2 className="mt-5 text-base font-semibold text-slate-900">What changes this amount</h2>
           <p className="mt-1 text-base tabular-nums text-slate-700">
-            {netAtOtherFees(amounts)
-              .map(({ pct, netUSD }) => `At a ${pct}% fee: ${formatCurrency(netUSD)}.`)
-              .join(" ")}
+            {`Each point more or less in the fee changes it by ${formatCurrency(grossSettlement / 100)}.`}
           </p>
           {net >= 1000 && (
             <p className="mt-1 text-base text-slate-700">Each $1,000 more in costs or medical bills lowers it by $1,000.</p>
@@ -164,13 +176,13 @@ const FIELD_OF: Partial<Record<SettlementEstimatorError, "gross" | "pct" | "cost
 
 const VISIT_FIELD = { gross: "settlement", pct: "fee_percent", costs: "case_costs", bills: "medical_bills" } as const;
 
-/** `children` explain the estimate: they stand between the result and the notices. */
-export function SettlementEstimatorForm({ children }: { children?: ReactNode }) {
+/** `children` explain the arithmetic: they stand between the result and the notices. */
+export function SettlementEstimatorForm({ children, limits = [] }: { children?: ReactNode; limits?: readonly FeeLimit[] }) {
   const uid = useId();
   const fieldIds = { gross: `${uid}-gross`, pct: `${uid}-pct`, costs: `${uid}-costs`, bills: `${uid}-bills` };
 
   const [gross, setGross] = useKept("settlement|gross", "");
-  const [pct, setPct] = useKept("settlement|pct", String(DEFAULT_CONTINGENCY_PCT));
+  const [pct, setPct] = useKept("settlement|pct", "");
   const [costs, setCosts] = useKept("settlement|costs", "0");
   const [bills, setBills] = useKept("settlement|bills", "0");
   const [output, setOutput] = useKept<SettlementEstimatorOutput | null>("settlement|output", null);
@@ -234,9 +246,10 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
 
   function handleCalculate() {
     setTouched(true);
-    if (!gross.trim()) {
-      calcBlocked("missing", VISIT_FIELD.gross);
-      document.getElementById(fieldIds.gross)?.focus();
+    const empty = !gross.trim() ? "gross" : !pct.trim() ? "pct" : null;
+    if (empty) {
+      calcBlocked("missing", VISIT_FIELD[empty]);
+      document.getElementById(fieldIds[empty])?.focus();
       return;
     }
     if (!termsGate.requireConsent()) return;
@@ -247,7 +260,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
   const failed = output && !output.ok ? output : null;
   const unread = failed ? FIELD_OF[failed.error] : undefined;
   const errorOf = (field: keyof typeof fieldIds) => (unread === field ? failed?.message : undefined);
-  const typed = gross.trim() !== "" || pct !== String(DEFAULT_CONTINGENCY_PCT) || costs !== "0" || bills !== "0";
+  const typed = gross.trim() !== "" || pct !== "" || costs !== "0" || bills !== "0";
 
   return (
     <div className="lg:grid lg:grid-cols-[minmax(0,58fr)_minmax(0,42fr)] lg:gap-x-10">
@@ -263,7 +276,7 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
             id={fieldIds.gross}
             name={VISIT_FIELD.gross}
             label="Gross Settlement Amount"
-            hint="Total amount before any deductions"
+            hint="Total amount before anything is taken out"
             value={gross}
             onChange={edit(setGross)}
             prefix="$"
@@ -274,13 +287,24 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
             id={fieldIds.pct}
             name={VISIT_FIELD.pct}
             label="Attorney Contingency Fee"
-            hint="Commonly 33–40%; default is 33.33%"
+            hint="The percentage is in the fee agreement."
             value={pct}
             onChange={edit(setPct)}
             suffix="%"
-            placeholder="33.33"
-            error={errorOf("pct")}
-          />
+            placeholder=""
+            error={touched && !pct.trim() ? "Enter the percentage from the fee agreement." : errorOf("pct")}
+          >
+            {limits.map((limit) => (
+              <p key={limit.id} className="text-sm text-slate-600 [overflow-wrap:anywhere]">
+                {limit.label}: {limit.summary}{" "}
+                {limit.sources[0] && (
+                  <a href={limit.sources[0].url} target="_blank" rel="noopener noreferrer" className={TEXT_LINK}>
+                    {limit.sources[0].label}
+                  </a>
+                )}
+              </p>
+            ))}
+          </NumberField>
           <NumberField
             id={fieldIds.costs}
             name={VISIT_FIELD.costs}
@@ -307,17 +331,17 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
 
         <TermsGateRow gate={termsGate} />
         <Button onClick={handleCalculate} className="h-11 w-full px-6 text-base hover:bg-teal-800 sm:w-auto">
-          Estimate My Net
+          Show what is left
         </Button>
       </div>
 
       <div className="mt-6 lg:col-start-2 lg:row-start-1 lg:mt-0">
-        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement estimate results">
+        <div ref={resultRef} className="scroll-mt-20" aria-live="polite" aria-label="Settlement results">
           <div data-visit-section="answer" className="rounded-md bg-teal-50 p-3 sm:p-6">
             {output && !unread ? (
               <NetPanel amounts={amounts} output={output} />
             ) : changed ? (
-              <p className="text-base text-slate-700">The amounts have changed. Press Estimate My Net for the new result.</p>
+              <p className="text-base text-slate-700">The amounts have changed. Press Show what is left for the new result.</p>
             ) : (
               <NetPanel amounts={EXAMPLE} output={estimateSettlementNet(EXAMPLE)} example pending={typed} />
             )}
@@ -335,40 +359,22 @@ export function SettlementEstimatorForm({ children }: { children?: ReactNode }) 
       <div className="lg:col-span-2">{children}</div>
 
       <p className="mt-4 max-w-read text-sm text-slate-600 lg:col-span-2">
-        The one-third (33.33%) default is the share a lawyer receives in the majority of
-        personal injury cases. That share, the 33–40% range and the 25% rate are from{" "}
+        The signed agreement states the percentage, and whether case expenses come out before or after it:{" "}
         <a
-          href="https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html"
-          target="_blank"
-          rel="noopener noreferrer"
-          onClick={() => trackEvent("outbound_click", { link_domain: "www.alllaw.com", link_type: "citation" })}
-          className={TEXT_LINK}
-        >
-          AllLaw: Lawyers&rsquo; Fees in Your Personal Injury Case
-        </a>
-        . The signed agreement states the percentage that applies:{" "}
-        <a
-          href="https://www.americanbar.org/groups/professional_responsibility/publications/model_rules_of_professional_conduct/rule_1_5_fees/"
+          href={ABA_RULE.url}
           target="_blank"
           rel="noopener noreferrer"
           onClick={() => trackEvent("outbound_click", { link_domain: "www.americanbar.org", link_type: "citation" })}
           className={TEXT_LINK}
         >
-          ABA Model Rule 1.5 (Fees)
+          {ABA_RULE.label}
         </a>
         .
       </p>
 
       <div className="mt-8 max-w-read space-y-3 text-sm text-slate-600 lg:col-span-2">
         <p>{SETTLEMENT_DISCLAIMER}</p>
-        {/* No verified date exists for the fee constant (lib/constants/figures.ts), so none is shown. */}
-        {output && !unread && (
-          <ResultDisclaimer
-            quiet
-            sourceUrl={SETTLEMENT_CONTINGENCY_FIGURE.source}
-            sourceLabel={SETTLEMENT_CONTINGENCY_FIGURE.sourceLabel}
-          />
-        )}
+        {output && !unread && <ResultDisclaimer quiet sourceUrl={ABA_RULE.url} sourceLabel={ABA_RULE.label} />}
       </div>
     </div>
   );

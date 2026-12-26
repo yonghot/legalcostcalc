@@ -14,7 +14,7 @@ import { UpdatedBadge } from "@/components/shared/updated-badge";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 
 const DESCRIPTION =
-  "Add the free LegalCostCalc cost calculator to your own website with a single iframe snippet. Includes a source-attribution link.";
+  "Add the free LegalCostCalc calculator to your website with one iframe snippet: hours times the state's average lawyer rate, plus the filing fee.";
 const DATE_RECORD = getFamilyDate("page:embed");
 
 export const metadata: Metadata = buildMeta({
@@ -47,7 +47,7 @@ export default function EmbedIndexPage() {
             { name: "Embed", href: "/embed" },
           ]}
           title="Embed the Legal Cost Calculator"
-          lead="Add our free, interactive legal cost calculator to your own site. Copy the snippet below — it includes an attribution link that belongs in your page's HTML (not inside the iframe) so your readers can see where the figures come from."
+          lead="The calculator multiplies the visitor's hours by the state's average lawyer rate and adds the filing fee. For personal injury it works out what is left of a settlement."
         />
         <UpdatedBadge record={DATE_RECORD} style="day" className="mt-3" />
 
@@ -62,6 +62,9 @@ export default function EmbedIndexPage() {
 
           <Section heading="How it works">
             <ul className="max-w-read space-y-3 text-base text-slate-700">
+              <li>
+                Copy the snippet above into your page.
+              </li>
               <li>
                 The <code>&lt;iframe&gt;</code> loads the calculator in minimal chrome (no nav, no footer, no ads).
               </li>

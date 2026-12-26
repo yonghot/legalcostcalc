@@ -17,8 +17,7 @@
 import { describe, it, expect } from "vitest";
 import {
   estimateSettlementNet,
-  netAtOtherFees,
-  DEFAULT_CONTINGENCY_PCT,
+  netAfterCostsFirst,
 } from "@/lib/utils/settlement-estimator";
 
 // ── Helpers ────────────────────────────────────────────────────────────────────
@@ -53,11 +52,11 @@ describe("estimateSettlementNet — normal cases", () => {
     expect(result.netPct).toBeCloseTo(62, 2);
   });
 
-  it("computes correct split using default contingency 33.33%", () => {
+  it("computes correct split using a typed one-third, 33.33%", () => {
     const result = ok(
       estimateSettlementNet({
         grossSettlement: 300_000,
-        contingencyPct: DEFAULT_CONTINGENCY_PCT,
+        contingencyPct: 33.33,
         caseCosts: 10_000,
       }),
     );
@@ -251,41 +250,23 @@ describe("estimateSettlementNet — medical bills or liens repaid from the settl
     expect(net({ contingencyPct: 40 })).toBe(26_900);
   });
 
-  it("gives the same settlement at the other common percentages, never at the one entered", () => {
-    expect(netAtOtherFees(asked)).toEqual([
-      { pct: 25, netUSD: 34_100 },
-      { pct: 40, netUSD: 26_900 },
-    ]);
-    expect(netAtOtherFees({ ...asked, contingencyPct: 40 }).map((o) => o.pct)).toEqual([25, 33.33]);
-    expect(netAtOtherFees({ ...asked, contingencyPct: 30 }).map((o) => o.pct)).toEqual([25, 40]);
-    for (const { netUSD } of netAtOtherFees({ ...asked, medicalBills: 45_000 })) expect(netUSD).toBeGreaterThanOrEqual(0);
+  it("works out the other order, fee after case costs, only where it changes something", () => {
+    const later = netAfterCostsFirst(asked)!;
+    expect(Math.round(later.feeUSD)).toBe(15_365);
+    expect(Math.round(later.netUSD)).toBe(30_735);
+    expect(netAfterCostsFirst({ ...asked, caseCosts: 0 })).toBeNull();
+    expect(netAfterCostsFirst({ ...asked, medicalBills: 45_000 })).toBeNull();
+    expect(netAfterCostsFirst({ ...asked, contingencyPct: NaN })).toBeNull();
   });
 
   it("says in words by how much the deductions are more than the settlement", () => {
     const output = err(estimateSettlementNet({ ...asked, medicalBills: 40_000 }));
     expect(output.error).toBe("COSTS_EXCEED_NET");
     expect(output.message).toBe(
-      "The fee, case costs and medical bills or liens come to $57,898, which is $9,898 more than the settlement. The estimated amount left for the client is $0.",
+      "The fee, case costs and medical bills or liens come to $57,898, which is $9,898 more than the settlement. The amount left for the client is $0.",
     );
     expect(err(estimateSettlementNet({ ...asked, caseCosts: 40_000 })).message).toMatch(/^The fee and case costs come to /);
     expect(err(estimateSettlementNet({ ...asked, medicalBills: -1 })).error).toBe("INVALID_MEDICAL_BILLS");
     expect(err(estimateSettlementNet({ ...asked, medicalBills: NaN })).error).toBe("INVALID_MEDICAL_BILLS");
-  });
-});
-
-// ── DEFAULT_CONTINGENCY_PCT constant ──────────────────────────────────────────
-
-describe("DEFAULT_CONTINGENCY_PCT", () => {
-  it("is 33.33", () => {
-    expect(DEFAULT_CONTINGENCY_PCT).toBe(33.33);
-  });
-
-  it("produces a valid result when used as contingencyPct", () => {
-    const output = estimateSettlementNet({
-      grossSettlement: 100_000,
-      contingencyPct: DEFAULT_CONTINGENCY_PCT,
-      caseCosts: 0,
-    });
-    expect(output.ok).toBe(true);
   });
 });

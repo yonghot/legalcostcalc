@@ -1,5 +1,6 @@
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import costs from "@/data/seed/costs.json";
+import facts from "@/data/state-facts.json";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { join } from "node:path";
@@ -18,7 +19,6 @@ import { metadata } from "@/app/layout";
 import { metadata as aboutMetadata } from "@/app/about/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { allCharts } from "@/lib/seo/charts";
 
 const text = (html: string) =>
   html
@@ -53,6 +53,14 @@ function expectClean(label: string, content: string) {
     expect(content, `${label}: ${name}`).not.toMatch(pattern);
   }
 }
+
+/** A court's own words ("a recorded deed") are not a claim about this site's figures. */
+const withoutFactText = (content: string) =>
+  FACT_TEXTS.reduce((rest, quoted) => rest.split(quoted).join(" "), content);
+const FACT_TEXTS = (facts as Array<{ label: string; summary: string; exceptions: string[] }>)
+  .flatMap((fact) => [fact.summary, fact.label, ...fact.exceptions])
+  .map((quoted) => quoted.replace(/\s+/g, " "))
+  .sort((a, b) => b.length - a.length);
 
 const METHOD_NOTE = /modeled from published national fee guides and rate surveys/i;
 const NOT_QUOTES = /not quotes from (?:law )?firms/i;
@@ -105,14 +113,6 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
     ).toBe(false);
   });
 
-  it("chart titles, subtitles, captions and alt text make no unsupported claim", () => {
-    expect(allCharts().size).toBeGreaterThan(400);
-    for (const chart of allCharts().values()) {
-      const copy = [chart.title, chart.subtitle, chart.alt, chart.measure].join(" ");
-      for (const [name, pattern] of UNSUPPORTED) expect(copy, `${chart.file} ${name}`).not.toMatch(pattern);
-    }
-  });
-
   it("image-card text in opengraph-image routes makes no unsupported claim", () => {
     const files: string[] = [];
     const walk = (dir: string) => {
@@ -136,7 +136,7 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
     for (const category of CATEGORIES) {
       const slug = `${category.slug}-cost`;
       const html = text(await renderPage(StateCategoryPage, { state: stateSlug, slug } as never));
-      expectClean(`/${stateSlug}/${slug}`, html);
+      expectClean(`/${stateSlug}/${slug}`, withoutFactText(html));
     }
   }, 60_000);
 });
@@ -159,8 +159,8 @@ describe("K3/K4: a short plain-language method note replaces the claims", () => 
 
   it("a state category page carries the note and promises no refresh schedule", async () => {
     const html = text(await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never));
-    expect(html).toMatch(METHOD_NOTE);
-    expect(html).toMatch(NOT_QUOTES);
+    expect(html).toContain("court and government figures come from the page linked beside each one, on the day shown.");
+    expect(html).not.toMatch(/modeled|median/i);
     expect(html).not.toMatch(/refreshed|reviewed and updated|we (?:review|update)/i);
   });
 

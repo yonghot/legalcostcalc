@@ -3,7 +3,6 @@ import { publisherNode, safeJsonLd } from "@/lib/utils/json-ld";
 
 interface MeasuredVariable {
   name: string;
-  value: number;
   description: string;
 }
 
@@ -20,7 +19,7 @@ interface DatasetSchemaProps {
   image?: string;
   /** Absolute URLs of the machine-readable feed variants (data.json/data.csv). */
   distributionUrls: { url: string; encodingFormat: "application/json" | "text/csv" }[];
-  /** USD figures published on the page, so the structured data states the same numbers. */
+  /** The figures the files hold. */
   variableMeasured?: MeasuredVariable[];
 }
 
@@ -32,7 +31,7 @@ interface DatasetSchemaProps {
  * statistical dataset rather than an article or a tool.
  *
  * All content serialized here is internal/controlled (page config + the
- * real aggregation computed in lib/seo/statistics.ts) — never raw
+ * figures listed in lib/seo/statistics.ts) — never raw
  * user/request input — and is escaped via safeJsonLd() before injection,
  * matching every other JSON-LD component already shipped in this repo
  * (article-schema.tsx, software-application-schema.tsx, breadcrumb-schema.tsx).
@@ -59,8 +58,6 @@ export function DatasetSchema({
           variableMeasured: variableMeasured.map((v) => ({
             "@type": "PropertyValue",
             name: v.name,
-            value: v.value,
-            unitText: "USD",
             description: v.description,
           })),
         }

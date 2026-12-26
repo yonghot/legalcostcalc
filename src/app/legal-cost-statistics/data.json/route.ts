@@ -1,55 +1,27 @@
 import { NextResponse } from "next/server";
-import { figureBasis } from "@/lib/constants/matter-basis";
-import { ALL_STATES_AND_DC } from "@/lib/constants/states";
-import { CLOSING_FEE_NOTE, DC_COUNTED, buildStatisticsAggregate } from "@/lib/seo/statistics";
-import { CASE_EXPENSE_NOTE } from "@/lib/seo/hub-figures";
+import { buildStatistics, statisticsRows } from "@/lib/seo/statistics";
 import { getFamilyDate } from "@/lib/content-dates";
+import { DATA_LICENSE } from "@/lib/constants/data-license";
 
-/**
- * CODE-04 — /legal-cost-statistics/data.json: the same real aggregation
- * rendered on the statistics page, exposed as a static machine-readable
- * feed (no fabrication, no independent computation — same
- * buildStatisticsAggregate() call as the page and the Dataset JSON-LD).
- */
 export const revalidate = 604800; // 7 days, mirrors the page's ISR window
 
 export async function GET() {
-  const aggregate = buildStatisticsAggregate();
-
-  const body = {
-    dateUpdated: getFamilyDate("page:legal-cost-statistics")?.date ?? null,
-    source: "https://legalcostcalc.co/legal-cost-statistics",
-    averageDefinition:
-      `${DC_COUNTED} ` +
-      `nationalAverageMedianCost is the mean of the moderate-complexity median cost across the stateCount states of that category, which is ${ALL_STATES_AND_DC}. ` +
-      `figuresCover says what the dollar figures of a category are. ${CASE_EXPENSE_NOTE} ${CLOSING_FEE_NOTE}`,
-    totalDataPoints: aggregate.totalDataPoints,
-    findings: aggregate.findings,
-    categories: aggregate.categoryRows.map((row) => ({
-      category: row.categorySlug,
-      displayName: row.categoryDisplayName,
-      figuresCover: figureBasis(row.categorySlug).covers,
-      nationalAverageMedianCost: row.nationalAverage,
-      stateCount: row.stateCount,
-      highestCostState: {
-        code: row.highestState.code,
-        name: row.highestState.name,
-        medianCost: row.highestState.median,
-        otherStatesAtSameMedian: row.highestState.tiedWith,
-      },
-      lowestCostState: {
-        code: row.lowestState.code,
-        name: row.lowestState.name,
-        medianCost: row.lowestState.median,
-        otherStatesAtSameMedian: row.lowestState.tiedWith,
-      },
-      highVsLowPercent: row.highVsLowPercent,
-    })),
-  };
-
-  return NextResponse.json(body, {
-    headers: {
-      "Cache-Control": "public, max-age=0, s-maxage=604800, stale-while-revalidate=86400",
+  return NextResponse.json(
+    {
+      dateUpdated: getFamilyDate("page:legal-cost-statistics")?.date ?? null,
+      source: "https://legalcostcalc.co/legal-cost-statistics",
+      license: DATA_LICENSE.url,
+      definition:
+        "Each row is one figure of one state (or the District of Columbia) as read from a court, law or agency page, with that page and the day it was read. A state without a row for a figure has not been read yet.",
+      figures: buildStatistics().map(({ id, label, what, states, notRead }) => ({
+        id,
+        label,
+        what,
+        statesRead: states.length,
+        statesNotRead: notRead,
+      })),
+      rows: statisticsRows(),
     },
-  });
+    { headers: { "Cache-Control": "public, max-age=0, s-maxage=604800, stale-while-revalidate=86400" } },
+  );
 }

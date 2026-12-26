@@ -1,16 +1,3 @@
-/**
- * Settlement Net Estimator — pure utility (no side-effects, no I/O).
- *
- * Formula: net = gross * (1 - contingencyPct / 100) - caseCosts - medicalBills, clamped to >= 0
- *
- * Contingency-fee source: AllLaw, "Lawyers' Fees in Your Personal Injury Case"
- *   https://www.alllaw.com/articles/nolo/personal-injury/lawyers-fees.html
- *   (33%-40% in most cases, one-third in the majority of them, 25% possible when a claim settles by negotiation alone)
- *
- * INFORMATIONAL ONLY — NOT legal advice. Actual fees and costs are set by the
- * attorney agreement signed by the client.
- */
-
 import { formatCurrency, joinList } from "@/lib/utils/format";
 
 export interface SettlementEstimatorInput {
@@ -119,7 +106,7 @@ export function estimateSettlementNet(
       error: "COSTS_EXCEED_NET",
       message:
         `The ${taken} come to ${formatCurrency(grossSettlement - rawNet)}, which is ${formatCurrency(-rawNet)} more than the settlement. ` +
-        "The estimated amount left for the client is $0.",
+        "The amount left for the client is $0.",
     };
   }
 
@@ -134,13 +121,13 @@ export function estimateSettlementNet(
   };
 }
 
-/** The same amounts at two other common percentages: of 25%, one-third and 40%, the ones that were not entered. */
-export function netAtOtherFees(input: SettlementEstimatorInput): { pct: number; netUSD: number }[] {
-  const others = [25, DEFAULT_CONTINGENCY_PCT, 40].filter((pct) => pct !== input.contingencyPct);
-  return (others.length > 2 ? [25, 40] : others).map((pct) => {
-    const output = estimateSettlementNet({ ...input, contingencyPct: pct });
-    return { pct, netUSD: output.ok ? output.result.estimatedNetUSD : 0 };
-  });
+/** The same amounts where the agreement takes the fee after case costs; null where that changes nothing. */
+export function netAfterCostsFirst(input: SettlementEstimatorInput): { feeUSD: number; netUSD: number } | null {
+  const { grossSettlement, contingencyPct, caseCosts, medicalBills = 0 } = input;
+  if (!estimateSettlementNet(input).ok || caseCosts <= 0 || caseCosts >= grossSettlement) return null;
+  const feeUSD = (grossSettlement - caseCosts) * (contingencyPct / 100);
+  const netUSD = grossSettlement - caseCosts - feeUSD - medicalBills;
+  return netUSD < 0 ? null : { feeUSD, netUSD };
 }
 
 /** Reads a typed amount: "10,000", "$10,000.50", "33.33%". Blank text gives `blank`; text that is not one clear number gives NaN. */
@@ -150,6 +137,3 @@ export function readTypedNumber(text: string, blank = NaN): number {
   if (!/^(\d+|\d{1,3}(,\d{3})+)?(\.\d*)?$/.test(cleaned) || !/\d/.test(cleaned)) return NaN;
   return Number(cleaned.replace(/,/g, ""));
 }
-
-/** Default contingency percentage: one-third, the share AllLaw reports for the majority of cases. */
-export const DEFAULT_CONTINGENCY_PCT = 33.33;

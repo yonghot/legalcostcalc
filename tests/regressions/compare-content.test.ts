@@ -4,81 +4,79 @@ import { renderToStaticMarkup } from "react-dom/server";
 import "./helpers/render";
 import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
-import StatisticsPage from "@/app/legal-cost-statistics/page";
-import { buildStatisticsAggregate } from "@/lib/seo/statistics";
-import { formatCurrency } from "@/lib/utils/format";
+import { GET } from "@/app/api/costs/compare/route";
+import { differenceLine } from "@/components/compare/compare-result";
+import { buildAnswer, totalOf, type Answer } from "@/lib/calculator-answer";
+import { CATEGORIES } from "@/lib/constants/categories";
+import { costPair } from "@/lib/services/cost-pair-service";
+import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
+import { NextRequest } from "next/server";
 
 const SCRIPT_OR_STYLE = /<(script|style)\b[\s\S]*?<\/\1>/gi;
-
-function visibleText(html: string): string {
-  return html
-    .replace(SCRIPT_OR_STYLE, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/&amp;/g, "&")
-    .replace(/&#x27;|&#39;|&apos;/g, "'")
-    .replace(/&quot;/g, '"')
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
+const visibleText = (html: string) =>
+  html.replace(SCRIPT_OR_STYLE, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ").trim();
 const wordCount = (html: string) => visibleText(html).split(" ").filter((w) => /[A-Za-z0-9]/.test(w)).length;
 
-const compareHtml = () => renderToStaticMarkup(createElement(CompareLayout, null, createElement(ComparePage)));
-const overviewOf = (html: string) =>
-  html.match(/<section[^>]*aria-labelledby="compare-overview-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
+const page = renderToStaticMarkup(createElement(CompareLayout, null, createElement(ComparePage)));
+const overview = page.match(/<section[^>]*aria-labelledby="compare-overview-heading"[\s\S]*?<\/section>/)?.[0] ?? "";
 
-const aggregate = buildStatisticsAggregate();
+const answer = (state: string, matter = "divorce", hours = "12"): Answer =>
+  buildAnswer(costPair(matter, state), { mode: "hours", hours, rate: null, quote: "", filing: "" })!;
 
-describe("K8 non-target: /compare is a tool page with a real server-rendered comparison", () => {
-  it("static HTML carries at least 300 words of page content, not a 106-word shell", () => {
-    expect(wordCount(compareHtml())).toBeGreaterThanOrEqual(300);
-  });
-
-  it("the comparison is its own section of at least 200 words", () => {
-    const overview = overviewOf(compareHtml());
-    expect(overview).not.toBe("");
+describe("/compare is a tool page with server-rendered content of its own", () => {
+  it("static HTML carries at least 300 words, the part below the tool at least 200", () => {
+    expect(wordCount(page)).toBeGreaterThanOrEqual(300);
     expect(wordCount(overview)).toBeGreaterThanOrEqual(200);
   });
 
-  it("every matter type shows its highest and lowest state with the same figures as the statistics page", () => {
-    const overview = visibleText(overviewOf(compareHtml()));
-    const statistics = visibleText(renderToStaticMarkup(createElement("div", null, StatisticsPage())));
-    expect(aggregate.categoryRows.length).toBe(8);
-    for (const row of aggregate.categoryRows) {
-      for (const [name, median] of [
-        [row.highestState.name, row.highestState.median],
-        [row.lowestState.name, row.lowestState.median],
-      ] as const) {
-        const figure = formatCurrency(median);
-        expect(overview, `${row.categorySlug} ${name}`).toContain(name);
-        expect(overview, `${row.categorySlug} ${figure}`).toContain(figure);
-        expect(statistics, `${row.categorySlug} ${figure} on statistics`).toContain(figure);
-      }
-    }
+  it("links every matter page and names the federal fees with their sources", () => {
+    for (const { slug } of CATEGORIES) expect(overview).toContain(`href="/category/${slug}"`);
+    const words = visibleText(overview);
+    expect(words).toContain("$338");
+    expect(words).toContain("$313");
+    expect(overview).toMatch(/href="https:\/\/[^"]*\.gov[^"]*"/);
   });
 
-  it("the worked example names the widest spread, its two states, the dollar gap and the percentage", () => {
-    const widest = [...aggregate.categoryRows].sort((a, b) => b.highVsLowPercent - a.highVsLowPercent)[0];
-    const overview = visibleText(overviewOf(compareHtml()));
-    const gap = formatCurrency(widest.highestState.median - widest.lowestState.median);
-    expect(overview).toContain(`${widest.highestState.name} and ${widest.lowestState.name}`);
-    expect(overview).toContain(gap);
-    expect(overview).toContain(`${widest.highVsLowPercent}%`);
+  it("shows no lawyer rate and no modeled wording before the visitor picks two states", () => {
+    const words = visibleText(page).replace("results are estimates, not professional advice", ""); // the shared consent line
+    for (const code of ["CA", "TX", "NY"]) expect(words).not.toContain(`$${getLawyerRate(code)} `);
+    expect(words).not.toMatch(/median|modeled|estimate|typical|complexity|tier/i);
   });
 
-  it("links every matter hub and states the method and which states are covered", () => {
-    const overview = overviewOf(compareHtml());
-    for (const row of aggregate.categoryRows) expect(overview).toContain(`href="/category/${row.categorySlug}"`);
-    const text = visibleText(overview);
-    expect(text).toContain("modeled from published national fee guides and rate surveys");
-    expect(text).toContain("Every matter type covers all 50 states and DC.");
-    expect(aggregate.categoryRows.map((row) => row.stateCount)).toEqual(aggregate.categoryRows.map(() => 51));
+  it("one hours box, two states, no choice of two matters, no personal injury by the hour", () => {
+    expect(page.match(/id="hours"/g)).toHaveLength(1);
+    expect(page).not.toContain("Two legal matters");
+    expect(page).toContain('id="compare-state-2"');
+  });
+});
+
+describe("the difference line", () => {
+  it("says which state comes to more, by the difference of the two totals", () => {
+    const [ca, tx] = [answer("CA"), answer("TX")];
+    const gap = Math.abs(totalOf(ca) - totalOf(tx)).toLocaleString("en-US", { maximumFractionDigits: 2 });
+    expect(differenceLine(ca, tx)).toContain(`$${gap}`);
+    expect(differenceLine(ca, ca)).toBe("The total is the same in California and California.");
   });
 
-  it("keeps the interactive tool", () => {
-    const html = compareHtml();
-    expect(html).toContain("Compare Legal Costs");
-    expect(html).toContain(">Two states</button>");
-    expect(html).toContain(">Two legal matters</button>");
+  it("leaves filing fees out when only one state has a single amount", () => {
+    const withFee: Answer = { ...answer("CA"), fee: { id: "f", label: "Filing fee", amount: 100, source: { label: "s", url: "https://example.gov" } } };
+    const without: Answer = { ...answer("TX"), fee: null, feeNote: "varies by county" };
+    expect(differenceLine(withFee, without)).toMatch(/^The lawyer's time is .+ Filing fees are left out/);
   });
+});
+
+describe("/api/costs/compare", () => {
+  const call = (query: string) => GET(new NextRequest(`http://localhost/api/costs/compare?${query}`), { params: Promise.resolve({}) } as never);
+
+  it("returns the two picked states and nothing else", async () => {
+    const { data } = await (await call("states=ca,TX&category=divorce")).json();
+    expect(data).toEqual([costPair("divorce", "CA"), costPair("divorce", "TX")]);
+  });
+
+  it.each(["states=CA&category=divorce", "states=CA,TX,NY&category=divorce", "states=CA,ZZ&category=divorce", "states=CA,TX", "states=CA,TX&category=x"])(
+    "rejects %s",
+    async (query) => {
+      expect((await call(query)).status).toBe(400);
+    },
+  );
 });

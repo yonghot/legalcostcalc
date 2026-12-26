@@ -14,7 +14,7 @@ const src = (file: string) => readFileSync(`src/components/${file}.tsx`, "utf8")
 const TOOLS: [string, () => string, string, string][] = [
   ["cost calculator", () => renderToStaticMarkup(createElement(CostCalculator, {})), "Show the cost", "calculator/cost-calculator"],
   ["compare tool", () => renderToStaticMarkup(createElement(CompareTool, {})), "Compare", "compare/compare-tool"],
-  ["settlement estimator", () => renderToStaticMarkup(createElement(SettlementEstimatorForm, {})), "Estimate My Net", "calculator/settlement-estimator-form"],
+  ["settlement estimator", () => renderToStaticMarkup(createElement(SettlementEstimatorForm, {})), "Show what is left", "calculator/settlement-estimator-form"],
 ];
 const buttonOf = (html: string, label: string) =>
   [...html.matchAll(/<button\b[^>]*>(?:(?!<\/button>)[\s\S])*<\/button>/g)].map((m) => m[0]).filter((b) => b.replace(/<[^>]*>/g, "").trim() === label);
@@ -62,28 +62,25 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
 });
 
 describe("a list without a choice", () => {
-  const LISTS = { states: ["compare-state-1", "compare-state-2", "compare-category"], categories: ["compare-state", "compare-category-1", "compare-category-2"] } as const;
-  const form = (mode: "states" | "categories", missing: string | null) =>
+  const LISTS = ["compare-state-1", "compare-state-2", "compare-category"];
+  const form = (missing: string | null) =>
     renderToStaticMarkup(
       createElement(ComparisonForm, {
-        mode, missing, loading: false, consent: null, state1: "", state2: "", category: "", category2: "",
-        onModeChange() {}, onState1Change() {}, onState2Change() {}, onCategoryChange() {}, onCategory2Change() {}, onCompare() {},
+        missing, loading: false, consent: null, state1: "", state2: "", category: "", hours: "", problem: null, fees: [], filing: "",
+        onState1Change() {}, onState2Change() {}, onCategoryChange() {}, onHoursChange() {}, onFiling() {}, onCompare() {},
       }),
     );
 
-  it.each([...LISTS.states.map((id) => ["states", id] as const), ...LISTS.categories.map((id) => ["categories", id] as const)])(
-    "compare by %s: %s is named right under the list itself",
-    (mode, id) => {
-      const html = form(mode, id);
-      expect(html.match(/role="alert"/g)).toHaveLength(1);
-      const list = html.match(new RegExp(`<button(?=[^>]* id="${id}")[^>]*>`))!;
-      expect(list[0]).toContain('aria-invalid="true"');
-      expect(list[0]).toContain(`aria-describedby="${id}-missing"`);
-      const rest = html.slice(list.index! + list[0].length);
-      expect(rest.indexOf(`id="${id}-missing"`)).toBeLessThan(rest.search(/<label\b|role="combobox"|Compare<\/button>/));
-      expect(form(mode, null)).not.toMatch(/role="alert"|aria-invalid="true"/);
-    },
-  );
+  it.each(LISTS)("compare: %s is named right under the list itself", (id) => {
+    const html = form(id);
+    expect(html.match(/role="alert"/g)).toHaveLength(1);
+    const list = html.match(new RegExp(`<button(?=[^>]* id="${id}")[^>]*>`))!;
+    expect(list[0]).toContain('aria-invalid="true"');
+    expect(list[0]).toContain(`aria-describedby="${id}-missing"`);
+    const rest = html.slice(list.index! + list[0].length);
+    expect(rest.indexOf(`id="${id}-missing"`)).toBeLessThan(rest.search(/<label\b|role="combobox"|Compare<\/button>/));
+    expect(form(null)).not.toMatch(/role="alert"|aria-invalid="true"/);
+  });
 
   it.each(["calculator/cost-calculator", "compare/compare-tool"])("%s puts the cursor on it", (file) => {
     expect(src(file)).toMatch(/if \(missing\) \{\s*calcBlocked\("missing", [^;]+;\s*document\.getElementById\(missing\)\?\.focus\(\);\s*return;/);
@@ -116,8 +113,8 @@ describe("settlement estimator on a phone", () => {
       return html.indexOf(text);
     };
     const gross = at("Gross Settlement Amount");
-    expect(gross).toBeLessThan(at("How the estimate works"));
-    expect(gross).toBeLessThan(at("The signed agreement states the percentage that applies"));
+    expect(gross).toBeLessThan(at("How it is worked out"));
+    expect(gross).toBeLessThan(at("The signed agreement states the percentage"));
   });
 
   it("a number that is already in a field is selected, not typed after", () => {

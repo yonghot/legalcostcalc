@@ -142,26 +142,15 @@ describe("K39: feed, page and sitemap agree", () => {
     expect(costClaim).not.toMatch(/residency|quote/i);
     expect(facts.join(" ")).not.toMatch(/divorce cost page use/);
 
-    const hubs = sentences("hub-tables-charts-and-sources");
-    expect(hubs.join(" ")).not.toMatch(/every (?:matter type|state)|all states/);
-    const stateHtml = await renderPage(StateHubPage, { state: "montana" });
-    const matterHtml = await renderPage(CategoryHubPage, { category: "divorce" });
-    const headers = (html: string) => [...html.matchAll(/<th\b[^>]*scope="col"[^>]*>([\s\S]*?)<\/th>/g)].map((m) => text(m[1]!).trim()).join(" | ");
-    const stateClaim = find(hubs, "Each state overview page ");
-    const matterClaim = find(hubs, "Each matter overview page ");
-    for (const word of ["Simple", "Moderate", "Complex", "Attorney rate"]) {
-      expect(headers(stateHtml)).toContain(word);
-      expect(headers(matterHtml)).toContain(word);
-      expect(stateClaim.toLowerCase()).toContain(word.toLowerCase());
-      expect(matterClaim.toLowerCase()).toContain(word.toLowerCase());
-    }
-    for (const word of ["Midpoint", "Rank"]) {
-      expect(headers(stateHtml)).toContain(word);
-      expect(stateClaim.toLowerCase()).toContain(word.toLowerCase());
-      expect(matterClaim.toLowerCase()).not.toContain(word.toLowerCase());
-    }
-    expect(stateClaim).toMatch(/it covers/);
-    expect(matterClaim).toMatch(/it covers/);
+  });
+
+  it("the newest entry says the modeled totals are gone, and no page it speaks of shows one", async () => {
+    const [newest] = SITE_UPDATES;
+    expect(newest!.id).toBe("official-figures-only");
+    expect(newest!.body).toMatch(/other companies' price guides/);
+    expect(newest!.body).toMatch(/new columns/);
+    const hubs = [await renderPage(StateHubPage, { state: "montana" }), await renderPage(CategoryHubPage, { category: "divorce" })];
+    for (const html of hubs) expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(/\b(Simple|Moderate|Complex|Midpoint)\b/);
   });
 
   it("sitemap lists /updates with lastmod equal to the newest entry", () => {

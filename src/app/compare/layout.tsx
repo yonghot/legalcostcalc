@@ -2,15 +2,15 @@ import { Metadata } from "next";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 import { getFamilyDate } from "@/lib/content-dates";
 import { buildMeta } from "@/lib/seo";
-import { chartImage, chartPath, matterTypeChart } from "@/lib/seo/charts";
+
+const DESCRIPTION =
+  "Put two states side by side: each state's average hourly lawyer rate times your hours, plus the court or government filing fee.";
 
 export const metadata: Metadata = buildMeta({
-  title: "Compare Legal Costs: State vs. State, Category vs. Category",
-  description:
-    "Compare legal costs between states or across different legal categories. Side-by-side cost comparison for divorce, DUI, bankruptcy, and more.",
+  title: "Compare Lawyer Costs Between Two States",
+  description: DESCRIPTION,
   path: "/compare",
   skipFit: true,
-  image: chartImage(matterTypeChart()),
 });
 
 export default function CompareLayout({
@@ -22,10 +22,9 @@ export default function CompareLayout({
     <>
       <WebPageSchema
         name="Compare Legal Costs"
-        description="Compare legal costs between US states or across different legal categories with side-by-side cost breakdowns."
+        description={DESCRIPTION}
         path="/compare"
         dateModified={getFamilyDate("page:compare")?.date}
-        image={chartPath(matterTypeChart())}
       />
       {children}
     </>

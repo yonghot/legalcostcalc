@@ -68,6 +68,59 @@ function Amount({ id, label, prefix, value, problem, onType }: AmountProps) {
   );
 }
 
+interface FilingChoiceProps {
+  fees: readonly FilingFee[];
+  filing: string;
+  onFiling: (id: string) => void;
+}
+
+/** Which filing, where there is more than one; an empty marked box otherwise. */
+export function FilingChoice({ fees, filing, onFiling }: FilingChoiceProps) {
+  if (fees.length < 2) return <div hidden data-visit-field="filing" />;
+  return (
+    <Choices field="filing" legend="Which filing?">
+      {fees.map((fee, index) => (
+        <label key={fee.id} htmlFor={`filing-${fee.id}`} className={CHOICE}>
+          <input
+            type="radio"
+            form="case-form"
+            id={`filing-${fee.id}`}
+            name="filing"
+            value={fee.id}
+            checked={fees.some((f) => f.id === filing) ? filing === fee.id : index === 0}
+            onChange={() => onFiling(fee.id)}
+            className={DOT}
+          />
+          {fee.label}
+        </label>
+      ))}
+    </Choices>
+  );
+}
+
+interface HoursFieldProps {
+  value: string;
+  problem: EntryProblem | null;
+  onType: (box: EntryBox, value: string) => void;
+}
+
+/** The hours box with its round-number steps. */
+export function HoursField({ value, problem, onType }: HoursFieldProps) {
+  return (
+    <>
+      <Amount id="hours" label="How many hours?" value={value} problem={problem} onType={onType} />
+      <p className="text-sm text-slate-600">A quote or a fee agreement may name the hours. No idea? Try 5, 10, 20 or 40:</p>
+      <div className="grid grid-cols-4 gap-2">
+        {HOUR_STEPS.map((step) => (
+          <button key={step} type="button" aria-label={`${step} hours`} onClick={() => onType("hours", String(step))} className={BUTTON_OUTLINE}>
+            {step}
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 interface CaseChooserProps {
   fees: readonly FilingFee[];
   filing: string;
@@ -93,27 +146,7 @@ export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName,
     <div ref={root} className="space-y-4">
       {/* When Back loads the page anew, Chrome refills the radios alone, except in a form with autocomplete="off". */}
       <form id="case-form" method="dialog" autoComplete="off" hidden />
-      {fees.length > 1 ? (
-        <Choices field="filing" legend="Which filing?">
-          {fees.map((fee, index) => (
-            <label key={fee.id} htmlFor={`filing-${fee.id}`} className={CHOICE}>
-              <input
-                type="radio"
-                form="case-form"
-                id={`filing-${fee.id}`}
-                name="filing"
-                value={fee.id}
-                checked={fees.some((f) => f.id === filing) ? filing === fee.id : index === 0}
-                onChange={() => onFiling(fee.id)}
-                className={DOT}
-              />
-              {fee.label}
-            </label>
-          ))}
-        </Choices>
-      ) : (
-        <div hidden data-visit-field="filing" />
-      )}
+      <FilingChoice fees={fees} filing={filing} onFiling={onFiling} />
       <Choices field="mode" legend="What do you have?">
         {MODES.map(([option, label]) => (
           <label key={option} htmlFor={`mode-${option}`} className={CHOICE}>
@@ -133,15 +166,7 @@ export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName,
       </Choices>
 
       <div data-visit-field="hours" hidden={mode !== "hours"} className="space-y-2">
-        <Amount id="hours" label="How many hours?" value={hours} problem={problem} onType={onType} />
-        <p className="text-sm text-slate-600">A quote or a fee agreement may name the hours. No idea? Try 5, 10, 20 or 40:</p>
-        <div className="grid grid-cols-4 gap-2">
-          {HOUR_STEPS.map((step) => (
-            <button key={step} type="button" aria-label={`${step} hours`} onClick={() => onType("hours", String(step))} className={BUTTON_OUTLINE}>
-              {step}
-            </button>
-          ))}
-        </div>
+        <HoursField value={hours} problem={problem} onType={onType} />
       </div>
 
       <div data-visit-field="rate" hidden={mode !== "hours"} className="space-y-2">

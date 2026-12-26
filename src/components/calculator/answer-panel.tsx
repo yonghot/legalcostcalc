@@ -14,7 +14,7 @@ import { trackEvent } from "@/lib/analytics";
 
 const LONGEST_NOTE = 24;
 
-function Outside({ url, label }: { url: string; label: string }) {
+export function Outside({ url, label }: { url: string; label: string }) {
   return (
     <a
       href={url}
@@ -28,7 +28,7 @@ function Outside({ url, label }: { url: string; label: string }) {
   );
 }
 
-function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeScheduleRow[] {
+export function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeScheduleRow[] {
   const rows: FeeScheduleRow[] = [
     mode === "quote"
       ? { name: "Flat-fee quote", amount: money(quote) }

@@ -22,6 +22,8 @@ import { STATES } from "@/lib/constants/states";
 import { formatDate, getFamilyDate } from "@/lib/content-dates";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { NEWEST_UPDATE_DATE } from "@/lib/site-updates";
+import { factsByState } from "@/lib/services/official-facts-service";
+import { STAT_FIGURES } from "@/lib/seo/statistics";
 
 const text = (html: string) =>
   html
@@ -89,43 +91,14 @@ const entity = (state: string, category: string): Page => ({
 // One state per matter type, spread over the alphabet.
 const ENTITIES = CATEGORIES.map((category, i) => entity(STATES[i * 6]!.slug, category.slug));
 
-const CHARTED: Array<[path: string, page: Page, file: string]> = [
-  ["/legal-cost-statistics", SINGLE[1]!, "average-legal-cost-by-matter-type.png"],
-  ["/divorce-cost-by-state", SINGLE[2]!, "uncontested-vs-contested-divorce-cost-by-state.png"],
-  ["/compare", SINGLE[3]!, "average-legal-cost-by-matter-type.png"],
-  ...ENTITIES.map((page): [string, Page, string] => [
-    page.path,
-    page,
-    `${page.path.slice(1).replace("/", "-")}-by-complexity.png`,
-  ]),
-];
+const DATA_PAGES: Array<[path: string, page: Page]> = SINGLE.slice(0, 4).map((page) => [page.path, page]);
 
-describe("K42 S3: one data chart per page, the same file in the page, the share image and the structured data", () => {
-  it.each(CHARTED)("%s", async (path, page, file) => {
+// The charts drew modeled figures: no page shows, shares or describes one.
+describe("K42 S3: no page names a retired chart, and each shares the site's card", () => {
+  it.each([...SINGLE, ...ENTITIES].map((p) => [p.path, p] as const))("%s", async (_path, page) => {
     const html = await page.render();
-    const figures = html.match(/<figure\b[\s\S]*?<\/figure>/g) ?? [];
-    expect(figures).toHaveLength(1);
-    const img = figures[0]!.match(/<img\b[^>]*>/)![0];
-    expect(img).toContain(`src="/charts/${file}"`);
-    expect(img).toContain('width="1200"');
-    expect(img).toContain('height="630"');
-    expect(img).toContain('loading="lazy"');
-    const alt = img.match(/alt="([^"]*)"/)![1]!;
-    expect(alt.match(/\$[\d,]+/g)!.length).toBeGreaterThanOrEqual(2);
-    expect(alt.trim()).toMatch(/\.$/);
-    expect(text(figures[0]!.match(/<figcaption[\s\S]*?<\/figcaption>/)![0])).toMatch(
-      /Source: .+ Updated [A-Z][a-z]+ \d{1,2}, \d{4}\.$/,
-    );
-
-    const images = jsonLd(html).flatMap((node) => (node.image ? [node.image] : []));
-    expect(images).toContain(`${CANONICAL_ORIGIN}/charts/${file}`);
-
-    const updated = [...text(html).matchAll(/Updated ([A-Z][a-z]+ \d{1,2}, \d{4})/g)].map((m) => m[1]);
-    expect(new Set(updated), "one update date on the page, the chart included").toEqual(new Set([formatDate(page.date, "day")]));
-
-    const og = ogImages(await page.meta());
-    expect(og).toEqual([{ url: `/charts/${file}`, width: 1200, height: 630, alt: alt.replace(/&#x27;/g, "'") }]);
-    expect(path).toBe(page.path);
+    expect(html).not.toMatch(/\/charts\//);
+    expect(ogImages(await page.meta())).toEqual([expect.objectContaining({ url: "/opengraph-image", width: 1200, height: 630 })]);
   });
 });
 
@@ -152,16 +125,18 @@ describe("K42 S4 and S5: share image and description length", () => {
 });
 
 describe("K42 S6: a page that prints figures links to an outside source", () => {
-  it.each([["/", SINGLE[0]!] as const, ...CHARTED.map(([path, page]) => [path, page] as const)])("%s", async (_path, page) => {
+  it.each([...DATA_PAGES, ...ENTITIES.map((page) => [page.path, page] as const)])("%s", async (_path, page) => {
     expect(sourceLinks(await page.render()).length).toBeGreaterThan(0);
   });
 
-  it("/compare and /legal-cost-statistics list every source their figures cite", async () => {
-    const { default: costs } = await import("@/data/seed/costs.json");
-    const cited = [...new Set((costs as Array<{ sources: string[] }>).flatMap((r) => r.sources))];
-    expect(cited.length).toBeGreaterThan(10);
-    for (const path of ["/compare", "/legal-cost-statistics"]) {
+  it("/legal-cost-statistics and /divorce-cost-by-state link every source of the figures they print", async () => {
+    for (const [path, keys] of [
+      ["/legal-cost-statistics", STAT_FIGURES.map((f) => f.key)],
+      ["/divorce-cost-by-state", ["divorce/filing-fee", "divorce/residency", "divorce/waiting-period"] as const],
+    ] as const) {
       const links = sourceLinks((await SINGLE.find((p) => p.path === path)!.render()).replaceAll("&amp;", "&"));
+      const cited = keys.flatMap((key) => [...factsByState(key).values()].flat().flatMap((f) => f.sources.map((x) => x.url)));
+      expect(cited.length, path).toBeGreaterThan(50);
       for (const url of cited) expect(links, `${path} ${url}`).toContain(url);
     }
   });

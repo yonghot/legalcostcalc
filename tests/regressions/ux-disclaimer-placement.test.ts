@@ -95,9 +95,9 @@ describe("UX P0-1(a) / D2: one line and a link on the first screen, the full tex
     const full = html.indexOf(DISCLAIMER_TEXT);
     expect(full).toBeGreaterThan(html.indexOf('data-next-step="answer"'));
     expect(full).toBeGreaterThan(html.indexOf('data-ad-exclusion-zone="calculator-widget"'));
-    expect(html.indexOf('id="case-costs"')).toBeGreaterThan(-1);
-    expect(full).toBeGreaterThan(html.indexOf('id="case-costs"'));
-    expect(html.indexOf("On this page")).toBeGreaterThan(full);
+    expect(html.indexOf('id="court-fees"')).toBeGreaterThan(-1);
+    expect(full).toBeGreaterThan(html.indexOf('id="court-fees"'));
+    expect(html.indexOf('id="faq"')).toBeGreaterThan(full);
   });
 
   it("the home page keeps the full text under the figures, ahead of the page lists", async () => {

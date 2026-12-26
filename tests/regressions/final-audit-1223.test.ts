@@ -123,19 +123,6 @@ describe("a state with the same figure is never described as below, above, up or
 });
 
 describe("one figure, one wording", () => {
-  it("a page prints the same complexity multiple wherever it states one", async () => {
-    for (const [state, slug, multiple] of [
-      ["florida", "real-estate-cost", "4.1"],
-      ["georgia", "real-estate-cost", "4.1"],
-      ["west-virginia", "criminal-defense-cost", "7.9"],
-    ] as const) {
-      const text = await page(state, slug);
-      const multiples = [...text.matchAll(/last is ([\d.]+) times the first|(?:costs|is) ([\d.]+)x (?:a simple one|that of a simple one)/g)].map((m) => m[1] ?? m[2]);
-      expect(multiples.length, state).toBeGreaterThan(0);
-      expect(new Set(multiples), state).toEqual(new Set([multiple]));
-    }
-  });
-
   it("the workload sentence shows the multiple once, without the internal 3.9x cut-off", () => {
     expect(collect((p) => (/3\.9x —|under 3\.9x/.test(escalationSentence(p.ctx, p.label) ?? "") ? ["prints the cut-off"] : []))).toEqual([]);
   });
@@ -144,23 +131,6 @@ describe("one figure, one wording", () => {
     const texts = PAGES.map((p) => hourlyPositionSentence(p.ctx, p.label) ?? "");
     expect(texts.filter((t) => /attorneys (?:sit|rank)/.test(t))).toEqual([]);
     expect(texts.filter((t) => /modeled median rate/.test(t)).length).toBeGreaterThan(20);
-  });
-
-  it("the monthly hours name the midpoint they are divided by", () => {
-    let seen = 0;
-    const v = collect((p) => {
-      const { duration, durationMonths } = p.ctx.tiers.moderate!;
-      if (!durationMonths || !/\d-\d/.test(duration ?? "")) return [];
-      seen++;
-      const monthly = [
-        ...extraCalculations(p.ctx, p.label).map((b) => b.body),
-        tempoSentence(p.ctx, p.label) ?? "",
-        ...buildStateFaq(p.ctx, p.label).map((f) => f.answer),
-      ].flatMap((text) => text.split(/(?<=\.) /)).filter((text) => / a month/.test(text));
-      return monthly.filter((text) => !text.includes(`${durationMonths}-month midpoint`) && !/-month midpoint of that range/.test(text));
-    });
-    expect(seen).toBeGreaterThan(200);
-    expect(v).toEqual([]);
   });
 
   it("'lowest-cost quarter' is used only where the printed rank is also in the last quarter", () => {
@@ -199,19 +169,6 @@ describe("grammar of the generated sentences", () => {
     expect(v).toEqual([]);
   });
 
-  it("headline, rate question and worked example read as English", async () => {
-    expect(await page("texas", "immigration-cost")).toContain("How Much Does an Immigration Matter Cost in Texas?");
-    expect(await page("alabama", "personal-injury-cost")).toContain("How Much Does a Personal Injury Case Cost in Alabama?");
-    const questions = PAGES.flatMap((p) => buildStateFaq(p.ctx, p.label).map((f) => f.question));
-    expect(questions.filter((q) => /(?:matter|case|closing) lawyer/.test(q))).toEqual([]);
-    expect(questions).toContain("How much does an immigration lawyer charge per hour in Texas?");
-    expect(questions).toContain("How much does a DUI lawyer charge per hour in Texas?");
-    const iowa = await page("iowa", "dui-cost");
-    expect(iowa).toMatch(/estimated range running from \$[\d,]+ to \$[\d,]+/);
-    expect(iowa).not.toMatch(/running from \$[\d,]+ and/);
-    expect(await page("alabama", "personal-injury-cost")).toMatch(/The estimated median case expense is \$/);
-  });
-
   it("District of Columbia takes 'the' in headings and captions", async () => {
     const cost = await page("district-of-columbia", "divorce-cost");
     expect(cost).toContain("How Much Does a Divorce Cost in the District of Columbia?");
@@ -234,14 +191,6 @@ describe("fees and sources", () => {
     const text = await page("florida", "bankruptcy-cost");
     expect(text).toContain("an amount set by statute plus charges from the federal bankruptcy court fee schedule");
     expect(text).not.toMatch(/filing fee \(set by statute/);
-  });
-
-  it("a divorce page that prints a checked fee also says what the entry covers", async () => {
-    const verified = STATES.filter((s) => getDivorceFacts(s.code).filingFee.status !== "not-verified");
-    expect(verified.length).toBeGreaterThan(30);
-    for (const s of verified) {
-      expect(await page(s.slug, "divorce-cost"), s.slug).toMatch(/A filing fee entry covers the charges stated in the source linked with it/);
-    }
   });
 
   it("divorce facts: Michigan names parenting time, South Dakota nests no parentheses and links a page", () => {

@@ -10,6 +10,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "official-figures-only",
+    date: "2026-12-27",
+    title: "The dollar totals are gone; the pages show official fees and rules, and work out your own sum",
+    body:
+      "The cost totals on this site were worked out from other companies' price guides. They are gone: the low, middle and high totals, the three case sizes, the hourly bands, the case lengths and the charts. In their place are figures read from court, law and agency pages, each with its link and the day it was read, one average hourly lawyer rate for each state from Clio, and a calculator that multiplies the hours you enter by a rate and adds the court fee. The statistics files have new columns: each row is one official figure for one state, with its source and the day it was read.",
+    commits: [],
+    files: [{ path: "src/lib/seo/statistics.ts", marker: "export function statisticsRows(" }],
+  },
+  {
     id: "chapter-7-fee-waiver",
     date: "2026-12-26",
     title: "The bankruptcy pages show the income line for a waiver of the Chapter 7 court fee",
@@ -24,8 +33,8 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "The settlement estimator can subtract medical bills or liens, and says when it does not",
     body:
       "The estimator subtracted the attorney's fee and the case costs only, and called what was left the client's net without saying that medical bills or liens repaid out of the settlement were not in it. There is now a field for them. When it is left at 0, the result is labeled as the amount before medical bills and liens. When the fee, the costs and the bills come to more than the settlement, the result says by how much. The field asks only for an amount, and what is typed there stays in the browser.",
-    commits: [],
-    files: [{ path: "src/components/calculator/settlement-estimator-form.tsx", marker: "Medical Bills or Liens to Be Repaid" }],
+    commits: ["c09f90d"],
+    files: [],
   },
   {
     id: "dui-neither-plea-nor-trial",
@@ -33,8 +42,8 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "The DUI pages say what their figure is not",
     body:
       "A DUI estimate here is one modeled figure for one of three kinds of case. It is neither the price of a plea nor the price of a trial, and the pages did not say so. They now do, and link to how each is commonly billed. They also say that we have no figure for court fines, higher insurance premiums, towing and impound, or for what a lawyer asks for up front.",
-    commits: [],
-    files: [{ path: "src/lib/constants/matter-basis.ts", marker: "It is not a plea price or a trial price" }],
+    commits: ["c09f90d"],
+    files: [],
   },
   {
     id: "fee-lists-name-their-case",
@@ -42,8 +51,8 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     title: "The fee list on each matter page names the case its amounts belong to",
     body:
       "The list of common fees showed the amounts of one of the three cases without naming it. It now names that case. Where another case uses a different amount for the same item, that amount is given under the line. The state overview pages now say which case each moderate figure is for, and the state table on the personal injury page no longer has an attorney rate column, which read Contingency in every row. The figures are unchanged.",
-    commits: [],
-    files: [{ path: "src/components/seo/cost-details-section.tsx", marker: "The amounts are the ones used for the case" }],
+    commits: ["c09f90d"],
+    files: [],
   },
   {
     id: "privacy-measurements-without-cookies",
@@ -61,10 +70,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "After a result was shown, changing the gross settlement or the fee percentage changed those two rows of the result but not the fee, the case costs or the net, so the rows no longer added up. The result is now removed when a field changes and is worked out again when the button is pressed. A case cost entry that could not be read as a number was counted as $0; it now shows an error. Amounts typed with a comma, such as 10,000, are read.",
     commits: ["29b3673"],
-    files: [
-      { path: "src/components/calculator/settlement-estimator-form.tsx", marker: "setOutput(null);" },
-      { path: "src/lib/utils/settlement-estimator.ts", marker: "export function readTypedNumber(" },
-    ],
+    files: [],
   },
   {
     id: "divorce-timing-rules",
@@ -73,7 +79,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "The California divorce page and calculator showed national month ranges starting at one month. California law sets a minimum of six months and one day, so that minimum is shown instead, with the change that lets a judge shorten it from January 1, 2027. The South Carolina page now says a no-fault divorce requires one year of living apart, which the national month ranges leave out. The other divorce pages say the ranges leave out any wait their state sets. The filing fee for a California joint petition was added, and the Tennessee entry now lists the 2027 fees first.",
     commits: ["f4e3f64"],
-    files: [{ path: "src/lib/constants/divorce-timing.ts", marker: "At least 6 months and 1 day" }],
+    files: [],
     links: [
       {
         label: "Judicial Council of California, summary of 2026 court-related legislation",
@@ -89,7 +95,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "A state whose moderate-complexity figures were identical to another state's used to be left out of the averages, midpoints and ranks. All 50 states and the District of Columbia are now counted for each matter type. The average changed for personal injury, bankruptcy, real estate closings, estate planning and immigration, and the midpoint changed for the first four of those. The state and matter overview pages now list every row. Personal injury figures are case expenses, not attorney fees, so sentences that rank matter types by amount now leave personal injury out. Tables and charts still list it, marked as case expenses. The cost estimates did not change.",
     commits: ["37abc2c"],
-    files: [{ path: "src/lib/page-index.ts", marker: "for (const page of PAGE_INDEX) {" }],
+    files: [],
   },
   {
     id: "results-labeled-by-what-they-cover",
@@ -98,7 +104,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "The calculator called every result an estimated total cost, and the comparison tool showed a $0 hourly rate for personal injury. Personal injury results are now labeled as case expenses, with the attorney's contingency percentage beside them, and real estate closing results are labeled as attorney fees. The comparison tool no longer computes a difference between two matter types whose figures cover different things. On some pages a table and a sentence rounded the same difference from the midpoint to percentages one point apart; both now use the same rounding. The cost estimates did not change.",
     commits: ["b8b6749"],
-    files: [{ path: "src/lib/constants/matter-basis.ts", marker: "export function figureBasis(" }],
+    files: [],
   },
   {
     id: "divorce-filing-fees-and-residency",
@@ -116,7 +122,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "Each state overview page now lists the simple, moderate and complex estimates, the attorney rate, the midpoint of the state medians and the rank for each matter type it covers. Each matter overview page lists the simple, moderate and complex estimates and the attorney rate for each state it covers, with a low-to-high range for the moderate one. Both answer the page's question in the opening paragraph and link to the published guides and surveys the estimates are modeled from. The home page, the state and matter overview pages, each state's matter pages, the comparison page, the divorce cost by state page and the statistics page now have a chart drawn from the same cost estimates. The cost figures did not change.",
     commits: ["cf869c6"],
-    files: [{ path: "src/lib/seo/charts.ts", marker: "export function stateChart" }],
+    files: [],
   },
   {
     id: "same-estimate-states-corrected",
@@ -125,7 +131,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "On some state matter pages, the sentence listing the nearest states below included states whose estimate is the same as the page's own, so the fall in cost it gave for passing them could be too small. A state with the same estimate is now described as having the same figure, and only states with a lower or higher estimate are listed as below or above.",
     commits: ["1565744"],
-    files: [{ path: "src/lib/seo/state-context.ts", marker: "function neighborsOf(" }],
+    files: [],
   },
   {
     id: "generated-statements-corrected",

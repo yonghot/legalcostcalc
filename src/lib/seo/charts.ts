@@ -1,7 +1,7 @@
 import { CATEGORIES } from "@/lib/constants/categories";
 import { figureBasis } from "@/lib/constants/matter-basis";
 import { STATES } from "@/lib/constants/states";
-import { allCostFamilyKeys, categoryHubDateKeys, costFamilyKey, stateHubDateKeys } from "@/lib/content-dates";
+import { categoryHubDateKeys, costFamilyKey, stateHubDateKeys } from "@/lib/content-dates";
 import { getTierFigures } from "@/lib/page-index";
 import {
   categoryHubFigures,
@@ -11,9 +11,8 @@ import {
   stateScope,
   statesAt,
 } from "@/lib/seo/hub-figures";
-import { buildStatisticsAggregate } from "@/lib/seo/statistics";
 import type { CategoryInfo, StateInfo } from "@/lib/types";
-import { formatCurrency, lowerKeepAcronyms, proseState } from "@/lib/utils/format";
+import { formatCurrency, proseState } from "@/lib/utils/format";
 
 export const CHART_SIZE = { width: 1200, height: 630 } as const;
 
@@ -151,70 +150,11 @@ export function tierChart(state: StateInfo, category: CategoryInfo): Chart | nul
   };
 }
 
-export function matterTypeChart(): Chart {
-  const { categoryRows, rankedRows } = buildStatisticsAggregate();
-  const top = rankedRows[0]!;
-  const bottom = rankedRows[rankedRows.length - 1]!;
-  return {
-    file: "average-legal-cost-by-matter-type.png",
-    title: "Legal costs by matter type, lowest to highest state",
-    subtitle: "State medians for a moderate-complexity case",
-    alt:
-      `Range chart of ${categoryRows.length} matter types: leaving out personal injury, whose figures are case expenses, ` +
-      `${lowerKeepAcronyms(top.categoryDisplayName)} has the highest average ` +
-      `state median, ${formatCurrency(top.nationalAverage)}, and ${lowerKeepAcronyms(bottom.categoryDisplayName)} the lowest, ` +
-      `${formatCurrency(bottom.nationalAverage)}.`,
-    measure: "Lowest, average and highest state median for a moderate-complexity case",
-    dateKeys: ["page:legal-cost-statistics", ...allCostFamilyKeys()],
-    body: {
-      kind: "rows",
-      markerLabel: "Average of the state medians",
-      rows: categoryRows.map((r) => ({
-        label: `${r.categoryDisplayName}${figureBasis(r.categorySlug).tag}`,
-        from: r.lowestState.median,
-        to: r.highestState.median,
-        marker: r.nationalAverage,
-        value: `average ${formatCurrency(r.nationalAverage)}`,
-      })),
-    },
-  };
-}
-
-export function divorceTermsChart(): Chart {
-  const rows = [...categoryHubFigures("divorce")].sort(
-    (a, b) => b.complex - a.complex || a.stateName.localeCompare(b.stateName),
-  );
-  const values = (tier: "simple" | "complex") => rows.map((r) => r[tier]);
-  const span = (tier: "simple" | "complex") =>
-    `${formatCurrency(Math.min(...values(tier)))} to ${formatCurrency(Math.max(...values(tier)))}`;
-  const note = (row: (typeof rows)[number]) =>
-    `${proseState(row.stateName)} ${formatCurrency(row.simple)} to ${formatCurrency(row.complex)}`;
-  return {
-    file: "uncontested-vs-contested-divorce-cost-by-state.png",
-    title: "Uncontested vs. contested divorce cost by state",
-    subtitle: "Each bar runs from the uncontested (simple) median to the contested (complex) median",
-    alt:
-      `Range chart of ${stateScope(rows)}: the median estimate for an uncontested divorce is ${span("simple")} ` +
-      `and for a contested one ${span("complex")}, depending on the state.`,
-    measure: "Uncontested (simple) and contested (complex) median estimates",
-    dateKeys: ["page:divorce-cost-by-state", costFamilyKey("divorce")],
-    body: {
-      kind: "columns",
-      columns: rows.map((r) => ({ label: r.stateCode, from: r.simple, to: r.complex })),
-      reference: null,
-      first: note(rows[0]!),
-      last: note(rows[rows.length - 1]!),
-    },
-  };
-}
-
 let byFile: ReadonlyMap<string, Chart> | null = null;
 
 export function allCharts(): ReadonlyMap<string, Chart> {
   byFile ??= new Map(
     [
-      matterTypeChart(),
-      divorceTermsChart(),
       ...CATEGORIES.map(categoryChart),
       ...STATES.map(stateChart),
       ...STATES.flatMap((state) => CATEGORIES.map((category) => tierChart(state, category))),

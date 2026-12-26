@@ -17,7 +17,6 @@ import { buildAnswer, exampleAnswer } from "@/lib/calculator-answer";
 import { clearAllCalculatorData } from "@/lib/hooks/use-calculator-persistence";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { nextStepsFor } from "@/lib/next-steps";
-import { getCostForPage } from "@/lib/services/cost-service";
 import { costPair } from "@/lib/services/cost-pair-service";
 import { estimateSettlementNet } from "@/lib/utils/settlement-estimator";
 
@@ -73,13 +72,15 @@ describe("K65-13: a link and Back do not lose the answer", () => {
     expect([...html.matchAll(/<input[^>]*type="text"[^>]*value="([^"]*)"/g)].map((m) => m[1])).toEqual(["250,000", "40", "10000", "0"]);
   });
 
-  it("comparison: the lists and the two sides", async () => {
-    const side = async (code: string, name: string) => ({ stateCode: code, stateName: name, costs: await getCostForPage("divorce", code) });
+  it("comparison: the lists, the hours and the two sides", () => {
     remember("compare|state-1", "CA");
     remember("compare|state-2", "TX");
     remember("compare|matter-1", "divorce");
-    remember("compare|states", { category: "divorce", states: [await side("CA", "California"), await side("TX", "Texas")] });
-    expect(shown(createElement(CompareTool))).toContain("Your choice: divorce in California and Texas");
+    remember("compare|hours", "7");
+    remember("compare|pairs", [costPair("divorce", "CA"), costPair("divorce", "TX")]);
+    const words = shown(createElement(CompareTool));
+    expect(words).toContain("Your numbers: divorce, 7 hours");
+    expect(words).toMatch(/The total is \$[\d,.]+ more in (California|Texas) than in (California|Texas)\./);
   });
 
   it("is forgotten with the saved data, and never leaves the page's memory", () => {

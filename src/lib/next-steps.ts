@@ -62,7 +62,7 @@ export function nextStepsFor(
       title: categorySlug === "immigration" ? "USCIS fees for the main immigration forms" : `${categoryName} fees and limits across states`,
       hint: categorySlug === "immigration" ? "Federal figures, each with its source." : "Official figures, state by state.",
     });
-    if (state) steps.push(compareWithAnother(state.code, state.name, categorySlug));
+    if (state && categorySlug !== "personal-injury") steps.push(compareWithAnother(state.code, state.name, categorySlug));
   }
   if (categorySlug === "divorce") steps.push(DIVORCE_COURT_FACTS);
   if (categorySlug !== "dui") {

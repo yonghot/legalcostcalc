@@ -17,6 +17,7 @@ import { metadata as embedIndexMetadata } from "@/app/embed/page";
 import { metadata as guideMetadata } from "@/app/how-legal-fees-work/page";
 import { metadata as settlementMetadata } from "@/app/settlement-estimator/page";
 import { metadata as compareMetadata } from "@/app/compare/layout";
+import { pairTitle } from "@/lib/seo/pair-text";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { SITE_NAME, buildMeta, fitTitle } from "@/lib/seo";
@@ -42,7 +43,7 @@ async function collect(): Promise<Entry[]> {
       add(
         `/${state.slug}/${category.slug}-cost`,
         await stateCategoryMetadata({ params: Promise.resolve({ state: state.slug, slug: `${category.slug}-cost` }) }),
-        `${category.displayName} Cost in ${state.name}`,
+        category.slug === "bankruptcy" ? pairTitle(category, state) : `${category.displayName} Cost in ${state.name}`,
       );
     }
   }
@@ -118,8 +119,9 @@ describe("K17: every page title fits without truncation or a doubled brand", () 
     expect(bad).toEqual([]);
   });
 
+  // The 51 bankruptcy titles are the question people type: no room for a year beside it.
   it("most generated titles carry both the year and the brand", async () => {
-    const generated = (await collect()).filter((e) => e.core);
+    const generated = (await collect()).filter((e) => e.core && !e.route.endsWith("/bankruptcy-cost"));
     const full = generated.filter((e) => /\(\d{4}\) — LegalCostCalc$/.test(e.title));
     expect(full.length).toBeGreaterThan(generated.length * 0.75);
   });

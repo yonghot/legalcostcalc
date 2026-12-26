@@ -1,6 +1,7 @@
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { proseState } from "@/lib/utils/format";
+import type { StateInfo } from "@/lib/types";
 
 export interface SearchResult {
   label: string;
@@ -9,6 +10,88 @@ export interface SearchResult {
 
 /** An indexed cost page: state code, matter. */
 export type CostPage = readonly [state: string, matter: string];
+
+interface Topic {
+  words: RegExp;
+  /** Where it leads when neither a state nor a matter is named. */
+  general: readonly SearchResult[];
+  /** The state's matter pages that hold it, and the section there. */
+  matters: readonly string[];
+  matterSection: string;
+  /** The section of a state's own page. */
+  stateSection: string;
+  stateLabel: string;
+}
+
+const TOPICS: readonly Topic[] = [
+  {
+    words: /hourly|per hour|an hour|lawyer rate|attorney rate/,
+    general: [
+      { label: "How legal fees work, with hourly rates", href: "/how-legal-fees-work" },
+      { label: "Calculator: hours times your state's average rate", href: "/" },
+    ],
+    matters: ["divorce", "bankruptcy"],
+    matterSection: "",
+    stateSection: "",
+    stateLabel: "Lawyer's hourly rate and court figures",
+  },
+  {
+    words: /filing fee|court fee/,
+    general: [
+      { label: "Divorce filing fee by state", href: "/divorce-cost-by-state" },
+      { label: "Bankruptcy court fees and costs by state", href: "/category/bankruptcy" },
+    ],
+    matters: ["divorce", "bankruptcy"],
+    matterSection: "#court-fees",
+    stateSection: "",
+    stateLabel: "Court fees and limits",
+  },
+  {
+    words: /waiv|cannot afford|can't afford/,
+    general: [{ label: "Bankruptcy costs by state, with the Chapter 7 fee waiver", href: "/category/bankruptcy" }],
+    matters: ["bankruptcy"],
+    matterSection: "",
+    stateSection: "#help",
+    stateLabel: "Fee waiver and help with the cost",
+  },
+  {
+    words: /public defender/,
+    general: [{ label: "Criminal defense costs and public defender fees by state", href: "/category/criminal-defense" }],
+    matters: ["criminal-defense"],
+    matterSection: "#public-defender",
+    stateSection: "",
+    stateLabel: "Court figures and help with the cost",
+  },
+  {
+    words: /small claims/,
+    general: [{ label: "Small claims limit by state", href: "/legal-cost-statistics#small-claims-limit" }],
+    matters: [],
+    matterSection: "",
+    stateSection: "#going-to-court",
+    stateLabel: "Small claims limit and going to court",
+  },
+];
+
+function topicResults(
+  q: string,
+  states: readonly StateInfo[],
+  named: ReadonlySet<string>,
+  pages: readonly CostPage[],
+): SearchResult[] {
+  return TOPICS.filter((topic) => topic.words.test(q)).flatMap((topic) => {
+    if (states.length === 0) return named.size > 0 ? [] : topic.general;
+    const matters = named.size > 0 ? topic.matters.filter((slug) => named.has(slug)) : topic.matters;
+    return states.flatMap((state) => [
+      ...matters.flatMap((slug) => {
+        if (!pages.some(([code, matter]) => code === state.code && matter === slug)) return [];
+        const { displayName } = CATEGORIES.find((c) => c.slug === slug)!;
+        const href = `/${state.slug}/${slug}-cost${topic.matterSection}`;
+        return [{ label: `${displayName} Cost in ${proseState(state.name)}`, href }];
+      }),
+      { label: `${topic.stateLabel} in ${proseState(state.name)}`, href: `/${state.slug}${topic.stateSection}` },
+    ]);
+  });
+}
 
 export function searchSite(query: string, pages: readonly CostPage[]): SearchResult[] {
   const q = query.trim().toLowerCase();
@@ -34,5 +117,15 @@ export function searchSite(query: string, pages: readonly CostPage[]): SearchRes
     ...[...states.values()].map((s) => ({ label: `Legal Costs in ${proseState(s.name)}`, href: `/${s.slug}` })),
     ...[...matters.values()].map((c) => ({ label: `${c.displayName} Cost by State`, href: `/category/${c.slug}` })),
   ];
-  return (states.size > 0 && matters.size > 0 ? [...matches, ...hubs] : [...hubs, ...matches]).slice(0, 25);
+  const usual = states.size > 0 && matters.size > 0 ? [...matches, ...hubs] : [...hubs, ...matches];
+
+  const seen = new Set<string>();
+  return [...topicResults(q, [...states.values()], new Set(matters.keys()), pages), ...usual]
+    .filter(({ href }) => {
+      const page = href.split("#")[0]!;
+      if (seen.has(page)) return false;
+      seen.add(page);
+      return true;
+    })
+    .slice(0, 25);
 }

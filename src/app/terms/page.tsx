@@ -20,7 +20,7 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-const EFFECTIVE_DATE = "October 8, 2026";
+const EFFECTIVE_DATE = "December 27, 2026";
 
 // Shared className for in-page anchor links (WCAG 2.4.7 AA focus-visible requirement)
 const linkCls = `text-teal-700 underline rounded-sm ${FOCUS_RING}`;
@@ -173,7 +173,7 @@ export default function TermsPage() {
                 content without our prior written permission.
               </p>
               <p className="mt-3 leading-relaxed">
-                <strong>Licensed material.</strong> The statistics feeds at{" "}
+                <strong>Licensed material.</strong> The figure files at{" "}
                 <code>/legal-cost-statistics/data.json</code> and{" "}
                 <code>/legal-cost-statistics/data.csv</code>, and the
                 calculator pages under <code>/embed</code> that the Embed page
@@ -186,7 +186,9 @@ export default function TermsPage() {
                 purpose, including commercial use, if you give credit to
                 LegalCostCalc, published by {PUBLISHER.name}, link to the page
                 it came from, link to the license, and say whether you made
-                changes. Credit must not suggest that we endorse your use. No
+                changes. Credit must not suggest that we endorse your use. The
+                average hourly lawyer rate shown in the calculator pages is
+                Clio&apos;s and is not part of that license. No
                 other text, design, layout, or cost data on the Site is
                 licensed under {DATA_LICENSE.shortName}; the paragraph above
                 continues to apply to everything else. The figures are

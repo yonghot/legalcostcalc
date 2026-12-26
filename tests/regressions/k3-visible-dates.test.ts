@@ -42,9 +42,9 @@ describe("K3: a state page's dates all come from its cost family record", () => 
     const raw = await renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" } as never);
     const html = text(raw);
     expect(fam.basis).toBe("content-changed");
-    expect(fam.date).toBe("2026-12-26");
+    expect(fam.date).toBe("2026-12-27");
     expect(html).toContain("Updated December 2026");
-    expect(html).toContain("Updated December 26, 2026");
+    expect(html).toContain("Updated December 27, 2026");
     expect(html).not.toMatch(OLD_DATE);
     expect(html).not.toMatch(/Data verified|Last verified|Verified (?:June|October|December)/);
     expect(html).not.toMatch(/As of (?:June|October|December)/);
@@ -62,21 +62,14 @@ describe("K3: a state page's dates all come from its cost family record", () => 
 describe("K3: statistics page, feeds and Dataset JSON-LD agree", () => {
   const fam = record("page:legal-cost-statistics");
 
-  it("data.json and data.csv carry the family date under an updated-date name, not a verified-date name", async () => {
-    const body = await (await getJson()).json();
+  it("data.json carries the family date and each row of both files the day its source was read", async () => {
+    const body = (await (await getJson()).json()) as { dateUpdated: string; rows: Array<{ date_read: string }> };
     expect(body.dateUpdated).toBe(fam.date);
     expect(body).not.toHaveProperty("dataVerifiedDate");
-    const csv = await (await getCsv()).text();
-    const [header, ...rows] = csv.trim().split("\n");
-    const columns = header!.split(",");
-    expect(columns).not.toContain("data_verified_date");
-    const at = columns.indexOf("date_updated");
-    expect(at, "existing columns keep their places; new ones go after them").toBe(11);
-    expect(rows.length).toBeGreaterThan(0);
-    for (const row of rows) {
-      expect(row.split(",")).toHaveLength(columns.length);
-      expect(row.split(",")[at]).toBe(fam.date);
-    }
+    const [header, ...rows] = (await (await getCsv()).text()).trim().split("\n");
+    expect(header!.split(",").at(-1)).toBe("date_read");
+    expect(rows.length).toBe(body.rows.length);
+    for (const row of rows) expect(row).toMatch(/,\d{4}-\d{2}-\d{2}$/);
   });
 
   it("the page and its Dataset JSON-LD use the same date", async () => {

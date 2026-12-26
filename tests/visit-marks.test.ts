@@ -41,7 +41,7 @@ function tags(html: string): Tag[] {
 
 const around = (tag: Tag, attr: string) => [tag, ...[...tag.inside].reverse()].find((t) => attr in t.attrs)?.attrs[attr];
 /** The main button, and the one that only unfolds the two lists. */
-const UNNAMED = /^(Show the cost|Estimate My Net|Compare|Change|Search)$/;
+const UNNAMED = /^(Show the cost|Show what is left|Compare|Change|Search)$/;
 
 const PAGES = {
   "/": () => renderPage(HomePage as never),
@@ -55,7 +55,7 @@ const FIELDS: Record<keyof typeof PAGES, [string, string[]]> = {
   "/": ["cost_calculator", ["matter", "state", "filing", "mode", "hours", "rate", "quote", "terms"]],
   "/california/divorce-cost": ["cost_calculator", ["matter", "state", "filing", "mode", "hours", "rate", "quote", "terms"]],
   "/settlement-estimator": ["settlement_estimator", ["settlement", "fee_percent", "case_costs", "medical_bills", "terms"]],
-  "/compare": ["compare", ["mode", "first_side", "second_side", "same_for_both", "terms"]],
+  "/compare": ["compare", ["first_side", "second_side", "same_for_both", "filing", "hours", "terms"]],
   "/search": ["site_search", ["words"]],
 };
 
@@ -72,10 +72,8 @@ describe("every box of a calculator has a fixed name", () => {
   });
 });
 
-it("the two ways to compare use the same names, so a name never tells which one was chosen", () => {
-  const names = Object.values(COMPARE_FIELD);
-  expect(names.slice(0, 3)).toEqual(["first_side", "second_side", "same_for_both"]);
-  expect(names.slice(3)).toEqual(names.slice(0, 3));
+it("the comparison's lists are named by their place, never by what was chosen", () => {
+  expect(Object.values(COMPARE_FIELD)).toEqual(["first_side", "second_side", "same_for_both"]);
 });
 
 it("a list is drawn outside its box, so it carries the box's name and its calculator itself", () => {
@@ -150,8 +148,8 @@ describe("what goes out", () => {
       ["missing", 'missing === "category" ? "matter" : "state"'],
       ["wrong.reason", "wrong.box"],
     ]);
-    expect(calls("calculator/settlement-estimator-form")).toEqual([["invalid", "VISIT_FIELD[unread]"], ["missing", "VISIT_FIELD.gross"]]);
-    expect(calls("compare/compare-tool")).toEqual([["missing", "VISIT_FIELD[missing]!"]]);
+    expect(calls("calculator/settlement-estimator-form")).toEqual([["invalid", "VISIT_FIELD[unread]"], ["missing", "VISIT_FIELD[empty]"]]);
+    expect(calls("compare/compare-tool")).toEqual([["missing", "VISIT_FIELD[missing]!"], ["wrong.reason", '"hours"']]);
     expect(calls("shared/site-search")).toEqual([["unmatched", '"words"']]);
     expect(readFileSync("src/components/calculator/cost-calculator.tsx", "utf8")).toMatch(/if \(show && !pair\.rate\) calcBlocked/);
   });

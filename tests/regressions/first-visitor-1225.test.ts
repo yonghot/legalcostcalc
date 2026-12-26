@@ -43,70 +43,21 @@ beforeAll(async () => {
 const bankruptcy = () => STATES.map((s) => pages.get(`${s.slug}/bankruptcy`)!);
 const wrongOn = (check: (html: string, key: string) => boolean) => [...pages].filter(([key, html]) => !check(html, key)).map(([key]) => key);
 
-describe("the box says what the one number is", () => {
-  it("directly under the range, on every matter and case", async () => {
-    for (const { slug, displayName } of CATEGORIES) {
-      const costs = await getCostForPage(slug, "MA");
-      expect(costs).toHaveLength(3);
-      for (const cost of costs) {
-        const html = renderToStaticMarkup(createElement(AnswerPanel, { cost, categoryName: displayName, stateName: "Massachusetts" }));
-        const line = html.match(/Range \$[\d,]+ to \$[\d,]+<\/p><p[^>]*>([^<]+)<\/p>/)?.[1]?.replaceAll("&#x27;", "'") ?? "";
-        const where = `${slug} ${cost.complexity}`;
-        expect(line, where).toMatch(/^One modeled figure for /);
-        const split = ["immigration", "estate-planning"].includes(slug) ? "the lawyer's fee and the other costs" : "lawyer and court costs";
-        expect(line.includes(`no split between ${split}`), where).toBe(figureBasis(slug).isTotal);
-        expect(line.includes(REPAID), where).toBe(slug === "bankruptcy" && cost.complexity !== "simple");
-      }
-    }
-  });
-
-  it("no page calls the hours of a whole estimate billed, billable or implied by it without the condition", () => {
-    expect(wrongOn((html) => !/billable hours|Billed hours|implies (?:about|roughly) \d+/.test(plain(html)))).toEqual([]);
-    expect(
-      wrongOn((html, key) => {
-        const body = plain(html);
-        const priced = !key.endsWith("/personal-injury");
-        return (
-          body.includes("if the whole estimate were lawyer time, it would be about") === priced &&
-          body.includes("They are arithmetic, not a count of hours billed.") === key.endsWith("/real-estate") &&
-          body.includes("so they are arithmetic, not a count of hours billed.") === (priced && !key.endsWith("/real-estate"))
-        );
-      }),
-    ).toEqual([]);
-  });
-
-  it("the methodology and the by-state table say the same", async () => {
-    expect(plain(await renderPage(AboutPage as never))).toContain(
-      "Each estimate is one modeled figure for the whole matter. We have no split between lawyer and court costs",
-    );
-    expect(plain(await renderPage(ByStatePage as never))).toContain("Each is one modeled figure, with no split between lawyer and court costs.");
-  });
-});
-
 describe("bankruptcy: when each cost comes up", () => {
   const section = (html: string) => html.match(/<section id="when-costs-come-up"[\s\S]*?<\/section>/)?.[0] ?? "";
 
-  it("stands on all 51 bankruptcy pages after the price list, and the box links to it", () => {
+  it("stands on all 51 bankruptcy pages after the court fees and on no other", () => {
     for (const html of bankruptcy()) {
-      expect(html).toMatch(/<a href="#when-costs-come-up"[^>]*>What is paid before filing<\/a>/);
-      expect(html.indexOf('id="when-costs-come-up"')).toBeGreaterThan(html.indexOf('id="case-costs"'));
-      expect(html.indexOf('id="when-costs-come-up"')).toBeLessThan(html.indexOf('id="cost-factors"'));
+      expect(html.indexOf('id="when-costs-come-up"')).toBeGreaterThan(html.indexOf('id="court-fees"'));
     }
-    expect(wrongOn((html, key) => html.includes("when-costs-come-up") === key.endsWith("/bankruptcy"))).toEqual([]);
+    expect(wrongOn((html, key) => html.includes('id="when-costs-come-up"') === key.endsWith("/bankruptcy"))).toEqual([]);
   });
 
-  it("prints the amounts of the page's own fee lines", async () => {
-    for (const { code, slug } of STATES) {
-      const lines = (await getCostForPage("bankruptcy", code)).flatMap((c) => c.commonFees).map(splitFeeLine);
-      const amount = (name: string) => rangeText(lines.find((l) => l.name === name)!.amount!);
-      const body = plain(section(pages.get(`${slug}/bankruptcy`)!)).replace(/ (?=\$)/g, "");
-      for (const [step, fee] of [
-        ["Before filing: credit counseling course", "Credit counseling course"],
-        ["With the filing: court fee for Chapter 7", "Chapter 7 filing fee"],
-        ["With the filing: court fee for Chapter 13", "Chapter 13 filing fee"],
-        ["After filing: debtor education course", "Debtor education course"],
-      ] as const)
-        expect(body, `${slug}: ${step}`).toContain(`${step}${amount(fee)}`);
+  it("prints the two court fees in the order the costs come up", () => {
+    for (const html of bankruptcy()) {
+      const body = plain(section(html)).replace(/ (?=\$)/g, "");
+      expect(body).toContain("With the filing: court fee for Chapter 7$338");
+      expect(body).toContain("With the filing: court fee for Chapter 13$313");
     }
   });
 
@@ -118,11 +69,6 @@ describe("bankruptcy: when each cost comes up", () => {
     for (const link of links) expect(link).toMatch(/^https:\/\/www\.uscourts\.gov\/court-programs\//);
   });
 
-  it("is not promised in the embedded calculator or for another matter", async () => {
-    const example = (await getCostForPage("bankruptcy", "MA")).find((c) => c.complexity === "moderate")!;
-    const embed = createElement(CostCalculator, { initialCategory: "bankruptcy", initialState: "MA", example, monetizationDisabled: true });
-    expect(renderToStaticMarkup(embed)).not.toContain("What is paid before filing");
-  });
 });
 
 describe("bankruptcy: the Chapter 7 fee waiver", () => {
@@ -163,50 +109,6 @@ describe("bankruptcy: the Chapter 7 fee waiver", () => {
       ...Array(4).fill("www.uscourts.gov"),
       ...Array(2).fill("www.govinfo.gov"),
     ]);
-  });
-});
-
-describe("the cases have names, not only tier words", () => {
-  it("a bankruptcy page opens with both chapters", () => {
-    for (const html of bankruptcy())
-      expect(plain(html)).toMatch(
-        /In (?:the )?[A-Z][A-Za-z ]+, a Chapter 13 bankruptcy has a median cost of \$[\d,]+, typically \$[\d,]+-\$[\d,]+, and a Chapter 7 has a median of \$[\d,]+, both modeled estimates from published fee guides\./,
-      );
-  });
-
-  it("the bankruptcy choices start with what each chapter is", () => {
-    const html = plain(renderToStaticMarkup(createElement(CaseChooser, { category: "bankruptcy", value: "moderate", onChange: () => {} })));
-    expect(html).toContain("Chapter 7 Simple Liquidation, no repayment period. Filing fee, two courses, credit report");
-    expect(html).toContain("Chapter 13 Moderate Repayment plan over 3-5 years. Filing fee, two courses, trustee fees");
-    expect(html).toContain("Which chapter fits you is a legal question. This page only shows what each one costs.");
-  });
-
-  it("a page that still uses the tier words says what they stand for", async () => {
-    for (const { slug: matter, proseLabel } of CATEGORIES) {
-      const { simple, moderate, complex } = CASE_WORDS[matter]!;
-      const key = `simple is “${simple.title}”, moderate is “${moderate.title}” and complex is “${complex.title}”.`;
-      expect(plain(pages.get(`ohio/${matter}`)!), matter).toContain(`For ${aOrAn(proseLabel)} ${proseLabel}, ${key}`);
-      expect(plain(await renderPage(CategoryPage, { category: matter })), matter).toContain(`In this table, ${key}`);
-    }
-  });
-
-  it("the ranking part is called what it is, on the page and in its contents", () => {
-    for (const { slug, code, name } of STATES) {
-      const html = pages.get(`${slug}/divorce`)!;
-      const heading = `How ${proseState(name)} ranks against ${code === "DC" ? "the" : "other"} states`;
-      expect(html).toMatch(new RegExp(`<a href="#figures"[^>]*>${heading}</a>`));
-      expect(html).toMatch(new RegExp(`<h2 id="cost-analysis-heading"[^>]*>${heading}</h2>`));
-      expect(html).not.toMatch(/Reading the [A-Z]/);
-    }
-  });
-
-  it("the two long parts are folded, not removed", () => {
-    const folded = [...pages.get("massachusetts/bankruptcy")!.matchAll(/<details[\s\S]*?<\/details>/g)].map((m) => plain(m[0]));
-    expect(folded).toHaveLength(2);
-    expect(folded[0]).toContain("Tier by tier");
-    expect(folded[0]).toContain("Complex tier: Chapter 13 with business assets");
-    expect(folded[1]).toContain("Worked calculations");
-    expect(folded[1]!.length).toBeGreaterThan(400);
   });
 });
 

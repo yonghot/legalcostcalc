@@ -2,13 +2,13 @@ import { Metadata } from "next";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { ContactForm } from "@/components/shared/contact-form";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
 import { safeJsonLd } from "@/lib/utils/json-ld";
-import { MessageSquare } from "lucide-react";
-import { FOCUS_RING } from "@/lib/utils/styles";
 import { buildMeta } from "@/lib/seo";
+import { PageHeader } from "@/components/shared/page-header";
 import { PublishedBy } from "@/components/shared/published-by";
+import { Section } from "@/components/shared/section";
 import { PUBLISHER } from "@/lib/constants/publisher";
+import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 
 export const metadata: Metadata = buildMeta({
   title: "Contact Us — Questions, Corrections & Feedback",
@@ -17,6 +17,11 @@ export const metadata: Metadata = buildMeta({
   path: "/contact",
   skipFit: true,
 });
+
+const BREADCRUMBS = [
+  { name: "Home", href: "/" },
+  { name: "Contact", href: "/contact" },
+];
 
 export default function ContactPage() {
   const schema = {
@@ -34,109 +39,49 @@ export default function ContactPage() {
   };
 
   return (
-    <div>
+    <div className="pb-16">
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: safeJsonLd(schema) }}
       />
-      <BreadcrumbSchema
-        items={[
-          { name: "Home", href: "/" },
-          { name: "Contact", href: "/contact" },
-        ]}
-      />
-
+      <BreadcrumbSchema items={BREADCRUMBS} />
       <DisclaimerNote />
-      <section className="pt-4 pb-16 sm:pt-6">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          
-          <Breadcrumbs
-            className="mb-3"
-            items={[
-              { name: "Home", href: "/" },
-              { name: "Contact", href: "/contact" },
-            ]}
-          />
-
-          <div className="mt-4 flex items-start gap-4">
-            <div className="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-lg bg-teal-100">
-              <MessageSquare className="h-6 w-6 text-teal-600" aria-hidden="true" />
-            </div>
-            <div>
-              <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-                Contact Us
-              </h1>
-              <p className="mt-3 max-w-2xl text-lg text-slate-600">
-                Questions, corrections, or feedback about our estimates? Send us a message.
-              </p>
-            </div>
-          </div>
+      <div className={PAGE_WIDTH}>
+        <PageHeader
+          breadcrumbs={BREADCRUMBS}
+          title="Contact Us"
+          lead="Questions, corrections, or feedback about our estimates? Send us a message."
+        />
+        <p className="mt-3 max-w-read text-base text-slate-700">
+          We do not provide legal advice, represent clients, or comment on individual legal matters. Please consult a
+          licensed attorney in your jurisdiction for legal guidance.
+        </p>
+        <div className="mt-6 max-w-note">
+          <ContactForm />
         </div>
-      </section>
 
-      <div>
-        <section className="py-16">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-            <div className="grid gap-12 lg:grid-cols-3">
-              <aside className="space-y-8 lg:col-span-1">
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">What we can help with</h2>
-                  <ul className="mt-3 space-y-2 text-sm text-slate-600">
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-500" />
-                      Questions about our cost estimates or methodology
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-500" />
-                      Corrections or data errors you have noticed
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-500" />
-                      Suggestions to improve the calculator
-                    </li>
-                    <li className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 flex-shrink-0 rounded-full bg-teal-500" />
-                      General feedback about the site
-                    </li>
-                  </ul>
-                </div>
+        <Section heading="What we can help with">
+          <ul className="max-w-read list-disc space-y-2 pl-5 text-base text-slate-700">
+            <li>Questions about our cost estimates or methodology</li>
+            <li>Corrections or data errors you have noticed</li>
+            <li>Suggestions to improve the calculator</li>
+            <li>General feedback about the site</li>
+          </ul>
+        </Section>
 
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">What we cannot help with</h2>
-                  <p className="mt-2 text-sm text-slate-600">
-                    We do not provide legal advice, represent clients, or comment on
-                    individual legal matters. Please consult a licensed attorney in your
-                    jurisdiction for legal guidance.
-                  </p>
-                </div>
-
-                <div>
-                  <h2 className="text-base font-semibold text-slate-900">Email</h2>
-                  <p className="mt-2 text-sm text-slate-600">
-                    You can also reach us directly at{" "}
-                    <a
-                      href={`mailto:${PUBLISHER.email}`}
-                      className={`text-teal-700 underline hover:text-teal-800 ${FOCUS_RING} rounded-sm`}
-                    >
-                      {PUBLISHER.email}
-                    </a>
-                    .
-                  </p>
-                  <p className="mt-2 text-sm text-slate-600">{PUBLISHER.correctionText}</p>
-                  <PublishedBy
-                    className="mt-2 text-sm text-slate-600"
-                    linkClassName={`underline hover:text-teal-700 ${FOCUS_RING} rounded-sm`}
-                  />
-                </div>
-              </aside>
-
-              <div className="rounded-lg border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
-                <h2 className="mb-6 text-lg font-semibold text-slate-900">Send a message</h2>
-                <ContactForm />
-              </div>
-            </div>
+        <Section heading="Email">
+          <div className="max-w-read space-y-4 text-base text-slate-700">
+            <p>
+              You can also reach us directly at{" "}
+              <a href={`mailto:${PUBLISHER.email}`} className={TEXT_LINK}>
+                {PUBLISHER.email}
+              </a>
+              .
+            </p>
+            <p>{PUBLISHER.correctionText}</p>
+            <PublishedBy linkClassName={TEXT_LINK} />
           </div>
-        </section>
+        </Section>
       </div>
     </div>
   );

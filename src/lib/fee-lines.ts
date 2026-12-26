@@ -35,6 +35,9 @@ const datesInWords = (text: string) =>
     new Date(day).toLocaleDateString("en-US", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" }),
   );
 
+/** A fee line that is shown whole. */
+export const feeLineText = (line: string): string => rangeText(datesInWords(line));
+
 /** A fee line as a row of a fee schedule: words that are not a plain amount go under the name. */
 export function feeRow(line: string): FeeRow {
   const { name, amount } = splitFeeLine(line);

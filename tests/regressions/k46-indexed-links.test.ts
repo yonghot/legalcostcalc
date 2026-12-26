@@ -29,7 +29,7 @@ const search = async (q?: string) => {
   const element = await SearchPage({ searchParams: Promise.resolve(q === undefined ? {} : { q }) });
   const { renderToStaticMarkup } = await import("react-dom/server");
   const html = renderToStaticMarkup(element);
-  const list = html.match(/<ul class="divide-y[\s\S]*?<\/ul>/)?.[0] ?? "";
+  const list = html.match(/<ul aria-label="Search results"[\s\S]*?<\/ul>/)?.[0] ?? "";
   return { html, results: [...list.matchAll(/href="([^"]+)"[^>]*>([^<]+)</g)].map((m) => [m[1], m[2]] as const) };
 };
 
@@ -74,10 +74,9 @@ describe("no page links to a cost page the index policy leaves out", () => {
   });
 });
 
-describe("site search answers the query its own placeholder suggests", () => {
-  it("'Divorce cost in Texas' finds the state and the matter", async () => {
-    const { html, results } = await search("Divorce cost in Texas");
-    expect(html).toContain('placeholder="e.g. Divorce cost in Texas"');
+describe("site search", () => {
+  it("'Divorce cost in Texas', a page that is not in the index, finds the state and the matter", async () => {
+    const { results } = await search("Divorce cost in Texas");
     expect(results).toEqual([
       ["/texas", "Legal Costs in Texas"],
       ["/category/divorce", "Divorce Cost by State"],

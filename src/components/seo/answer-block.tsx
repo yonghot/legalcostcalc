@@ -1,6 +1,7 @@
 import { FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { formatDate } from "@/lib/content-dates";
+import { feeLineText } from "@/lib/fee-lines";
 import { TEXT_LINK } from "@/lib/utils/styles";
 import type { AnswerBlock as AnswerBlockData } from "@/lib/seo/geo";
 
@@ -81,7 +82,7 @@ export function AnswerBlock({ block }: AnswerBlockProps) {
           <h3 className="text-base font-semibold text-slate-900">What affects this cost</h3>
           <ul className="mt-2 max-w-read space-y-1 text-base text-slate-700">
             {factors.map((factor) => (
-              <li key={factor}>{factor}</li>
+              <li key={factor}>{feeLineText(factor)}</li>
             ))}
           </ul>
           <p className="mt-2 max-w-note text-sm text-slate-600">

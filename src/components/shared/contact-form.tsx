@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { Send } from "lucide-react";
+import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { PUBLISHER } from "@/lib/constants/publisher";
@@ -29,6 +29,10 @@ export function validateContactFields(
   if (message.trim().length > MAX_MESSAGE) return `Message must be ${MAX_MESSAGE} characters or fewer.`;
   return null;
 }
+
+/** The field a message of validateContactFields is about. */
+export const fieldOfError = (message: string) =>
+  message.startsWith("Name") ? "contact-name" : message.startsWith("Message") ? "contact-message" : "contact-email";
 
 export function interpretContactResponse(
   status: number,
@@ -66,17 +70,27 @@ export function ContactForm() {
   const [formState, setFormState] = useState<FormState>("idle");
   const [statusMessage, setStatusMessage] = useState("");
   const [offerEmail, setOfferEmail] = useState(false);
+  const [wrong, setWrong] = useState<{ id: string; message: string } | null>(null);
+
+  const errorAt = (id: string) => wrong?.id === id && <MissingChoice id={id}>{wrong.message}</MissingChoice>;
+  const typing = (set: (value: string) => void) => (e: { target: { value: string } }) => {
+    set(e.target.value);
+    setWrong(null);
+  };
 
   async function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
 
     const clientError = validateContactFields(name, email, message);
     if (clientError) {
-      setFormState("error");
-      setStatusMessage(clientError);
+      const id = fieldOfError(clientError);
+      setFormState("idle");
+      setWrong({ id, message: clientError });
+      document.getElementById(id)?.focus();
       return;
     }
 
+    setWrong(null);
     setFormState("submitting");
     setStatusMessage("");
     setOfferEmail(false);
@@ -107,14 +121,14 @@ export function ContactForm() {
   }
 
   const inputBase =
-    "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 transition-colors hover:border-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50";
+    "w-full rounded-md border border-slate-300 bg-white px-3 py-2 text-base text-slate-900 placeholder:text-slate-500 transition-colors hover:border-slate-400 focus:border-teal-500 focus:outline-none focus:ring-2 focus:ring-teal-500 focus:ring-offset-2 disabled:opacity-50";
 
   return (
     <form ref={form} method="dialog" onSubmit={handleSubmit} noValidate className="space-y-5">
       {/* Name */}
       <div>
-        <label htmlFor="contact-name" className="mb-1.5 block text-sm font-medium text-slate-700">
-          Name <span aria-hidden="true" className="text-red-500">*</span>
+        <label htmlFor="contact-name" className="mb-1.5 block text-base font-semibold text-slate-900">
+          Name <span aria-hidden="true" className="text-red-700">*</span>
         </label>
         <input
           id="contact-name"
@@ -123,17 +137,19 @@ export function ContactForm() {
           required
           maxLength={MAX_NAME}
           value={name}
-          onChange={(e) => setName(e.target.value)}
+          onChange={typing(setName)}
           disabled={formState === "submitting" || formState === "success"}
           placeholder="Your name"
           className={inputBase}
+          {...missingProps("contact-name", wrong?.id === "contact-name")}
         />
+        {errorAt("contact-name")}
       </div>
 
       {/* Email */}
       <div>
-        <label htmlFor="contact-email" className="mb-1.5 block text-sm font-medium text-slate-700">
-          Email <span aria-hidden="true" className="text-red-500">*</span>
+        <label htmlFor="contact-email" className="mb-1.5 block text-base font-semibold text-slate-900">
+          Email <span aria-hidden="true" className="text-red-700">*</span>
         </label>
         <input
           id="contact-email"
@@ -142,20 +158,22 @@ export function ContactForm() {
           required
           maxLength={254}
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={typing(setEmail)}
           disabled={formState === "submitting" || formState === "success"}
           placeholder="you@example.com"
           className={inputBase}
+          {...missingProps("contact-email", wrong?.id === "contact-email")}
         />
+        {errorAt("contact-email")}
       </div>
 
       {/* Message */}
       <div>
         <label
           htmlFor="contact-message"
-          className="mb-1.5 block text-sm font-medium text-slate-700"
+          className="mb-1.5 block text-base font-semibold text-slate-900"
         >
-          Message <span aria-hidden="true" className="text-red-500">*</span>
+          Message <span aria-hidden="true" className="text-red-700">*</span>
         </label>
         <textarea
           id="contact-message"
@@ -163,12 +181,14 @@ export function ContactForm() {
           rows={6}
           maxLength={MAX_MESSAGE}
           value={message}
-          onChange={(e) => setMessage(e.target.value)}
+          onChange={typing(setMessage)}
           disabled={formState === "submitting" || formState === "success"}
           placeholder="Your question, correction, or feedback..."
           className={`${inputBase} resize-y`}
+          {...missingProps("contact-message", wrong?.id === "contact-message")}
         />
-        <p className="mt-1 text-right text-xs text-slate-600" aria-live="polite">
+        {errorAt("contact-message")}
+        <p className="mt-1 text-right text-sm text-slate-600" aria-live="polite">
           {message.length}/{MAX_MESSAGE}
         </p>
       </div>
@@ -176,12 +196,12 @@ export function ContactForm() {
       {/* Status region — aria-live for screen readers */}
       <div aria-live="polite" aria-atomic="true" className="min-h-[1.5rem]">
         {formState === "success" && (
-          <p role="status" className="rounded-md bg-teal-50 px-4 py-3 text-sm text-teal-800 border border-teal-200">
+          <p role="status" className="rounded-md bg-teal-50 px-4 py-3 text-base text-teal-800 border border-teal-200">
             {statusMessage}
           </p>
         )}
         {formState === "error" && (
-          <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-sm text-red-700 border border-red-200">
+          <p role="alert" className="rounded-md bg-red-50 px-4 py-3 text-base text-red-700 border border-red-200">
             <MessageWithMailbox message={statusMessage} offerEmail={offerEmail} />
           </p>
         )}
@@ -192,9 +212,8 @@ export function ContactForm() {
         <button
           type="submit"
           disabled={formState === "submitting"}
-          className={`inline-flex min-h-11 items-center gap-2 rounded-md bg-teal-700 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-teal-800 disabled:opacity-50 ${FOCUS_RING}`}
+          className={`inline-flex min-h-11 w-full items-center justify-center rounded-md bg-teal-700 px-6 text-base font-medium text-white transition-colors hover:bg-teal-800 disabled:opacity-50 sm:w-auto ${FOCUS_RING}`}
         >
-          <Send className="h-4 w-4" aria-hidden="true" />
           {formState === "submitting" ? "Sending…" : "Send Message"}
         </button>
       )}

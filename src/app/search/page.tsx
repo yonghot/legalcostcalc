@@ -1,14 +1,19 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
-import { Breadcrumbs } from "@/components/seo/breadcrumbs";
+import { PageHeader } from "@/components/shared/page-header";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { STATES } from "@/lib/constants/states";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import { buildMeta } from "@/lib/seo";
 import { proseState } from "@/lib/utils/format";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { FOCUS_RING, PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
+
+const BREADCRUMBS = [
+  { name: "Home", href: "/" },
+  { name: "Search", href: "/search" },
+];
 
 interface PageProps {
   searchParams: Promise<{ q?: string }>;
@@ -30,6 +35,8 @@ interface SearchResult {
   label: string;
   href: string;
 }
+
+const MATTERS: SearchResult[] = CATEGORIES.map((c) => ({ label: c.displayName, href: `/category/${c.slug}` }));
 
 function search(query: string): SearchResult[] {
   const q = query.trim().toLowerCase();
@@ -66,88 +73,54 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const results = search(q);
 
   return (
-    <div>
-      <BreadcrumbSchema items={[{ name: "Home", href: "/" }, { name: "Search", href: "/search" }]} />
+    <div className="pb-16">
+      <BreadcrumbSchema items={BREADCRUMBS} />
+      <DisclaimerNote />
+      <div className={PAGE_WIDTH}>
+        <PageHeader
+          breadcrumbs={BREADCRUMBS}
+          title={q ? <span className="[overflow-wrap:anywhere]">{`Search results for "${q}"`}</span> : "Search Legal Cost Pages"}
+        />
 
-      <section className="bg-gradient-to-b from-teal-50 to-white py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <DisclaimerNote />
-          <Breadcrumbs
-            className="mt-8 mb-4"
-            items={[{ name: "Home", href: "/" }, { name: "Search", href: "/search" }]}
-          />
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-            {q ? `Search results for "${q}"` : "Search Legal Cost Pages"}
-          </h1>
-          <p className="mt-3 text-lg text-slate-600">
-            Find cost pages by state (e.g. &ldquo;California&rdquo;) or legal matter (e.g.
-            &ldquo;Divorce&rdquo;).
-          </p>
-
-          <form action="/search" method="get" className="mt-6 flex max-w-md gap-2">
-            <label htmlFor="search-q" className="sr-only">
-              Search
-            </label>
+        <form action="/search" method="get" className="mt-6 max-w-note">
+          <label htmlFor="search-q" className="text-base font-semibold text-slate-900">
+            State or legal matter
+          </label>
+          <div className="mt-1.5 flex gap-2">
             <input
               id="search-q"
               name="q"
               type="search"
               defaultValue={q}
-              placeholder="e.g. Divorce cost in Texas"
-              className={`w-full rounded-md border border-slate-300 px-3 py-2 text-sm ${FOCUS_RING}`}
+              placeholder="e.g. Divorce cost in California"
+              className={`h-11 min-w-0 flex-1 rounded-md border border-slate-300 bg-white px-3 text-base text-slate-900 placeholder:text-slate-500 ${FOCUS_RING}`}
             />
             <button
               type="submit"
-              className={`rounded-md bg-teal-700 px-4 py-2 text-sm font-medium text-white hover:bg-teal-800 ${FOCUS_RING}`}
+              className={`min-h-11 rounded-md bg-teal-700 px-5 text-base font-medium text-white transition-colors hover:bg-teal-800 ${FOCUS_RING}`}
             >
               Search
             </button>
-          </form>
-        </div>
-      </section>
+          </div>
+        </form>
 
-      <section className="py-12">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          {q && results.length === 0 && (
-            <p className="text-sm text-slate-500">
-              No matching cost pages found. Try a state name or one of our{" "}
-              {CATEGORIES.length} legal categories.
-            </p>
-          )}
-
-          {results.length > 0 && (
-            <ul className="divide-y divide-slate-100 rounded-lg border border-slate-200">
-              {results.map((r) => (
-                <li key={r.href}>
-                  <Link
-                    href={r.href}
-                    className={`block px-4 py-3 text-sm font-medium text-slate-800 hover:bg-slate-50 hover:text-teal-700 ${FOCUS_RING}`}
-                  >
-                    {r.label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          )}
-
-          {!q && (
-            <div className="text-sm text-slate-500">
-              <p>Browse {CATEGORIES.length} legal matter types:</p>
-              <div className="mt-4 flex flex-wrap gap-2">
-                {CATEGORIES.map((c) => (
-                  <Link
-                    key={c.slug}
-                    href={`/category/${c.slug}`}
-                    className={`rounded-full border border-slate-200 px-3 py-1 hover:border-teal-200 hover:text-teal-700 ${FOCUS_RING}`}
-                  >
-                    {c.displayName}
-                  </Link>
-                ))}
-              </div>
-            </div>
-          )}
-        </div>
-      </section>
+        {results.length === 0 && (
+          <p className="mt-8 max-w-read text-base text-slate-700">
+            {q
+              ? `No matching cost pages found. Try a state name or one of our ${CATEGORIES.length} legal categories.`
+              : `Browse ${CATEGORIES.length} legal matter types:`}
+          </p>
+        )}
+        <ul aria-label={results.length > 0 ? "Search results" : "Legal matters"} className={results.length > 0 ? "mt-8" : "mt-2"}>
+          {(results.length > 0 ? results : MATTERS).map((r) => (
+            <li key={r.href}>
+              <Link href={r.href} className={STANDALONE_LINK}>
+                {r.label}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

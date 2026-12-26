@@ -99,7 +99,7 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     const banner = readFileSync(path.join(root, "consent/cookie-consent-banner.tsx"), "utf8");
     expect(banner.match(/min-h-11 rounded-md/g)?.length).toBe(2);
     const contact = readFileSync(path.join(root, "shared/contact-form.tsx"), "utf8");
-    expect(contact).toContain("inline-flex min-h-11 items-center gap-2 rounded-md bg-teal-700");
+    expect(contact).toMatch(/inline-flex min-h-11 [^"`]*bg-teal-700/);
   });
 
   it("the next step on a hub says where it goes: the calculator", async () => {

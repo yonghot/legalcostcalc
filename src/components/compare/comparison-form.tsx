@@ -54,7 +54,8 @@ function Pick({ id, label, items, without, value, onChange, missing, ask }: Pick
         <SelectTrigger id={id} className="border-slate-300 text-base" {...missingProps(id, missing === id)}>
           <SelectValue placeholder="Select..." />
         </SelectTrigger>
-        <SelectContent>
+        {/* Drawn outside this box, so the list carries the box's name for the visit events itself. */}
+        <SelectContent data-visit-calc="compare" data-visit-field={VISIT_FIELD[id]}>
           {Object.entries(items)
             .filter(([key]) => key !== without)
             .map(([key, name]) => (

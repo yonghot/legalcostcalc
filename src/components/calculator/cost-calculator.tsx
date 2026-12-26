@@ -207,7 +207,8 @@ export function CostCalculator({
           <SelectTrigger id="category" className="border-slate-300 text-base" {...missingProps("category", asked === "category")}>
             <SelectValue placeholder="Select category..." />
           </SelectTrigger>
-          <SelectContent>
+          {/* Drawn outside this box, so the list carries the box's name for the visit events itself. */}
+          <SelectContent data-visit-calc="cost_calculator" data-visit-field="matter">
             {CATEGORIES.map((cat) => (
               <SelectItem key={cat.slug} value={cat.slug}>
                 {cat.displayName}
@@ -224,7 +225,7 @@ export function CostCalculator({
           <SelectTrigger id="state" className="border-slate-300 text-base" {...missingProps("state", asked === "state")}>
             <SelectValue placeholder="Select state..." />
           </SelectTrigger>
-          <SelectContent>
+          <SelectContent data-visit-calc="cost_calculator" data-visit-field="state">
             {STATES.map((state) => (
               <SelectItem key={state.code} value={state.code}>
                 {state.name}

@@ -77,6 +77,17 @@ it("the two ways to compare use the same names, so a name never tells which one 
   expect(names.slice(3)).toEqual(names.slice(0, 3));
 });
 
+it("a list is drawn outside its box, so it carries the box's name and its calculator itself", () => {
+  const marks = (file: string) => {
+    const source = readFileSync(`src/components/${file}.tsx`, "utf8");
+    const lists = source.split("<div data-visit-field=").slice(1).filter((part) => part.includes("<SelectContent"));
+    expect(source.match(/<SelectContent/g), file).toHaveLength(lists.length);
+    return lists.map((part) => [part.split(" ")[0], ...(part.match(/<SelectContent data-visit-calc="(\w+)" data-visit-field=(\S+)>/)?.slice(1) ?? [])]);
+  };
+  expect(marks("calculator/cost-calculator")).toEqual([['"matter"', "cost_calculator", '"matter"'], ['"state"', "cost_calculator", '"state"']]);
+  expect(marks("compare/comparison-form")).toEqual([["{VISIT_FIELD[id]}", "compare", "{VISIT_FIELD[id]}"]]);
+});
+
 const sections = async (html: Promise<string>) =>
   tags(await html).flatMap((t) => t.attrs["data-visit-section"] ?? (t.name === "section" && t.attrs.id) ?? []).filter(Boolean);
 

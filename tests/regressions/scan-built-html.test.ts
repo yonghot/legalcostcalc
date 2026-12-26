@@ -403,6 +403,7 @@ describe("scan classify: /updates", () => {
   it("is a loader-free page, not a state hub", async () => {
     const { classify } = await import(pathToFileURL(scriptPath).href);
     expect(classify("updates", new Set())).toMatchObject({ kind: "page", route: "/updates", include: false });
+    expect(classify("search", new Set())).toMatchObject({ kind: "page", route: "/search", include: false });
   });
 });
 

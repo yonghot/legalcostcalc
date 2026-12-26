@@ -4,10 +4,10 @@ import { describe, expect, it } from "vitest";
 import evidence from "../../docs/verification/state-facts-2026-12.json";
 import policy from "@/data/index-policy.json";
 import { STATES } from "@/lib/constants/states";
-import { MATTER_FACT_GROUPS, MATTER_TABLE_FACTS, PAYING_LESS, STATE_FACT_GROUPS } from "@/lib/constants/fact-groups";
+import { GUIDE_FACTS, MATTER_FACT_GROUPS, MATTER_TABLE_FACTS, PAYING_LESS, STATE_FACT_GROUPS } from "@/lib/constants/fact-groups";
 import { INDEXED_PAGES } from "@/lib/index-policy";
 import { findAllFacts, type OfficialFact } from "@/lib/repositories/official-facts-repository";
-import { factsByState, filingFees, getFacts, matterFactGroups } from "@/lib/services/official-facts-service";
+import { factsByState, filingFees, getFacts, guideFactGroup, matterFactGroups } from "@/lib/services/official-facts-service";
 import { getLawyerRate, NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { hoursInQuote, timeCost } from "@/lib/utils/time-cost";
 
@@ -41,11 +41,15 @@ describe("official facts", () => {
 
   it("is used by a page", () => {
     const shown = new Set(
-      [...Object.values(MATTER_FACT_GROUPS).flat(), PAYING_LESS, ...STATE_FACT_GROUPS].flatMap((group) => group.facts),
+      [...Object.values(MATTER_FACT_GROUPS).flat(), PAYING_LESS, GUIDE_FACTS, ...STATE_FACT_GROUPS].flatMap((group) => group.facts),
     );
     const kinds = new Set(facts.map((fact) => `${fact.matter}/${fact.id}`));
     expect([...kinds].filter((kind) => !shown.has(kind as never))).toEqual([]);
     expect([...shown, ...Object.values(MATTER_TABLE_FACTS).flat()].filter((kind) => !kinds.has(kind))).toEqual([]);
+  });
+
+  it("gives the fee guide what the federal government pays and accepts for an hour", () => {
+    expect(guideFactGroup().facts.map((fact) => fact.amount)).toEqual(["$177 an hour", "$540 to $933 an hour"]);
   });
 
   it("shows a federal figure in every state and a state's own figure only there", () => {

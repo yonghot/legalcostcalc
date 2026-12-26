@@ -79,6 +79,13 @@ export const MATTER_FACT_GROUPS: Readonly<Record<string, readonly FactGroupInfo[
   ],
 };
 
+/** The fee guide: what the federal government itself pays or accepts for an hour. */
+export const GUIDE_FACTS: FactGroupInfo = {
+  id: "government-rates",
+  heading: "Hourly rates the federal government uses",
+  facts: ["criminal-defense/court-appointed-rate", "fees/experience-rates"],
+};
+
 /** A state's own page: the figures that do not have a matter page of their own, then the main one of each matter. */
 export const STATE_FACT_GROUPS: readonly FactGroupInfo[] = [
   {

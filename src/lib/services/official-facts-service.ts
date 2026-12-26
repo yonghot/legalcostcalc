@@ -1,4 +1,5 @@
 import {
+  GUIDE_FACTS,
   MATTER_FACT_GROUPS,
   PAYING_LESS,
   STATE_FACT_GROUPS,
@@ -55,6 +56,8 @@ export const matterFactGroups = (stateCode: string, stateName: string, categoryS
 
 export const payingLessGroup = (stateCode: string, stateName: string): FactGroup | null =>
   fill([PAYING_LESS], stateCode, stateName)[0] ?? null;
+
+export const guideFactGroup = (): FactGroup => fill([GUIDE_FACTS], "US", "")[0]!;
 
 export const stateFactGroups = (stateCode: string, stateName: string): FactGroup[] =>
   fill(STATE_FACT_GROUPS, stateCode, stateName);

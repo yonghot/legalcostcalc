@@ -14,6 +14,12 @@ const WAYS: Readonly<Record<string, readonly FaqLink[]>> = {
     ONE_TASK,
     STATE_HELP,
   ],
+  dui: [{ href: "/category/criminal-defense#by-state", label: "A public defender, for a person who cannot afford a lawyer" }, STATE_HELP],
+  "estate-planning": [
+    { href: "/small-estate-affidavit", label: "A small estate affidavit in place of full probate, where the estate is under the state's limit" },
+    ONE_TASK,
+    STATE_HELP,
+  ],
 };
 
 /** Where the page and the guide say how a bill gets smaller. */

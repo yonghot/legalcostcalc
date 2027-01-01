@@ -2,12 +2,13 @@ import Link from "next/link";
 import { HubClicks } from "@/components/seo/hub-clicks";
 import { rangeText } from "@/components/shared/fee-schedule";
 import type { StateTable } from "@/lib/seo/state-table";
-import { FOCUS_RING } from "@/lib/utils/styles";
+import { FOCUS_RING, STANDALONE_LINK } from "@/lib/utils/styles";
 
 const HEAD = "py-3 align-bottom text-sm font-semibold text-slate-700";
 
-/** One line per state with short figures; on phones a block, each figure under its own label. */
+/** One line per state with short figures; on phones a block, each figure under its own label. A state with none is a link below. */
 export function StateFigures({ caption, table: { columns, rows } }: { caption: string; table: StateTable }) {
+  const empty = rows.filter(({ cells }) => !cells.some(Boolean));
   return (
     <HubClicks>
       <table role="table" className="block w-full max-w-4xl md:table">
@@ -21,7 +22,7 @@ export function StateFigures({ caption, table: { columns, rows } }: { caption: s
           </tr>
         </thead>
         <tbody role="rowgroup" className="block divide-y divide-slate-200 md:table-row-group">
-          {rows.map(({ slug, name, href, cells }) => (
+          {rows.filter((row) => !empty.includes(row)).map(({ slug, name, href, cells }) => (
             <tr key={slug} id={slug} role="row" className="grid scroll-mt-20 grid-cols-2 gap-x-4 gap-y-1 py-3 md:table-row">
               <th role="rowheader" scope="row" className="col-span-full text-left text-base font-semibold md:table-cell md:whitespace-nowrap md:py-2 md:pr-4 md:align-top">
                 <Link
@@ -41,6 +42,20 @@ export function StateFigures({ caption, table: { columns, rows } }: { caption: s
           ))}
         </tbody>
       </table>
+      {empty.length > 0 && (
+        <>
+          <p className="mt-6 text-base text-slate-700">No official figure here yet:</p>
+          <ul className="flex flex-wrap gap-x-5">
+            {empty.map(({ slug, name, href }) => (
+              <li key={slug} id={slug} className="scroll-mt-20">
+                <Link href={href} className={STANDALONE_LINK}>
+                  {name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </HubClicks>
   );
 }

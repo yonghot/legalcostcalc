@@ -76,6 +76,35 @@ interface FilingChoiceProps {
   onFiling: (id: string) => void;
 }
 
+interface KindChoiceProps {
+  legend: string;
+  kinds: readonly { id: string; label: string }[];
+  filing: string;
+  onFiling: (id: string) => void;
+}
+
+function KindChoice({ legend, kinds, filing, onFiling }: KindChoiceProps) {
+  return (
+    <Choices field="filing" legend={legend}>
+      {kinds.map(({ id, label }, index) => (
+        <label key={id} htmlFor={`filing-${id}`} className={CHOICE}>
+          <input
+            type="radio"
+            form="case-form"
+            id={`filing-${id}`}
+            name="filing"
+            value={id}
+            checked={kinds.some((kind) => kind.id === filing) ? filing === id : index === 0}
+            onChange={() => onFiling(id)}
+            className={DOT}
+          />
+          {label}
+        </label>
+      ))}
+    </Choices>
+  );
+}
+
 /** "Chapter 7 filing fee" → "Chapter 7"; "Court filing fee, no minor children" → "No minor children". */
 const filingName = (label: string): string =>
   label.replace(/ filing fee$/, "").replace(/^[\w ]+ fee, (.)/, (_, first: string) => first.toUpperCase());
@@ -83,25 +112,7 @@ const filingName = (label: string): string =>
 /** Which filing, where there is more than one; an empty marked box otherwise. */
 export function FilingChoice({ fees, filing, onFiling }: FilingChoiceProps) {
   if (fees.length < 2) return <div hidden data-visit-field="filing" />;
-  return (
-    <Choices field="filing" legend="Which filing?">
-      {fees.map((fee, index) => (
-        <label key={fee.id} htmlFor={`filing-${fee.id}`} className={CHOICE}>
-          <input
-            type="radio"
-            form="case-form"
-            id={`filing-${fee.id}`}
-            name="filing"
-            value={fee.id}
-            checked={fees.some((f) => f.id === filing) ? filing === fee.id : index === 0}
-            onChange={() => onFiling(fee.id)}
-            className={DOT}
-          />
-          {filingName(fee.label)}
-        </label>
-      ))}
-    </Choices>
-  );
+  return <KindChoice legend="Which filing?" kinds={fees.map(({ id, label }) => ({ id, label: filingName(label) }))} filing={filing} onFiling={onFiling} />;
 }
 
 interface HoursFieldProps {
@@ -129,6 +140,8 @@ export function HoursField({ value, problem, onType }: HoursFieldProps) {
 
 interface CaseChooserProps {
   fees: readonly FilingFee[];
+  /** The kinds of papers a flat fee can be for, where nothing is filed. */
+  papers: readonly { id: string; label: string }[];
   posted: PostedFees | null;
   filing: string;
   mode: CalcMode;
@@ -144,7 +157,7 @@ interface CaseChooserProps {
 }
 
 /** What the visitor brings to the calculation: the filing, the hours or a quote, and the rate. */
-export function CaseChooser({ fees, posted, filing, mode, hours, rate, quote, stateName, ownRate, problem, onFiling, onMode, onType }: CaseChooserProps) {
+export function CaseChooser({ fees, papers, posted, filing, mode, hours, rate, quote, stateName, ownRate, problem, onFiling, onMode, onType }: CaseChooserProps) {
   const root = useRef<HTMLDivElement>(null);
   useEarlyInput(root);
 
@@ -184,6 +197,12 @@ export function CaseChooser({ fees, posted, filing, mode, hours, rate, quote, st
           </p>
         )}
       </div>
+
+      {papers.length > 0 && (
+        <div hidden={mode !== "quote"}>
+          <KindChoice legend="Which papers?" kinds={papers} filing={filing} onFiling={onFiling} />
+        </div>
+      )}
 
       <div data-visit-field="quote" hidden={mode !== "quote"} className="space-y-2">
         <Amount id="quote" label="How much is the flat fee?" prefix="$" value={quote} problem={problem} onType={onType} />

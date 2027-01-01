@@ -1,10 +1,12 @@
 import { hubTitle } from "@/lib/constants/categories";
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
 import { agreedDivorceCost, chapter13Cost, chapter7Cost } from "@/lib/services/national-cost-service";
-import { childrenStep, coupleStep, surveyYear } from "@/lib/services/posted-fees-service";
+import { childrenStep, coupleStep, duiTerms, postedFees, surveyYear, trustCoupleStep, willCoupleStep, type PriceStep } from "@/lib/services/posted-fees-service";
 import { statewideFee } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { lineAmount } from "@/components/seo/fact-group-section";
+import { STATES } from "@/lib/constants/states";
+import { tableFigure } from "@/lib/seo/state-table";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 
 /** The figure on a matter's row of a state page, only where no other block of that page shows it. */
@@ -19,6 +21,8 @@ export const STATE_ROW_FACTS: Readonly<Record<string, readonly FactKey[]>> = {
 const QUESTIONS: Readonly<Record<string, string>> = {
   bankruptcy: "How Much Does Bankruptcy Cost? Chapter 7 and 13",
   divorce: "How Much Does a Divorce Cost? Court and Lawyer Fees",
+  dui: "How Much Does a DUI Lawyer Cost? Fees and Penalties",
+  "estate-planning": "How Much Does a Will Cost? Wills, Trusts and Probate",
 };
 
 export const hubHeadline = (slug: string, displayName: string): string => QUESTIONS[slug] ?? hubTitle(displayName);
@@ -26,6 +30,26 @@ export const hubHeadline = (slug: string, displayName: string): string => QUESTI
 /** The year is the one the prices were read in. */
 export const hubMetaTitle = (slug: string, displayName: string): { title: string; skipFit: boolean } =>
   QUESTIONS[slug] ? { title: `${QUESTIONS[slug]} (${surveyYear()})`, skipFit: true } : { title: hubTitle(displayName), skipFit: false };
+
+/** The most the law of each place lets a court fine for a plain first offense, as the table gives it. */
+export function firstDuiFines() {
+  const tops = STATES.flatMap(({ code }) => {
+    const words = tableFigure(code, "dui/first-offense-penalty")?.split(" plus ")[0] ?? "";
+    const amounts = [...words.matchAll(/\$([\d,]+)/g)].map(([, amount]) => Number(amount!.replace(/,/g, "")));
+    return amounts.length > 0 ? [Math.max(...amounts)] : [];
+  }).sort((a, b) => a - b);
+  const middle = tops[Math.floor(tops.length / 2)]!;
+  return {
+    read: tops.length,
+    low: tops[0]!,
+    middle,
+    high: tops[tops.length - 1]!,
+    atMiddle: tops.filter((top) => top === middle).length,
+  };
+}
+
+const moreForTwo = ({ firms, same, least, middle, most }: PriceStep): string =>
+  `${firms - same} of the ${firms} firms that post both prices ask more, ${formatCurrency(least)} to ${formatCurrency(most)} on top and ${formatCurrency(middle)} in the middle`;
 
 /** What the prices of one and the same firm show. */
 export function priceRaisedBy(slug: string): string | undefined {
@@ -37,6 +61,13 @@ export function priceRaisedBy(slug: string): string | undefined {
     const { firms, same, least, middle, most } = childrenStep();
     const all = same === 0 ? `all ${firms} firms that post both prices ask more` : `${firms - same} of the ${firms} firms that post both prices ask more`;
     return `Minor children: ${all}, ${formatCurrency(least)} to ${formatCurrency(most)} on top and ${formatCurrency(middle)} in the middle.`;
+  }
+  if (slug === "dui") {
+    const { firms, trialExtra, trialIncluded, trialNotSaid, licenseHearing } = duiTerms();
+    return `A trial: of the ${firms} firms, ${trialExtra} ask extra for one, ${trialIncluded} have it in the price and ${trialNotSaid} do not say. The hearing about the license is in the price at ${licenseHearing}.`;
+  }
+  if (slug === "estate-planning") {
+    return `A second person: for wills with powers of attorney and health care papers, ${moreForTwo(willCoupleStep())}. For a living trust, ${moreForTwo(trustCoupleStep())}.`;
   }
   return undefined;
 }
@@ -74,11 +105,8 @@ export function stateDescription(stateCode: string, stateName: string): string {
 }
 
 const TABLE_SUBJECT: Readonly<Record<string, string>> = {
-  dui: "First DUI offense penalty and license suspension",
-  "criminal-defense": "Longest sentences and highest fines",
   "personal-injury": "Time limit and court fee for an injury claim",
   "real-estate": "Transfer tax on a home sale",
-  "estate-planning": "Small estate limit",
 };
 
 export function categoryDescription(categorySlug: string): string {
@@ -87,6 +115,17 @@ export function categoryDescription(categorySlug: string): string {
   }
   if (categorySlug === "divorce") {
     return `About ${formatCurrency(agreedDivorceCost().total)} with a lawyer if you both agree: court fee plus the middle posted fee. Court fees and waiting periods, with all 50 states and DC listed.`;
+  }
+  if (categorySlug === "dui") {
+    const { firms, middle } = postedFees("dui-first")!;
+    return `About ${formatCurrency(middle)} for a first DUI, the middle of ${firms} posted flat fees. Fines, jail and license suspension for a first offense, with all 50 states and DC listed.`;
+  }
+  if (categorySlug === "estate-planning") {
+    return `A will: about ${formatCurrency(postedFees("will")!.middle)}. A living trust: about ${formatCurrency(postedFees("trust")!.middle)}. Middle prices that law firms post, and the small estate limit, with all 50 states and DC listed.`;
+  }
+  if (categorySlug === "criminal-defense") {
+    const read = STATES.filter(({ code }) => tableFigure(code, "criminal-defense/offense-maximums")).length;
+    return `Longest sentences, highest fines and the fee for a public defender in the ${read} states read so far, each from an official page with its source.`;
   }
   const subject = TABLE_SUBJECT[categorySlug];
   if (!subject) return "Government fees for immigration forms from the official pages, and what an hour of a lawyer costs on average.";

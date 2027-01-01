@@ -30,7 +30,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { isIndexable } from "@/lib/index-policy";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { chapter7LawyerFee, hearingDeadline, leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
+import { chapter7LawyerFee, hearingDeadline, leadFigures, ONE_FLAT_FEE, pairDescription, pairTitle } from "@/lib/seo/pair-text";
 import { buildPairFaq } from "@/lib/seo/state-faq";
 import { costPair } from "@/lib/services/cost-pair-service";
 import { getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
@@ -132,7 +132,8 @@ export default async function StateCategoryPage({ params }: PageProps) {
 
   const where = proseState(stateInfo.name);
   const byHours = categoryInfo.slug !== "personal-injury";
-  const headline = `How Much Does ${aOrAn(categoryInfo.proseLabel)} ${titleCase(categoryInfo.proseLabel)} Cost in ${where}?`;
+  const subject = categoryInfo.slug === "estate-planning" ? "Estate Planning" : `${aOrAn(categoryInfo.proseLabel)} ${titleCase(categoryInfo.proseLabel)}`;
+  const headline = `How Much Does ${subject} Cost in ${where}?`;
   const dateRecord = getFamilyDate(costFamilyKey(categoryInfo.slug));
   const path = `/${stateInfo.slug}/${categoryInfo.slug}-cost`;
   const canonicalUrl = `${CANONICAL_ORIGIN}${path}`;
@@ -159,6 +160,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
           Lawyers in {where} charge {formatCurrency(pair.rate)} an hour on average (<RateCredit />).{" "}
         </>
       )}
+      {ONE_FLAT_FEE[categoryInfo.slug] && `${ONE_FLAT_FEE[categoryInfo.slug]} `}
       {categoryInfo.slug !== "divorce" && leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
       {categoryInfo.slug === "bankruptcy" && chapter7LawyerFee(stateInfo.code).length > 0 && (
         <>

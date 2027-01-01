@@ -5,7 +5,9 @@ import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedu
 import { courtFeeRange } from "@/lib/services/divorce-court-facts-service";
 import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { agreedDivorceCost, chapter13Cost, chapter7Cost, type NationalCost } from "@/lib/services/national-cost-service";
-import { postedFees, readDays } from "@/lib/services/posted-fees-service";
+import { postedFees, readDays, trustHolds } from "@/lib/services/posted-fees-service";
+import { firstDuiFines } from "@/lib/seo/hub-figures";
+import type { PostedFees, PostedKind } from "@/lib/types/posted-fees";
 import { formatCurrency } from "@/lib/utils/format";
 import { TEXT_LINK } from "@/lib/utils/styles";
 
@@ -16,9 +18,11 @@ interface WayProps {
   after?: string;
   rows?: readonly FeeScheduleRow[];
   children: ReactNode;
+  /** Prices of more than the figure covers, under the words. */
+  more?: { caption: string; rows: readonly FeeScheduleRow[] };
 }
 
-function Way({ name, before, figure, after, rows, children }: WayProps) {
+function Way({ name, before, figure, after, rows, children, more }: WayProps) {
   return (
     <div className="min-w-0">
       <h2 className="text-lg font-semibold text-slate-900">{name}</h2>
@@ -29,11 +33,12 @@ function Way({ name, before, figure, after, rows, children }: WayProps) {
       </p>
       {rows && <FeeSchedule caption={`What ${figure} is made of`} rows={rows} className="mt-2" />}
       <p className="mt-2 text-base text-slate-900">{children}</p>
+      {more && <FeeSchedule caption={more.caption} rows={more.rows} className="mt-2" />}
     </div>
   );
 }
 
-const middleHalf = ({ low, high }: NationalCost["posted"]): string => `${formatCurrency(low)} to ${formatCurrency(high)}`;
+const middleHalf = ({ low, high }: PostedFees): string => `${formatCurrency(low)} to ${formatCurrency(high)}`;
 
 const parts = ({ court, posted }: NationalCost, courtName: string): FeeScheduleRow[] => [
   { name: courtName, amount: formatCurrency(court) },
@@ -75,7 +80,68 @@ function DivorceAnswer() {
   );
 }
 
-const ANSWERS: Readonly<Record<string, () => ReactNode>> = { bankruptcy: BankruptcyAnswer, divorce: DivorceAnswer };
+function DuiAnswer() {
+  const first = postedFees("dui-first")!;
+  const fines = firstDuiFines();
+  return (
+    <>
+      <Way name="A lawyer for a first DUI" before="about" figure={formatCurrency(first.middle)}>
+        {`The middle of ${first.firms} posted flat fees; the middle half of these firms ask ${middleHalf(first)}. By the hour, lawyers charge ${formatCurrency(NATIONAL_LAWYER_RATE)} on average over all kinds of legal work`}{" "}
+        (<RateCredit />).
+      </Way>
+      <Way name="The fine for a first conviction" before="up to" figure={formatCurrency(fines.middle)}>
+        {`The most the law allows in ${fines.atMiddle} of the ${fines.read} places we read (${fines.read - 1} states and D.C.), with no injury and no high alcohol reading. Elsewhere it is ${formatCurrency(fines.low)} to ${formatCurrency(fines.high)}. Court costs, classes, license fees and an ignition interlock can come on top.`}
+      </Way>
+    </>
+  );
+}
+
+const packageRow = (name: string, kind: PostedKind): FeeScheduleRow => {
+  const fees = postedFees(kind)!;
+  return {
+    name,
+    amount: formatCurrency(fees.middle),
+    detail: `${fees.firms} firms in ${fees.states} states; the middle half ask ${middleHalf(fees)}`,
+  };
+};
+
+function WillAnswer() {
+  const [will, trust] = [postedFees("will")!, postedFees("trust")!];
+  const holds = trustHolds();
+  return (
+    <>
+      <Way
+        name="A will"
+        before="about"
+        figure={formatCurrency(will.middle)}
+        more={{
+          caption: "A will with other papers",
+          rows: [
+            packageRow("With powers of attorney and health care papers", "will-package"),
+            packageRow("The same for a couple", "will-package-couple"),
+          ],
+        }}
+      >
+        {`The will alone, for one person: the middle of ${will.firms} posted flat fees. The middle half of these firms ask ${middleHalf(will)}.`}
+      </Way>
+      <Way
+        name="A living trust"
+        before="about"
+        figure={formatCurrency(trust.middle)}
+        more={{ caption: "A living trust for two", rows: [packageRow("For a couple", "trust-couple")] }}
+      >
+        {`For one person: the middle of ${trust.firms} posted package prices. The middle half of these firms ask ${middleHalf(trust)}. ${holds.will} of the ${holds.firms} name a will as part of the package, ${holds.powers} powers of attorney and ${holds.deed} a deed for the home.`}
+      </Way>
+    </>
+  );
+}
+
+const ANSWERS: Readonly<Record<string, () => ReactNode>> = {
+  bankruptcy: BankruptcyAnswer,
+  divorce: DivorceAnswer,
+  dui: DuiAnswer,
+  "estate-planning": WillAnswer,
+};
 
 const ALSO: Readonly<Record<string, string>> = {
   bankruptcy: "Two courses that the law requires cost extra. ",

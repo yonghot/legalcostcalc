@@ -22,6 +22,7 @@ import {
   exampleAnswer,
   isHourly,
   money,
+  papersOf,
   postedFor,
   startMode,
   totalOf,
@@ -256,6 +257,7 @@ export function CostCalculator({
             <>
               <CaseChooser
                 fees={pair?.fees ?? []}
+                papers={papersOf(pair)}
                 posted={pair && postedFor(pair, filing)}
                 filing={filing}
                 mode={mode}

@@ -44,7 +44,8 @@ export function rowsOf({ mode, hours, rate, quote, fee, feeNote, posted }: Answe
 
 const totalLabel = ({ mode, fee }: Answer, example: boolean) => {
   if (mode === "quote" && !example) return fee ? "Quote and filing fee" : "The quote";
-  return fee ? "Lawyer and filing fee" : "Lawyer's time";
+  if (fee) return "Lawyer and filing fee";
+  return mode === "quote" ? "Lawyer's flat fee" : "Lawyer's time";
 };
 
 interface AnswerPanelProps {
@@ -66,7 +67,7 @@ export function AnswerPanel({ answer, kind, namePlace = false, postedHref }: Ans
   return (
     <div className="rounded-md bg-teal-50 p-3 sm:p-6">
       <h2 className="sr-only">
-        {CATEGORY_MAP.get(category)?.displayName ?? category}: lawyer and filing fee in {state}
+        {CATEGORY_MAP.get(category)?.displayName ?? category}: {answer.fee ? "lawyer and filing fee" : "the lawyer's fee"} in {state}
       </h2>
       <p className="text-base text-slate-700">{answerCaption({ kind, mode, category, stateCode, namePlace, posted })}</p>
       <p className="mt-2 text-base font-semibold text-slate-900">{totalLabel(answer, example)}</p>
@@ -122,6 +123,12 @@ function noticeFor({ category, stateCode, fee, feeNote }: Answer): string | null
   return null;
 }
 
+const NOT_IN_TOTAL: Readonly<Record<string, string>> = {
+  bankruptcy: "the two courses the law requires, copies and other costs",
+  dui: "a fine, court costs, classes and license fees",
+  "estate-planning": "court and recording fees, appraisals and other costs",
+};
+
 interface AnswerDetailsProps {
   answer: Answer;
   /** Where "what moves the hours" is answered: an id on this page, or the guide. */
@@ -139,9 +146,7 @@ export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsP
     <div className="space-y-3">
       {notice && <p className="max-w-note text-base text-slate-900">{notice}</p>}
       <p className="max-w-note text-sm text-slate-700">
-        {category === "bankruptcy"
-          ? "Not in the total: the two courses the law requires, copies and other costs."
-          : `Not in the total: ${fee ? "" : "government fees, "}service of papers, experts, copies and other costs.`}
+        {`Not in the total: ${NOT_IN_TOTAL[category] ?? `${fee ? "" : "government fees, "}service of papers, experts, copies and other costs`}.${category === "dui" && mode === "quote" ? " At some firms a trial costs extra." : ""}`}
       </p>
       {!(mode === "quote" && posted) && (
         <HoursCostTable rate={rate} caption={`The lawyer's time alone at ${money(rate)} an hour`} showCaption />

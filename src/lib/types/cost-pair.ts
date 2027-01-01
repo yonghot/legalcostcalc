@@ -11,6 +11,6 @@ export interface CostPair {
   fees: readonly FilingFee[];
   /** The filing fee in words where it is not one plain amount. */
   feeNote: string | null;
-  /** What law firms across the country post as a flat fee, by the id of the filing it is for. */
+  /** What law firms across the country post as a flat fee, by the id of the filing it is for; any id where nothing is filed. */
   posted: Readonly<Record<string, PostedFees>>;
 }

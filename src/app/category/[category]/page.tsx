@@ -12,6 +12,7 @@ import { HubAnswer } from "@/components/seo/hub-answer";
 import { PayLess } from "@/components/seo/pay-less";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { PostedPrices } from "@/components/seo/posted-prices";
+import { ProbateFees } from "@/components/seo/probate-fees";
 import { RateCredit } from "@/components/seo/rate-credit";
 import { StateFigures } from "@/components/seo/state-figures";
 import { StateJump } from "@/components/seo/state-jump";
@@ -53,6 +54,9 @@ const LEAD: Readonly<Record<string, string>> = {
   bankruptcy: "You pay the court's fee and, if you hire one, a lawyer's flat fee. The court's fee is the same in every state.",
   divorce:
     "You pay the court's fee and, if you hire one, a lawyer: often a flat fee if you both agree, and usually by the hour if you do not.",
+  dui: "You pay the lawyer, often one flat fee, and if you are convicted, a fine and other costs that the state sets.",
+  "estate-planning":
+    "Many lawyers ask one flat fee for writing a will or a living trust. Probate, the court process after a death, is a separate cost.",
   "personal-injury": "A personal injury lawyer takes a share of the settlement instead of billing hours.",
 };
 
@@ -137,6 +141,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
         {table && <StateJump className="mt-6" />}
 
         <PostedPrices slug={slug} />
+        {slug === "estate-planning" && <ProbateFees />}
 
         {matterFactGroups("US", "", slug).map((group) => (
           <Fragment key={group.id}>
@@ -153,7 +158,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
             <p className="mb-3 max-w-read text-base text-slate-700">
               All {STATES.length - 1}{" "}
               states and the District of Columbia are listed. Each state&apos;s page gives the conditions, the official source and the
-              day it was read. A dash means no official figure here yet.
+              day it was read.{table.rows.some(({ cells }) => cells.some(Boolean) && !cells.every(Boolean)) && " A dash means no official figure here yet."}
             </p>
             <StateFigures caption={`${displayName} figures by state`} table={table} />
           </Section>

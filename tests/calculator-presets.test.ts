@@ -84,12 +84,20 @@ describe("the arithmetic on screen", () => {
     expect(divorce.fee).toBeNull();
     expect(totalOf(divorce)).toBe(12 * getLawyerRate("CA")!);
     expect(panel("divorce", "CA")).toContain("Court filing fee, not in the total");
-    const dui = answerOf("dui", "OH");
-    expect(totalOf(dui)).toBe(12 * getLawyerRate("OH")!);
-    const details = text(renderToStaticMarkup(createElement(AnswerDetails, { answer: dui })));
+    const defense = answerOf("criminal-defense", "OH");
+    expect(totalOf(defense)).toBe(12 * getLawyerRate("OH")!);
+    const details = text(renderToStaticMarkup(createElement(AnswerDetails, { answer: defense })));
     expect(details).toContain("Not in the total: government fees, service of papers");
     expect(details).not.toContain("Source of the filing fee");
     expect(details).toContain(money(40 * getLawyerRate("OH")!));
+  });
+
+  it("names a trial as an extra of a flat DUI fee, not of hours", () => {
+    const left = (more: Partial<Entries>) => text(renderToStaticMarkup(createElement(AnswerDetails, { answer: answerOf("dui", "OH", more) })));
+    const words = "Not in the total: a fine, court costs, classes and license fees.";
+    expect(left({ mode: "quote", quote: "3000" })).toContain(`${words} At some firms a trial costs extra.`);
+    expect(left({})).toContain(words);
+    expect(left({})).not.toContain("a trial costs extra");
   });
 
   it("names the fee's source by a link", () => {
@@ -165,8 +173,24 @@ describe("the calculator as the server sends it", () => {
     }
   });
 
+  it("starts a first DUI and an estate plan from a flat fee, the papers asked under the way of charging", () => {
+    for (const [category, kind] of [["dui", "dui-first"], ["estate-planning", "will-package"]] as const) {
+      const html = calculator(category, "OH");
+      const posted = postedFees(kind)!;
+      expect(input(html, "mode-quote"), category).toContain("checked");
+      expect(text(html)).toContain(`Example, not your numbers: the middle of ${posted.firms} ${posted.name}`);
+      expect(text(html)).toContain(`Lawyer: middle of ${posted.firms} posted flat fees ${money(posted.middle)}`);
+      expect(html.includes("Which papers?"), category).toBe(category === "estate-planning");
+    }
+    const html = calculator("estate-planning", "OH");
+    const places = ["How does the lawyer charge?", "Which papers?", 'id="filing-will-package"', 'id="filing-will"', 'id="filing-trust"', "How much is the flat fee?"].map((part) => html.indexOf(part));
+    expect(places).toEqual([...places].sort((a, b) => a - b));
+    expect(places[0]).toBeGreaterThan(0);
+    expect(input(html, "filing-will-package")).toContain("checked");
+  });
+
   it("keeps the hours for every other matter, and for a bankruptcy whose hours were typed", () => {
-    for (const [category, state] of [["divorce", "CO"], ["dui", "OH"], ["immigration", "NJ"]] as const) {
+    for (const [category, state] of [["divorce", "CO"], ["real-estate", "OH"], ["criminal-defense", "OH"], ["immigration", "NJ"]] as const) {
       const html = calculator(category, state);
       expect(input(html, "mode-hours"), category).toContain("checked");
       expect(text(html), category).toContain("if the lawyer spends 10 hours");

@@ -65,16 +65,20 @@ function bankruptcyFigures(stateCode: string): string[] {
   ];
 }
 
-const NO_WILL_FIGURE = "We have no official figure for drafting a will or trust; the figures below are about probate.";
+/** Ahead of a flat-fee example, which comes from firms across the country. */
+export const ONE_FLAT_FEE: Readonly<Record<string, string>> = {
+  dui: "Many ask one flat fee for a first DUI.",
+  "estate-planning": "Many ask one flat fee for a will or a living trust.",
+};
 
-const ESTATE_FEE_VERB: Readonly<Record<string, string>> = { CA: "sets", FL: "presumes", IA: "caps", WY: "sets" };
+/** What the state's law does with the estate lawyer's fee. */
+export const ESTATE_FEE_VERB: Readonly<Record<string, string>> = { CA: "sets", FL: "presumes", IA: "caps", WY: "sets" };
 
 function estateFigures(stateCode: string): string[] {
   const verb = ESTATE_FEE_VERB[stateCode];
   const fee = verb ? getFacts(stateCode, "estate-planning/probate-fee")[0] : undefined;
   const agreed = stateCode === "FL" ? "; another fee can be agreed" : "";
   return [
-    NO_WILL_FIGURE,
     ...(fee ? [`${STATE_MAP.get(stateCode)!.name} law ${verb} the estate lawyer's ordinary probate fee: ${fee.amount}${agreed}.`] : []),
     ...shortFigures(stateCode, ["estate-planning/small-estate-limit"]),
   ];
@@ -100,18 +104,12 @@ function describedFee(stateCode: string, room: number): string[] {
   return [`Court filing fee: ${formatFee(fee.amount)} in ${where}${more}.`];
 }
 
-function duiFigures(stateCode: string): string[] {
+/** The penalty in its own words, which name the case it is for. */
+function firstConviction(stateCode: string): string[] {
   const penalty = getFacts(stateCode, "dui/first-offense-penalty")[0] ?? getFacts(stateCode, "dui/first-offense-fine")[0];
-  const program = getFacts(stateCode, "dui/required-program-fee")[0];
   if (!penalty) return [];
   const [first, second] = sentences(penalty.summary);
-  const license = getFacts(stateCode, "dui/license-suspension")[0];
-  return [
-    /\$\d/.test(first!) || !second ? first! : `${first} ${second}`,
-    // A suspension that changes on a set date is said with its date; alone, a length misleads.
-    ...(license?.upcoming?.amount ? [`${license.label}: ${datedAmount(license)}.`] : []),
-    ...(program?.amount ? [`${program.label}: ${datedAmount(program)}.`] : []),
-  ];
+  return [/\$\d/.test(first!) || !second ? first! : `${first} ${second}`];
 }
 
 /** The license rule's own sentence on the hearing deadline, or on a court doing it instead. */
@@ -128,10 +126,9 @@ export function hearingDeadline(stateCode: string): string | null {
 /** The state's main figures for a matter, as short sentences for the lead. */
 export function leadFigures(stateCode: string, categorySlug: string): string[] {
   if (categorySlug === "bankruptcy") return bankruptcyFigures(stateCode);
-  // No personal injury figure here: a deadline or fee limit cut to its amount drops the case it applies to.
-  if (categorySlug === "personal-injury") return [];
+  // No personal injury or DUI figure here: a deadline, fee limit or penalty cut to its amount drops the case it applies to.
+  if (categorySlug === "personal-injury" || categorySlug === "dui") return [];
   if (categorySlug === "divorce") return divorceFigures(stateCode);
-  if (categorySlug === "dui") return duiFigures(stateCode);
   if (categorySlug === "estate-planning") return estateFigures(stateCode);
   return shortFigures(
     stateCode,
@@ -143,8 +140,6 @@ export function leadFigures(stateCode: string, categorySlug: string): string[] {
 function describedFigures(stateCode: string, categorySlug: string, room: number): string[] {
   const figures = leadFigures(stateCode, categorySlug);
   if (categorySlug === "divorce") return describedFee(stateCode, room);
-  if (categorySlug === "dui") return figures.slice(0, 1);
-  if (categorySlug === "estate-planning") return figures.slice(1);
   return figures;
 }
 
@@ -191,6 +186,18 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
       MAX_DESCRIPTION,
     );
   }
+  if (category.slug === "dui") {
+    const { firms, states, middle } = postedFees("dui-first")!;
+    const posted = `A first DUI in ${where}: ${formatCurrency(middle)} is the middle of ${firms} flat fees posted in ${states} states.`;
+    return fit(
+      [
+        ...firstConviction(state.code).map((penalty) => `${posted} ${penalty}`),
+        `${posted} Fines and license rules, with official sources.`,
+        posted,
+      ],
+      MAX_DESCRIPTION,
+    );
+  }
   if (category.slug === "personal-injury") {
     const also = [
       ...(getFacts(state.code, "personal-injury/time-limit").length > 0 ? ["the deadline to sue"] : []),
@@ -198,6 +205,18 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
     ];
     const split = `What is left of an injury settlement in ${where} after the lawyer's share`;
     return fit([...(also.length > 0 ? [`${split}, with ${also.join(" and ")}.`] : []), `${split}.`], MAX_DESCRIPTION);
+  }
+  if (category.slug === "estate-planning") {
+    const posted = `Estate planning in ${where}: firms across the country post about ${formatCurrency(postedFees("will")!.middle)} for a will and ${formatCurrency(postedFees("trust")!.middle)} for a living trust.`;
+    return fit(
+      [
+        ...estateFigures(state.code).map((figure) => `${posted} ${figure}`),
+        `${posted} Probate figures with official sources.`,
+        `${posted} Probate figures with sources.`,
+        posted,
+      ],
+      MAX_DESCRIPTION,
+    );
   }
   const own = "Average hourly lawyer rate and official figures, with sources.";
   const lead = `What ${aOrAn(category.proseLabel)} ${category.proseLabel} costs in ${where}.`;

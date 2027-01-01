@@ -11,8 +11,9 @@ export type EntryBox = "hours" | "rate" | "quote";
 export const MAX_QUOTE = MAX_HOURS * MAX_RATE;
 /** Personal injury is not billed by the hour. */
 export const isHourly = (category: string): boolean => category !== "personal-injury";
-/** A bankruptcy lawyer asks one price for the case. */
-export const startMode = (category: string): CalcMode => (category === "bankruptcy" ? "quote" : "hours");
+const ONE_PRICE: ReadonlySet<string> = new Set(["bankruptcy", "dui", "estate-planning"]);
+/** Where lawyers ask one price for the case. */
+export const startMode = (category: string): CalcMode => (ONE_PRICE.has(category) ? "quote" : "hours");
 
 export interface Entries {
   mode: CalcMode;
@@ -20,7 +21,7 @@ export interface Entries {
   /** null until the visitor types one: the state's average holds. */
   rate: string | null;
   quote: string;
-  /** Id of the filing fee chosen where there is more than one. */
+  /** Id of the filing fee, or of the kind of papers, chosen where there is more than one. */
   filing: string;
 }
 
@@ -46,6 +47,10 @@ export interface Answer {
 
 export const postedFor = (pair: CostPair, filing: string): PostedFees | null =>
   pair.posted[filing] ?? Object.values(pair.posted)[0] ?? null;
+
+/** The kinds of papers a flat fee can be for. */
+export const papersOf = (pair: CostPair | null): { id: string; label: string }[] =>
+  Object.entries(pair?.posted ?? {}).flatMap(([id, { pick }]) => (pick ? [{ id, label: pick }] : []));
 
 function readEntry(box: EntryBox, text: string, max: number): number | EntryProblem {
   if (text.replace(/[\s$,]/g, "") === "") return { box, reason: "missing" };
@@ -82,7 +87,7 @@ export function buildAnswer(pair: CostPair, entries: Entries): Answer | null {
     quote,
     fee,
     feeNote: pair.feeNote,
-    posted: postedFor(pair, fee?.id ?? ""),
+    posted: postedFor(pair, fee?.id ?? entries.filing),
   };
 }
 

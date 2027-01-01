@@ -86,10 +86,18 @@ export default function AboutPage() {
               For a{" "}
               <Link href="/category/bankruptcy#posted-prices" className={TEXT_LINK}>
                 bankruptcy
-              </Link>{" "}
-              and for a{" "}
+              </Link>
+              , a{" "}
               <Link href="/category/divorce#posted-prices" className={TEXT_LINK}>
                 divorce both spouses agree on
+              </Link>
+              , a{" "}
+              <Link href="/category/dui#posted-prices" className={TEXT_LINK}>
+                first DUI
+              </Link>{" "}
+              and a{" "}
+              <Link href="/category/estate-planning#posted-prices" className={TEXT_LINK}>
+                will or living trust
               </Link>
               , we read the flat fees that law firms post on their own websites. The rules were written down before the
               first price was read, and no price was left out for being high or low.

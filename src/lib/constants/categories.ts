@@ -40,8 +40,7 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "DUI/DWI legal cost has two parts: the attorney fee, and the non-attorney costs that can follow a conviction or plea. The attorney fee can differ depending on whether the case goes to trial or resolves through a plea agreement, and on factors such as BAC level, prior offenses, or an accident with injuries.",
-      "Beyond the attorney, a DUI case can add court fines, an alcohol education or treatment program, license reinstatement fees, and an ignition interlock device with ongoing monthly costs.",
+      "A trial takes more of the lawyer's time than a plea agreement. A high alcohol reading, an earlier offense or an accident with injuries can add work too.",
     ],
   },
   {
@@ -124,8 +123,7 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "Estate planning work happens in two phases: planning documents drafted while someone is alive — a will, a revocable living trust, powers of attorney — and probate, which happens after death when an estate moves through court. A will states how a person's property is to be distributed after death, and a trust is a separate document from a will. Probate can be billed hourly or as a percentage of the estate's value.",
-      "Probate can involve court filing fees, executor fees, which are paid to the person who administers the estate, and appraisal costs. A contested estate — disputed will validity, disagreements among heirs, or complex assets like a business — can add litigation-style hourly billing on top of those probate costs.",
+      "Probate can be billed by the hour or as a percentage of the estate's value. A dispute over the will, a disagreement among the heirs or assets such as a business can add hours.",
     ],
   },
   {
@@ -178,6 +176,7 @@ export const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.slug, c]));
 const DRIVERS_HEADING: Readonly<Record<string, string>> = {
   "personal-injury": "What moves the cost",
   bankruptcy: "What raises the price",
+  dui: "What raises the price",
 };
 
 export const driversHeading = (slug: string): string => DRIVERS_HEADING[slug] ?? "What moves the hours";

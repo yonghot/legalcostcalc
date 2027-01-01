@@ -10,7 +10,7 @@ import { buildPairFaq } from "@/lib/seo/state-faq";
 
 const ADVICE = [/you should/i, /we recommend/i, /you need to/i, /you must file/i, /best (attorney|lawyer|choice)/i, /guaranteed/i, /will win/i];
 
-const HEADINGS: Record<string, string> = { "personal-injury": "What moves the cost", bankruptcy: "What raises the price" };
+const HEADINGS: Record<string, string> = { "personal-injury": "What moves the cost", bankruptcy: "What raises the price", dui: "What raises the price" };
 
 describe("cost formation notes", () => {
   it("every matter has its own, shared with no other", () => {

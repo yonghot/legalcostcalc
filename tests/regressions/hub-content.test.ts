@@ -111,8 +111,13 @@ describe("a matter's table of states holds a short figure, and the page its line
     let figures = 0;
     for (const { slug, name, href, cells } of rows) {
       const code = STATES.find((s) => s.slug === slug)!.code;
-      const line = row(html, slug);
-      cells.forEach((cell, index) => expect(line, `${name}, ${columns[index]}`).toContain(cell ? rangeText(cell) : "—"));
+      if (cells.some(Boolean)) {
+        const line = row(html, slug);
+        cells.forEach((cell, index) => expect(line, `${name}, ${columns[index]}`).toContain(cell ? rangeText(cell) : "—"));
+      } else {
+        expect(html, name).not.toContain(`<tr id="${slug}"`);
+        expect(html.match(new RegExp(`<li id="${slug}"[\\s\\S]*?</li>`))![0], name).toContain(`href="${href}"`);
+      }
       const [path, anchor] = href.split("#");
       const opened = anchor
         ? await renderPage(StateHubPage, { state: slug })
@@ -127,6 +132,9 @@ describe("a matter's table of states holds a short figure, and the page its line
       }
     }
     expect(figures).toBeGreaterThan(10);
+    const partly = rows.some(({ cells }) => cells.some(Boolean) && cells.includes(null));
+    expect(text(html).includes("A dash means no official figure here yet."), category).toBe(partly);
+    expect(text(html).includes("No official figure here yet:"), category).toBe(rows.some(({ cells }) => !cells.some(Boolean)));
   });
 
   it("has words for every figure that is a rule, and no words left over", () => {

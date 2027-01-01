@@ -88,7 +88,7 @@ const TOPICS: readonly Topic[] = [
   {
     words: /probate|\bwills\b|^will$|\ba will\b|\binherit/,
     general: [
-      { label: "What probate costs in each state", href: "/category/estate-planning" },
+      { label: "What a will, a living trust and probate cost", href: "/category/estate-planning" },
       { label: "Small estate affidavit by state, with a check of the limit", href: "/small-estate-affidavit" },
     ],
     matters: ["estate-planning"],

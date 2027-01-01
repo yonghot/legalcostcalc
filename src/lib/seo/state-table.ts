@@ -33,6 +33,8 @@ export const TABLE_WORDS: Readonly<Record<string, string>> = {
   "RI/criminal-defense/offense-maximums": "1 year / $1,000 (misdemeanor)",
   "TN/criminal-defense/offense-maximums": "11 months 29 days / $2,500; 6 years / $3,000",
   "WI/criminal-defense/offense-maximums": "9 months / $10,000; 3 years 6 months / $10,000",
+  "MO/criminal-defense/public-defender-fee": "A share, if the person can pay",
+  "RI/criminal-defense/public-defender-fee": "Free",
   "NH/personal-injury/time-limit": "3 years",
   "TN/personal-injury/time-limit": "1 year",
   "DE/fees/contingency-limit": "35%, 25%, 10% (medical only)",
@@ -66,12 +68,12 @@ const capital = (text: string | null): string | null => (text ? text.charAt(0).t
 
 type Column = readonly [label: string, cell: (stateCode: string) => string | null];
 
-const fact =
-  (key: FactKey) =>
-  (stateCode: string): string | null => {
-    const [first] = getFacts(stateCode, key);
-    return first ? (TABLE_WORDS[`${stateCode}/${key}`] ?? datedAmount(first)) : null;
-  };
+export function tableFigure(stateCode: string, key: FactKey): string | null {
+  const [first] = getFacts(stateCode, key);
+  return first ? (TABLE_WORDS[`${stateCode}/${key}`] ?? datedAmount(first)) : null;
+}
+
+const fact = (key: FactKey) => (stateCode: string): string | null => tableFigure(stateCode, key);
 
 function divorceFee(stateCode: string): string | null {
   const fee = getDivorceFacts(stateCode).filingFee;
@@ -90,7 +92,10 @@ const COLUMNS: Readonly<Record<string, readonly Column[]>> = {
     ["First-offense penalty", fact("dui/first-offense-penalty")],
     ["License suspension", fact("dui/license-suspension")],
   ],
-  "criminal-defense": [["Longest sentence / highest fine: top misdemeanor; lowest felony", fact("criminal-defense/offense-maximums")]],
+  "criminal-defense": [
+    ["Longest sentence / highest fine: top misdemeanor; lowest felony", fact("criminal-defense/offense-maximums")],
+    ["Fee for a public defender", fact("criminal-defense/public-defender-fee")],
+  ],
   "personal-injury": [
     ["Time limit to sue", fact("personal-injury/time-limit")],
     ["Court filing fee", fact("personal-injury/court-filing-fee")],

@@ -32,8 +32,8 @@ describe("UX P0-2d: the selects show labels, not raw values", () => {
     expect(triggerValue(html, "state")).toBe("Massachusetts");
   });
 
-  it("starts on a flat fee for a bankruptcy and on hours for a divorce", () => {
-    for (const [category, first, second] of [["bankruptcy", "quote", "hours"], ["divorce", "hours", "quote"]] as const) {
+  it("starts on a flat fee for a bankruptcy, a DUI or an estate plan and on hours for a divorce", () => {
+    for (const [category, first, second] of [["bankruptcy", "quote", "hours"], ["dui", "quote", "hours"], ["estate-planning", "quote", "hours"], ["divorce", "hours", "quote"]] as const) {
       const start = renderToStaticMarkup(createElement(CostCalculator, { initialCategory: category, initialState: "MA" }));
       expect(start).toMatch(new RegExp(`id="mode-${first}"[^>]*checked=""`));
       expect(start).not.toMatch(new RegExp(`id="mode-${second}"[^>]*checked=""`));

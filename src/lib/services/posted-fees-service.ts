@@ -10,6 +10,13 @@ interface Price {
   low: number;
   high: number;
   courtFee: string;
+  /** Of a first DUI: "extra", "included" or "not said". */
+  trial?: string;
+  licenseHearing?: boolean;
+  /** Of a living trust package: what the page names as part of it. */
+  will?: boolean;
+  powers?: boolean;
+  deed?: boolean;
 }
 
 const PRICES: readonly Price[] = survey.prices;
@@ -30,7 +37,16 @@ const NAME: Readonly<Record<PostedKind, string>> = {
   ch13: "posted Chapter 13 fees",
   "divorce-uncontested": "posted fees for a divorce both spouses agree on",
   "divorce-uncontested-kids": "posted fees for a divorce both spouses agree on, with minor children",
+  "dui-first": "posted fees for a first DUI",
+  will: "posted fees for a will",
+  "will-package": "posted fees for a will with powers of attorney and health care papers",
+  "will-package-couple": "posted fees for a couple's wills with powers of attorney and health care papers",
+  trust: "posted fees for a living trust package",
+  "trust-couple": "posted fees for a couple's living trust package",
 };
+
+/** Work with a court filing fee the client pays: only prices that leave it out can be compared. */
+const WITH_FILING: ReadonlySet<string> = new Set(["ch7", "ch13", "divorce-uncontested", "divorce-uncontested-kids"]);
 
 export const MIN_FIRMS = 10;
 export const MIN_STATES = 5;
@@ -54,7 +70,7 @@ function byFirm(prices: readonly Price[]): Map<number, number> {
 }
 
 const ofKind = (kind: PostedKind): readonly Price[] => PRICES.filter((price) => price.kind === kind);
-const counted = (price: Price): boolean => price.form !== "from" && price.courtFee === "not included";
+const counted = (price: Price): boolean => price.form !== "from" && (price.courtFee === "not included" || !WITH_FILING.has(price.kind));
 
 /** The posted flat fees of one kind, the court's fee not in them; null where too few firms post one. */
 export function postedFees(kind: PostedKind): PostedFees | null {
@@ -90,7 +106,7 @@ export interface NotCounted {
 export function notCounted(kind: PostedKind): NotCounted {
   const prices = ofKind(kind);
   const size = (list: readonly Price[]) => new Set(list.map((price) => price.firm)).size;
-  const fixed = prices.filter((price) => price.form !== "from");
+  const fixed = WITH_FILING.has(kind) ? prices.filter((price) => price.form !== "from") : [];
   return {
     from: size(prices.filter((price) => price.form === "from")),
     withCourtFee: size(fixed.filter((price) => price.courtFee === "included")),
@@ -131,3 +147,29 @@ function step(plain: string, more: string): PriceStep {
 
 export const coupleStep = (): PriceStep => step("ch7", "ch7-couple");
 export const childrenStep = (): PriceStep => step("divorce-uncontested", "divorce-uncontested-kids");
+export const willCoupleStep = (): PriceStep => step("will-package", "will-package-couple");
+export const trustCoupleStep = (): PriceStep => step("trust", "trust-couple");
+
+/** In how many of the prices for a first DUI a trial or the license hearing is. */
+export function duiTerms() {
+  const prices = ofKind("dui-first").filter(counted);
+  const trial = (word: string) => prices.filter((price) => price.trial === word).length;
+  return {
+    firms: prices.length,
+    trialExtra: trial("extra"),
+    trialIncluded: trial("included"),
+    trialNotSaid: trial("not said"),
+    licenseHearing: prices.filter((price) => price.licenseHearing).length,
+  };
+}
+
+/** How many of the living trust packages for one person name each paper. */
+export function trustHolds() {
+  const prices = ofKind("trust").filter(counted);
+  return {
+    firms: prices.length,
+    will: prices.filter((price) => price.will).length,
+    powers: prices.filter((price) => price.powers).length,
+    deed: prices.filter((price) => price.deed).length,
+  };
+}

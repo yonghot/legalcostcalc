@@ -49,6 +49,12 @@ describe("the short words of a table of states", () => {
     expect(firstDuiFines()).toEqual({ read: 48, low: 300, middle: 1000, high: 25000, atMiddle: 20 });
   });
 
+  it("say which event each license suspension follows", () => {
+    const cells = stateTable("dui")!.rows.flatMap(({ name, cells: [, license] }) => (license ? [[name, license] as const] : []));
+    expect(cells).toHaveLength(47);
+    expect(cells.filter(([, license]) => !/\b(?:test|refusal|conviction)\b/.test(license))).toEqual([]);
+  });
+
   it("carry into a state page's first lines, where a bare amount would mislead just as much", () => {
     expect(leadFigures("TX", "estate-planning").join(" ")).toContain("$75,000 (only without a will)");
     expect(leadFigures("MD", "real-estate").join(" ")).toContain("0.5% state, plus any local tax");
@@ -58,8 +64,22 @@ describe("the short words of a table of states", () => {
     const dui = text(await renderPage(CategoryHubPage, { category: "dui" }));
     expect(dui).toContain("a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more");
     expect(dui).toContain("commercial driving stops for at least 1 year, even if it happened in a personal car ( 49 CFR 383.51, Table 1 , read January 2, 2027)");
+    expect(dui).toContain("test means a failed alcohol test, refusal a test not taken, and conviction what follows a conviction");
+    const bankruptcy = text(await renderPage(CategoryHubPage, { category: "bankruptcy" }));
+    expect(bankruptcy).toContain("home equity gained in the 1,215 days before filing at $214,000");
+    expect(bankruptcy).toContain("bought before those days, does not count ( 11 U.S.C. 522(p) ; notice of adjusted amounts, February 4, 2025 , read January 2, 2027)");
+    const criminal = text(await renderPage(CategoryHubPage, { category: "criminal-defense" }));
+    expect(criminal).toContain("The law for a particular crime, such as DUI, can set a higher or lower one.");
     const estate = text(await renderPage(CategoryHubPage, { category: "estate-planning" }));
     expect(estate).toContain("The limits are the latest ones; for an earlier death a lower one can apply.");
+  });
+});
+
+describe("a state's DUI page", () => {
+  it.each([["ohio", 1], ["alabama", 1], ["florida", 0]])("explains an ignition interlock once where it names one: %s", async (state, times) => {
+    const shown = text(await renderPage(StateCategoryPage, { state, slug: "dui-cost" }));
+    expect(shown.split("An ignition interlock is a breath tester wired to the car.").length - 1).toBe(times);
+    expect(shown).toContain("an ignition interlock (a breath tester wired to the car)");
   });
 });
 
@@ -97,9 +117,10 @@ describe("a page that holds only the home exemption", () => {
 });
 
 describe("the small estate page", () => {
-  it("names the states where only a home owned alone closes the route, and those with a lower limit for an earlier death", () => {
+  it("names the states where only a home that goes through probate closes the route, those that do not say, and those with a lower limit for an earlier death", () => {
     const { house, lowerBefore } = smallEstateSpread();
-    expect(house.ownedAlone).toEqual(["Alaska", "Connecticut", "Delaware", "New York"]);
+    expect(house.ownedAlone).toEqual(["Alaska", "Connecticut", "Delaware", "Iowa", "Massachusetts", "New York", "West Virginia"]);
+    expect(house.notSaid).toEqual(["the District of Columbia", "Michigan", "Nevada", "New Mexico", "Rhode Island", "Utah"]);
     expect(lowerBefore).toEqual(["California", "Indiana", "Pennsylvania", "Wyoming"]);
   });
 

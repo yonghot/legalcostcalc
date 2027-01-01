@@ -243,7 +243,7 @@ export function SmallEstateForm({ rules }: { rules: readonly SmallEstateChoice[]
           <div data-visit-field="estate_value" className="space-y-1">
             <Label htmlFor={BOX_ID.estate_value} className={LABEL}>What the estate is worth</Label>
             <p id="estate-value-hint" className={HINT}>
-              {rule?.counts ? `What counts: ${rule.counts}` : "States count different things. Choose the state first to see which."}
+              {rule?.counts ? `What counts: ${rule.counts}${/\bliens\b/.test(rule.counts) ? " Liens are debts tied to the property, such as a car loan." : ""}` : "States count different things. Choose the state first to see which."}
             </p>
             <div className="flex h-11 items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-600 focus-within:ring-1 focus-within:ring-teal-600">
               <span className="select-none pl-3 text-base text-slate-600">$</span>

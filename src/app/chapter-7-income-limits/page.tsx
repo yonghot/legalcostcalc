@@ -74,7 +74,7 @@ const NEXT: NextStep[] = [
     id: "calculator",
     href: "/",
     title: "Work out a lawyer's cost",
-    hint: "Hours times your state's average rate, plus the court fee.",
+    hint: "Hours times your state's average rate, or a flat fee, plus the court fee.",
   },
 ];
 

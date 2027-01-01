@@ -1,7 +1,7 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { Fragment } from "react";
+import { Fragment, type ReactNode } from "react";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { CostDrivers } from "@/components/seo/category-editorial";
@@ -61,17 +61,48 @@ const LEAD: Readonly<Record<string, string>> = {
   "personal-injury": "A personal injury lawyer takes a share of the settlement instead of billing hours.",
 };
 
-/** What the short lines of the table leave out for all states alike. */
-const TABLE_NOTE: Readonly<Record<string, string>> = {
-  bankruptcy: "The Chapter 13 fee is what a court accepts without a detailed application; a lawyer can apply for more.",
-  "criminal-defense": "In some states the court can lower or waive the fee for a public defender.",
-  dui: "The figures are for a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more. Rules for drivers under 21 can differ.",
-  "estate-planning": "The limits are the latest ones; for an earlier death a lower one can apply.",
-};
-
 const CDL_RULE = {
   citation: "49 CFR 383.51, Table 1",
   url: "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/pdf/CFR-2025-title49-vol5-sec383-51.pdf",
+};
+
+const HOME_CAP = [
+  {
+    citation: "11 U.S.C. 522(p)",
+    url: "https://www.govinfo.gov/content/pkg/USCODE-2023-title11/html/USCODE-2023-title11-chap5-subchapII-sec522.htm",
+  },
+  {
+    citation: "notice of adjusted amounts, February 4, 2025",
+    url: "https://www.govinfo.gov/content/pkg/FR-2025-02-04/html/2025-02207.htm",
+  },
+];
+
+/** What the short lines of the table leave out for all states alike. */
+const TABLE_NOTES: Readonly<Record<string, readonly ReactNode[]>> = {
+  bankruptcy: [
+    "The Chapter 13 fee is what a court accepts without a detailed application; a lawyer can apply for more.",
+    "Equity is what a home or car is worth minus what is still owed on it.",
+    <>
+      Federal law can cap home equity gained in the 1,215 days before filing at $214,000, even where the table shows a higher figure
+      or no dollar cap. Equity carried over from an earlier home in the same state, bought before those days, does not count (
+      <FactSourceLinks sources={HOME_CAP} />, read January 2, 2027).
+    </>,
+    "Some states let a filer use the federal list instead, and a move in the 730 days before filing can change which state's rules apply. Whether a couple filing together can double a figure differs by state.",
+  ],
+  "criminal-defense": [
+    "These are the general limits for a class of crime. The law for a particular crime, such as DUI, can set a higher or lower one.",
+    "In some states the court can lower or waive the fee for a public defender, or order a person who can pay to repay more than the fee shown.",
+  ],
+  dui: [
+    "The figures are for a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more. Rules for drivers under 21 can differ.",
+    "In many states a judge can suspend jail time, or order probation or community service instead.",
+    "In the license column, test means a failed alcohol test, refusal a test not taken, and conviction what follows a conviction.",
+    <>
+      Commercial license: after a first conviction or a refused test, commercial driving stops for at least 1 year, even if it
+      happened in a personal car (<FactSourceLinks sources={[CDL_RULE]} />, read January 2, 2027).
+    </>,
+  ],
+  "estate-planning": ["The limits are the latest ones; for an earlier death a lower one can apply."],
 };
 
 export async function generateStaticParams() {
@@ -173,13 +204,13 @@ export default async function CategoryHubPage({ params }: PageProps) {
               All {STATES.length - 1}{" "}
               states and the District of Columbia are listed. Each state&apos;s page gives the conditions, the official source and the
               day it was read.{table.rows.some(({ cells }) => cells.some(Boolean) && !cells.every(Boolean)) && " A dash means no official figure here yet."}
-              {TABLE_NOTE[slug] && ` ${TABLE_NOTE[slug]}`}
             </p>
-            {slug === "dui" && (
-              <p className="mb-3 max-w-read text-base text-slate-700">
-                Commercial license: after a first conviction or a refused test, commercial driving stops for at least 1 year, even
-                if it happened in a personal car (<FactSourceLinks sources={[CDL_RULE]} />, read January 2, 2027).
-              </p>
+            {TABLE_NOTES[slug] && (
+              <ul className="mb-4 max-w-read list-disc space-y-1 pl-5 text-base text-slate-700">
+                {TABLE_NOTES[slug].map((note, i) => (
+                  <li key={i}>{note}</li>
+                ))}
+              </ul>
             )}
             <StateFigures caption={`${displayName} figures by state`} table={table} />
           </Section>

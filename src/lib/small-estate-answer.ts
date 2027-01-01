@@ -49,7 +49,7 @@ export function estateAnswer(rule: SmallEstateChoice, check: EstateCheck): Estat
   const { entries, verdict, limit, gap, free, period, lastKnown } = check;
   const place = proseState(STATE_MAP.get(rule.state)!.name);
   const limitRow = { name: "Limit", text: rule.limitText };
-  const houseRow = entries.house ? [{ name: "House or land", text: [`${rule.houseShort}.`, rule.houseText].filter(Boolean).join(" ") }] : [];
+  const houseRow = entries.house || rule.house === "barred" ? [{ name: "House or land", text: [`${rule.houseShort}.`, rule.houseText].filter(Boolean).join(" ") }] : [];
   const ways = rule.other.filter(({ most }) => most === null || entries.value <= most).map(({ text }) => text);
   const closed = { rows: [limitRow], ways: [...ways, "Regular probate in the state's court."] };
 

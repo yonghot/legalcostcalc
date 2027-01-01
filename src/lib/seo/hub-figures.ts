@@ -59,8 +59,8 @@ export function priceRaisedBy(slug: string): string | undefined {
   }
   if (slug === "divorce") {
     const { firms, same, least, middle, most } = childrenStep();
-    const all = same === 0 ? `all ${firms} firms that post both prices ask more` : `${firms - same} of the ${firms} firms that post both prices ask more`;
-    return `Minor children: ${all}, ${formatCurrency(least)} to ${formatCurrency(most)} on top and ${formatCurrency(middle)} in the middle.`;
+    const asking = same === 0 ? `all ${firms} firms` : `${firms - same} of the ${firms} firms`;
+    return `Minor children, when both spouses agree: ${asking} that post a flat fee both without and with children ask more with them, ${formatCurrency(least)} to ${formatCurrency(most)} on top and ${formatCurrency(middle)} in the middle. Firms whose price has the court's fee in it, or that do not say, count here; the chart leaves them out.`;
   }
   if (slug === "dui") {
     const { firms, trialExtra, trialIncluded, trialNotSaid, licenseHearing } = duiTerms();

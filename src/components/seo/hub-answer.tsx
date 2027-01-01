@@ -65,7 +65,7 @@ function DivorceAnswer() {
   const court = courtFeeRange();
   return (
     <>
-      <Way name="You both agree, with a lawyer" before="about" figure={formatCurrency(agreed.total)} rows={parts(agreed, "Court fee, the middle")}>
+      <Way name="You both agree, with a lawyer" before="about" figure={formatCurrency(agreed.total)} rows={parts(agreed, "Court fee: middle of the state fees we read")}>
         {`The middle half of these firms ask ${middleHalf(agreed.posted)}, or ${middleHalf(children)} with minor children. One spouse alone pays the court ${formatCurrency(court.low)} to ${formatCurrency(court.high)} to file. Filing together can cost more: ${jointFee("CA")} in most California counties.`}
       </Way>
       <Way name="You do not agree" figure={formatCurrency(NATIONAL_LAWYER_RATE)} after="an hour">
@@ -89,7 +89,7 @@ function DuiAnswer() {
         (<RateCredit />).
       </Way>
       <Way name="The fine for a first conviction" before="up to" figure={formatCurrency(fines.middle)}>
-        {`The most the law allows in ${fines.atMiddle} of the ${fines.read} places we read (${fines.read - 1} states and D.C.), with no injury and no high alcohol reading. Elsewhere it is ${formatCurrency(fines.low)} to ${formatCurrency(fines.high)}. Surcharges, added state fines, court costs, classes, license fees and an ignition interlock can come on top.`}
+        {`The most the law allows in ${fines.atMiddle} of the ${fines.read} places we read (${fines.read - 1} states and D.C.), with no injury and no high alcohol reading. Elsewhere it is ${formatCurrency(fines.low)} to ${formatCurrency(fines.high)}. Surcharges, added state fines, court costs, classes, license fees and an ignition interlock (a breath tester wired to the car) can come on top.`}
       </Way>
     </>
   );

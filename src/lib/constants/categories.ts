@@ -36,7 +36,7 @@ export const CATEGORIES: CategoryInfo[] = [
       {
         questionTemplate: "What costs beyond attorney fees can a DUI in {state} involve?",
         answerTemplate:
-          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, ignition interlock device costs, and towing or impound fees.",
+          "Beyond attorney fees, DUI costs in {state} can include court fines, alcohol education programs, license reinstatement fees, increased insurance premiums, an ignition interlock (a breath tester wired to the car), and towing or impound fees.",
       },
     ],
     costFormationNotes: [
@@ -76,7 +76,7 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 runs on a repayment plan. Within either chapter, multiple creditors, contested exemptions, business assets or a means-test dispute can add attorney hours.",
+      "Chapter 7 (liquidation) is a federal process with no repayment period. Chapter 13 runs on a repayment plan. Within either chapter, multiple creditors, a dispute over which property is protected (exemptions), business assets, or a dispute over the income test (the means test) can add attorney hours.",
     ],
   },
   {
@@ -146,7 +146,7 @@ export const CATEGORIES: CategoryInfo[] = [
       },
     ],
     costFormationNotes: [
-      "Criminal defense work depends on the charge and on how the case resolves, whether through a plea negotiation or at trial. A criminal case can include an arraignment, pretrial motions, plea negotiations, a trial, and sentencing. Misdemeanor charges and felony charges are classified separately under state law. An attorney's work at each stage can include evidence review, witness preparation, and court appearances, and a case with multiple counts, or one that proceeds to trial, can involve all of these stages.",
+      "Criminal defense work depends on the charge and on how the case resolves, whether through a plea negotiation or at trial. A criminal case can include an arraignment (the court date where the charge is read and a plea is entered), pretrial motions, plea negotiations, a trial, and sentencing. Misdemeanor charges and felony charges are classified separately under state law. An attorney's work at each stage can include evidence review, witness preparation, and court appearances, and a case with multiple counts, or one that proceeds to trial, can involve all of these stages.",
       "A public defender is an attorney appointed by the court to represent a defendant who qualifies financially.",
     ],
   },

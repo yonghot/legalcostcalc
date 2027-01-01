@@ -55,7 +55,7 @@ const NEXT: NextStep[] = [
     id: "calculator",
     href: "/",
     title: "Work out a lawyer's cost",
-    hint: "Hours times your state's average rate, plus the court fee.",
+    hint: "Hours times your state's average rate, or a flat fee.",
   },
 ];
 
@@ -91,7 +91,7 @@ export default function SmallEstateAffidavitPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title={TITLE}
-          lead={`When an estate is small enough, the people who inherit can skip full probate and use a short sworn form. The limit runs from ${money(lowest.limit!)} in ${nameOf(lowest)} to ${money(highest.limit!)} in ${nameOf(highest)}; ${joinList(unlimited)} set none. The usual wait is ${usualWait.days} days after the death; ${noWait.length} states ask for none, and ${joinList(longestWait.names)} for ${longestWait.days} days.`}
+          lead={`When an estate is small enough, the people who inherit can skip full probate and use a short sworn form. The limit runs from ${money(lowest.limit!)} in ${nameOf(lowest)} to ${money(highest.limit!)} in ${nameOf(highest)}; ${joinList(unlimited)} set none. The usual wait is ${usualWait.days} days after the death; ${noWait.length} states let the form go in right away, and ${joinList(longestWait.names)} ask for ${longestWait.days} days.`}
           updated={DATE_RECORD}
           style="day"
           byline={<AuthorByline lastUpdated={null} />}
@@ -105,7 +105,7 @@ export default function SmallEstateAffidavitPage() {
           <StateJump className="mb-4" />
           <div className={PROSE}>
             <p>
-              {`In ${kinds.holder} places the form goes straight to the bank or whoever else holds the property. In ${kinds.filed} it is filed with a court or a clerk, and in ${kinds.court} a judge or clerk decides a short case. States count different things, so the same estate can be over the limit in one and under it in another.`}
+              {`In ${kinds.holder} places the form goes straight to the bank or whoever else holds the property. In ${kinds.filed} it is filed with a court or a clerk, and in ${kinds.court} a judge or clerk decides a short case. States count different things, so the same estate can be over the limit in one and under it in another. Liens, which many of them take off the value, are debts tied to the property, such as a car loan.`}
             </p>
             <p>{`The table has the latest limits. For an earlier death a lower one can apply, as in ${joinList(lowerBefore)}; the check above goes by the date.`}</p>
             <p>{`For ${joinList(unconfirmed)} no official page with the limit would open, so their lines give none.`}</p>
@@ -123,7 +123,7 @@ export default function SmallEstateAffidavitPage() {
         <Section id="house" heading="If there is a house or land">
           <div className={PROSE}>
             <p>{`A house can go this way in ${joinList(house.passes)}, in some of them only on conditions that the line above lists.`}</p>
-            <p>{`In ${joinList(house.barred)}, owning one closes the route for the bank account and belongings too. In ${joinList(house.ownedAlone)} that holds only for one that does not pass straight to a co-owner.`}</p>
+            <p>{`In ${joinList(house.barred)}, owning one closes the route for the bank account and belongings too. In ${joinList(house.ownedAlone)}, one that passes straight to a co-owner does not. The rules we read for ${joinList(house.notSaid)} do not say how they treat one.`}</p>
             <p>
               In most other states the house needs its own route, sometimes a second short form, and the rest of the estate can still
               use this one.

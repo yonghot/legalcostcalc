@@ -66,9 +66,10 @@ export function factRow(fact: OfficialFact, own = false): FeeScheduleRow {
 }
 
 /** Official figures under one heading, each with its source and the day it was read. `own` marks the state's own for the built-page scan. */
-export function FactGroupSection({ group, own = false, after }: { group: FactGroup; own?: boolean; after?: ReactNode }) {
+export function FactGroupSection({ group, own = false, before, after }: { group: FactGroup; own?: boolean; before?: string; after?: ReactNode }) {
   return (
     <Section id={group.id} heading={group.heading}>
+      {before && <p className="mb-3 max-w-read text-base text-slate-700">{before}</p>}
       <FeeSchedule caption={group.heading} rows={group.facts.map((fact) => factRow(fact, own))} className="max-w-4xl" />
       {after}
     </Section>

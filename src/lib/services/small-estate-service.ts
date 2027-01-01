@@ -4,6 +4,8 @@ import type { HousePath, SmallEstateChoice, SmallEstateRule } from "@/lib/types/
 import { proseState } from "@/lib/utils/format";
 
 const nameOf = (rule: SmallEstateRule) => STATE_MAP.get(rule.state)!.name;
+/** Words of a rule that closes the route only with a house that has to go through probate. */
+const PROBATE_HOUSE = /\balone\b|passes on its own|through probate/;
 const named = (keep: (rule: SmallEstateRule) => boolean) => SMALL_ESTATES.filter(keep).map((rule) => proseState(nameOf(rule)));
 
 export const SMALL_ESTATES: readonly SmallEstateRule[] = (data as unknown as SmallEstateRule[])
@@ -35,7 +37,7 @@ export interface SmallEstateSpread {
   noWait: string[];
   kinds: { holder: number; filed: number; court: number };
   /** Closed only by a house that does not go to someone else by itself. */
-  house: { passes: string[]; barred: string[]; ownedAlone: string[] };
+  house: { passes: string[]; barred: string[]; ownedAlone: string[]; notSaid: string[] };
   /** An earlier death had a lower limit, and the line in the table does not name a year. */
   lowerBefore: string[];
 }
@@ -55,12 +57,13 @@ export function smallEstateSpread(): SmallEstateSpread {
     unconfirmed: named((rule) => !rule.confirmed),
     usualWait: { days, places },
     longestWait: { days: longest, names: named((rule) => rule.wait === longest) },
-    noWait: named((rule) => rule.wait === 0),
+    noWait: named((rule) => rule.wait === 0 && !/found/.test(rule.waitText)),
     kinds: { holder: kind("holder"), filed: kind("filed"), court: kind("court") },
     house: {
       passes: house("passes"),
       barred: house("barred"),
-      ownedAlone: named((rule) => rule.house === "barred" && /\balone\b|passes on its own/.test(rule.houseText ?? "")),
+      ownedAlone: named((rule) => rule.house === "barred" && PROBATE_HOUSE.test(rule.houseText ?? "")),
+      notSaid: named((rule) => rule.house === "barred" && !PROBATE_HOUSE.test(rule.houseText ?? "")),
     },
     lowerBefore: named((rule) => rule.periods.length > 1 && !/death in/.test(rule.limitText)),
   };

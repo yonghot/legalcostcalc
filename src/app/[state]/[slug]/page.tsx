@@ -77,6 +77,12 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 }
 
 /** The matter's fact groups; bankruptcy says where the Chapter 13 lawyer's fee is missing and keeps the fee timing after the court fees. */
+const INTERLOCK =
+  "An ignition interlock is a breath tester wired to the car. The car does not start when the driver's breath shows more alcohol than the device allows.";
+
+const namesInterlock = ({ facts }: FactGroup) =>
+  facts.some(({ label, summary, exceptions, upcoming }) => /interlock/i.test([label, summary, ...exceptions, upcoming?.change].join(" ")));
+
 function MatterSections({ groups, categorySlug, stateCode, where }: { groups: FactGroup[]; categorySlug: string; stateCode: string; where: string }) {
   if (categorySlug === "divorce") {
     const fee = getDivorceFacts(stateCode).filingFee;
@@ -99,8 +105,15 @@ function MatterSections({ groups, categorySlug, stateCode, where }: { groups: Fa
     );
   }
   if (categorySlug !== "bankruptcy") {
+    const explained = groups.find(namesInterlock);
     return groups.map((group) => (
-      <FactGroupSection key={group.id} group={group} own after={<SmallEstateLink group={group} stateCode={stateCode} where={where} />} />
+      <FactGroupSection
+        key={group.id}
+        group={group}
+        own
+        before={group === explained ? INTERLOCK : undefined}
+        after={<SmallEstateLink group={group} stateCode={stateCode} where={where} />}
+      />
     ));
   }
 

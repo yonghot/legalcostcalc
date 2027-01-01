@@ -115,6 +115,14 @@ describe("the answer", () => {
     expect(SMALL_ESTATES.flatMap((rule) => rule.other.filter((way) => way.most !== null)).length).toBeGreaterThan(8);
   });
 
+  it("says that a house closes the route even to a visitor who entered none, since one left to a co-owner may count", () => {
+    const row = (code: string) => answer(code, { value: 10_000 }).rows.find(({ name }) => name === "House or land")?.text;
+    const closed = SMALL_ESTATES.filter((rule) => rule.house === "barred").map((rule) => rule.state);
+    expect(closed.filter((code) => !/^Closes this route\. \S/.test(row(code) ?? ""))).toEqual([]);
+    expect(row("RI")).toContain("owned no real estate at the time of death");
+    expect(row("AZ")).toBeUndefined();
+  });
+
   it("keeps the limit that held on the day of the death", () => {
     expect(answer("CA", { value: 200_000, death: "2025-03-31" })).toMatchObject({ label: "Over the limit by", figure: "$15,500" });
     expect(answer("CA", { value: 200_000, death: "2025-04-01" })).toMatchObject({ label: "Under the limit by", figure: "$8,850" });
@@ -195,7 +203,8 @@ describe("/small-estate-affidavit", () => {
     const waiting = (days: number) => SMALL_ESTATES.filter((rule) => rule.wait === days).map((rule) => rule.state);
     const most = Math.max(...SMALL_ESTATES.flatMap((rule) => rule.wait ?? []));
     expect(waiting(0)).not.toContain("DC");
-    expect(shown).toContain(`; ${waiting(0).length} states ask for none, and ${joinList(waiting(most).map(nameOf))} for ${most} days.`);
+    const atOnce = waiting(0).filter((state) => state !== "IL");
+    expect(shown).toContain(`; ${atOnce.length} states let the form go in right away, and ${joinList(waiting(most).map(nameOf))} ask for ${most} days.`);
   });
 
   it("downloads the same figures as a CSV file", async () => {

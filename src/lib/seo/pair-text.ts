@@ -40,7 +40,7 @@ export function chapter13LawyerFee(stateCode: string): string | null {
 }
 
 const SHORT_AMOUNT = 24;
-const SHORT_WORDS = 64;
+const SHORT_WORDS = 100;
 
 const sentences = (text: string): string[] => text.split(/(?<=[.)])\s+(?=[A-Z0-9])/);
 

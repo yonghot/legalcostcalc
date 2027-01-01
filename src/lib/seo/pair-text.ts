@@ -58,8 +58,8 @@ export function chapter13Lead(stateCode: string): string | null {
   return `Each bankruptcy court district here has its own rule for a Chapter 13 lawyer's fee, with figures of ${range}. They come with conditions and are not a quote.${unread.join("")} ${paid}`;
 }
 
-const NO_CHAPTER_7_FIGURE =
-  'We have no official figure for what a Chapter 7 lawyer charges. If you have a quote, enter it under "I have a flat-fee quote".';
+/** What a court in the state has said about a Chapter 7 lawyer's fee. */
+export const chapter7LawyerFee = (stateCode: string): readonly OfficialFact[] => getFacts(stateCode, "bankruptcy/chapter-7-lawyer-fee");
 const NO_WILL_FIGURE = "We have no official figure for drafting a will or trust; the figures below are about probate.";
 
 const ESTATE_FEE_VERB: Readonly<Record<string, string>> = { CA: "sets", FL: "presumes", IA: "caps", WY: "sets" };
@@ -114,10 +114,13 @@ export function leadFigures(stateCode: string, categorySlug: string): string[] {
   if (categorySlug === "bankruptcy") {
     const { chapter7, chapter13 } = bankruptcyCourtFees(stateCode);
     const lawyer = chapter13Lead(stateCode);
+    const said = chapter7LawyerFee(stateCode);
+    const where = proseState(STATE_MAP.get(stateCode)!.name);
     return [
       `The court fee is ${chapter7} for Chapter 7 and ${chapter13} for Chapter 13.`,
+      ...said.map((fact) => fact.summary),
       ...(lawyer ? [lawyer] : []),
-      NO_CHAPTER_7_FIGURE,
+      ...(said.length === 0 ? [`We have no official figure for what a Chapter 7 lawyer charges in ${where}.`] : []),
     ];
   }
   // No personal injury figure here: a deadline or fee limit cut to its amount drops the case it applies to.
@@ -169,7 +172,9 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
     const lawyer = chapter13LawyerFee(state.code);
     const lead = `Bankruptcy lawyer costs in ${where}: average hourly rate, ${chapter7} and ${chapter13} court fees`;
     return fit(
-      lawyer
+      chapter7LawyerFee(state.code).length > 0
+        ? [`${lead}, and what the court says about lawyers' fees.`, `${lead}.`]
+        : lawyer
         ? [`${lead}, and the court rule on a Chapter 13 lawyer's fee.`, `${lead}.`]
         : [`${lead}, and when the Chapter 7 fee can be waived.`, `${lead}.`],
       MAX_DESCRIPTION,

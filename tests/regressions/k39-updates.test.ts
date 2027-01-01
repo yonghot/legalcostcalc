@@ -143,11 +143,10 @@ describe("K39: feed, page and sitemap agree", () => {
 
   });
 
-  it("the newest entry says the modeled totals are gone, and no page it speaks of shows one", async () => {
-    const [newest] = SITE_UPDATES;
-    expect(newest!.id).toBe("official-figures-only");
-    expect(newest!.body).toMatch(/other companies' price guides/);
-    expect(newest!.body).toMatch(/new columns/);
+  it("one entry says the modeled totals are gone, and no page it speaks of shows one", async () => {
+    const entry = SITE_UPDATES.find(({ id }) => id === "official-figures-only");
+    expect(entry!.body).toMatch(/other companies' price guides/);
+    expect(entry!.body).toMatch(/new columns/);
     const hubs = [await renderPage(StateHubPage, { state: "montana" }), await renderPage(CategoryHubPage, { category: "divorce" })];
     for (const html of hubs) expect(html.replace(/<[^>]+>/g, " ")).not.toMatch(/\b(Simple|Moderate|Complex|Midpoint)\b/);
   });

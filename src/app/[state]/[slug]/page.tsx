@@ -27,7 +27,7 @@ import { getFeaturedPartners } from "@/lib/featured-partners";
 import { isIndexable } from "@/lib/index-policy";
 import { pageNextSteps } from "@/lib/next-steps-server";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { hearingDeadline, leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
+import { chapter7LawyerFee, hearingDeadline, leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
 import { buildPairFaq } from "@/lib/seo/state-faq";
 import { costPair } from "@/lib/services/cost-pair-service";
 import { getFacts, matterFactGroups, payingLessGroup, type FactGroup } from "@/lib/services/official-facts-service";
@@ -99,11 +99,11 @@ function MatterSections({ groups, categorySlug, stateCode, where }: { groups: Fa
   }
   if (categorySlug !== "bankruptcy") return groups.map((group) => <FactGroupSection key={group.id} group={group} own />);
 
-  const first = new Set(["court-fees", "lawyer-fee"]);
+  const first = new Set(["court-fees", "chapter-7-lawyer-fee", "lawyer-fee"]);
   const lawyerFee = groups.find((group) => group.id === "lawyer-fee");
   return (
     <>
-      {groups.filter((group) => group.id === "court-fees").map((group) => <FactGroupSection key={group.id} group={group} own />)}
+      {groups.filter((group) => group.id === "court-fees" || group.id === "chapter-7-lawyer-fee").map((group) => <FactGroupSection key={group.id} group={group} own />)}
       {lawyerFee ? (
         <FactGroupSection group={lawyerFee} own />
       ) : (
@@ -153,6 +153,20 @@ export default async function StateCategoryPage({ params }: PageProps) {
         </>
       )}
       {leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
+      {categoryInfo.slug === "bankruptcy" && (
+        <>
+          {" "}
+          {chapter7LawyerFee(stateInfo.code).length === 0 && (
+            <>
+              <Link href="/category/bankruptcy#chapter-7-lawyer-fee" className={TEXT_LINK}>
+                See what four courts elsewhere have said
+              </Link>
+              {". "}
+            </>
+          )}
+          {'If you have a quote, enter it under "I have a flat-fee quote".'}
+        </>
+      )}
       {categoryInfo.slug === "dui" && (
         <>
           {" "}

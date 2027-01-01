@@ -9,7 +9,7 @@ import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
-import { getFacts, stateFactGroups } from "@/lib/services/official-facts-service";
+import { factsByState, getFacts, stateFactGroups } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 
 const text = (html: string) =>
@@ -109,5 +109,18 @@ describe("a matter's table of states shows official figures or says it has none"
     const html = await renderPage(CategoryHubPage, { category: "immigration" });
     for (const form of ["I-130", "I-485", "N-400"]) expect(text(html)).toContain(`USCIS fee, Form ${form}`);
     expect(text(html)).not.toContain("Official figures in each state");
+  });
+});
+
+describe("the national bankruptcy page", () => {
+  it("lists every court's own words on a Chapter 7 lawyer's fee, and the state pages name as many courts", async () => {
+    const html = await renderPage(CategoryHubPage, { category: "bankruptcy" });
+    const said = [...factsByState("bankruptcy/chapter-7-lawyer-fee").values()].flat();
+    expect(said).toHaveLength(4);
+    const section = text(html.match(/<section id="chapter-7-lawyer-fee"[\s\S]*?<\/section>/)![0]);
+    for (const fact of said) expect(section, fact.state).toContain(fact.summary);
+    for (const name of ["California, Eastern District", "Kentucky, Western District", "Missouri, Western District", "South Carolina"]) expect(section).toContain(name);
+    expect(html.indexOf('id="chapter-7-lawyer-fee"')).toBeGreaterThan(html.indexOf('id="court-fees"'));
+    expect(html.indexOf('id="chapter-7-lawyer-fee"')).toBeLessThan(html.indexOf('id="who-can-file"'));
   });
 });

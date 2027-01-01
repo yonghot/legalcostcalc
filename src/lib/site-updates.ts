@@ -10,6 +10,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "chapter-7-lawyer-fees",
+    date: "2027-01-01",
+    title: "Bankruptcy: what four courts have said about a Chapter 7 lawyer's fee",
+    body:
+      "Until now our bankruptcy pages gave no figure for a Chapter 7 lawyer. Four courts have named one in a ruling or a local rule, and the pages for California, Kentucky, Missouri and South Carolina now quote it. In eastern California, for example, lawyers asked $2,411 on average in 20 cases filed around June 1, 2026. The national bankruptcy page lists all four with their dates. Where we have read no court's figure, the page still says so.",
+    commits: [],
+    files: [{ path: "src/components/seo/chapter-7-lawyer-fees.tsx", marker: "What courts have said about a Chapter 7 lawyer's fee" }],
+  },
+  {
     id: "official-figures-only",
     date: "2027-01-01",
     title: "The dollar totals are gone; the pages show official fees and rules, and work out your own sum",

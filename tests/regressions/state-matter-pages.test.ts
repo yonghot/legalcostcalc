@@ -4,7 +4,7 @@ import { renderPage } from "./helpers/render";
 import MatterPage, { generateMetadata } from "@/app/[state]/[slug]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { chapter13Lead, chapter13LawyerFee } from "@/lib/seo/pair-text";
+import { chapter13Lead, chapter13LawyerFee, chapter7LawyerFee } from "@/lib/seo/pair-text";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
 import { getFacts } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
@@ -65,11 +65,27 @@ describe("a bankruptcy page", () => {
       expect(text, slug).toContain("$338 for Chapter 7 and $313 for Chapter 13");
       const fee = chapter13LawyerFee(code);
       expect(Boolean(chapter13Lead(code)), slug).toBe(Boolean(fee));
-      expect(text, slug).toContain("We have no official figure for what a Chapter 7 lawyer charges.");
+      const said = chapter7LawyerFee(code);
+      const missing = `We have no official figure for what a Chapter 7 lawyer charges in ${proseState(name)}.`;
+      expect(text.includes(missing), slug).toBe(said.length === 0);
+      expect(text.includes("See what four courts elsewhere have said"), slug).toBe(said.length === 0);
+      for (const fact of said) expect(text, slug).toContain(fact.summary);
+      expect(text, slug).toContain("If you have a quote, enter it under &quot;I have a flat-fee quote&quot;.");
       if (fee) expect(text, slug).toContain(chapter13Lead(code)!);
     }
     expect(chapter13LawyerFee("FL")).toBe("$5,000");
     expect(chapter13LawyerFee("CA")).toBe("$5,200 to $12,700");
+  });
+
+  it("shows what a court said about a Chapter 7 lawyer's fee before the Chapter 13 rule, and only where one did", () => {
+    const withFee = STATES.filter(({ code }) => chapter7LawyerFee(code).length > 0).map(({ slug }) => slug);
+    expect(withFee).toEqual(["california", "kentucky", "missouri", "south-carolina"]);
+    for (const { slug } of STATES) {
+      const html = pages.get(`${slug}/bankruptcy`)!;
+      const at = html.indexOf('id="chapter-7-lawyer-fee"');
+      expect(at >= 0, slug).toBe(withFee.includes(slug));
+      if (at >= 0) expect(at, slug).toBeLessThan(html.indexOf('id="lawyer-fee"'));
+    }
   });
 
   it("says once, under its own heading, that a Chapter 13 lawyer's fee is missing", () => {

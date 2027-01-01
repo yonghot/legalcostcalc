@@ -1,9 +1,11 @@
 import { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { CostDrivers } from "@/components/seo/category-editorial";
+import { Chapter7LawyerFees } from "@/components/seo/chapter-7-lawyer-fees";
 import { FactGroupSection } from "@/components/seo/fact-group-section";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { HubLinks } from "@/components/seo/hub-links";
@@ -119,7 +121,10 @@ export default async function CategoryHubPage({ params }: PageProps) {
         )}
 
         {matterFactGroups("US", "", slug).map((group) => (
-          <FactGroupSection key={group.id} group={group} />
+          <Fragment key={group.id}>
+            <FactGroupSection group={group} />
+            {slug === "bankruptcy" && group.id === "court-fees" && <Chapter7LawyerFees />}
+          </Fragment>
         ))}
 
         {rows.length > 0 && (

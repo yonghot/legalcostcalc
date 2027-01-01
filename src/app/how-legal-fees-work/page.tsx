@@ -101,7 +101,15 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
   ),
   "flat-fees": (
     <p>
-      Drafting a will is a classic flat-fee task. The{" "}
+      What law firms post as a flat fee is on the pages on{" "}
+      <Link href="/category/bankruptcy#posted-prices" className={TEXT_LINK}>
+        bankruptcy
+      </Link>{" "}
+      and{" "}
+      <Link href="/category/divorce#posted-prices" className={TEXT_LINK}>
+        divorce
+      </Link>
+      . Drafting a will is a classic flat-fee task too. The{" "}
       <Link href="/category/estate-planning" className={TEXT_LINK}>
         estate planning pages by state
       </Link>{" "}

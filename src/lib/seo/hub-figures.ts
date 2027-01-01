@@ -1,4 +1,7 @@
+import { hubTitle } from "@/lib/constants/categories";
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
+import { agreedDivorceCost, chapter13Cost, chapter7Cost } from "@/lib/services/national-cost-service";
+import { childrenStep, coupleStep, surveyYear } from "@/lib/services/posted-fees-service";
 import { statewideFee } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { lineAmount } from "@/components/seo/fact-group-section";
@@ -12,20 +15,31 @@ export const STATE_ROW_FACTS: Readonly<Record<string, readonly FactKey[]>> = {
   immigration: ["immigration/uscis-fee-n400"],
 };
 
-/** Columns of a matter's table of states. */
-export const TABLE_LABELS: Readonly<Record<string, string>> = {
-  "divorce/filing-fee": "Court filing fee",
-  "divorce/waiting-period": "Waiting period",
-  "dui/first-offense-penalty": "First-offense penalty",
-  "dui/license-suspension": "License suspension",
-  "criminal-defense/offense-maximums": "Longest sentences and highest fines",
-  "personal-injury/time-limit": "Time limit to file",
-  "personal-injury/court-filing-fee": "Court filing fee",
-  "bankruptcy/homestead-exemption": "Home exemption",
-  "bankruptcy/vehicle-exemption": "Car exemption",
-  "real-estate/transfer-tax": "Transfer tax",
-  "estate-planning/small-estate-limit": "Small estate limit",
+/** The question the page answers, where law firms' own prices have been read. */
+const QUESTIONS: Readonly<Record<string, string>> = {
+  bankruptcy: "How Much Does Bankruptcy Cost? Chapter 7 and 13",
+  divorce: "How Much Does a Divorce Cost? Court and Lawyer Fees",
 };
+
+export const hubHeadline = (slug: string, displayName: string): string => QUESTIONS[slug] ?? hubTitle(displayName);
+
+/** The year is the one the prices were read in. */
+export const hubMetaTitle = (slug: string, displayName: string): { title: string; skipFit: boolean } =>
+  QUESTIONS[slug] ? { title: `${QUESTIONS[slug]} (${surveyYear()})`, skipFit: true } : { title: hubTitle(displayName), skipFit: false };
+
+/** What the prices of one and the same firm show. */
+export function priceRaisedBy(slug: string): string | undefined {
+  if (slug === "bankruptcy") {
+    const { firms, same, least, most } = coupleStep();
+    return `Filing as a couple: ${same} of the ${firms} firms that post both prices ask the same as for one person, and the others ask ${formatCurrency(least)} to ${formatCurrency(most)} more.`;
+  }
+  if (slug === "divorce") {
+    const { firms, same, least, middle, most } = childrenStep();
+    const all = same === 0 ? `all ${firms} firms that post both prices ask more` : `${firms - same} of the ${firms} firms that post both prices ask more`;
+    return `Minor children: ${all}, ${formatCurrency(least)} to ${formatCurrency(most)} on top and ${formatCurrency(middle)} in the middle.`;
+  }
+  return undefined;
+}
 
 const LEAD_FACTS: readonly [FactKey, string][] = [
   ["small-claims/claim-limit", "Small claims limit"],
@@ -60,16 +74,20 @@ export function stateDescription(stateCode: string, stateName: string): string {
 }
 
 const TABLE_SUBJECT: Readonly<Record<string, string>> = {
-  divorce: "Court filing fee and waiting period for a divorce",
   dui: "First DUI offense penalty and license suspension",
   "criminal-defense": "Longest sentences and highest fines",
   "personal-injury": "Time limit and court fee for an injury claim",
-  bankruptcy: "Home and car exemptions in bankruptcy",
   "real-estate": "Transfer tax on a home sale",
   "estate-planning": "Small estate limit",
 };
 
 export function categoryDescription(categorySlug: string): string {
+  if (categorySlug === "bankruptcy") {
+    return `Chapter 7 with a lawyer: about ${formatCurrency(chapter7Cost().total)}. Chapter 13: about ${formatCurrency(chapter13Cost().total)}. Court fee plus the middle posted fee, with all 50 states and DC listed.`;
+  }
+  if (categorySlug === "divorce") {
+    return `About ${formatCurrency(agreedDivorceCost().total)} with a lawyer if you both agree: court fee plus the middle posted fee. Court fees and waiting periods, with all 50 states and DC listed.`;
+  }
   const subject = TABLE_SUBJECT[categorySlug];
   if (!subject) return "Government fees for immigration forms from the official pages, and what an hour of a lawyer costs on average.";
   return fitDescription([

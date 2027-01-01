@@ -77,6 +77,27 @@
     "checkedOn": "2027-01-01"
   },
   {
+    "state": "CO",
+    "fact": "filingFee",
+    "url": "https://www.coloradojudicial.gov/self-help/list-fees",
+    "quote": "Divorce, Separation, Annulment (invalidity), or declaratory judgment | $260",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "CT",
+    "fact": "filingFee",
+    "url": "https://www.cga.ct.gov/current/pub/chap_901.htm",
+    "quote": "for each civil cause in the Superior Court, three hundred sixty dollars, except (1) two hundred thirty dollars for entering each case in the Superior Court in which the sole claim for relief is damages and the amount, legal interest or property in demand is less than two thousand five hundred dollars; (2) one hundred seventy-five dollars for summary process and landlord and tenant actions; (3) there shall be no entry fee for making an application to the Superior Court for relief under section 46b-15 or 46b-16a, or for making an application to modify or extend an order issued pursuant to section 46b-15 or 46b-16a; (4) there shall be no entry fee for a civil action brought under section 53a-28a; and (5) there shall be no entry fee for a petition brought under subsection (f) of section 42a-9-518 and section 47-31a.",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "DC",
+    "fact": "filingFee",
+    "url": "https://www.dccourts.gov/superior-court/superior-court-divisions/family-court-operations-division/additional-family-court-resources/family-filing-fees",
+    "quote": "Filing complaint or petition $80.00",
+    "checkedOn": "2027-01-01"
+  },
+  {
     "state": "DE",
     "fact": "filingFee",
     "url": "https://courts.delaware.gov/forms/download.aspx?id=116568",
@@ -144,6 +165,20 @@
     "fact": "filingFee",
     "url": "https://superiorcourtclerk.chathamcountyga.gov/Superior/CivilIntakeFees",
     "quote": "General Civil and Domestic (Plus Applicable Service Fee) $218.00",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "HI",
+    "fact": "filingFee",
+    "url": "https://www.courts.state.hi.us/docs/courts_docs/Family_Court_Fees.pdf",
+    "quote": "TOTAL W/O MINOR CHILDREN $ 215.00 Parent Education Surcharge + 50.00 (if either party has minor children from this marriage or any other relationship) TOTAL W/ MINOR CHILDREN $ 265.00",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "ID",
+    "fact": "filingFee",
+    "url": "https://api.isc.idaho.gov/uploads/Rules_PDFs/1775633983169-Appendix-A-Civil-Case-Filing-Fees-071224.pdf",
+    "quote": "(Effective July 12, 2024) ... B. 1. Divorce ... a. with minor children b. without minor children ... 207.00",
     "checkedOn": "2027-01-01"
   },
   {
@@ -294,6 +329,13 @@
     "checkedOn": "2027-01-01"
   },
   {
+    "state": "ME",
+    "fact": "filingFee",
+    "url": "https://www.courts.maine.gov/courts/family/process.html",
+    "quote": "The Summons must be obtained from the clerk's office for a small fee. ... this includes $5 for the packet and summons ... with the required filing fee of $120.",
+    "checkedOn": "2027-01-01"
+  },
+  {
     "state": "MI",
     "fact": "filingFee",
     "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Clerk/Civil-Court-Services",
@@ -410,6 +452,20 @@
     "fact": "filingFee",
     "url": "https://mca.legmt.gov/bills/mca/title_0030/chapter_0010/part_0030/section_0170/0030-0010-0030-0170.html",
     "quote": "a $10 user surcharge at the commencement of each action, proceeding, or filing",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "ND",
+    "fact": "filingFee",
+    "url": "https://ndlegis.gov/cencode/t27c05-2.pdf",
+    "quote": "A clerk of the district court shall charge and collect the following fees in civil cases: ... For filing a petition for dissolution of marriage, annulment, or separation, one hundred sixty dollars.",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "NE",
+    "fact": "filingFee",
+    "url": "https://nebraskajudicial.gov/rules/administrative-policies-schedules/filing-fees-and-court-costs",
+    "quote": "Effective 07-01-2026 ... Dissolution Fee ... Mediation Fee | 33-106.03 | 50.00 ... Child Abuse Prevention Fee | 33-106.03 | 25.00 ... Docket fee/County | 33-106 | 35.00 ... Case Management Systems Fee | 24-227 | 10.00 | 200.00",
     "checkedOn": "2027-01-01"
   },
   {
@@ -609,6 +665,13 @@
     "checkedOn": "2027-01-01"
   },
   {
+    "state": "OR",
+    "fact": "filingFee",
+    "url": "https://www.courts.oregon.gov/Documents/2026_CircuitFeeSchedule_public_eff-2026-01-01.pdf",
+    "quote": "Dissolution of marriage, annulment, or separation | First appearance by plaintiff, defendant, other party | ORS 21.155(1) | $301",
+    "checkedOn": "2027-01-01"
+  },
+  {
     "state": "PA",
     "fact": "filingFee",
     "url": "https://www.courts.phila.gov/pdf/prothyfees.pdf",
@@ -676,6 +739,13 @@
     "fact": "filingFee",
     "url": "https://www.traviscountytx.gov/images/district_clerk/Docs/Travis-County-District-Clerk-Filing-Fees-2026.pdf",
     "quote": "Base Filing Fee $350.00 ... Alternative Dispute Resolution (ADR) Fee $15.00",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "UT",
+    "fact": "filingFee",
+    "url": "https://www.utcourts.gov/en/self-help/legal-help/procedures/fees.html",
+    "quote": "Divorce or Separate Maintenance | Subsection (1)(b)(iv) | $350.00",
     "checkedOn": "2027-01-01"
   },
   {
@@ -767,6 +837,13 @@
     "fact": "filingFee",
     "url": "https://www.courtswv.gov/sites/default/pubfilesmnt/2026-02/SCA-FC-100.pdf",
     "quote": "each parent must pay a $25 Parent Education Fee, unless fees have been waived ... You must pay the Parent Education Fee when you file your Petition, unless your fees have been waived. ... Fee for filing Divorce Petition - $135. ... Fee if your Petition is served on the Respondent by the Sheriff's Department - $30.",
+    "checkedOn": "2027-01-01"
+  },
+  {
+    "state": "WY",
+    "fact": "filingFee",
+    "url": "https://wyoleg.gov/statutes/compress/title05.pdf",
+    "quote": "an original filing fee of one hundred sixty dollars ($160.00), which shall be paid by the plaintiff.",
     "checkedOn": "2027-01-01"
   }
 ]

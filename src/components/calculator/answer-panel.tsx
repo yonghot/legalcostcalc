@@ -1,9 +1,9 @@
 import Link from "next/link";
 import { HoursCostTable } from "@/components/seo/hours-cost-table";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
-import { hoursText, money, totalOf, type Answer } from "@/lib/calculator-answer";
+import { amongPosted, hoursText, money, totalOf, type Answer } from "@/lib/calculator-answer";
 import { answerCaption } from "@/lib/case-caption";
-import { CATEGORY_MAP } from "@/lib/constants/categories";
+import { CATEGORY_MAP, driversHeading } from "@/lib/constants/categories";
 import { RATE_CREDIT } from "@/lib/constants/costs";
 import { STATE_MAP } from "@/lib/constants/states";
 import { proseState } from "@/lib/utils/format";
@@ -27,10 +27,11 @@ export function Outside({ url, label }: { url: string; label: string }) {
   );
 }
 
-export function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeScheduleRow[] {
+/** `example`: the fee is the middle of the posted ones, not one the visitor typed. */
+export function rowsOf({ mode, hours, rate, quote, fee, feeNote, posted }: Answer, example = false): FeeScheduleRow[] {
   const rows: FeeScheduleRow[] = [
     mode === "quote"
-      ? { name: "Flat-fee quote", amount: money(quote) }
+      ? { name: example && posted ? `Lawyer: middle of ${posted.firms} posted flat fees` : "Flat-fee quote", amount: money(quote) }
       : { name: `Lawyer: ${hoursText(hours)} at ${money(rate)}`, amount: money(timeCost(hours, rate).lawyer) },
   ];
   if (fee) rows.push({ name: fee.label, amount: money(fee.amount), detail: fee.note });
@@ -41,8 +42,8 @@ export function rowsOf({ mode, hours, rate, quote, fee, feeNote }: Answer): FeeS
   return rows;
 }
 
-const totalLabel = ({ mode, fee }: Answer) => {
-  if (mode === "quote") return fee ? "Quote and filing fee" : "The quote";
+const totalLabel = ({ mode, fee }: Answer, example: boolean) => {
+  if (mode === "quote" && !example) return fee ? "Quote and filing fee" : "The quote";
   return fee ? "Lawyer and filing fee" : "Lawyer's time";
 };
 
@@ -51,33 +52,52 @@ interface AnswerPanelProps {
   kind: "example" | "pending" | "yours";
   /** Name the matter and state in the words above the number. */
   namePlace?: boolean;
+  /** Where all posted fees are shown. */
+  postedHref?: string;
 }
 
 /** The figure and what it is made of. It stands first on a phone, so nothing else is in it. */
-export function AnswerPanel({ answer, kind, namePlace = false }: AnswerPanelProps) {
-  const { category, stateCode, mode, hours, rate, ownRate } = answer;
+export function AnswerPanel({ answer, kind, namePlace = false, postedHref }: AnswerPanelProps) {
+  const { category, stateCode, mode, hours, rate, ownRate, quote } = answer;
   const state = proseState(STATE_MAP.get(stateCode)?.name ?? stateCode);
+  const example = kind !== "yours";
+  const posted = mode === "quote" ? answer.posted : null;
 
   return (
     <div className="rounded-md bg-teal-50 p-3 sm:p-6">
       <h2 className="sr-only">
-        {CATEGORY_MAP.get(category)?.displayName ?? category}: lawyer time and filing fee in {state}
+        {CATEGORY_MAP.get(category)?.displayName ?? category}: lawyer and filing fee in {state}
       </h2>
-      <p className="text-base text-slate-700">{answerCaption({ kind, mode, category, stateCode, namePlace })}</p>
-      <p className="mt-2 text-base font-semibold text-slate-900">{totalLabel(answer)}</p>
+      <p className="text-base text-slate-700">{answerCaption({ kind, mode, category, stateCode, namePlace, posted })}</p>
+      <p className="mt-2 text-base font-semibold text-slate-900">{totalLabel(answer, example)}</p>
       <p
         data-visit-answer="cost_calculator"
         className={`text-5xl font-bold tabular-nums lg:text-6xl ${kind === "pending" ? "text-slate-600" : "text-teal-700"}`}
       >
         {money(totalOf(answer))}
       </p>
-      <FeeSchedule caption="What the total is made of" rows={rowsOf(answer)} className="mt-2" />
-      {mode === "quote" && (
+      <FeeSchedule caption="What the total is made of" rows={rowsOf(answer, example)} className="mt-2" />
+      {posted && (
+        <>
+          <p className="mt-2 text-base text-slate-900">
+            {example ? `The middle half of these firms ask ${money(posted.low)} to ${money(posted.high)}.` : amongPosted(quote, posted)}
+          </p>
+          <p className="mt-2 text-sm text-slate-600">
+            {`Prices of ${posted.firms} firms in ${posted.states} states, read ${posted.read}. Firms that post prices may not be typical.`}{" "}
+            {postedHref && (
+              <Link href={postedHref} className={TEXT_LINK}>
+                See them all
+              </Link>
+            )}
+          </p>
+        </>
+      )}
+      {mode === "quote" && !posted && (
         <p className="mt-2 text-base text-slate-900">
           That quote equals about {hoursText(hours)} at {money(rate)} an hour, the average in {state}.
         </p>
       )}
-      {!ownRate && (
+      {!ownRate && !posted && (
         <p className="mt-2 text-sm text-slate-600">
           Average lawyer rate in {state}: {money(rate)} an hour (<Outside url={RATE_CREDIT.url} label={RATE_CREDIT.label} />)
         </p>
@@ -112,16 +132,20 @@ interface AnswerDetailsProps {
 
 /** What the total leaves out, the same rate at other hours, the fee's source and where to read on. */
 export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsProps) {
-  const { category, rate, fee } = answer;
+  const { category, mode, rate, fee, posted } = answer;
   // A DUI page says it in its lead already.
   const notice = category === "dui" && causesHref?.startsWith("#") ? null : noticeFor(answer);
   return (
     <div className="space-y-3">
       {notice && <p className="max-w-note text-base text-slate-900">{notice}</p>}
       <p className="max-w-note text-sm text-slate-700">
-        Not in the total: {fee ? "" : "government fees, "}service of papers, experts, copies and other costs.
+        {category === "bankruptcy"
+          ? "Not in the total: the two courses the law requires, copies and other costs."
+          : `Not in the total: ${fee ? "" : "government fees, "}service of papers, experts, copies and other costs.`}
       </p>
-      <HoursCostTable rate={rate} caption={`The lawyer's time alone at ${money(rate)} an hour`} showCaption />
+      {!(mode === "quote" && posted) && (
+        <HoursCostTable rate={rate} caption={`The lawyer's time alone at ${money(rate)} an hour`} showCaption />
+      )}
       {fee && (
         <p className="text-sm text-slate-600 [overflow-wrap:anywhere]">
           Source of the filing fee: <Outside url={fee.source.url} label={fee.source.label} />
@@ -135,7 +159,7 @@ export function AnswerDetails({ answer, causesHref, timingHref }: AnswerDetailsP
         )}{" "}
         {causesHref?.startsWith("#") ? (
           <a href={causesHref} className={STANDALONE_LINK}>
-            What moves the hours
+            {driversHeading(category)}
           </a>
         ) : (
           causesHref && (

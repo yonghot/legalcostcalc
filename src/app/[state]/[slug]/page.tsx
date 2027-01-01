@@ -149,24 +149,18 @@ export default async function StateCategoryPage({ params }: PageProps) {
       {!byHours && getFacts(stateInfo.code, "fees/contingency-limit").length > 0 && `The official rule on that share in ${where} is below. `}
       {!byHours && `We have no official figure for the usual share in ${where}. It is the percentage written in your fee agreement; enter it below.`}
       {categoryInfo.slug === "divorce" && `${leadFigures(stateInfo.code, categoryInfo.slug).join(" ")} `}
-      {byHours && pair.rate && (
+      {byHours && categoryInfo.slug !== "bankruptcy" && pair.rate && (
         <>
           Lawyers in {where} charge {formatCurrency(pair.rate)} an hour on average (<RateCredit />).{" "}
         </>
       )}
       {categoryInfo.slug !== "divorce" && leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
-      {categoryInfo.slug === "bankruptcy" && (
+      {categoryInfo.slug === "bankruptcy" && chapter7LawyerFee(stateInfo.code).length > 0 && (
         <>
           {" "}
-          {chapter7LawyerFee(stateInfo.code).length === 0 && (
-            <>
-              <Link href="/category/bankruptcy#chapter-7-lawyer-fee" className={TEXT_LINK}>
-                See what four courts elsewhere have said
-              </Link>
-              {". "}
-            </>
-          )}
-          {'If you have a quote, enter it under "I have a flat-fee quote".'}
+          <a href="#chapter-7-lawyer-fee" className={TEXT_LINK}>
+            {`What a court in ${where} says about a Chapter 7 lawyer's fee`}
+          </a>
         </>
       )}
       {categoryInfo.slug === "dui" && (
@@ -202,7 +196,7 @@ export default async function StateCategoryPage({ params }: PageProps) {
         name={`${categoryInfo.displayName} Cost Calculator: ${stateInfo.name}`}
         description={
           byHours
-            ? `Free calculator: your hours times the average hourly lawyer rate in ${where}, plus a government filing fee where there is one.`
+            ? `Free calculator: a flat fee, or your hours times the average hourly lawyer rate in ${where}, plus a government filing fee where there is one.`
             : "Free calculator: what is left of a settlement after the lawyer's share and costs."
         }
         url={canonicalUrl}

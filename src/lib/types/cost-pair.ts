@@ -1,4 +1,5 @@
 import type { FilingFee } from "@/lib/services/official-facts-service";
+import type { PostedFees } from "@/lib/types/posted-fees";
 
 /** What the calculator needs to know about one matter in one state. */
 export interface CostPair {
@@ -10,4 +11,6 @@ export interface CostPair {
   fees: readonly FilingFee[];
   /** The filing fee in words where it is not one plain amount. */
   feeNote: string | null;
+  /** What law firms across the country post as a flat fee, by the id of the filing it is for. */
+  posted: Readonly<Record<string, PostedFees>>;
 }

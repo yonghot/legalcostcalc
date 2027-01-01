@@ -59,7 +59,7 @@ export default function NotFound() {
             {popularCategories.map((cat) => (
               <li key={cat.slug}>
                 <Link href={`/category/${cat.slug}`} className={STANDALONE_LINK}>
-                  {hubTitle(cat.slug, cat.displayName)}
+                  {hubTitle(cat.displayName)}
                 </Link>
               </li>
             ))}

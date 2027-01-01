@@ -3,7 +3,7 @@ import Link from "next/link";
 import { FOCUS_RING } from "@/lib/utils/styles";
 
 /** "$50 - $100" and "33% – 40%" as one kind of range. */
-const rangeText = (amount: string): string => amount.replace(/(\d%?) ?[-–] ?(?=\$?\d)/g, "$1–");
+export const rangeText = (amount: string): string => amount.replace(/(\d%?) ?[-–] ?(?=\$?\d)/g, "$1–");
 
 const LEADER = "mb-1.5 min-w-0 flex-1 border-b-2 border-dotted border-slate-300";
 

@@ -3,9 +3,10 @@
 import { useRef, type ReactNode } from "react";
 import { Label } from "@/components/ui/label";
 import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
-import { MAX_QUOTE, type CalcMode, type EntryBox, type EntryProblem } from "@/lib/calculator-answer";
+import { MAX_QUOTE, money, type CalcMode, type EntryBox, type EntryProblem } from "@/lib/calculator-answer";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import type { FilingFee } from "@/lib/services/official-facts-service";
+import type { PostedFees } from "@/lib/types/posted-fees";
 import { proseState } from "@/lib/utils/format";
 import { BUTTON_OUTLINE, FOCUS_RING } from "@/lib/utils/styles";
 import { HOUR_STEPS, MAX_HOURS, MAX_RATE } from "@/lib/utils/time-cost";
@@ -14,12 +15,12 @@ const upTo = (max: number) => max.toLocaleString("en-US");
 const MESSAGES: Record<EntryBox, Record<EntryProblem["reason"], string>> = {
   hours: { missing: "Enter the number of hours.", invalid: `Enter a number of hours above 0, up to ${upTo(MAX_HOURS)}.` },
   rate: { missing: "Enter an hourly rate.", invalid: `Enter a rate above 0, up to $${upTo(MAX_RATE)} an hour.` },
-  quote: { missing: "Enter the amount of the quote.", invalid: `Enter an amount above 0, up to $${upTo(MAX_QUOTE)}.` },
+  quote: { missing: "Enter the flat fee.", invalid: `Enter an amount above 0, up to $${upTo(MAX_QUOTE)}.` },
 };
 
 const MODES: readonly (readonly [CalcMode, string])[] = [
-  ["hours", "I know the hours"],
-  ["quote", "I have a flat-fee quote"],
+  ["hours", "By the hour"],
+  ["quote", "A flat fee"],
 ];
 
 const CHOICE = "flex min-h-11 cursor-pointer items-center gap-2 text-base text-slate-900";
@@ -75,6 +76,10 @@ interface FilingChoiceProps {
   onFiling: (id: string) => void;
 }
 
+/** "Chapter 7 filing fee" → "Chapter 7"; "Court filing fee, no minor children" → "No minor children". */
+const filingName = (label: string): string =>
+  label.replace(/ filing fee$/, "").replace(/^[\w ]+ fee, (.)/, (_, first: string) => first.toUpperCase());
+
 /** Which filing, where there is more than one; an empty marked box otherwise. */
 export function FilingChoice({ fees, filing, onFiling }: FilingChoiceProps) {
   if (fees.length < 2) return <div hidden data-visit-field="filing" />;
@@ -92,7 +97,7 @@ export function FilingChoice({ fees, filing, onFiling }: FilingChoiceProps) {
             onChange={() => onFiling(fee.id)}
             className={DOT}
           />
-          {fee.label}
+          {filingName(fee.label)}
         </label>
       ))}
     </Choices>
@@ -124,6 +129,7 @@ export function HoursField({ value, problem, onType }: HoursFieldProps) {
 
 interface CaseChooserProps {
   fees: readonly FilingFee[];
+  posted: PostedFees | null;
   filing: string;
   mode: CalcMode;
   hours: string;
@@ -138,7 +144,7 @@ interface CaseChooserProps {
 }
 
 /** What the visitor brings to the calculation: the filing, the hours or a quote, and the rate. */
-export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName, ownRate, problem, onFiling, onMode, onType }: CaseChooserProps) {
+export function CaseChooser({ fees, posted, filing, mode, hours, rate, quote, stateName, ownRate, problem, onFiling, onMode, onType }: CaseChooserProps) {
   const root = useRef<HTMLDivElement>(null);
   useEarlyInput(root);
 
@@ -148,7 +154,7 @@ export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName,
       {/* When Back loads the page anew, Chrome refills the radios alone, except in a form with autocomplete="off". */}
       <form id="case-form" method="dialog" autoComplete="off" hidden />
       <FilingChoice fees={fees} filing={filing} onFiling={onFiling} />
-      <Choices field="mode" legend="What do you have?">
+      <Choices field="mode" legend="How does the lawyer charge?">
         {MODES.map(([option, label]) => (
           <label key={option} htmlFor={`mode-${option}`} className={CHOICE}>
             <input
@@ -179,8 +185,23 @@ export function CaseChooser({ fees, filing, mode, hours, rate, quote, stateName,
         )}
       </div>
 
-      <div data-visit-field="quote" hidden={mode !== "quote"}>
-        <Amount id="quote" label="The quote" prefix="$" value={quote} problem={problem} onType={onType} />
+      <div data-visit-field="quote" hidden={mode !== "quote"} className="space-y-2">
+        <Amount id="quote" label="How much is the flat fee?" prefix="$" value={quote} problem={problem} onType={onType} />
+        {fees.length > 0 && <p className="text-sm text-slate-600">Leave out the court&apos;s filing fee: it is added.</p>}
+        {posted && (
+          <>
+            <p className="text-sm text-slate-600">
+              {`No quote yet? Try a low, a middle or a high one of ${posted.firms} ${posted.name}:`}
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {[posted.low, posted.middle, posted.high].map((price) => (
+                <button key={price} type="button" onClick={() => onType("quote", String(price))} className={BUTTON_OUTLINE}>
+                  {money(price)}
+                </button>
+              ))}
+            </div>
+          </>
+        )}
       </div>
     </div>
   );

@@ -83,7 +83,7 @@ const PROSE = "max-w-read space-y-4 text-base text-slate-700";
 const TERM = "font-semibold text-slate-900";
 
 export const metadata: Metadata = buildMeta({
-  title: `Chapter 7 Means Test: Income Limits by State (${familyYear(DATE_KEY) ?? latestContentYear()})`,
+  title: `Chapter 7 Income Limits by State (${familyYear(DATE_KEY) ?? latestContentYear()}): Means Test Table`,
   description: DESCRIPTION,
   path: PAGE_PATH,
   skipFit: true,

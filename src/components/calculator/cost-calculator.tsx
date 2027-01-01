@@ -16,7 +16,18 @@ import { calcBlocked } from "@/lib/visit-events";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { useCalculatorPersistence } from "@/lib/hooks/use-calculator-persistence";
 import { ContinueBanner } from "@/components/shared/continue-banner";
-import { buildAnswer, entryProblem, exampleAnswer, isHourly, money, totalOf, type Answer, type Entries } from "@/lib/calculator-answer";
+import {
+  buildAnswer,
+  entryProblem,
+  exampleAnswer,
+  isHourly,
+  money,
+  postedFor,
+  startMode,
+  totalOf,
+  type Answer,
+  type Entries,
+} from "@/lib/calculator-answer";
 import { answerCaption } from "@/lib/case-caption";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { BUTTON_TEXT, STANDALONE_LINK } from "@/lib/utils/styles";
@@ -56,7 +67,7 @@ export function CostCalculator({
   const keepAs = ["cost", askPlace && "home", initialCategory, initialState].join("|");
   const [category, setCategory] = useKept(`${keepAs}|category`, initialCategory || "");
   const [stateCode, setStateCode] = useKept(`${keepAs}|state`, initialState || "");
-  const [mode, setMode] = useKept<Entries["mode"]>(`${keepAs}|mode`, "hours");
+  const [chosenMode, setMode] = useKept<Entries["mode"] | null>(`${keepAs}|mode`, null);
   const [hours, setHours] = useKept(`${keepAs}|hours`, "");
   const [rate, setRate] = useKept<string | null>(`${keepAs}|rate`, null);
   const [quote, setQuote] = useKept(`${keepAs}|quote`, "");
@@ -64,6 +75,7 @@ export function CostCalculator({
   const [answer, setAnswer] = useKept<Answer | null>(`${keepAs}|answer`, null);
   const [pressed, setPressed] = useState(false);
   const [changing, setChanging] = useState(false);
+  const mode = chosenMode ?? (hours.trim() ? "hours" : quote.trim() ? "quote" : startMode(category));
   const placeFirst = Boolean(askPlace || !initialCategory || !initialState);
   const missing = !category ? "category" : !stateCode ? "state" : null;
   const asked = pressed ? missing : null;
@@ -177,14 +189,15 @@ export function CostCalculator({
   }, [persistence, apply]);
 
   // The example is the page's own pair; the answer is what was asked, never what is selected now.
-  const example = own && isHourly(own.category) ? exampleAnswer(own) : null;
+  const example = own && isHourly(own.category) ? exampleAnswer(own, filing) : null;
   const shown = hourly ? (answer ?? example) : null;
-  const other = shown && ((category && category !== shown.category) || (stateCode && stateCode !== shown.stateCode) || mode === "quote");
+  const other = shown && ((category && category !== shown.category) || (stateCode && stateCode !== shown.stateCode) || mode !== shown.mode);
   const kind = answer ? "yours" : other ? "pending" : "example";
   const ofThisPage = !placeFirst && shown?.category === initialCategory && shown?.stateCode === initialState;
   const namePlace = Boolean(shown) && (kind === "pending" || !ofThisPage);
   // Never a link with the chosen matter or state in it (sensitive site).
   const causesHref = monetizationDisabled ? undefined : ofThisPage ? "#how-costs-work" : "/how-legal-fees-work";
+  const postedHref = causesHref?.startsWith("#") && shown ? `/category/${shown.category}#posted-prices` : undefined;
   const timingHref = causesHref?.startsWith("#") && shown?.category === "bankruptcy" ? "#when-costs-come-up" : undefined;
 
   return (
@@ -196,7 +209,7 @@ export function CostCalculator({
       >
         {/* First in the page: a phone shows the figure before the boxes. */}
         <div ref={resultRef} data-visit-section="answer" className="min-w-0 scroll-mt-20 lg:col-start-2 lg:row-start-1">
-          {shown && <AnswerPanel answer={shown} kind={kind} namePlace={namePlace} />}
+          {shown && <AnswerPanel answer={shown} kind={kind} namePlace={namePlace} postedHref={postedHref} />}
           {!hourly && (
             <div className="rounded-md bg-teal-50 p-3 sm:p-6">
               <p className="text-base text-slate-900">On this site a personal injury case is worked out from the settlement, not from hours.</p>
@@ -243,6 +256,7 @@ export function CostCalculator({
             <>
               <CaseChooser
                 fees={pair?.fees ?? []}
+                posted={pair && postedFor(pair, filing)}
                 filing={filing}
                 mode={mode}
                 hours={hours}

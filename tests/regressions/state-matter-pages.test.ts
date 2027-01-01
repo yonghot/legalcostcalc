@@ -4,10 +4,10 @@ import { renderPage } from "./helpers/render";
 import MatterPage, { generateMetadata } from "@/app/[state]/[slug]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { chapter13Lead, chapter13LawyerFee, chapter7LawyerFee } from "@/lib/seo/pair-text";
-import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
+import { chapter13LawyerFee, chapter7LawyerFee } from "@/lib/seo/pair-text";
 import { getFacts } from "@/lib/services/official-facts-service";
-import { formatCurrency, proseState } from "@/lib/utils/format";
+import { postedFees } from "@/lib/services/posted-fees-service";
+import { proseState } from "@/lib/utils/format";
 
 vi.mock("@/components/calculator/cost-calculator", () => ({ CostCalculator: () => "[hours calculator]" }));
 
@@ -58,20 +58,20 @@ describe("the state x matter page", () => {
 });
 
 describe("a bankruptcy page", () => {
-  it("opens with the state's rate and credit, the court fees and the Chapter 13 lawyer's fee where one was read", () => {
+  it("opens with the court fees, where the example's fee comes from and the state's own court figures, in few words", () => {
     for (const { code, slug, name } of STATES) {
       const text = lead(pages.get(`${slug}/bankruptcy`)!);
-      expect(text, slug).toContain(`Lawyers in ${proseState(name)} charge ${formatCurrency(getLawyerRate(code)!)} an hour on average ( ${LAWYER_RATE_SOURCE.name}, ${LAWYER_RATE_SOURCE.updated} )`);
+      expect(text.length, text).toBeLessThanOrEqual(420);
       expect(text, slug).toContain("$338 for Chapter 7 and $313 for Chapter 13");
       const fee = chapter13LawyerFee(code);
-      expect(Boolean(chapter13Lead(code)), slug).toBe(Boolean(fee));
       const said = chapter7LawyerFee(code);
-      const missing = `We have no official figure for what a Chapter 7 lawyer charges in ${proseState(name)}.`;
-      expect(text.includes(missing), slug).toBe(said.length === 0);
-      expect(text.includes("See what four courts elsewhere have said"), slug).toBe(said.length === 0);
-      for (const fact of said) expect(text, slug).toContain(fact.summary);
-      expect(text, slug).toContain("If you have a quote, enter it under &quot;I have a flat-fee quote&quot;.");
-      if (fee) expect(text, slug).toContain(chapter13Lead(code)!);
+      const { firms, states } = postedFees("ch7")!;
+      expect(text, slug).toContain(`the example takes the middle of what ${firms} law firms in ${states} states post for Chapter 7`);
+      expect(text.includes(`as we have no figure for ${proseState(name)} alone.`), slug).toBe(said.length === 0);
+      expect(text.includes(`What a court in ${proseState(name)} says about a Chapter 7 lawyer's fee`), slug).toBe(said.length > 0);
+      for (const fact of said) expect(plain(pages.get(`${slug}/bankruptcy`)!), slug).toContain(fact.summary);
+      expect(text.includes("for a Chapter 13 lawyer, with conditions."), slug).toBe(Boolean(fee));
+      if (fee) expect(text, slug).toContain(`name ${fee} for a Chapter 13 lawyer`);
     }
     expect(chapter13LawyerFee("FL")).toBe("$5,000");
     expect(chapter13LawyerFee("CA")).toBe("$5,200 to $12,700");

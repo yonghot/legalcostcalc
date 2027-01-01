@@ -141,7 +141,7 @@ export function searchSite(query: string, pages: readonly CostPage[]): SearchRes
   });
   const hubs = [
     ...[...states.values()].map((s) => ({ label: `Legal Costs in ${proseState(s.name)}`, href: `/${s.slug}` })),
-    ...[...matters.values()].map((c) => ({ label: hubTitle(c.slug, c.displayName), href: `/category/${c.slug}` })),
+    ...[...matters.values()].map((c) => ({ label: hubTitle(c.displayName), href: `/category/${c.slug}` })),
   ];
   const usual = states.size > 0 && matters.size > 0 ? [...matches, ...hubs] : [...hubs, ...matches];
 

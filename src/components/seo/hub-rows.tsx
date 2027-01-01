@@ -1,13 +1,12 @@
-import { Fragment, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { FactDetail, lineAmount } from "@/components/seo/fact-group-section";
 import type { FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { CATEGORIES } from "@/lib/constants/categories";
-import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { STATES } from "@/lib/constants/states";
 import { isIndexable } from "@/lib/index-policy";
-import { STATE_ROW_FACTS, TABLE_LABELS } from "@/lib/seo/hub-figures";
-import { filingFeeSentences, hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
-import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
+import { STATE_ROW_FACTS } from "@/lib/seo/hub-figures";
+import { hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
+import { getFacts, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
 import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
 
@@ -33,6 +32,19 @@ const BELOW: Readonly<Record<string, { href: string; label: string }>> = {
   "estate-planning": { href: "#home-and-estate", label: "Small estate limit" },
 };
 
+/** Figures of the hubs' tables that no other block of the state page shows; where the matter has a page of its own they stand there. */
+const HUB_TABLE_FACTS: Readonly<Record<string, readonly FactKey[]>> = {
+  divorce: ["divorce/waiting-period"],
+  dui: ["dui/license-suspension"],
+  bankruptcy: ["bankruptcy/homestead-exemption", "bankruptcy/vehicle-exemption"],
+};
+
+const labelled = (fact: OfficialFact) => (
+  <span key={fact.id} className="mt-3 block">
+    <span className="block text-base font-medium text-slate-900">{fact.label}</span> <FactDetail fact={fact} />
+  </span>
+);
+
 /** One line per matter; the name links only where the index policy keeps the page. */
 export function stateRows(stateCode: string, stateName: string): FeeScheduleRow[] {
   return [...CATEGORIES]
@@ -51,6 +63,14 @@ export function stateRows(stateCode: string, stateName: string): FeeScheduleRow[
       const below = BELOW[category.slug];
       if (below && getFacts(stateCode, BELOW_FACT[category.slug]!).length > 0) detail = anchor(below.href, below.label);
       const href = isIndexable(stateCode, category.slug) ? `/${STATE_SLUG.get(stateCode)}/${category.slug}-cost` : undefined;
+      const more = href ? [] : (HUB_TABLE_FACTS[category.slug] ?? []).flatMap((key) => getFacts(stateCode, key));
+      if (more.length > 0) {
+        detail = (
+          <>
+            {detail} {more.map(labelled)}
+          </>
+        );
+      }
       // The row stays as the target of the tables' /state#matter links.
       return {
         id: category.slug,
@@ -69,45 +89,3 @@ const BELOW_FACT: Readonly<Record<string, FactKey>> = {
 };
 
 const STATE_SLUG = new Map(STATES.map((state) => [state.code, state.slug]));
-
-/** One line per state with the matter's official figures; empty for a matter with federal figures only. */
-export function categoryRows(categorySlug: string): FeeScheduleRow[] {
-  const keys = MATTER_TABLE_FACTS[categorySlug] ?? [];
-  if (keys.length === 0) return [];
-  return [...STATES]
-    .sort((a, b) => a.name.localeCompare(b.name))
-    .map((state) => {
-      const found = keys.map((key) => ({ key, facts: getFacts(state.code, key) }));
-      const first = found[0]!.facts[0];
-      const details = found.flatMap(({ key, facts }, index) => {
-        if (facts.length === 0 && key === "divorce/filing-fee") {
-          return [<span key={key} className="block">{filingFeeSentences(state.code).join(" ")}</span>];
-        }
-        if (facts.length === 0) {
-          return index === 0 ? [] : [<span key={key} className="block">{`${TABLE_LABELS[key]}: ${NOT_READ.toLowerCase()}`}</span>];
-        }
-        return facts.map((fact) => (
-          <span key={`${key}-${fact.place ?? fact.id}`} className="block">
-            <span className="block font-medium">{fact.place ? `${TABLE_LABELS[key]}, ${fact.place}` : TABLE_LABELS[key]}</span>{" "}
-            <FactDetail fact={fact} />
-          </span>
-        ));
-      });
-      if (categorySlug === "personal-injury") {
-        for (const fact of getFacts(state.code, "fees/contingency-limit")) {
-          details.push(
-            <span key={`fees/contingency-limit-${fact.id}`} className="block">
-              <span className="block font-medium">Limit on the lawyer&apos;s share</span> <FactDetail fact={fact} />
-            </span>,
-          );
-        }
-      }
-      return {
-        id: state.slug,
-        name: state.name,
-        href: isIndexable(state.code, categorySlug) ? `/${state.slug}/${categorySlug}-cost` : `/${state.slug}#${categorySlug}`,
-        amount: first ? lineAmount(first) : categorySlug === "divorce" ? null : NOT_READ,
-        detail: details.length > 0 ? details.map((line) => <Fragment key={line.key}>{line} </Fragment>) : undefined,
-      };
-    });
-}

@@ -2,6 +2,7 @@ import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { STATE_MAP } from "@/lib/constants/states";
 import { filingFeeSentences, getDivorceFacts, statewideFee, type FeeValue } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
+import { postedFees } from "@/lib/services/posted-fees-service";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import { datedAmount } from "@/lib/utils/dated-amount";
@@ -48,19 +49,22 @@ const shortFigures = (stateCode: string, keys: readonly FactKey[]): string[] =>
     return [`${fact.label}: ${datedAmount(fact)}.`];
   });
 
-/** Chapter 13 in the lead: one court's own words, or the range where districts differ. */
-export function chapter13Lead(stateCode: string): string | null {
-  const range = chapter13LawyerFee(stateCode);
-  if (!range) return null;
-  const facts = getFacts(stateCode, "bankruptcy/chapter-13-lawyer-fee");
-  const paid = "Part of it can be paid through the repayment plan.";
-  if (facts.length === 1) return `${facts[0]!.summary} ${paid}`;
-  const unread = facts.filter((fact) => !fact.amount).map((fact) => ` We have no figure for the ${fact.place}.`);
-  return `Each bankruptcy court district here has its own rule for a Chapter 13 lawyer's fee, with figures of ${range}. They come with conditions and are not a quote.${unread.join("")} ${paid}`;
-}
-
 /** What a court in the state has said about a Chapter 7 lawyer's fee. */
 export const chapter7LawyerFee = (stateCode: string): readonly OfficialFact[] => getFacts(stateCode, "bankruptcy/chapter-7-lawyer-fee");
+/** The example's lawyer fee comes from firms across the country; the court rules are the state's own. */
+function bankruptcyFigures(stateCode: string): string[] {
+  const { chapter7, chapter13 } = bankruptcyCourtFees(stateCode);
+  const { firms, states } = postedFees("ch7")!;
+  const where = proseState(STATE_MAP.get(stateCode)!.name);
+  const alone = chapter7LawyerFee(stateCode).length > 0 ? "" : `, as we have no figure for ${where} alone`;
+  const rule = chapter13LawyerFee(stateCode);
+  return [
+    `The court fee is ${chapter7} for Chapter 7 and ${chapter13} for Chapter 13.`,
+    `Many lawyers ask one flat fee on top: the example takes the middle of what ${firms} law firms in ${states} states post for Chapter 7${alone}.`,
+    ...(rule ? [`Court rules in ${where} name ${rule} for a Chapter 13 lawyer, with conditions.`] : []),
+  ];
+}
+
 const NO_WILL_FIGURE = "We have no official figure for drafting a will or trust; the figures below are about probate.";
 
 const ESTATE_FEE_VERB: Readonly<Record<string, string>> = { CA: "sets", FL: "presumes", IA: "caps", WY: "sets" };
@@ -123,18 +127,7 @@ export function hearingDeadline(stateCode: string): string | null {
 
 /** The state's main figures for a matter, as short sentences for the lead. */
 export function leadFigures(stateCode: string, categorySlug: string): string[] {
-  if (categorySlug === "bankruptcy") {
-    const { chapter7, chapter13 } = bankruptcyCourtFees(stateCode);
-    const lawyer = chapter13Lead(stateCode);
-    const said = chapter7LawyerFee(stateCode);
-    const where = proseState(STATE_MAP.get(stateCode)!.name);
-    return [
-      `The court fee is ${chapter7} for Chapter 7 and ${chapter13} for Chapter 13.`,
-      ...said.map((fact) => fact.summary),
-      ...(lawyer ? [lawyer] : []),
-      ...(said.length === 0 ? [`We have no official figure for what a Chapter 7 lawyer charges in ${where}.`] : []),
-    ];
-  }
+  if (categorySlug === "bankruptcy") return bankruptcyFigures(stateCode);
   // No personal injury figure here: a deadline or fee limit cut to its amount drops the case it applies to.
   if (categorySlug === "personal-injury") return [];
   if (categorySlug === "divorce") return divorceFigures(stateCode);
@@ -180,15 +173,21 @@ export function pairTitle(category: CategoryInfo, state: StateInfo): string {
 export function pairDescription(category: CategoryInfo, state: StateInfo): string {
   const where = proseState(state.name);
   if (category.slug === "bankruptcy") {
-    const { chapter7, chapter13 } = bankruptcyCourtFees(state.code);
-    const lawyer = chapter13LawyerFee(state.code);
-    const lead = `Bankruptcy lawyer costs in ${where}: average hourly rate, ${chapter7} and ${chapter13} court fees`;
-    return fit(
+    const { chapter7 } = bankruptcyCourtFees(state.code);
+    const { firms, states, middle } = postedFees("ch7")!;
+    const posted = `${formatCurrency(middle)} is the middle of ${firms} Chapter 7 fees posted in ${states} states`;
+    const rule =
       chapter7LawyerFee(state.code).length > 0
-        ? [`${lead}, and what the court says about lawyers' fees.`, `${lead}.`]
-        : lawyer
-        ? [`${lead}, and the court rule on a Chapter 13 lawyer's fee.`, `${lead}.`]
-        : [`${lead}, and when the Chapter 7 fee can be waived.`, `${lead}.`],
+        ? "what the court says about lawyers' fees"
+        : chapter13LawyerFee(state.code)
+          ? "the Chapter 13 fee rule"
+          : null;
+    return fit(
+      [
+        ...(rule ? [`Bankruptcy in ${where}: ${posted}. Court fee ${chapter7}, average hourly rate and ${rule}.`] : []),
+        `Bankruptcy in ${where}: ${posted}. Court fee ${chapter7} and ${rule ?? "when it can be waived"}.`,
+        `Bankruptcy in ${where}: ${posted}. Court fee ${chapter7}.`,
+      ],
       MAX_DESCRIPTION,
     );
   }

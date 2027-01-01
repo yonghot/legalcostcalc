@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import Link from "next/link";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { RateCredit } from "@/components/seo/rate-credit";
@@ -8,10 +9,11 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { getFamilyDate } from "@/lib/content-dates";
 import { PUBLISHER } from "@/lib/constants/publisher";
+import { MAX_STATE_SHARE, MIN_FIRMS, MIN_STATES } from "@/lib/services/posted-fees-service";
 import { PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 
 const DESCRIPTION =
-  "How LegalCostCalc reads its figures: official sources with the day read, one average hourly lawyer rate per state, and what we do not have.";
+  "How LegalCostCalc reads its figures: official sources with the day read, average hourly lawyer rates, posted flat fees, and what we do not have.";
 
 export const metadata: Metadata = buildMeta({
   title: "About LegalCostCalc: how the figures are read",
@@ -45,7 +47,7 @@ export default function AboutPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title="About LegalCostCalc"
-          lead="Court and agency figures with their sources, one average hourly lawyer rate per state, and a calculator that works from the hours you enter."
+          lead="Court and agency figures with their sources, one average hourly lawyer rate per state, flat fees that law firms post, and a calculator that works from the hours or the quote you enter."
           updated={dateRecord}
           style="day"
         />
@@ -71,10 +73,31 @@ export default function AboutPage() {
               work. It is not the rate of divorce, criminal or any other kind of lawyer, and not a quote from a firm.
             </p>
             <p>
-              The calculator multiplies the hours you enter by that rate, or by a rate you type, and adds the
-              court&apos;s filing fee where it is one plain amount. Service of papers, experts and copies are not in the
-              total.
+              The calculator multiplies the hours you enter by that rate, or by a rate you type, or takes a flat fee
+              instead. It adds the court&apos;s filing fee where it is one plain amount. Service of papers, experts and
+              copies are not in the total.
             </p>
+          </div>
+        </Section>
+
+        <Section heading="What the posted flat fees are">
+          <div className={BODY}>
+            <p>
+              For a{" "}
+              <Link href="/category/bankruptcy#posted-prices" className={TEXT_LINK}>
+                bankruptcy
+              </Link>{" "}
+              and for a{" "}
+              <Link href="/category/divorce#posted-prices" className={TEXT_LINK}>
+                divorce both spouses agree on
+              </Link>
+              , we read the flat fees that law firms post on their own websites. The rules were written down before the
+              first price was read, and no price was left out for being high or low.
+            </p>
+            <p>
+              {`A figure is shown only from at least ${MIN_FIRMS} firms in at least ${MIN_STATES} states, with no more than ${MAX_STATE_SHARE * 100}% of them in one state. Prices that only say where they start, limited offers, prices for members and pages dated 2024 or earlier are not in it. A second reader opened every page again.`}
+            </p>
+            <p>Firms that post their prices may not be typical of all firms. We name no firm, and none paid to be counted.</p>
           </div>
         </Section>
 
@@ -82,7 +105,7 @@ export default function AboutPage() {
           <ul className="max-w-read list-disc space-y-2 pl-5 text-base text-slate-700">
             <li>How many hours a case takes. That number is yours, from a lawyer or a fee agreement.</li>
             <li>Hourly rates by kind of lawyer or by city.</li>
-            <li>What any firm charges, or what a whole case ends up costing.</li>
+            <li>What a firm that posts no price charges, or what a whole case ends up costing.</li>
             <li>Every figure for every state. One that was not read is left out or marked as not read.</li>
           </ul>
         </Section>

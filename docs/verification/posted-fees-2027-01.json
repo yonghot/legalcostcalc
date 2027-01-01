@@ -1,0 +1,31 @@
+{
+ "what": "Flat fees that U.S. law firms post on their own websites, read one by one. The site prints the middle and the middle half of a kind, never a firm's name.",
+ "readOn": [
+  "2027-01-01",
+  "2027-01-02"
+ ],
+ "rules": [
+  "Written down on January 1, 2027, before the survey began, in the brief of the readers; kept as it was after the results came in.",
+  "One unit is one law firm. Several offices or several websites of one firm count once.",
+  "Only a private law firm that takes the general public, and only its own flat fee for its own work, posted with an amount on its own website.",
+  "Each price is written down as fixed, as a range (top at most three times the bottom; counted as its middle) or as \"from\". A \"from\" price is counted but left out of the middle.",
+  "Left out: limited offers, prices for members or existing clients, \"$0 down\" without the total, document-preparation services, directories and blogs, legal aid, pages dated 2024 or earlier. No price is left out because it looks high or low.",
+  "Firms were found with a web search by city, without words such as cheap or affordable.",
+  "A kind is printed only with at least 10 firms in at least 5 states and at most 30 percent of them in one state.",
+  "Prices with and without the court's fee are not mixed: the site prints those without it.",
+  "A second reader opened every page again and compared every price.",
+  "The names, pages and words behind the prices are kept outside this repository, because a firm's name is often a person's name."
+ ],
+ "decidedAfterAFirstLook": [
+  "On January 2, 2027, after a first look at preliminary middles, doubtful cases were settled by each page's wording, not by its amount, the same way for all of them: pages that still give a court fee replaced years ago and carry no date after 2024 are left out; so is a firm whose undated pages give two prices for the same work; so are services where the person files the papers or goes to court without the lawyer."
+ ],
+ "counts": {
+  "collected": 299,
+  "readTwice": 299,
+  "addedBySecondReader": 8,
+  "changed": 13,
+  "leftOut": 41,
+  "kept": 266,
+  "firms": 164
+ }
+}

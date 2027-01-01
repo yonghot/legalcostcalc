@@ -151,7 +151,7 @@ describe("K3/K4: a short plain-language method note replaces the claims", () => 
   it("every category hub carries the same note", async () => {
     for (const category of CATEGORIES) {
       const html = text(await renderPage(CategoryHubPage, { category: category.slug }));
-      expect(html, category.slug).toContain("court and government figures come from the page linked beside each one, on the day shown.");
+      expect(html, category.slug).toContain("court and government figures come from official pages, linked with the day they were read");
     }
   });
 

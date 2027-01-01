@@ -84,6 +84,19 @@ export function divorceFeeSpread() {
   };
 }
 
+/** What courts charge one spouse to file, over the places read; a fee that differs by county counts as the middle of its counties. */
+export function courtFeeRange(): { places: number; low: number; middle: number; high: number } {
+  const fees = findAllDivorceFacts().flatMap(([, { filingFee }]) => {
+    if (filingFee.status === "not-verified" || filingFee.amount === undefined) return [];
+    if (filingFee.status === "set-locally" && (filingFee.places?.length ?? 0) < 2) return [];
+    return [[filingFee.amount].flat() as number[]];
+  });
+  const middles = fees.map((fee) => (Math.min(...fee) + Math.max(...fee)) / 2).sort((a, b) => a - b);
+  const half = middles.length / 2;
+  const middle = middles.length % 2 ? middles[Math.floor(half)]! : (middles[half - 1]! + middles[half]!) / 2;
+  return { places: fees.length, low: Math.min(...fees.flat()), middle: Math.round(middle), high: Math.max(...fees.flat()) };
+}
+
 export function divorceFactCounts() {
   return {
     filingFee: countDivorceFacts("filingFee"),

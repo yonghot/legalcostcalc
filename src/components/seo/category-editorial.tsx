@@ -1,15 +1,17 @@
 import Link from "next/link";
 import { Section } from "@/components/shared/section";
+import { driversHeading } from "@/lib/constants/categories";
 import type { FaqEntry } from "@/lib/seo/state-faq";
 import type { CategoryInfo } from "@/lib/types/category";
 import { proseStates } from "@/lib/utils/format";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
 
-export function CostDrivers({ categoryInfo }: { categoryInfo: CategoryInfo }) {
-  const notes = categoryInfo.costFormationNotes ?? [];
+/** `first`: what law firms' own prices show, ahead of the matter's notes. */
+export function CostDrivers({ categoryInfo, first }: { categoryInfo: CategoryInfo; first?: string }) {
+  const notes = [...(first ? [first] : []), ...(categoryInfo.costFormationNotes ?? [])];
   if (notes.length === 0) return null;
   return (
-    <Section id="how-costs-work" heading={categoryInfo.slug === "personal-injury" ? "What moves the cost" : "What moves the hours"}>
+    <Section id="how-costs-work" heading={first ? "What raises the price" : driversHeading(categoryInfo.slug)}>
       <div className="max-w-read space-y-4 text-base text-slate-700">
         {notes.map((paragraph) => (
           <p key={paragraph}>{paragraph}</p>

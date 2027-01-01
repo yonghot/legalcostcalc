@@ -12,7 +12,7 @@ import { AnswerPanel } from "@/components/calculator/answer-panel";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { SettlementEstimatorForm } from "@/components/calculator/settlement-estimator-form";
 import { CompareTool } from "@/components/compare/compare-tool";
-import { CATEGORIES } from "@/lib/constants/categories";
+import { CATEGORIES, driversHeading } from "@/lib/constants/categories";
 import { buildAnswer, exampleAnswer } from "@/lib/calculator-answer";
 import { clearAllCalculatorData } from "@/lib/hooks/use-calculator-persistence";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
@@ -21,7 +21,6 @@ import { costPair } from "@/lib/services/cost-pair-service";
 import { estimateSettlementNet } from "@/lib/utils/settlement-estimator";
 
 const text = (html: string) => html.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ");
-const ON_PAGE = "What moves the hours";
 const IN_GUIDE = "Why two similar cases can cost different amounts";
 
 describe("an example never looks like the visitor's own answer", () => {
@@ -100,7 +99,7 @@ describe("the answer leads to the next question", () => {
   it("on a matter page billed by the hour, to the part of that page that answers it", async () => {
     for (const { slug } of CATEGORIES.filter((c) => c.slug !== "personal-injury")) {
       const html = await renderPage(MatterPage, { state: "california", slug: `${slug}-cost` });
-      const link = html.match(new RegExp(`<a href="#([a-z-]+)"[^>]*>${ON_PAGE}</a>`));
+      const link = html.match(new RegExp(`<a href="#([a-z-]+)"[^>]*>${driversHeading(slug)}</a>`));
       expect(link, slug).not.toBeNull();
       expect(html, slug).toContain(`id="${link![1]}"`);
     }
@@ -119,7 +118,7 @@ describe("the answer leads to the next question", () => {
       createElement(CostCalculator, { initialCategory: "divorce", initialState: "CA", pair: costPair("divorce", "CA"), monetizationDisabled: true }),
     );
     expect(html).toContain("Example, ");
-    expect(html).not.toContain(ON_PAGE);
+    expect(html).not.toContain(driversHeading("divorce"));
     expect(html).not.toContain(IN_GUIDE);
   });
 });

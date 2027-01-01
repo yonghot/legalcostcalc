@@ -8,23 +8,26 @@ import { CostDrivers } from "@/components/seo/category-editorial";
 import { Chapter7LawyerFees } from "@/components/seo/chapter-7-lawyer-fees";
 import { FactGroupSection } from "@/components/seo/fact-group-section";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
-import { HubLinks } from "@/components/seo/hub-links";
-import { categoryRows } from "@/components/seo/hub-rows";
+import { HubAnswer } from "@/components/seo/hub-answer";
+import { PayLess } from "@/components/seo/pay-less";
 import { PopularPages } from "@/components/seo/popular-pages";
+import { PostedPrices } from "@/components/seo/posted-prices";
 import { RateCredit } from "@/components/seo/rate-credit";
+import { StateFigures } from "@/components/seo/state-figures";
 import { StateJump } from "@/components/seo/state-jump";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { PageHeader } from "@/components/shared/page-header";
 import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
-import { CATEGORIES, CATEGORY_MAP, hubTitle } from "@/lib/constants/categories";
+import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
 import { isIndexable } from "@/lib/index-policy";
 import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { categoryDescription } from "@/lib/seo/hub-figures";
+import { categoryDescription, hubHeadline, hubMetaTitle, priceRaisedBy } from "@/lib/seo/hub-figures";
+import { stateTable } from "@/lib/seo/state-table";
 import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { matterFactGroups } from "@/lib/services/official-facts-service";
 import { topTrafficPages } from "@/lib/top-traffic";
@@ -45,6 +48,13 @@ const FIRST_LINK: Readonly<Record<string, FaqLink>> = {
   },
 };
 
+const LEAD: Readonly<Record<string, string>> = {
+  bankruptcy: "You pay the court's fee and, if you hire one, a lawyer's flat fee. The court's fee is the same in every state.",
+  divorce:
+    "You pay the court's fee and, if you hire one, a lawyer: often a flat fee if you both agree, and usually by the hour if you do not.",
+  "personal-injury": "A personal injury lawyer takes a share of the settlement instead of billing hours.",
+};
+
 export async function generateStaticParams() {
   return CATEGORIES.map((category) => ({ category: category.slug }));
 }
@@ -58,7 +68,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!categoryInfo) return { title: "Not Found", robots: { index: false, follow: false } };
 
   return buildMeta({
-    title: hubTitle(categoryInfo.slug, categoryInfo.displayName),
+    ...hubMetaTitle(categoryInfo.slug, categoryInfo.displayName),
     description: categoryDescription(categoryInfo.slug),
     path: `/category/${categoryInfo.slug}`,
   });
@@ -70,7 +80,8 @@ export default async function CategoryHubPage({ params }: PageProps) {
   if (!categoryInfo) notFound();
 
   const { slug, displayName } = categoryInfo;
-  const rows = categoryRows(slug);
+  const headline = hubHeadline(slug, displayName);
+  const table = stateTable(slug);
   const dateRecord = latestFamily(categoryHubDateKeys(slug));
   const firstLink = FIRST_LINK[slug];
   const linkedStates = STATES.filter((state) => isIndexable(state.code, slug));
@@ -82,7 +93,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
   return (
     <div>
       <ArticleSchema
-        headline={hubTitle(slug, displayName)}
+        headline={headline}
         description={categoryDescription(slug)}
         url={`${CANONICAL_ORIGIN}/category/${slug}`}
         dateModified={dateRecord?.date ?? null}
@@ -94,11 +105,9 @@ export default async function CategoryHubPage({ params }: PageProps) {
       <div className={`${PAGE_WIDTH} pb-16`}>
         <PageHeader
           breadcrumbs={crumbs}
-          title={hubTitle(slug, displayName)}
+          title={headline}
           lead={
-            slug === "personal-injury" ? (
-              "A personal injury lawyer takes a share of the settlement instead of billing hours."
-            ) : (
+            LEAD[slug] ?? (
               <>
                 This page shows official figures from courts and government. The lawyer&apos;s hours, and other bills such as
                 experts or insurance, come on top. Across the country lawyers charge {formatCurrency(NATIONAL_LAWYER_RATE)} an hour on average (<RateCredit />), an
@@ -107,6 +116,8 @@ export default async function CategoryHubPage({ params }: PageProps) {
             )
           }
         />
+
+        <HubAnswer slug={slug} />
 
         {slug === "dui" && (
           <p className="mt-3 max-w-read text-base text-slate-900">
@@ -122,7 +133,9 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </p>
         )}
 
-        {rows.length > 0 && <StateJump className="mt-6" />}
+        {table && <StateJump className="mt-6" />}
+
+        <PostedPrices slug={slug} />
 
         {matterFactGroups("US", "", slug).map((group) => (
           <Fragment key={group.id}>
@@ -131,18 +144,21 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </Fragment>
         ))}
 
-        {rows.length > 0 && (
+        <CostDrivers categoryInfo={categoryInfo} first={priceRaisedBy(slug)} />
+        <PayLess slug={slug} />
+
+        {table && (
           <Section id="by-state" heading="Official figures in each state">
-            <p className="max-w-read text-base text-slate-700">
-              All {STATES.length - 1} states and the District of Columbia are listed.
+            <p className="mb-3 max-w-read text-base text-slate-700">
+              All {STATES.length - 1}{" "}
+              states and the District of Columbia are listed. Each state&apos;s page gives the conditions, the official source and the
+              day it was read. A dash means no official figure here yet.
             </p>
-            <div className="mt-3 max-w-4xl">
-              <HubLinks caption={`${displayName} figures by state`} rows={rows} />
-            </div>
+            <StateFigures caption={`${displayName} figures by state`} table={table} />
           </Section>
         )}
 
-        {rows.length === 0 && linkedStates.length > 0 && (
+        {!table && linkedStates.length > 0 && (
           <Section id="state-pages" heading="Courts and offices in a state">
             <ul>
               {linkedStates.map((state) => (
@@ -156,10 +172,9 @@ export default async function CategoryHubPage({ params }: PageProps) {
           </Section>
         )}
 
-        <CostDrivers categoryInfo={categoryInfo} />
-
         <p className="mt-8 max-w-note text-sm text-slate-600">
-          How these figures were read: court and government figures come from the page linked beside each one, on the day shown.{" "}
+          How these figures were read: court and government figures come from official pages, linked with the day they were read
+          {table ? " here or on the state's page" : " beside each one"}.{" "}
           <Link href="/about" className={TEXT_LINK}>
             About this site
           </Link>
@@ -167,7 +182,7 @@ export default async function CategoryHubPage({ params }: PageProps) {
         <PageMeta updated={dateRecord} style="day" byline={<AuthorByline lastUpdated={null} />} className="mt-3" />
 
         {/* With no table, the state list above already links the same pages. */}
-        {rows.length > 0 && (
+        {table && (
           <PopularPages
             className="mt-16"
             heading={`Popular ${displayName} cost pages`}

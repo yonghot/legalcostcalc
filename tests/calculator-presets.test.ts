@@ -13,12 +13,13 @@ import HomePage from "@/app/page";
 import { GET } from "@/app/api/costs/route";
 import { CostCalculator } from "@/components/calculator/cost-calculator";
 import { AnswerDetails, AnswerPanel } from "@/components/calculator/answer-panel";
-import { buildAnswer, entryProblem, exampleAnswer, money, totalOf, type Entries } from "@/lib/calculator-answer";
+import { amongPosted, buildAnswer, entryProblem, exampleAnswer, money, totalOf, type Entries } from "@/lib/calculator-answer";
 import { RATE_CREDIT } from "@/lib/constants/costs";
 import { STATES } from "@/lib/constants/states";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { costPair } from "@/lib/services/cost-pair-service";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
+import { postedFees } from "@/lib/services/posted-fees-service";
 
 const text = (html: string) => html.replace(/<!-- -->/g, "").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 const entries = (more: Partial<Entries> = {}): Entries => ({ mode: "hours", hours: "12", rate: null, quote: "", filing: "", ...more });
@@ -52,11 +53,30 @@ describe("the arithmetic on screen", () => {
   });
 
   it("with a quote: quote + fee, and what the quote equals at the average", () => {
-    const rate = getLawyerRate("TX")!;
-    const shown = panel("bankruptcy", "TX", { mode: "quote", quote: "3,500", hours: "", rate: "999" });
+    const rate = getLawyerRate("NJ")!;
+    const shown = panel("immigration", "NJ", { mode: "quote", quote: "3,500", hours: "", rate: "999", filing: "uscis-fee-i130" });
     expect(shown).toContain("Flat-fee quote");
-    expect(shown).toContain("$3,838");
-    expect(shown).toContain(`That quote equals about ${Math.round((3500 / rate) * 10) / 10} hours at $${rate} an hour, the average in Texas.`);
+    expect(shown).toContain("$4,175");
+    expect(shown).toContain(`That quote equals about ${Math.round((3500 / rate) * 10) / 10} hours at $${rate} an hour, the average in New Jersey.`);
+  });
+
+  it("with a quote where law firms post their fees: where it stands among them, for the same filing", () => {
+    for (const [filing, kind, court] of [["filing-fee-chapter-7", "ch7", 338], ["filing-fee-chapter-13", "ch13", 313]] as const) {
+      const posted = postedFees(kind)!;
+      const shown = panel("bankruptcy", "TX", { mode: "quote", quote: String(posted.middle), hours: "", filing });
+      expect(shown).toContain(money(posted.middle + court));
+      expect(shown).toContain(`Of the ${posted.firms} ${posted.name} we read, `);
+      expect(shown).toContain(`Prices of ${posted.firms} firms in ${posted.states} states, read ${posted.read}. Firms that post prices may not be typical.`);
+      expect(shown).not.toMatch(/equals about|Average lawyer rate/);
+    }
+  });
+
+  it("counts the posted fees under, at and over a quote", () => {
+    const posted = { ...postedFees("ch7")!, firms: 4, name: "posted fees", prices: [1000, 1500, 1500, 2000] };
+    expect(amongPosted(1500, posted)).toBe("Of the 4 posted fees we read, 1 is lower, 2 are the same and 1 is higher.");
+    expect(amongPosted(1800, posted)).toBe("Of the 4 posted fees we read, 3 are lower and 1 is higher.");
+    expect(amongPosted(900, posted)).toBe("All 4 posted fees we read are higher.");
+    expect(amongPosted(2500, posted)).toBe("All 4 posted fees we read are lower.");
   });
 
   it("adds no fee where there is no one amount, and says so", () => {
@@ -115,20 +135,54 @@ describe("the calculator as the server sends it", () => {
 
   it("shows the example without a press: rate, 10 hours, fee and total, before the boxes", () => {
     const rate = getLawyerRate("TX")!;
-    const html = calculator("bankruptcy", "TX");
+    const html = calculator("immigration", "TX");
     const shown = text(html);
     expect(shown).toContain("Example, not your numbers: if the lawyer spends 10 hours");
     expect(shown).toContain(`Lawyer: 10 hours at $${rate}`);
-    expect(shown).toContain(money(10 * rate + 338));
+    expect(shown).toContain(money(10 * rate + costPair("immigration", "TX").fees[0]!.amount));
     expect(html.indexOf("data-visit-answer")).toBeLessThan(html.indexOf('id="hours"'));
     expect(input(html, "hours")).toContain('value=""');
     expect(input(html, "hours")).toContain('inputMode="decimal"');
     expect(input(html, "rate")).toContain(`value="${rate}"`);
   });
 
+  it("starts a bankruptcy from a flat fee: the middle of the posted ones, which follows the filing", () => {
+    const shown = (filing: string) => {
+      remember("cost||bankruptcy|TX|filing", filing);
+      return calculator("bankruptcy", "TX");
+    };
+    const checked = (html: string, id: string) => /checked/.test(input(html, id));
+    for (const [filing, kind, court] of [["", "ch7", 338], ["filing-fee-chapter-13", "ch13", 313]] as const) {
+      const html = shown(filing);
+      const posted = postedFees(kind)!;
+      expect(text(html)).toContain(`Example, not your numbers: the middle of ${posted.firms} ${posted.name}`);
+      expect(text(html)).toContain(money(posted.middle + court));
+      expect(text(html)).toContain(`The middle half of these firms ask ${money(posted.low)} to ${money(posted.high)}.`);
+      expect([checked(html, "mode-quote"), checked(html, "mode-hours")]).toEqual([true, false]);
+      expect(input(html, "quote")).toContain('value=""');
+      const chips = [...html.slice(html.indexOf('data-visit-field="quote"')).matchAll(/<button[^>]*>(\$[\d,]+)</g)].map((m) => m[1]);
+      expect(chips).toEqual([posted.low, posted.middle, posted.high].map(money));
+    }
+  });
+
+  it("keeps the hours for every other matter, and for a bankruptcy whose hours were typed", () => {
+    for (const [category, state] of [["divorce", "CO"], ["dui", "OH"], ["immigration", "NJ"]] as const) {
+      const html = calculator(category, state);
+      expect(input(html, "mode-hours"), category).toContain("checked");
+      expect(text(html), category).toContain("if the lawyer spends 10 hours");
+    }
+    remember("cost||bankruptcy|TX|hours", "7");
+    const typed = calculator("bankruptcy", "TX");
+    expect(input(typed, "mode-hours")).toContain("checked");
+    expect(text(typed)).toContain("Example, not your choice: bankruptcy in Texas, the middle of ");
+  });
+
   it("asks which filing only where there is more than one", () => {
-    expect(text(calculator("bankruptcy", "TX"))).toContain("Which filing?");
-    expect(text(calculator("immigration", "NJ"))).toContain("USCIS fee, Form N-400");
+    expect(text(calculator("bankruptcy", "TX"))).toMatch(/Which filing\?\s+Chapter 7\s+Chapter 13\s/);
+    expect(text(calculator("immigration", "NJ"))).toMatch(/Form I-130, on paper\s+Form I-485, on paper\s+Form N-400, on paper/);
+    const withChildren = STATES.filter(({ code }) => costPair("divorce", code).fees.length > 1);
+    expect(withChildren.length).toBeGreaterThan(0);
+    for (const { code } of withChildren) expect(text(calculator("divorce", code)), code).toMatch(/Which filing\?\s+No minor children\s+With minor children/);
     for (const [category, state] of [["divorce", "CO"], ["divorce", "CA"], ["dui", "OH"]] as const) {
       expect(text(calculator(category, state))).not.toContain("Which filing?");
     }

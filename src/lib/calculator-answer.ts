@@ -1,5 +1,7 @@
 import type { FilingFee } from "@/lib/services/official-facts-service";
 import type { CostPair } from "@/lib/types/cost-pair";
+import type { PostedFees } from "@/lib/types/posted-fees";
+import { joinList } from "@/lib/utils/format";
 import { readTypedNumber } from "@/lib/utils/settlement-estimator";
 import { EXAMPLE_HOURS, hoursInQuote, MAX_HOURS, MAX_RATE, timeCost } from "@/lib/utils/time-cost";
 
@@ -9,6 +11,8 @@ export type EntryBox = "hours" | "rate" | "quote";
 export const MAX_QUOTE = MAX_HOURS * MAX_RATE;
 /** Personal injury is not billed by the hour. */
 export const isHourly = (category: string): boolean => category !== "personal-injury";
+/** A bankruptcy lawyer asks one price for the case. */
+export const startMode = (category: string): CalcMode => (category === "bankruptcy" ? "quote" : "hours");
 
 export interface Entries {
   mode: CalcMode;
@@ -36,7 +40,12 @@ export interface Answer {
   quote: number;
   fee: FilingFee | null;
   feeNote: string | null;
+  /** What law firms post as a flat fee for the same filing. */
+  posted: PostedFees | null;
 }
+
+export const postedFor = (pair: CostPair, filing: string): PostedFees | null =>
+  pair.posted[filing] ?? Object.values(pair.posted)[0] ?? null;
 
 function readEntry(box: EntryBox, text: string, max: number): number | EntryProblem {
   if (text.replace(/[\s$,]/g, "") === "") return { box, reason: "missing" };
@@ -62,6 +71,7 @@ export function buildAnswer(pair: CostPair, entries: Entries): Answer | null {
   const rate = ownRate ? readTypedNumber(entries.rate!) : pair.rate;
   if (!rate) return null;
   const quote = quoted ? readTypedNumber(entries.quote) : 0;
+  const fee = pair.fees.find((fee) => fee.id === entries.filing) ?? pair.fees[0] ?? null;
   return {
     category: pair.category,
     stateCode: pair.stateCode,
@@ -70,13 +80,28 @@ export function buildAnswer(pair: CostPair, entries: Entries): Answer | null {
     ownRate,
     hours: quoted ? hoursInQuote(quote, rate) : readTypedNumber(entries.hours),
     quote,
-    fee: pair.fees.find((fee) => fee.id === entries.filing) ?? pair.fees[0] ?? null,
+    fee,
     feeNote: pair.feeNote,
+    posted: postedFor(pair, fee?.id ?? ""),
   };
 }
 
-export const exampleAnswer = (pair: CostPair): Answer | null =>
-  buildAnswer(pair, { mode: "hours", hours: String(EXAMPLE_HOURS), rate: null, quote: "", filing: "" });
+export function exampleAnswer(pair: CostPair, filing = ""): Answer | null {
+  const posted = startMode(pair.category) === "quote" ? postedFor(pair, filing) : null;
+  return posted
+    ? buildAnswer(pair, { mode: "quote", hours: "", rate: null, quote: String(posted.middle), filing })
+    : buildAnswer(pair, { mode: "hours", hours: String(EXAMPLE_HOURS), rate: null, quote: "", filing });
+}
+
+/** Where a fee stands among the posted ones. */
+export function amongPosted(quote: number, { firms, name, prices }: PostedFees): string {
+  const lower = prices.filter((price) => price < quote).length;
+  const same = prices.filter((price) => price === quote).length;
+  const counts = ([[lower, "lower"], [same, "the same"], [firms - lower - same, "higher"]] as const)
+    .filter(([count]) => count > 0);
+  if (counts.length === 1) return `All ${firms} ${name} we read are ${counts[0]![1]}.`;
+  return `Of the ${firms} ${name} we read, ${joinList(counts.map(([count, word]) => `${count} ${count === 1 ? "is" : "are"} ${word}`))}.`;
+}
 
 export const totalOf = (answer: Answer): number =>
   answer.mode === "quote" ? answer.quote + (answer.fee?.amount ?? 0) : timeCost(answer.hours, answer.rate, answer.fee?.amount).total;

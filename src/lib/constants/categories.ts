@@ -175,6 +175,12 @@ export const CATEGORIES: CategoryInfo[] = [
 
 export const CATEGORY_MAP = new Map(CATEGORIES.map((c) => [c.slug, c]));
 
-/** The bankruptcy table lists what a filer keeps, not a cost by state. */
-export const hubTitle = (slug: string, displayName: string): string =>
-  slug === "bankruptcy" ? "Bankruptcy Court Fees and Exemptions by State" : `${displayName} Cost by State`;
+const DRIVERS_HEADING: Readonly<Record<string, string>> = {
+  "personal-injury": "What moves the cost",
+  bankruptcy: "What raises the price",
+};
+
+export const driversHeading = (slug: string): string => DRIVERS_HEADING[slug] ?? "What moves the hours";
+
+/** The hub's name in a list of links. */
+export const hubTitle = (displayName: string): string => `${displayName} Cost by State`;

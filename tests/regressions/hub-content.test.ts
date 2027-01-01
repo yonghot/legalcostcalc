@@ -1,14 +1,16 @@
 import { describe, expect, it } from "vitest";
 import type { Metadata } from "next";
 import { renderPage } from "./helpers/render";
+import StateCategoryPage from "@/app/[state]/[slug]/page";
 import StateHubPage, { generateMetadata as stateMetadata } from "@/app/[state]/page";
 import CategoryHubPage, { generateMetadata as categoryMetadata } from "@/app/category/[category]/page";
+import { rangeText } from "@/components/shared/fee-schedule";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
-import { filingFeeSentences } from "@/lib/services/divorce-court-facts-service";
+import { stateTable, TABLE_WORDS } from "@/lib/seo/state-table";
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
 import { factsByState, getFacts, stateFactGroups } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
@@ -98,24 +100,48 @@ describe("the rows of a state page", () => {
   });
 });
 
-describe("a matter's table of states shows official figures or says it has none", () => {
+describe("a matter's table of states holds a short figure, and the page its line opens holds the rest", () => {
   const tabled = CATEGORIES.filter((c) => (MATTER_TABLE_FACTS[c.slug] ?? []).length > 0).map((c) => c.slug);
+  const row = (html: string, slug: string) => text(html.match(new RegExp(`<tr id="${slug}"[\\s\\S]*?</tr>`))![0]);
 
   it.each(tabled)("/category/%s", async (category) => {
     const html = await renderPage(CategoryHubPage, { category });
-    for (const { code, name } of STATES) {
-      const keys = MATTER_TABLE_FACTS[category]!;
-      for (const key of keys) {
+    const { columns, rows } = stateTable(category)!;
+    expect(rows).toHaveLength(STATES.length);
+    let figures = 0;
+    for (const { slug, name, href, cells } of rows) {
+      const code = STATES.find((s) => s.slug === slug)!.code;
+      const line = row(html, slug);
+      cells.forEach((cell, index) => expect(line, `${name}, ${columns[index]}`).toContain(cell ? rangeText(cell) : "—"));
+      const [path, anchor] = href.split("#");
+      const opened = anchor
+        ? await renderPage(StateHubPage, { state: slug })
+        : await renderPage(StateCategoryPage, { state: slug, slug: path!.split("/")[2]! });
+      if (anchor) expect(opened).toContain(`id="${anchor}"`);
+      for (const key of MATTER_TABLE_FACTS[category]!) {
         for (const fact of getFacts(code, key)) {
-          for (const source of fact.sources) expect(html, `${name} ${key}`).toContain(`href="${escaped(source.url)}"`);
+          figures += 1;
+          if (key !== "divorce/filing-fee") expect(text(opened), `${name} ${key}`).toContain(fact.summary);
+          for (const source of fact.sources) expect(opened, `${name} ${key}`).toContain(`href="${escaped(source.url)}"`);
         }
       }
     }
-    const missing = STATES.filter((s) => getFacts(s.code, MATTER_TABLE_FACTS[category]![0]!).length === 0);
-    if (category !== "divorce") return void expect(text(html).includes("No official figure here yet")).toBe(missing.length > 0);
-    // A divorce fee with no amount says who sets it instead.
-    for (const { code, name } of missing) expect(text(html), name).toContain(filingFeeSentences(code)[0]!);
-    expect(text(html)).not.toContain("No official figure here yet");
+    expect(figures).toBeGreaterThan(10);
+  });
+
+  it("has words for every figure that is a rule, and no words left over", () => {
+    const silent: string[] = [];
+    for (const category of tabled) {
+      for (const key of MATTER_TABLE_FACTS[category]!.filter((k) => k !== "divorce/filing-fee")) {
+        for (const { code } of STATES) {
+          const fact = getFacts(code, key)[0];
+          if (fact && !fact.amount && !TABLE_WORDS[`${code}/${key}`]) silent.push(`${code}/${key}`);
+        }
+      }
+    }
+    expect(silent).toEqual([]);
+    const unused = Object.keys(TABLE_WORDS).filter((id) => getFacts(id.slice(0, 2), id.slice(3) as never).length === 0);
+    expect(unused).toEqual([]);
   });
 
   it("immigration has federal forms, not a table of states", async () => {

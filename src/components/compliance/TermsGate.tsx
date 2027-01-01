@@ -72,11 +72,20 @@ export function TermsGateRow({
   const row = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLInputElement>(null);
   const blocked = attempts > 0 && !hasConsented;
+  const pressWaits = useRef(false);
   useEarlyInput(row);
 
   useEffect(() => {
     if (attempts > 0) box.current?.focus();
   }, [attempts]);
+
+  // The alert promised the estimate for this tick, so the press it turned away goes through now.
+  useEffect(() => {
+    if (!hasConsented || !pressWaits.current) return;
+    pressWaits.current = false;
+    const button = row.current?.nextElementSibling;
+    if (button instanceof HTMLButtonElement) button.click();
+  }, [hasConsented]);
 
   return (
     <div ref={row} data-compliance="terms-gate" data-visit-field="terms" className={className}>
@@ -87,7 +96,10 @@ export function TermsGateRow({
           type="checkbox"
           checked={hasConsented === true}
           aria-describedby={blocked ? "terms-gate-alert" : undefined}
-          onChange={(e) => setTicked(e.target.checked)}
+          onChange={(e) => {
+            pressWaits.current = blocked && e.target.checked;
+            setTicked(e.target.checked);
+          }}
           className={`mt-0.5 h-5 w-5 flex-shrink-0 rounded border-slate-300 accent-teal-700 ${FOCUS_RING}`}
         />
         <span>

@@ -39,6 +39,21 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
     expect(between).not.toMatch(/<(?:button|select|h2|h3)\b/);
   });
 
+  it("the row's next neighbour is that button, so the tick asked for by a refused press can let the press through", () => {
+    const row = html.slice(html.indexOf('data-compliance="terms-gate"'));
+    let depth = 1;
+    let end = 0;
+    for (const tag of row.matchAll(/<(\/?)div\b[^>]*>/g)) {
+      depth += tag[1] ? -1 : 1;
+      if (depth === 0) {
+        end = tag.index + tag[0].length;
+        break;
+      }
+    }
+    expect(row.slice(end, end + 8)).toBe("<button ");
+    expect(row.slice(end).replace(/^<button\b[^>]*>/, "").startsWith(label)).toBe(true);
+  });
+
   it("a result the visitor asked for is brought into view, clear of the sticky header", () => {
     const code = src(file);
     expect(code).toContain("revealAnswer(resultRef);");
@@ -102,6 +117,13 @@ describe("the consent row", () => {
     const ask = code.slice(code.indexOf("const requireConsent"), code.indexOf("return { hasConsented"));
     expect(ask).not.toMatch(/setTicked|writeStoredConsent|setHasConsented/);
     expect(code).toContain("useState<boolean | null>(null)");
+  });
+
+  it("the tick asked for by a refused press brings up the numbers; a tick nobody asked for starts nothing", () => {
+    const code = src("compliance/TermsGate");
+    expect(code).toContain("pressWaits.current = blocked && e.target.checked;");
+    expect(code).toMatch(/if \(!hasConsented \|\| !pressWaits\.current\) return;\s*pressWaits\.current = false;/);
+    expect(code.match(/\.click\(\)/g)).toHaveLength(1);
   });
 });
 

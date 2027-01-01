@@ -28,6 +28,15 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     files: [{ path: "src/data/state-facts.json", marker: "up to $15,000 in cases filed from January 1, 2027 ($10,000 before that day)" }],
   },
   {
+    id: "tick-shows-estimate",
+    date: "2027-01-01",
+    title: "Fix: ticking the terms box now brings up your estimate",
+    body:
+      "If you pressed the button before you had agreed to the Terms of Service, the page asked you to tick the box. After the tick nothing happened until you pressed the button again. Now the tick is enough: the page goes on to your figures, or tells you which field is still empty. You still agree by your own tick, and nothing is ticked for you. This holds for the cost calculator, the comparison of two states and the settlement calculator.",
+    commits: [],
+    files: [{ path: "src/components/compliance/TermsGate.tsx", marker: "button.click()" }],
+  },
+  {
     id: "chapter-7-fee-waiver",
     date: "2026-12-26",
     title: "The bankruptcy pages show the income line for a waiver of the Chapter 7 court fee",

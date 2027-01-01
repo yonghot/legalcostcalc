@@ -10,6 +10,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "chapter-7-income-lines",
+    date: "2027-01-01",
+    title: "Chapter 7: look up your state's income line and compare a household's income with it",
+    body:
+      "A new page lists the median family income each state's households are compared with in a Chapter 7 case, and a calculator sets an income beside it. Each state's bankruptcy page now shows that state's own lines.",
+    commits: [],
+    files: [{ path: "src/components/seo/chapter-7-income.tsx", marker: "The income line for Chapter 7 in {where}" }],
+  },
+  {
     id: "divorce-filing-fee-amounts",
     date: "2027-01-01",
     title: "Divorce pages now start with what it costs to file, as an amount or a range by county",

@@ -6,6 +6,7 @@ import EmbedPage from "@/app/embed/[state]/[slug]/page";
 import CategoryHubPage, { generateMetadata as categoryMetadata } from "@/app/category/[category]/page";
 import ComparePage from "@/app/compare/page";
 import DivorceByStatePage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import HomePage from "@/app/page";
 import SettlementPage from "@/app/settlement-estimator/page";
@@ -17,6 +18,7 @@ import divorceFacts from "@/data/divorce-court-facts.json";
 import facts from "@/data/state-facts.json";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
+import { incomeLine } from "@/lib/constants/chapter7-income";
 import { findAllFacts } from "@/lib/repositories/official-facts-repository";
 
 interface Partial {
@@ -173,6 +175,7 @@ describe("a personal injury or closing figure says what it covers wherever it ap
       "/": HomePage,
       "/compare": ComparePage,
       "/divorce-cost-by-state": DivorceByStatePage,
+      "/chapter-7-income-limits": IncomeLimitsPage,
       "/embed": EmbedIndexPage,
       "/how-legal-fees-work": GuidePage,
       "/legal-cost-statistics": StatisticsPage,
@@ -182,8 +185,9 @@ describe("a personal injury or closing figure says what it covers wherever it ap
     const problems: string[] = [];
     // The statistics and divorce tables hold official figures of every state and nothing worked out.
     const every = new Set([...amountsIn(facts), ...amountsIn(divorceFacts)]);
+    const lines = new Set([10_275, 17_149, 17_150, ...STATES.flatMap((s) => [1, 2, 3, 4].map((n) => incomeLine(s.code, n)))]);
     for (const [path, Page] of Object.entries(pages)) {
-      const official = path === "/legal-cost-statistics" || path === "/divorce-cost-by-state" ? every : NONE;
+      const official = path === "/chapter-7-income-limits" ? lines : path === "/legal-cost-statistics" || path === "/divorce-cost-by-state" ? every : NONE;
       problems.push(...report(path, otherPageProblems(await renderPage(Page), undefined, undefined, official)));
     }
     expect(problems).toEqual([]);

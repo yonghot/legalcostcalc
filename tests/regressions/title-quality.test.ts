@@ -7,6 +7,7 @@ import { generateMetadata as stateHubMetadata } from "@/app/[state]/page";
 import { generateMetadata as stateCategoryMetadata } from "@/app/[state]/[slug]/page";
 import { generateMetadata as categoryHubMetadata } from "@/app/category/[category]/page";
 import { generateMetadata as divorceHubMetadata } from "@/app/divorce-cost-by-state/page";
+import { metadata as incomeLimitsMetadata } from "@/app/chapter-7-income-limits/page";
 import { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
 import { metadata as searchMetadata } from "@/app/search/page";
 import { metadata as aboutMetadata } from "@/app/about/page";
@@ -55,6 +56,7 @@ async function collect(): Promise<Entry[]> {
     );
   }
   add("/divorce-cost-by-state", await divorceHubMetadata());
+  add("/chapter-7-income-limits", incomeLimitsMetadata);
   add("/legal-cost-statistics", await statisticsMetadata());
   add("/search", searchMetadata);
   add("/about", aboutMetadata);

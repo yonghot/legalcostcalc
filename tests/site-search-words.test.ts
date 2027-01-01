@@ -9,6 +9,8 @@ describe("the words people type lead to the page that answers them", () => {
   it.each([
     ["hourly rate", "/how-legal-fees-work"],
     ["filing fee", "/divorce-cost-by-state"],
+    ["means test", "/chapter-7-income-limits"],
+    ["income limit", "/chapter-7-income-limits"],
     ["fee waiver", "/category/bankruptcy"],
     ["public defender", "/category/criminal-defense"],
     ["small claims limit", "/legal-cost-statistics#small-claims-limit"],

@@ -74,7 +74,8 @@ export default function PrivacyPage() {
                   Analytics when you use the calculator. The Settlement Net Estimator&apos;s gross
                   settlement, contingency percentage, case-cost, and medical bill or lien figures are
                   processed entirely in your browser and are not transmitted to or stored on our
-                  servers.
+                  servers. What you enter in the Chapter 7 income check (state, household size and
+                  income) stays in your browser and is not sent to our servers.
                 </li>
                 <li>
                   <strong>Standard server logs.</strong> Our host (Vercel) processes technical

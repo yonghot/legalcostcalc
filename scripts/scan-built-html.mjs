@@ -15,6 +15,7 @@ export const DEFAULT_EXPECT = { templates: 408, stateHubs: 51, categoryHubs: 8 }
 export const LOADER_PAGES = [
   "compare",
   "divorce-cost-by-state",
+  "chapter-7-income-limits",
   "legal-cost-statistics",
   "how-legal-fees-work",
   "about",

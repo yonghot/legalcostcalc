@@ -14,6 +14,7 @@ import { readFileSync } from "node:fs";
 import path from "node:path";
 import CategoryHubPage from "@/app/category/[category]/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import StateHubPage from "@/app/[state]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 
@@ -74,7 +75,10 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     const divorce = await renderPage(DivorceHubPage as never);
     const names = controlsIn(divorce.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(names).toHaveLength(51);
-    for (const tag of [...own, ...names]) expect(classOf(tag), tag).toContain("min-h-11");
+    const income = await renderPage(IncomeLimitsPage as never);
+    const lines = controlsIn(income.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
+    expect(lines).toHaveLength(51);
+    for (const tag of [...own, ...names, ...lines]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 
   it("hub chips, the copy-link button, clear-my-data and the continue banner reach 44px", () => {

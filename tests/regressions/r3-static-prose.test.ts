@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 
 /*
@@ -57,5 +58,13 @@ describe("convergence: the divorce hub draws no conclusion from its figures", ()
     const text = full.replace(/“[^”]*”/g, " ");
     expect(text).not.toMatch(/\(median\)|median estimated|\(typical\)|typical (?:total cost|attorney fee)|typically resolved|often expert witnesses|requiring discovery/i);
     expect(text).toContain("filing fee");
+  });
+});
+
+describe("the income line page states no usual case or likely result", () => {
+  it("has no typical, usual or likely wording", () => {
+    const text = renderToStaticMarkup(createElement(IncomeLimitsPage)).replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ");
+    expect(text).not.toMatch(/\btypical|\btypically|usually qualif|most (?:people|filers)|likely/i);
+    expect(text).toContain("income line");
   });
 });

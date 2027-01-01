@@ -13,6 +13,7 @@ import CategoryHubPage from "@/app/category/[category]/page";
 import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import AboutPage from "@/app/about/page";
@@ -38,6 +39,7 @@ const INCLUDE_ROUTES = [
   "/category/[category]",
   "/compare",
   "/divorce-cost-by-state",
+  "/chapter-7-income-limits",
   "/legal-cost-statistics",
   "/how-legal-fees-work",
   "/about",
@@ -88,6 +90,7 @@ const INCLUDED: Array<[string, () => ReactNode | Promise<ReactNode>]> = [
   ["/category/divorce", () => CategoryHubPage(params({ category: "divorce" }))],
   ["/compare", () => createElement(CompareLayout, null, createElement(ComparePage))],
   ["/divorce-cost-by-state", () => DivorceHubPage()],
+  ["/chapter-7-income-limits", () => IncomeLimitsPage()],
   ["/legal-cost-statistics", () => StatisticsPage()],
   ["/how-legal-fees-work", () => GuidePage()],
   ["/about", () => AboutPage()],

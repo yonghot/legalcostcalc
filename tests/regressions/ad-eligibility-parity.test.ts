@@ -25,6 +25,7 @@ const FIXED_PAGES_WITH_LOADER = [
   "/",
   "/compare",
   "/divorce-cost-by-state",
+  "/chapter-7-income-limits",
   "/legal-cost-statistics",
   "/how-legal-fees-work",
   "/about",

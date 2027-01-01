@@ -11,6 +11,7 @@ import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import ComparePage from "@/app/compare/page";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import CategoryHubPage from "@/app/category/[category]/page";
 import StateHubPage from "@/app/[state]/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
@@ -69,6 +70,7 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
     ["/how-legal-fees-work", () => renderPage(GuidePage)],
     ["/compare", async () => renderToStaticMarkup(createElement(ComparePage))],
     ["/divorce-cost-by-state", () => renderPage(DivorceCostByStatePage)],
+    ["/chapter-7-income-limits", () => renderPage(IncomeLimitsPage)],
     ["/category/divorce", () => renderPage(CategoryHubPage, { category: "divorce" })],
     ["/california", () => renderPage(StateHubPage, { state: "california" })],
   ];

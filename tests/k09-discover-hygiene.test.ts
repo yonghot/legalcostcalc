@@ -19,6 +19,7 @@ import { generateMetadata as stateMetadata } from "@/app/[state]/page";
 import { generateMetadata as entityMetadata } from "@/app/[state]/[slug]/page";
 import { generateMetadata as categoryMetadata } from "@/app/category/[category]/page";
 import { generateMetadata as divorceHubMetadata } from "@/app/divorce-cost-by-state/page";
+import { metadata as incomeMetadata } from "@/app/chapter-7-income-limits/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 
@@ -102,6 +103,13 @@ describe("K09 — hub share images", () => {
 describe("K09 — /divorce-cost-by-state share image", () => {
   it("draws no chart of modeled figures: it shares the site image", async () => {
     const [image] = ogImages(await divorceHubMetadata());
+    expect(image).toMatchObject({ url: "/opengraph-image", width: 1200, height: 630 });
+  });
+});
+
+describe("K09 — /chapter-7-income-limits share image", () => {
+  it("shares the site image", () => {
+    const [image] = ogImages(incomeMetadata);
     expect(image).toMatchObject({ url: "/opengraph-image", width: 1200, height: 630 });
   });
 });

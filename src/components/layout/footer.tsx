@@ -80,6 +80,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/chapter-7-income-limits" className={footerLink}>
+                  Chapter 7 Income Limits
+                </Link>
+              </li>
+              <li>
                 <Link href="/how-legal-fees-work" className={footerLink}>
                   How Legal Fees Work
                 </Link>

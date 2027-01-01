@@ -3,6 +3,7 @@ import type { ChangeEvent, ReactElement } from "react";
 import { renderPage } from "./helpers/render";
 import CategoryHubPage from "@/app/category/[category]/page";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import { StateJump } from "@/components/seo/state-jump";
 import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { CATEGORIES } from "@/lib/constants/categories";
@@ -16,8 +17,9 @@ const values = (html: string) => [...html.match(/<select id="state-jump"[\s\S]*?
 describe("the list above a table of all states", () => {
   const withTable = CATEGORIES.map((c) => c.slug).filter((slug) => (MATTER_TABLE_FACTS[slug] ?? []).length > 0);
 
-  it.each(["/divorce-cost-by-state", ...withTable.map((slug) => `/category/${slug}`)])("%s: every choice has exactly one line to go to, and it names that state", async (path) => {
-    const html = path === "/divorce-cost-by-state" ? await renderPage(DivorceCostByStatePage as never) : await renderPage(CategoryHubPage, { category: path.split("/")[2]! });
+  it.each(["/divorce-cost-by-state", "/chapter-7-income-limits", ...withTable.map((slug) => `/category/${slug}`)])("%s: every choice has exactly one line to go to, and it names that state", async (path) => {
+    const single = path === "/divorce-cost-by-state" ? DivorceCostByStatePage : path === "/chapter-7-income-limits" ? IncomeLimitsPage : null;
+    const html = single ? await renderPage(single as never) : await renderPage(CategoryHubPage, { category: path.split("/")[2]! });
     const choices = values(html);
     expect(choices).toHaveLength(STATES.length);
     expect(choices.map(([, name]) => name)).toEqual([...STATES].map((s) => s.name).sort((a, b) => a.localeCompare(b)));

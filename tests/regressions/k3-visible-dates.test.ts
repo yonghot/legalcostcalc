@@ -10,6 +10,7 @@ import StatisticsPage from "@/app/legal-cost-statistics/page";
 import PrivacyPage from "@/app/privacy/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import { GET as getJson } from "@/app/legal-cost-statistics/data.json/route";
 import { GET as getCsv } from "@/app/legal-cost-statistics/data.csv/route";
 import { UpdatedBadge } from "@/components/shared/updated-badge";
@@ -82,6 +83,7 @@ describe("K3: no page prints the retired global date", () => {
     ["privacy", () => renderPage(PrivacyPage)],
     ["guide", () => renderPage(GuidePage)],
     ["divorce hub", () => renderPage(DivorceHubPage)],
+    ["chapter 7 income limits", () => renderPage(IncomeLimitsPage)],
   ])("%s", async (_name, render) => {
     const raw = await render();
     expect(raw).not.toMatch(OLD_DATE);

@@ -10,6 +10,7 @@ import AboutPage, { metadata as aboutMetadata } from "@/app/about/page";
 import CompareLayout, { metadata as compareMetadata } from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage, { generateMetadata as divorceMetadata } from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage, { metadata as incomeMetadata } from "@/app/chapter-7-income-limits/page";
 import EmbedPage, { metadata as embedMetadata } from "@/app/embed/page";
 import GuidePage, { metadata as guideMetadata } from "@/app/how-legal-fees-work/page";
 import StatisticsPage, { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
@@ -67,6 +68,12 @@ const SINGLE: Page[] = [
     render: () => renderPage(DivorceHubPage),
     meta: () => divorceMetadata(),
     date: getFamilyDate("page:divorce-cost-by-state")!.date,
+  },
+  {
+    path: "/chapter-7-income-limits",
+    render: () => renderPage(IncomeLimitsPage),
+    meta: async () => incomeMetadata,
+    date: getFamilyDate("page:chapter-7-income-limits")!.date,
   },
   { path: "/compare", render: compareHtml, meta: async () => compareMetadata, date: getFamilyDate("page:compare")!.date },
   { path: "/about", render: () => renderPage(AboutPage), meta: async () => aboutMetadata, date: getFamilyDate("page:about")!.date },

@@ -6,6 +6,7 @@ import { ogImages } from "./regressions/helpers/chart-image";
 import { GET } from "@/app/charts/[file]/route";
 import { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
 import { generateMetadata as divorceMetadata } from "@/app/divorce-cost-by-state/page";
+import { metadata as incomeMetadata } from "@/app/chapter-7-income-limits/page";
 import { DEFAULT_OG_IMAGE } from "@/lib/seo";
 
 const source = (file: string) => readFileSync(path.resolve(__dirname, "..", file), "utf8");
@@ -33,6 +34,7 @@ describe("CODE-05: share images", () => {
   it.each([
     ["/legal-cost-statistics", statisticsMetadata],
     ["/divorce-cost-by-state", divorceMetadata],
+    ["/chapter-7-income-limits", async () => incomeMetadata],
   ] as const)("%s shares the site's card", async (_path, metadata) => {
     expect(ogImages(await metadata())).toEqual([DEFAULT_OG_IMAGE]);
   });

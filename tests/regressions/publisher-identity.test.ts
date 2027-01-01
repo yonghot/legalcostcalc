@@ -5,12 +5,14 @@ import AboutPage from "@/app/about/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
+import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 
 const BYLINE_PAGES: Array<[string, () => Promise<string>]> = [
   ["/how-legal-fees-work", () => renderPage(GuidePage)],
   ["/legal-cost-statistics", () => renderPage(StatisticsPage)],
   ["/divorce-cost-by-state", () => renderPage(DivorceHubPage)],
+  ["/chapter-7-income-limits", () => renderPage(IncomeLimitsPage)],
   ["/california/divorce-cost", () => renderPage(StateCategoryPage, { state: "california", slug: "divorce-cost" })],
   ["/florida/divorce-cost", () => renderPage(StateCategoryPage, { state: "florida", slug: "divorce-cost" })],
   [

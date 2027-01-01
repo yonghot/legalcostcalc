@@ -2,7 +2,7 @@ import { CANONICAL_ORIGIN } from "@/lib/seo";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { NEWEST_UPDATE_DATE, SITE_UPDATES } from "@/lib/site-updates";
 
-const escapeXml = (s: string) =>
+export const escapeXml = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
 export function buildUpdatesFeed(): string {

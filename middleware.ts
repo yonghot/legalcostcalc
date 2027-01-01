@@ -52,6 +52,6 @@ export const config = {
   // Run on page routes only; skip Next internals, API routes and static assets
   // (incl. ads.txt, opengraph-image, charts, favicon) so we never touch their caching.
   matcher: [
-    "/((?!api|charts/|_next/static|_next/image|favicon.ico|ads.txt|robots.txt|sitemap.xml|opengraph-image).*)",
+    "/((?!api|charts/|_next/static|_next/image|favicon.ico|ads.txt|robots.txt|sitemap.xml|feed.xml|opengraph-image).*)",
   ],
 };

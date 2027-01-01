@@ -14,6 +14,7 @@ import {
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { useKept } from "@/lib/hooks/use-kept";
 import { formatCurrency } from "@/lib/utils/format";
+import { focusBox } from "@/lib/utils/focus-box";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { TEXT_LINK } from "@/lib/utils/styles";
 import { useTermsGate, TermsGateRow } from "@/components/compliance/TermsGate";
@@ -249,7 +250,7 @@ export function SettlementEstimatorForm({ children, limits = [] }: { children?: 
     const unread = result.ok ? undefined : FIELD_OF[result.error];
     if (unread) {
       calcBlocked("invalid", VISIT_FIELD[unread]);
-      document.getElementById(fieldIds[unread])?.focus();
+      focusBox(fieldIds[unread]);
       return;
     }
     revealAnswer(resultRef);
@@ -268,7 +269,7 @@ export function SettlementEstimatorForm({ children, limits = [] }: { children?: 
     const empty = !gross.trim() ? "gross" : !pct.trim() ? "pct" : null;
     if (empty) {
       calcBlocked("missing", VISIT_FIELD[empty]);
-      document.getElementById(fieldIds[empty])?.focus();
+      focusBox(fieldIds[empty]);
       return;
     }
     if (!termsGate.requireConsent()) return;

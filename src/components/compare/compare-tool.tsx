@@ -16,6 +16,7 @@ import { useRequestTracker } from "@/lib/hooks/use-request-tracker";
 import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
 import type { ApiResponse } from "@/lib/types";
 import type { CostPair } from "@/lib/types/cost-pair";
+import { focusBox } from "@/lib/utils/focus-box";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { isSafeUrl } from "@/lib/utils/sanitize";
 import { PAGE_WIDTH, STANDALONE_LINK } from "@/lib/utils/styles";
@@ -78,13 +79,13 @@ export function CompareTool({ children }: { children?: ReactNode }) {
     setPressed(true);
     if (missing) {
       calcBlocked("missing", VISIT_FIELD[missing]!);
-      document.getElementById(missing)?.focus();
+      focusBox(missing);
       return;
     }
     const wrong = entryProblem(entries);
     if (wrong) {
       calcBlocked(wrong.reason, "hours");
-      document.getElementById("hours")?.focus();
+      focusBox("hours");
       return;
     }
     if (!termsGate.requireConsent()) return;

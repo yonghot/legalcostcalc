@@ -30,6 +30,7 @@ import {
   type Entries,
 } from "@/lib/calculator-answer";
 import { answerCaption } from "@/lib/case-caption";
+import { focusBox } from "@/lib/utils/focus-box";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { BUTTON_TEXT, STANDALONE_LINK } from "@/lib/utils/styles";
 import type { FeaturedPartner } from "@/lib/monetization";
@@ -135,13 +136,13 @@ export function CostCalculator({
     setPressed(true);
     if (missing) {
       calcBlocked("missing", missing === "category" ? "matter" : "state");
-      document.getElementById(missing)?.focus();
+      focusBox(missing);
       return;
     }
     const wrong = entryProblem({ mode, hours, rate, quote, filing });
     if (wrong) {
       calcBlocked(wrong.reason, wrong.box);
-      document.getElementById(wrong.box)?.focus();
+      focusBox(wrong.box);
       return;
     }
     if (!termsGate.requireConsent()) return;

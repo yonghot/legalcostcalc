@@ -19,6 +19,7 @@ import { useKept } from "@/lib/hooks/use-kept";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 import { compareIncome, MAX_HOUSEHOLD, MAX_MONTHLY_INCOME, peopleText, type IncomeCheck } from "@/lib/utils/income-line";
+import { focusBox } from "@/lib/utils/focus-box";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { readTypedNumber } from "@/lib/utils/settlement-estimator";
 import { TEXT_LINK } from "@/lib/utils/styles";
@@ -119,7 +120,7 @@ export function IncomeLineForm() {
   const stop = (reason: "missing" | "invalid", box: Box, text: string) => {
     calcBlocked(reason, box);
     setProblem({ box, text });
-    document.getElementById(BOX_ID[box])?.focus();
+    focusBox(BOX_ID[box]);
   };
 
   function compare() {

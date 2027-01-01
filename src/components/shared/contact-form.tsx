@@ -3,6 +3,7 @@
 import { useRef, useState } from "react";
 import { MissingChoice, missingProps } from "@/components/shared/missing-choice";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
+import { focusBox } from "@/lib/utils/focus-box";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import { PUBLISHER } from "@/lib/constants/publisher";
 
@@ -86,7 +87,7 @@ export function ContactForm() {
       const id = fieldOfError(clientError);
       setFormState("idle");
       setWrong({ id, message: clientError });
-      document.getElementById(id)?.focus();
+      focusBox(id);
       return;
     }
 

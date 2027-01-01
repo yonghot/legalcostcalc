@@ -11,12 +11,21 @@ export interface SiteUpdate {
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
     id: "official-figures-only",
-    date: "2026-12-27",
+    date: "2027-01-01",
     title: "The dollar totals are gone; the pages show official fees and rules, and work out your own sum",
     body:
-      "The cost totals on this site were worked out from other companies' price guides. They are gone: the low, middle and high totals, the three case sizes, the hourly bands, the case lengths and the charts. In their place are figures read from court, law and agency pages, each with its link and the day it was read, one average hourly lawyer rate for each state from Clio, and a calculator that multiplies the hours you enter by a rate and adds the court fee. The statistics files have new columns: each line is one official figure for one state, with its source and the day it was read. The pages also gain deadlines and limits that were missing: the time to ask for a license hearing in Georgia and Hawaii, New Jersey's DWI surcharge, waiver of divorce court fees, who can file Chapter 13, when a Chapter 7 lawyer is paid, Medicare repayment and fee caps on a settlement, and California's and Florida's probate fee schedules.",
+      "The cost totals on this site were worked out from other companies' price guides. They are gone: the low, middle and high totals, the three case sizes, the hourly bands, the case lengths and the charts. In their place are figures read from court, law and agency pages, each with its link and the day it was read, one average hourly lawyer rate for each state from Clio, and a calculator that multiplies the hours you enter by a rate and adds the court fee. The statistics files have new columns: each line is one official figure for one state, with its source and the day it was read. The pages also gain deadlines and limits that were missing: the time to ask for a license hearing after a DUI arrest, New Jersey's DWI surcharge, waiver of divorce court fees, who can file Chapter 13, when a Chapter 7 lawyer is paid, Medicare repayment and fee caps on a settlement, and California's and Florida's probate fee schedules.",
     commits: [],
     files: [{ path: "src/lib/seo/statistics.ts", marker: "export function statisticsRows(" }],
+  },
+  {
+    id: "january-2027-rules",
+    date: "2027-01-01",
+    title: "Court fees and limits that changed on January 1, 2027 now show the new figure first",
+    body:
+      "Small claims limits are now $25,000 in Georgia and $15,000 in Wisconsin. In bankruptcy, Missouri protects $40,000 of a home and $5,000 of a vehicle, and Montana $442,862 of a home with a recorded declaration. Three bankruptcy courts, two in California and one in Ohio, raised the fee a Chapter 13 lawyer can take without a detailed application. Filing costs went up in Pennsylvania's and South Carolina's small claims courts and for injury cases in Tennessee. Washington's home sale tax brackets, New Mexico's cap on lawyer fees in workers' compensation and the first DUI license loss in Washington, D.C. changed too. Where the old figure still covers a case filed earlier, the page says so. California's home exemption also rises; we found no official list of the 2027 amounts yet, so the page gives our own calculation from the formula in the law and says that it is one.",
+    commits: [],
+    files: [{ path: "src/data/state-facts.json", marker: "up to $15,000 in cases filed from January 1, 2027 ($10,000 before that day)" }],
   },
   {
     id: "chapter-7-fee-waiver",

@@ -25,7 +25,7 @@ type Raw = {
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
 const READ_DAYS = ["2026-11-22", "2026-12-23", "2026-12-27"];
-const PAGE_DATE = "2026-12-27";
+const PAGE_DATE = "2027-01-01";
 const RECORD = JSON.parse(
   readFileSync(join(process.cwd(), "docs/verification/divorce-court-facts-2026-12-23.json"), "utf8"),
 ) as Array<{ state: string; fact: string; url: string; quote: string; checkedOn: string }>;

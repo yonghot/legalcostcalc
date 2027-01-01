@@ -20,7 +20,7 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-const EFFECTIVE_DATE = "December 27, 2026";
+const EFFECTIVE_DATE = "January 1, 2027";
 
 // Shared className for in-page anchor links (WCAG 2.4.7 AA focus-visible requirement)
 const linkCls = `text-teal-700 underline rounded-sm ${FOCUS_RING}`;

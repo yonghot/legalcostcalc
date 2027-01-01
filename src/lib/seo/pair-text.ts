@@ -98,11 +98,13 @@ function duiFigures(stateCode: string): string[] {
   ];
 }
 
-/** The license rule's own sentence on the hearing deadline, where it has one. */
+/** The license rule's own sentence on the hearing deadline, or on a court doing it instead. */
 export function hearingDeadline(stateCode: string): string | null {
   const license = getFacts(stateCode, "dui/license-suspension")[0];
   const found = sentences(license?.summary ?? "").filter(
-    (text) => /hearing|contest|review/i.test(text) && /\d+ (?:calendar |business )?days/.test(text),
+    (text) =>
+      (/hearing|contest|review/i.test(text) && /\d+ (?:calendar |business )?days/.test(text)) ||
+      /\bprompt hearing\b|\bcourt (?:orders|revokes) the license\b/i.test(text),
   );
   return found.length > 0 ? found.join(" ") : null;
 }

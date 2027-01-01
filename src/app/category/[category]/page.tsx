@@ -38,6 +38,7 @@ interface PageProps {
 
 const FIRST_LINK: Readonly<Record<string, FaqLink>> = {
   divorce: { href: DIVORCE_COURT_FACTS.href, label: DIVORCE_COURT_FACTS.title },
+  bankruptcy: { href: "/chapter-7-income-limits", label: "Chapter 7 income limits by state, with a calculator" },
   "personal-injury": {
     href: "/settlement-estimator",
     label: "Already have a settlement amount? See what is left after the fee and costs",

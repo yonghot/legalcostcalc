@@ -7,6 +7,7 @@ export const AD_STATIC_PATHS = [
   "/",
   "/compare",
   "/divorce-cost-by-state",
+  "/chapter-7-income-limits",
   "/legal-cost-statistics",
   "/how-legal-fees-work",
   "/about",

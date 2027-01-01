@@ -19,6 +19,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     entry(CANONICAL_ORIGIN, 1.0, familyDate("page:home")),
     entry(`${CANONICAL_ORIGIN}/compare`, 0.8, familyDate("page:compare")),
     entry(`${CANONICAL_ORIGIN}/divorce-cost-by-state`, 0.8, familyDate("page:divorce-cost-by-state")),
+    entry(`${CANONICAL_ORIGIN}/chapter-7-income-limits`, 0.8, familyDate("page:chapter-7-income-limits")),
     entry(`${CANONICAL_ORIGIN}/legal-cost-statistics`, 0.8, familyDate("page:legal-cost-statistics")),
     entry(`${CANONICAL_ORIGIN}/how-legal-fees-work`, 0.8, familyDate("guide")),
     entry(`${CANONICAL_ORIGIN}/about`, 0.6, familyDate("page:about")),

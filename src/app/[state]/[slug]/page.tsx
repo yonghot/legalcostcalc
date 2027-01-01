@@ -7,6 +7,7 @@ import { SettlementEstimatorForm } from "@/components/calculator/settlement-esti
 import { EmbedPanel } from "@/components/embed/embed-panel";
 import { ArticleSchema } from "@/components/seo/article-schema";
 import { BankruptcyTiming } from "@/components/seo/bankruptcy-timing";
+import { Chapter7Income } from "@/components/seo/chapter-7-income";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { CostDrivers, PageFaq } from "@/components/seo/category-editorial";
 import { CountyFeeTable } from "@/components/seo/county-fee-table";
@@ -111,6 +112,7 @@ function MatterSections({ groups, categorySlug, stateCode, where }: { groups: Fa
         </Section>
       )}
       <BankruptcyTiming stateCode={stateCode} />
+      <Chapter7Income stateCode={stateCode} where={where} />
       {groups.filter((group) => !first.has(group.id)).map((group) => <FactGroupSection key={group.id} group={group} own />)}
     </>
   );

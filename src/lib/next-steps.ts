@@ -13,7 +13,7 @@ export type NextStepId =
   | "example_page"
   | "about";
 
-export type NextStepPlacement = "answer" | "result" | "home" | "guide" | "settlement";
+export type NextStepPlacement = "answer" | "result" | "home" | "guide" | "settlement" | "income";
 
 export interface NextStep {
   id: NextStepId;

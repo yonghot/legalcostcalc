@@ -55,6 +55,14 @@ const TOPICS: readonly Topic[] = [
     stateLabel: "Fee waiver and help with the cost",
   },
   {
+    words: /income limit|income line|means test|median income|qualify/,
+    general: [{ label: "Chapter 7 income limits by state, with a calculator", href: "/chapter-7-income-limits" }],
+    matters: ["bankruptcy"],
+    matterSection: "#chapter-7-income",
+    stateSection: "",
+    stateLabel: "Court fees and limits",
+  },
+  {
     words: /public defender/,
     general: [{ label: "Criminal defense costs and public defender fees by state", href: "/category/criminal-defense" }],
     matters: ["criminal-defense"],

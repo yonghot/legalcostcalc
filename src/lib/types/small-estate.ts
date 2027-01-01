@@ -46,7 +46,8 @@ export interface SmallEstateRule {
   houseWithWill: HousePath | null;
   houseShort: string;
   houseText: string | null;
-  will: "either" | "none" | "ask";
+  /** unnamed: the law lists the people who may use the route and does not mention a will. */
+  will: "either" | "none" | "ask" | "unnamed";
   willText: string | null;
   also: string | null;
   goes: string | null;

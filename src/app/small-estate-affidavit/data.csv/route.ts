@@ -7,7 +7,7 @@ export const dynamic = "force-static";
 export const revalidate = 604800; // 7 days, mirrors the page's ISR window
 
 const KIND = { holder: "no court", filed: "filed with a court or clerk", court: "short court case" } as const;
-const WILL = { either: "yes", none: "no", ask: "not confirmed" } as const;
+const WILL = { either: "yes", none: "no", ask: "not confirmed", unnamed: "not named in the law" } as const;
 
 export async function GET() {
   const rows = SMALL_ESTATES.map((rule) => ({

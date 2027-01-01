@@ -123,6 +123,13 @@ describe("the answer", () => {
     expect(row("AZ")).toBeUndefined();
   });
 
+  it("does not say yes to a will where the law names family members only", async () => {
+    expect(SMALL_ESTATES.filter((rule) => rule.will === "unnamed").map((rule) => rule.state)).toEqual(["MS"]);
+    const line = text((await renderPage(SmallEstatePage as never)).match(/<tbody id="mississippi"[\s\S]*?<\/tbody>/)![0]);
+    expect(line).toContain("With a will Not named in the law");
+    expect(answer("MS", { will: true }).rows.find(({ name }) => name === "Will")?.text).toContain("does not mention a will");
+  });
+
   it("keeps the limit that held on the day of the death", () => {
     expect(answer("CA", { value: 200_000, death: "2025-03-31" })).toMatchObject({ label: "Over the limit by", figure: "$15,500" });
     expect(answer("CA", { value: 200_000, death: "2025-04-01" })).toMatchObject({ label: "Under the limit by", figure: "$8,850" });

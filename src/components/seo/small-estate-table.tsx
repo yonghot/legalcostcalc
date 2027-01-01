@@ -12,7 +12,7 @@ import { FOCUS_RING, TEXT_LINK } from "@/lib/utils/styles";
 const HEADS = ["State and route", "Limit", "Wait", "House or land", "With a will", "Court and fee", "Official form"] as const;
 const WIDTHS = ["lg:w-[19%]", "lg:w-[17%]", "lg:w-[15%]", "lg:w-[11%]", "lg:w-[9%]", "lg:w-[16%]", "lg:w-[13%]"] as const;
 const KIND = { holder: "No court", filed: "Filed with a court or clerk", court: "Short court case" } as const;
-const WILL = { either: "Yes", none: "No", ask: "Not confirmed" } as const;
+const WILL = { either: "Yes", none: "No", ask: "Not confirmed", unnamed: "Not named in the law" } as const;
 const NO_FEE = "None: nothing is filed";
 
 /** The state's page about wills where the site lists one, else its line on the state's own page. */

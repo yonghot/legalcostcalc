@@ -19,6 +19,7 @@ import facts from "@/data/state-facts.json";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 import { incomeLine } from "@/lib/constants/chapter7-income";
+import { formatCurrency } from "@/lib/utils/format";
 import { findAllFacts } from "@/lib/repositories/official-facts-repository";
 
 interface Partial {
@@ -185,7 +186,7 @@ describe("a personal injury or closing figure says what it covers wherever it ap
     const problems: string[] = [];
     // The statistics and divorce tables hold official figures of every state and nothing worked out.
     const every = new Set([...amountsIn(facts), ...amountsIn(divorceFacts)]);
-    const lines = new Set([10_275, 17_149, 17_150, ...STATES.flatMap((s) => [1, 2, 3, 4].map((n) => incomeLine(s.code, n)))]);
+    const lines = new Set([10_275, 17_149, 17_150, ...STATES.flatMap((s) => [1, 2, 3, 4].map((n) => incomeLine(s.code, n)))].map((n) => formatCurrency(n)));
     for (const [path, Page] of Object.entries(pages)) {
       const official = path === "/chapter-7-income-limits" ? lines : path === "/legal-cost-statistics" || path === "/divorce-cost-by-state" ? every : NONE;
       problems.push(...report(path, otherPageProblems(await renderPage(Page), undefined, undefined, official)));

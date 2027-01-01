@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { trackEvent } from "@/lib/analytics";
+import { money } from "@/lib/calculator-answer";
 import { INCOME_LINES_SOURCE, incomeLine } from "@/lib/constants/chapter7-income";
 import { STATES } from "@/lib/constants/states";
 import { useEarlyInput } from "@/lib/hooks/use-early-input";
@@ -45,19 +46,21 @@ function IncomePanel({ check, example = false, pending = false }: { check: Incom
   return (
     <>
       <p className="text-base text-slate-700">
-        {`${whose}: ${peopleText(check.people)} in ${placeOf(check.stateCode)}, ${formatCurrency(check.monthly)} a month before taxes`}
+        {`${whose}: ${peopleText(check.people)} in ${placeOf(check.stateCode)}, ${money(check.monthly)} a month before taxes`}
       </p>
-      <p className="mt-3 text-base font-semibold text-slate-900">{check.over ? "Over the income line by" : "Under the income line by"}</p>
+      <p className="mt-3 text-base font-semibold text-slate-900">
+        {check.over ? "Over the income line by" : check.gap ? "Under the income line by" : "At the income line, a difference of"}
+      </p>
       <p
         data-visit-answer={CALC_TYPE}
-        className={`text-5xl font-bold tabular-nums lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}
+        className={`text-5xl font-bold tabular-nums tracking-tight lg:text-6xl ${pending ? "text-slate-600" : "text-teal-700"}`}
       >
-        {formatCurrency(check.gap)}
+        {money(check.gap)}
       </p>
       <FeeSchedule
         caption="The income for a year and the line it is compared with"
         rows={[
-          { name: `Income for a year: ${formatCurrency(check.monthly)} times 12`, amount: formatCurrency(check.yearly) },
+          { name: `Income for a year: ${money(check.monthly)} times 12`, amount: money(check.yearly) },
           { name: `Income line for ${peopleText(check.people)} in ${placeOf(check.stateCode)}`, amount: formatCurrency(check.line) },
         ]}
         className="mt-4"

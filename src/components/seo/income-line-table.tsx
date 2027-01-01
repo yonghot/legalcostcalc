@@ -30,7 +30,7 @@ export function IncomeLineTable({ caption }: { caption: string }) {
               key={state.code}
               id={state.slug}
               role="row"
-              className="grid scroll-mt-20 grid-cols-2 gap-x-3 gap-y-1 py-3 min-[360px]:grid-cols-4 md:table-row"
+              className="grid scroll-mt-20 grid-cols-2 gap-x-2 gap-y-1 py-3 min-[360px]:grid-cols-[4.25rem_repeat(3,minmax(0,1fr))] md:table-row"
             >
               <th role="rowheader" scope="row" className="col-span-full text-left text-base font-semibold md:table-cell md:py-2 md:pr-3">
                 <Link
@@ -41,8 +41,8 @@ export function IncomeLineTable({ caption }: { caption: string }) {
                 </Link>
               </th>
               {SIZES.map((people) => (
-                <td key={people} role="cell" className="text-base tabular-nums text-slate-900 md:table-cell md:py-2 md:pl-4 md:text-right">
-                  <span className="block text-sm text-slate-600 md:hidden">{peopleText(people)}</span>{" "}
+                <td key={people} role="cell" className="text-base tabular-nums tracking-tight text-slate-900 md:table-cell md:tracking-normal md:py-2 md:pl-4 md:text-right">
+                  <span className="block text-sm tracking-normal text-slate-600 md:hidden">{peopleText(people)}</span>{" "}
                   {formatCurrency(incomeLine(state.code, people))}
                 </td>
               ))}

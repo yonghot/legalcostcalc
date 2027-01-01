@@ -9,6 +9,8 @@ export function remember(key: string, value: unknown): void {
   kept.set(key, value);
 }
 
+export const recall = (key: string): unknown => kept.get(key);
+
 export function forgetKept(): void {
   kept.clear();
 }

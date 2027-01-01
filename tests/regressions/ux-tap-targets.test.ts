@@ -76,7 +76,7 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     const names = controlsIn(divorce.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(names).toHaveLength(51);
     const income = await renderPage(IncomeLimitsPage as never);
-    const lines = controlsIn(income.match(/<tbody[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
+    const lines = controlsIn(income.match(/id="by-state"[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(lines).toHaveLength(51);
     for (const tag of [...own, ...names, ...lines]) expect(classOf(tag), tag).toContain("min-h-11");
   });

@@ -16,7 +16,7 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     body:
       "A new page lists the median family income each state's households are compared with in a Chapter 7 case, and a calculator sets an income beside it. Each state's bankruptcy page now shows that state's own lines.",
     commits: [],
-    files: [{ path: "src/components/seo/chapter-7-income.tsx", marker: "The income line for Chapter 7 in {where}" }],
+    files: [{ path: "src/components/seo/chapter-7-income.tsx", marker: "The income line for Chapter 7 in" }],
   },
   {
     id: "divorce-filing-fee-amounts",

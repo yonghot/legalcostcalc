@@ -7,6 +7,7 @@ import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import { GET as getCsv } from "@/app/chapter-7-income-limits/data.csv/route";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { IncomeLineForm } from "@/components/calculator/income-line-form";
+import { IncomeLineLink } from "@/components/calculator/income-line-link";
 import { INCOME_LINE_STEP, INCOME_LINES_READ_ON, INCOME_LINES_SOURCE, incomeLine } from "@/lib/constants/chapter7-income";
 import { STATES } from "@/lib/constants/states";
 import { formatDate } from "@/lib/content-dates";
@@ -47,10 +48,18 @@ describe("the comparison", () => {
   it("counts a year's income equal to the line as at or under, and a cent a month above as over", () => {
     for (const { code } of STATES) {
       const line = incomeLine(code, 2);
-      expect(compareIncome(code, 2, line / 12), code).toMatchObject({ over: false, gap: 0 });
-      // A cent a month is 12 cents a year.
-      expect(compareIncome(code, 2, line / 12 + 0.01), code).toMatchObject({ over: true, gap: 1 });
+      // The largest monthly amount, in cents, that is not over the line.
+      const most = Math.floor((line * 100) / 12);
+      const under = compareIncome(code, 2, most / 100);
+      const over = compareIncome(code, 2, (most + 1) / 100);
+      expect([under.over, over.over], code).toEqual([false, true]);
+      expect(under.gap + over.gap, code).toBeCloseTo(0.12, 5);
+      for (const check of [under, over]) {
+        expect(check.yearly, code).toBeCloseTo(check.monthly * 12, 5);
+        expect(line + (check.over ? check.gap : -check.gap), code).toBeCloseTo(check.yearly, 5);
+      }
     }
+    expect(compareIncome("OH", 1, 5_652.5)).toMatchObject({ over: false, yearly: 67_830, gap: 0 });
     expect(compareIncome("OH", 2, 0)).toMatchObject({ over: false, yearly: 0, gap: 83_560 });
   });
 
@@ -62,6 +71,17 @@ describe("the comparison", () => {
 });
 
 describe("what the form shows", () => {
+  it("says at the line, not under it, when nothing is between the two", () => {
+    remember("income|check", compareIncome("OH", 1, 5_652.5));
+    expect(text(form())).toContain("At the income line, a difference of $0");
+  });
+
+  it("shows cents where there are some, so the rows add up", () => {
+    remember("income|check", compareIncome("OH", 2, 25_912 / 6));
+    const shown = text(form());
+    for (const part of ["$4,318.67 a month before taxes", "$4,318.67 times 12", "$51,824.04", "Under the income line by $31,735.96"]) expect(shown).toContain(part);
+  });
+
   it("before agreement is only the example, marked, with no copy link", () => {
     const html = form();
     expect(text(html)).toContain("Example: 2 people in Ohio, $5,000 a month before taxes");
@@ -81,6 +101,25 @@ describe("what the form shows", () => {
     expect(kept).toContain('value="0"');
     forgetKept();
     expect(text(form())).not.toMatch(/Texas:|Your numbers/);
+  });
+});
+
+describe("the link from a state's page", () => {
+  const press = (stateCode: string) => IncomeLineLink({ stateCode, children: "Compare" }).props.onClick();
+
+  it("opens the check with that state chosen", () => {
+    remember("income|household", "2");
+    press("OH");
+    expect(text(form())).toContain(`Income line for 2 people in Ohio: ${money(LINES.Ohio![1]!)} a year`);
+  });
+
+  it("drops a result worked out for another state and keeps one for its own", () => {
+    remember("income|state", "TX");
+    remember("income|check", compareIncome("TX", 5, 9_000));
+    press("TX");
+    expect(text(form())).toContain("Your numbers: 5 people in Texas");
+    press("OH");
+    expect(text(form())).not.toContain("Your numbers");
   });
 });
 

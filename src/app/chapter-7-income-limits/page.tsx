@@ -102,7 +102,7 @@ export default function ChapterSevenIncomeLimitsPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title={TITLE}
-          lead="Chapter 7 has no flat income limit. The court's form first compares a household's income with a line for its state and size. At or under the line, the income part is done. Over it, expenses come off before anything is decided."
+          lead="Chapter 7 has no flat income limit. The court's form first compares a household's income with a line for its state and size. At or under the line, this test ends there. Over it, expenses come off before anything is decided."
           updated={DATE_RECORD}
           style="day"
           byline={<AuthorByline lastUpdated={null} />}
@@ -115,16 +115,19 @@ export default function ChapterSevenIncomeLimitsPage() {
         <Section id="by-state" heading="The income line in each state">
           <StateJump className="mb-4" />
           <p className="max-w-read text-base text-slate-700">
-            Median family income a year, for cases filed from {from}. For a household over four, add{" "}
-            {formatCurrency(INCOME_LINE_STEP)} for each person more. The table in force on the filing day is the one that counts;
-            in 2026 new ones took effect on April 1 and December 1.
+            Median family income a year, for cases filed from <span className="whitespace-nowrap">{from}</span>. For a household
+            over four, add{" "}
+            {formatCurrency(INCOME_LINE_STEP)}{" "}
+            for each person more. What counts is the state a person lives in and the table in force on the day the case is filed;
+            in 2026 new ones took effect on April&nbsp;1 and December&nbsp;1.
           </p>
           <div className="mt-4">
             <IncomeLineTable caption={`Median family income by state and household size, for Chapter 7 cases filed from ${from}`} />
           </div>
           <p className={SOURCE_LINE}>
             {read}
-            <FactSourceLinks sources={[INCOME_LINES_SOURCE, TABLE_DATES]} />.
+            <FactSourceLinks sources={[INCOME_LINES_SOURCE, TABLE_DATES]} />. The first also has lines for Puerto Rico, Guam, the
+            Virgin Islands and the Northern Mariana Islands.
           </p>
           <a href={`${PAGE_PATH}/data.csv`} className={`mt-6 ${BUTTON_OUTLINE}`}>
             Download this table (CSV)
@@ -142,16 +145,17 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div>
                 <dt className={TERM}>Counted</dt>
                 <dd className="mt-1">
-                  Pay, tips, bonuses and overtime before any deductions. Unemployment benefits, pensions, child support and
-                  interest. The profit of a business or a rental after its running costs. Money that other people regularly give
-                  for the household&apos;s expenses.
+                  Pay, tips, bonuses and overtime before any deductions. Pensions, alimony, child support and interest. The profit
+                  of a business or a rental after its running costs. Money that other people regularly give for the
+                  household&apos;s expenses. The U.S. Trustee Program, which checks these forms, counts unemployment benefits too,
+                  though the form lets a person list them apart as a benefit under the Social Security Act.
                 </dd>
               </div>
               <div>
                 <dt className={TERM}>Left out</dt>
                 <dd className="mt-1">
-                  Social Security benefits, payments to victims of war crimes or terrorism, and most pay for a disability or injury
-                  from military service.
+                  Social Security benefits, payments to victims of war crimes or terrorism, and most VA and military pay for a
+                  disability, a combat injury or a death in service. The U.S. Trustee Program also leaves out tax refunds and loans.
                 </dd>
               </div>
               <div>
@@ -164,10 +168,10 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div id="household" className="scroll-mt-20">
                 <dt className={TERM}>Who is in the household</dt>
                 <dd className="mt-1">
-                  Not everyone counts people the same way. The U.S. Trustee Program, which checks these forms, counts the person
-                  filing, a spouse and the dependents they could claim for federal taxes, with some exceptions. A court in
-                  Minnesota counted everyone who lives in the home, related or not. If others live with you, ask the local
-                  court&apos;s clerk or a lawyer before relying on a line.
+                  Not everyone counts people the same way. The U.S. Trustee Program counts the person filing, a spouse and the
+                  dependents they could claim for federal taxes, with some exceptions. In 2007 a court in Minnesota counted
+                  everyone who lived in the home, related or not. Where others share the home, a lawyer or a legal aid office can
+                  say how the local court counts.
                 </dd>
               </div>
             </dl>
@@ -182,19 +186,21 @@ export default function ChapterSevenIncomeLimitsPage() {
           <div className={PROSE}>
             <p>
               A second form, 122A-2, takes off living expenses, many of them at amounts the IRS sets, and payments on secured debts
-              such as a mortgage or a car loan. What is left each month is added up over five years:
+              such as a mortgage or a car loan. What is left each month is added up over five years. If that is too much, the
+              law presumes abuse, its word for a case the court can dismiss:
             </p>
             <FeeSchedule
               caption="What the amount left over five years means"
               rows={[
-                { name: "Under $10,275", detail: "No presumption of abuse: the case can go on in Chapter 7." },
-                { name: "From $10,275 to $17,149", detail: "It depends on the debts: abuse is presumed if the amount covers at least 25% of the unsecured debts that have no priority, such as credit cards and medical bills." },
+                { name: "Under $10,275", detail: "Abuse is not presumed, the same as at or under the line." },
+                { name: "From $10,275 to $17,149", detail: "It depends on the debts. Abuse is presumed if the amount covers at least 25% of the unsecured debts that have no priority, such as credit cards and medical bills." },
                 { name: "$17,150 or more", detail: "Abuse is presumed." },
               ]}
             />
             <p>
-              A person can answer a presumption only by showing special circumstances, such as a serious medical condition, that
-              leave no reasonable choice. Otherwise the court can dismiss the case or, if the person agrees, move it to Chapter 13.
+              A person can answer a presumption only by showing special circumstances that raise expenses or lower income and
+              leave no reasonable alternative, such as a serious medical condition. Otherwise the court can dismiss the case or, if
+              the person agrees, move it to Chapter 13.
             </p>
           </div>
           <p className={SOURCE_LINE}>
@@ -209,21 +215,24 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div>
                 <dt className={TERM}>Mostly business debts</dt>
                 <dd className="mt-1">
-                  The test is for people whose debts are mainly consumer debts. A home mortgage usually counts as one.
+                  The test is for people whose debts are mainly consumer debts. A home mortgage usually counts as one; most tax
+                  debts do not.
                 </dd>
               </div>
               <div>
                 <dt className={TERM}>Military service</dt>
                 <dd className="mt-1">
-                  Some disabled veterans whose debts arose mainly during active duty are not tested. Nor are reservists and National
-                  Guard members called to active duty for 90 days or more, during that time and for 540 days after it.
+                  Veterans with a disability rated at 30% or more, or discharged because of one, are not tested if their debts arose
+                  mainly during active duty. Nor are reservists and National Guard members called to active duty for 90 days or
+                  more, during that time and for 540 days after it; that exception runs until December 2027 unless Congress extends
+                  it.
                 </dd>
               </div>
               <div>
                 <dt className={TERM}>Under the line</dt>
                 <dd className="mt-1">
-                  The judge or the U.S. trustee can still ask whether a case is an abuse, for bad faith or because of the person&apos;s
-                  finances as a whole. Creditors cannot.
+                  The judge or the U.S. trustee (in Alabama and North Carolina, the bankruptcy administrator) can still ask whether
+                  a case is an abuse, for bad faith or because of the person&apos;s finances as a whole. Creditors cannot.
                 </dd>
               </div>
               <div>
@@ -237,7 +246,7 @@ export default function ChapterSevenIncomeLimitsPage() {
           </div>
           <p className={SOURCE_LINE}>
             {read}
-            <FactSourceLinks sources={[ABUSE_LAW, TRUSTEE_NOTES, ...CHAPTER_13]} />.
+            <FactSourceLinks sources={[ABUSE_LAW, TRUSTEE_NOTES, CHAPTER_7_BASICS, ...CHAPTER_13]} />.
           </p>
         </Section>
 

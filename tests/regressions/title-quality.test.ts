@@ -75,7 +75,7 @@ const brandCount = (title: string) => title.split(SITE_NAME).length - 1;
 describe("K17: every page title fits without truncation or a doubled brand", () => {
   it("enumerates every route family (home, 51 hubs, 8 category hubs, 408 matter pages, static pages)", async () => {
     const entries = await collect();
-    expect(entries.length).toBe(1 + 51 + 51 * 8 + 8 + 11);
+    expect(entries.length).toBe(1 + 51 + 51 * 8 + 8 + 12);
   });
 
   it("no resolved title is longer than 60 characters", async () => {

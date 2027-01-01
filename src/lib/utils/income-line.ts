@@ -10,16 +10,16 @@ export interface IncomeCheck {
   yearly: number;
   line: number;
   over: boolean;
-  /** Whole dollars between the two: a gap over the line never rounds to $0. */
   gap: number;
 }
 
 export const peopleText = (people: number): string => (people === 1 ? "1 person" : `${people} people`);
 
-/** Form 122A-1, lines 12 to 14: the monthly average times 12, set against the line. */
-export function compareIncome(stateCode: string, people: number, monthly: number): IncomeCheck {
-  const yearly = Math.round(monthly * 1200) / 100;
+/** Form 122A-1, lines 12 to 14: the monthly average, in dollars and cents, times 12, set against the line. */
+export function compareIncome(stateCode: string, people: number, average: number): IncomeCheck {
+  const monthly = Math.round(average * 100);
+  const yearly = monthly * 12;
   const line = incomeLine(stateCode, people);
-  const over = yearly > line;
-  return { stateCode, people, monthly, yearly, line, over, gap: over ? Math.ceil(yearly - line) : Math.floor(line - yearly) };
+  const gap = yearly - line * 100;
+  return { stateCode, people, monthly: monthly / 100, yearly: yearly / 100, line, over: gap > 0, gap: Math.abs(gap) / 100 };
 }

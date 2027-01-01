@@ -35,7 +35,7 @@ export interface GuideSource {
 }
 
 /** Date this page content last changed (its facts were last checked against the sources below on 2026-07-18). */
-export const GUIDE_UPDATED = "2027-01-01";
+export const GUIDE_UPDATED = "2027-01-02";
 
 export const GUIDE_LEAD =
   "Lawyers charge by the hour, a flat fee, a share of the settlement or a retainer, so what a case costs depends on which one applies.";

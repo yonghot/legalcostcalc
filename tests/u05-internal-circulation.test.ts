@@ -57,11 +57,13 @@ import sitemap from "@/app/sitemap";
 const IN_CONTEXT_MATTERS = ["dui", "estate-planning", "personal-injury"];
 const STATISTICS_PATH = "/legal-cost-statistics";
 
+const linkTo = (path: string) => new RegExp(`href="${path}(#[a-z-]+)?"`);
+
 describe("U-05 — guide -> calculator/statistics in-context deep links", () => {
   const html = renderToStaticMarkup(createElement(HowLegalFeesWorkPage));
 
   it("renders >=3 distinct in-context links to category hubs", () => {
-    for (const slug of IN_CONTEXT_MATTERS) expect(html).toContain(`href="/category/${slug}"`);
+    for (const slug of IN_CONTEXT_MATTERS) expect(html.search(linkTo(`/category/${slug}`)), slug).toBeGreaterThan(-1);
   });
 
   it("every in-context hub is a real matter type with a cost page the index policy keeps — no fabrication", () => {
@@ -84,7 +86,7 @@ describe("U-05 — guide -> calculator/statistics in-context deep links", () => 
 
     const inBodyTargets = [...IN_CONTEXT_MATTERS.map((slug) => `/category/${slug}`), STATISTICS_PATH];
     for (const targetPath of inBodyTargets) {
-      const idx = html.indexOf(`href="${targetPath}"`);
+      const idx = html.search(linkTo(targetPath));
       expect(idx, `${targetPath} should render in-page`).toBeGreaterThan(-1);
       expect(
         idx,

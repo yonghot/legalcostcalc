@@ -1,18 +1,18 @@
 {
   "cost:divorce": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "cost:dui": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "cost:personal-injury": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "cost:bankruptcy": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "cost:real-estate": {
@@ -20,7 +20,7 @@
     "basis": "content-changed"
   },
   "cost:estate-planning": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "cost:criminal-defense": {
@@ -32,19 +32,19 @@
     "basis": "content-changed"
   },
   "page:state-hubs": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:category-hubs": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "guide": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:home": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:compare": {
@@ -52,11 +52,11 @@
     "basis": "content-changed"
   },
   "page:divorce-cost-by-state": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:chapter-7-income-limits": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:small-estate-affidavit": {
@@ -64,15 +64,15 @@
     "basis": "content-changed"
   },
   "page:legal-cost-statistics": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:about": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:embed": {
-    "date": "2027-01-01",
+    "date": "2027-01-02",
     "basis": "content-changed"
   },
   "page:settlement-estimator": {

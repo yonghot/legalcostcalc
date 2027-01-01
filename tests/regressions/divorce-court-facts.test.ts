@@ -39,7 +39,7 @@ type Raw = {
 const DATA = facts as unknown as Record<string, { filingFee: Raw; residency: Raw }>;
 const KINDS = ["filingFee", "residency"] as const;
 const READ_DAYS = ["2026-11-22", "2026-12-23", "2026-12-27", "2027-01-01"];
-const PAGE_DATE = "2027-01-01";
+const PAGE_DATE = "2027-01-02";
 type Quote = { state: string; fact: string; url: string; quote: string; checkedOn: string };
 // A fact read again has its quotes in the later record; the earlier record stays as it was.
 const RECORD = ["2026-12-23", "2027-01-01"]

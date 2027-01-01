@@ -154,12 +154,12 @@ describe("K2: readers never see developer vocabulary or broken generated prose",
 
 describe("K2/K4: article agreement and no unsourced seasonal or embed-source text", () => {
   it.each([
-    ["immigration", "Immigration", "an"],
-    ["estate-planning", "Estate Planning", "an"],
-    ["divorce", "Divorce", "a"],
-  ])("%s headline uses the right article", async (slug, displayName, article) => {
+    ["immigration", "an Immigration"],
+    ["estate-planning", "Estate Planning"],
+    ["divorce", "a Divorce"],
+  ])("%s headline uses the right article", async (slug, subject) => {
     const html = visibleText(await renderPage(StateCategoryPage, { state: "texas", slug: `${slug}-cost` }));
-    expect(html).toContain(`How Much Does ${article} ${displayName}`);
+    expect(html).toContain(`How Much Does ${subject}`);
   });
 
   it.each([pair("california", "divorce-cost"), pair("new-york", "personal-injury-cost")])(

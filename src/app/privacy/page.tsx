@@ -17,7 +17,7 @@ export const metadata: Metadata = buildMeta({
   skipFit: true,
 });
 
-const POLICY_EFFECTIVE_DATE = "December 26, 2026";
+const POLICY_EFFECTIVE_DATE = "January 2, 2027";
 
 const ADS_SETTINGS_URL = "https://adssettings.google.com";
 

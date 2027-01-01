@@ -10,6 +10,42 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "posted-flat-fees",
+    date: "2027-01-02",
+    title: "Bankruptcy and divorce: the national pages now start with what law firms post as a flat fee",
+    body:
+      "We read the prices that 253 law firms post on their own websites, by rules written down before the first price was read, and each price was read a second time. The bankruptcy page starts with the middle of them plus the court fee: about $1,888 for Chapter 7 and $4,863 for Chapter 13. The divorce page does the same for a divorce both spouses agree on: about $1,713. Each page says how many firms and states a figure comes from and what was left out. In the calculator a flat fee is set beside the posted ones.",
+    commits: [],
+    files: [{ path: "src/components/seo/posted-prices.tsx", marker: "What law firms post as a flat fee" }],
+  },
+  {
+    id: "small-estate-affidavit",
+    date: "2027-01-02",
+    title: "Small estates: the limit, the wait and the form in each state, with a check",
+    body:
+      "A new page lists for each state and Washington, D.C. how large an estate can be for the short route around full probate, how long to wait after the death, what happens with a house, where the paper goes, the court fee and the official form. Enter a state, a value and the date of death, and it says how far the estate is under or over the limit that holds for that date, and when the wait ends. For Idaho, North Carolina and Vermont we could not open an official page with the current limit, and the page says so. Alabama, Kentucky, Massachusetts and New Hampshire had no entry before; they now have one on their own pages too.",
+    commits: [],
+    files: [{ path: "src/app/small-estate-affidavit/page.tsx", marker: "Limit, wait and form in each state" }],
+  },
+  {
+    id: "first-dui-and-will-fees",
+    date: "2027-01-02",
+    title: "DUI and wills: the national pages now start with the flat fees that lawyers post",
+    body:
+      "The DUI page starts with the middle of the flat fees posted for a first DUI, about $3,000, and the top fine for a first conviction. The estate planning page starts with a will, about $600, and a living trust, about $2,500, and lists what a probate lawyer may charge in the four states where we have read a law that names it. The state pages on both open the calculator on a flat fee. On the estate planning pages you pick the papers: a will alone, a will with powers of attorney and health care papers, or a living trust package.",
+    commits: [],
+    files: [{ path: "src/components/seo/probate-fees.tsx", marker: "What a probate lawyer may charge by law" }],
+  },
+  {
+    id: "corrections-rhode-island-dc-maryland",
+    date: "2027-01-02",
+    title: "Corrections: court fees in Rhode Island, the small estate limit in Washington, D.C. and lawyer referral in Maryland",
+    body:
+      "The court fees for a lawsuit and for small claims in Rhode Island are off the site: a law of 2026 appears to have raised them, and we could not open the court's new list. In Washington, D.C. the limit for a small-estate petition at court depends on the date of death: $80,000 from March 21, 2025 and $40,000 for an earlier death, back to April 27, 2001. The page gave only the first. In Maryland the first meeting through a county's lawyer referral service usually costs $35 in Anne Arundel and Baltimore counties and $50 in Montgomery County. The page said about $25 to $40.",
+    commits: [],
+    files: [{ path: "src/data/state-facts.json", marker: "usually $35 in Anne Arundel and Baltimore counties and $50 in Montgomery County" }],
+  },
+  {
     id: "chapter-7-income-lines",
     date: "2027-01-01",
     title: "Chapter 7: look up your state's income line and compare a household's income with it",

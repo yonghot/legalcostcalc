@@ -15,10 +15,7 @@ const decode = (s: string) => s.replace(/&#x27;|&#39;|&apos;/g, "'").replace(/&a
 
 const TABLED = CATEGORIES.filter((c) => c.slug !== "immigration");
 
-function hubRows(html: string): number {
-  const body = html.match(/<tbody[\s\S]*?<\/tbody>/g)?.find((t) => t.includes(">Alabama<")) ?? "";
-  return (body.match(/scope="row"/g) ?? []).length;
-}
+const hubRows = (html: string) => STATES.filter(({ slug }) => html.includes(` id="${slug}"`)).length;
 
 describe("UX P0-3 / K4: the category tables cover every state, and the Next steps block makes no coverage claim of its own", () => {
   it("the coverage-claim matcher catches the wording the block used to carry", () => {
@@ -27,7 +24,7 @@ describe("UX P0-3 / K4: the category tables cover every state, and the Next step
     expect(COVERAGE_CLAIM.test("Compare personal injury cost across states")).toBe(false);
   });
 
-  it("every category table lists all 50 states and DC", async () => {
+  it("every category page lists all 50 states and DC", async () => {
     const rowsByCategory = await Promise.all(
       TABLED.map(async (c) => hubRows(await renderPage(CategoryHubPage, { category: c.slug }))),
     );

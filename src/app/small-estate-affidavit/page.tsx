@@ -73,7 +73,7 @@ export const metadata: Metadata = buildMeta({
 });
 
 export default function SmallEstateAffidavitPage() {
-  const { lowest, highest, unlimited, usualWait, kinds, unconfirmed, house } = smallEstateSpread();
+  const { lowest, highest, unlimited, usualWait, longestWait, noWait, kinds, unconfirmed, house } = smallEstateSpread();
   const read = formatDate(SMALL_ESTATES_READ_ON, "day");
 
   return (
@@ -91,7 +91,7 @@ export default function SmallEstateAffidavitPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title={TITLE}
-          lead={`When an estate is small enough, the people who inherit can skip full probate and use a short sworn form. The limit runs from ${money(lowest.limit!)} in ${nameOf(lowest)} to ${money(highest.limit!)} in ${nameOf(highest)}; ${joinList(unlimited)} set none. The usual wait is ${usualWait.days} days after the death.`}
+          lead={`When an estate is small enough, the people who inherit can skip full probate and use a short sworn form. The limit runs from ${money(lowest.limit!)} in ${nameOf(lowest)} to ${money(highest.limit!)} in ${nameOf(highest)}; ${joinList(unlimited)} set none. The usual wait is ${usualWait.days} days after the death; ${noWait.length} states ask for none, and ${joinList(longestWait.names)} for ${longestWait.days} days.`}
           updated={DATE_RECORD}
           style="day"
           byline={<AuthorByline lastUpdated={null} />}

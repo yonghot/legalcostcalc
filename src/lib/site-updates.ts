@@ -37,11 +37,11 @@ export const SITE_UPDATES: readonly SiteUpdate[] = [
     files: [{ path: "src/components/seo/probate-fees.tsx", marker: "What a probate lawyer may charge by law" }],
   },
   {
-    id: "corrections-rhode-island-dc-maryland",
+    id: "corrections-2027-01-02",
     date: "2027-01-02",
-    title: "Corrections: court fees in Rhode Island, the small estate limit in Washington, D.C. and lawyer referral in Maryland",
+    title: "Corrections: small estates in New York, Utah and Washington, D.C., court fees in Rhode Island, lawyer referral in Maryland",
     body:
-      "The court fees for a lawsuit and for small claims in Rhode Island are off the site: a law of 2026 appears to have raised them, and we could not open the court's new list. In Washington, D.C. the limit for a small-estate petition at court depends on the date of death: $80,000 from March 21, 2025 and $40,000 for an earlier death, back to April 27, 2001. The page gave only the first. In Maryland the first meeting through a county's lawyer referral service usually costs $35 in Anne Arundel and Baltimore counties and $50 in Montgomery County. The page said about $25 to $40.",
+      "New York's small estate procedure is closed when the person owned a house or land alone, the state courts' help page says. Our page said it could still be used for the money and belongings. Utah's courts ask for an estate without a house or land as well, and the page now says so. The court fees for a lawsuit and for small claims in Rhode Island are off the site: a law of 2026 appears to have raised them, and we could not open the court's new list. In Washington, D.C. the limit for a small-estate petition at court depends on the date of death: $80,000 from March 21, 2025 and $40,000 for an earlier death, back to April 27, 2001. The page gave only the first. In Maryland the first meeting through a county's lawyer referral service usually costs $35 in Anne Arundel and Baltimore counties and $50 in Montgomery County. The page said about $25 to $40.",
     commits: [],
     files: [{ path: "src/data/state-facts.json", marker: "usually $35 in Anne Arundel and Baltimore counties and $50 in Montgomery County" }],
   },

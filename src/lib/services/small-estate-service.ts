@@ -31,6 +31,8 @@ export interface SmallEstateSpread {
   unlimited: string[];
   unconfirmed: string[];
   usualWait: { days: number; places: number };
+  longestWait: { days: number; names: string[] };
+  noWait: string[];
   kinds: { holder: number; filed: number; court: number };
   house: { passes: string[]; barred: string[] };
 }
@@ -40,6 +42,7 @@ export function smallEstateSpread(): SmallEstateSpread {
   const waits = new Map<number, number>();
   for (const { wait } of SMALL_ESTATES) if (wait !== null) waits.set(wait, (waits.get(wait) ?? 0) + 1);
   const [days, places] = [...waits].sort((a, b) => b[1] - a[1])[0]!;
+  const longest = Math.max(...waits.keys());
   const kind = (name: SmallEstateRule["kind"]) => SMALL_ESTATES.filter((rule) => rule.kind === name).length;
   const house = (path: HousePath) => named((rule) => rule.house === path);
   return {
@@ -48,6 +51,8 @@ export function smallEstateSpread(): SmallEstateSpread {
     unlimited: named((rule) => rule.confirmed && rule.limit === null),
     unconfirmed: named((rule) => !rule.confirmed),
     usualWait: { days, places },
+    longestWait: { days: longest, names: named((rule) => rule.wait === longest) },
+    noWait: named((rule) => rule.wait === 0),
     kinds: { holder: kind("holder"), filed: kind("filed"), court: kind("court") },
     house: { passes: house("passes"), barred: house("barred") },
   };

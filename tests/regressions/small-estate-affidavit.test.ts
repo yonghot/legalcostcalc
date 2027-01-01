@@ -15,7 +15,7 @@ import { forgetKept, remember } from "@/lib/hooks/use-kept";
 import { isIndexable } from "@/lib/index-policy";
 import { SMALL_ESTATES, smallEstateChoices, smallEstateOf, smallEstateSpread } from "@/lib/services/small-estate-service";
 import { estateAnswer } from "@/lib/small-estate-answer";
-import { proseState } from "@/lib/utils/format";
+import { joinList, proseState } from "@/lib/utils/format";
 import { checkEstate, type EstateEntries } from "@/lib/utils/small-estate";
 
 const TODAY = "2027-01-02";
@@ -60,6 +60,14 @@ describe("the limits", () => {
       if (limit === null) expect(fact.amount, fact.state).toBeNull();
       else expect(JSON.stringify(fact), fact.state).toContain(money(limit));
     }
+  });
+
+  it("say in the state's fact that a house closes the route wherever the table does", () => {
+    const closed = SMALL_ESTATES.filter((rule) => rule.house === "barred").map((rule) => rule.state);
+    expect(closed.length).toBeGreaterThan(10);
+    const words = (code: string) => limitFacts.filter((fact) => fact.state === code).map((fact) => [fact.summary, ...fact.exceptions].join(" "))[0]!;
+    const CLOSES = /\b(?:no|without|closes|includ\w+|own\w*)\b[^.]*(?:real estate|real property|house or land)|house or land[^.]*closes/i;
+    expect(closed.filter((code) => !CLOSES.test(words(code)))).toEqual([]);
   });
 
   it("equal what the readers took from the official pages", () => {
@@ -184,6 +192,10 @@ describe("/small-estate-affidavit", () => {
     const shown = text(await renderPage(SmallEstatePage as never));
     const range = `from ${money(lowest.limit!)} in ${nameOf(lowest.state)} to ${money(highest.limit!)} in ${nameOf(highest.state)}`;
     expect(shown).toContain(`${range}; ${unlimited.join(" and ")} set none`);
+    const waiting = (days: number) => SMALL_ESTATES.filter((rule) => rule.wait === days).map((rule) => rule.state);
+    const most = Math.max(...SMALL_ESTATES.flatMap((rule) => rule.wait ?? []));
+    expect(waiting(0)).not.toContain("DC");
+    expect(shown).toContain(`; ${waiting(0).length} states ask for none, and ${joinList(waiting(most).map(nameOf))} for ${most} days.`);
   });
 
   it("downloads the same figures as a CSV file", async () => {

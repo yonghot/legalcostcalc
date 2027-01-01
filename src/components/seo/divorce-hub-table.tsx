@@ -8,6 +8,7 @@ import type { OfficialFact } from "@/lib/services/official-facts-service";
 
 export interface DivorceHubRow {
   key: string;
+  slug: string;
   stateName: string;
   href: string;
   filingFee: readonly OfficialFact[];
@@ -49,7 +50,7 @@ export function DivorceHubTable({ rows }: { rows: DivorceHubRow[] }) {
       </thead>
       <tbody role="rowgroup" className="block divide-y divide-slate-200 md:table-row-group">
         {rows.map((row) => (
-          <tr key={row.key} role="row" className={`${ROW} py-3`}>
+          <tr key={row.key} id={row.slug} role="row" className={`${ROW} scroll-mt-20 py-3`}>
             <td role="cell" className="block text-base font-semibold md:table-cell md:py-3 md:pr-3 md:align-top">
               <Link
                 href={row.href}

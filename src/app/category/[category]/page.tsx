@@ -12,6 +12,7 @@ import { HubLinks } from "@/components/seo/hub-links";
 import { categoryRows } from "@/components/seo/hub-rows";
 import { PopularPages } from "@/components/seo/popular-pages";
 import { RateCredit } from "@/components/seo/rate-credit";
+import { StateJump } from "@/components/seo/state-jump";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { PageHeader } from "@/components/shared/page-header";
@@ -119,6 +120,8 @@ export default async function CategoryHubPage({ params }: PageProps) {
             </Link>
           </p>
         )}
+
+        {rows.length > 0 && <StateJump className="mt-6" />}
 
         {matterFactGroups("US", "", slug).map((group) => (
           <Fragment key={group.id}>

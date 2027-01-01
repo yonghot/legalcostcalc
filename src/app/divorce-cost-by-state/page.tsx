@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { DivorceHubTable, type DivorceHubRow } from "@/components/seo/divorce-hub-table";
 import { DivorceHubFaqLink } from "@/components/seo/divorce-hub-faq-link";
+import { StateJump } from "@/components/seo/state-jump";
 import { FactDetail } from "@/components/seo/fact-group-section";
 import { PAGE_INDEX } from "@/lib/page-index";
 import { isIndexable } from "@/lib/index-policy";
@@ -53,6 +54,7 @@ export default function DivorceCostByStatePage() {
     .sort((a, b) => a.state.name.localeCompare(b.state.name))
     .map(({ state, path }) => ({
       key: state.code,
+      slug: state.slug,
       stateName: state.name,
       href: isIndexable(state.code, "divorce") ? path : `/${state.slug}`,
       filingFee: getFacts(state.code, "divorce/filing-fee"),
@@ -92,6 +94,7 @@ export default function DivorceCostByStatePage() {
         />
 
         <Section id="by-state" heading="Filing fee, residency and waiting period">
+          <StateJump className="mb-6" />
           {getFacts("US", "divorce/court-fee-waiver").map((fact) => (
             <div key={fact.id} className="mb-4">
               <FactDetail fact={fact} />

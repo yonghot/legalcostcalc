@@ -103,6 +103,7 @@ export function categoryRows(categorySlug: string): FeeScheduleRow[] {
         }
       }
       return {
+        id: state.slug,
         name: state.name,
         href: isIndexable(state.code, categorySlug) ? `/${state.slug}/${categorySlug}-cost` : `/${state.slug}#${categorySlug}`,
         amount: first ? lineAmount(first) : categorySlug === "divorce" ? null : NOT_READ,

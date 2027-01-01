@@ -1,7 +1,8 @@
 {
   "AL": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The Alabama divorce filing fee is not listed here. State law sets it, and your county's circuit clerk can tell you the amount."
     },
     "residency": {
       "status": "not-verified"
@@ -9,24 +10,98 @@
   },
   "AK": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The Alaska divorce filing fee is not listed here. A court rule sets it, and the clerk of the trial court can tell you the amount."
     },
     "residency": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "Military members stationed in Alaska 30 days count as residents. No rule for others is listed here",
+      "text": "A person serving in a military branch of the United States government who has been continuously stationed at a military base or installation in the state for at least 30 days is considered a resident of the state for the purposes of this chapter.",
+      "sources": [
+        {
+          "citation": "AS 25.24.090 and 25.24.900",
+          "url": "https://www.akleg.gov/basis/statutes.asp?media=print&secStart=25.24&secEnd=25.24"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     }
   },
   "AZ": {
     "filingFee": {
       "status": "set-locally",
-      "summary": "State base fee; each county may add local fees",
-      "text": "current State 'base' fees authorized by A.R.S. § 12-284 ... plus additional fees determined by Statute, Supreme Court Administrative Order or Board of Supervisors’ Resolution. The County Board of Supervisors may add local fees per A.R.S. § 11-251.08.",
-      "sources": [
+      "summary": "$261 to $376, or $261 to $411 with minor children, in Maricopa, Yavapai, Mohave and Yuma counties",
+      "amount": [
+        261,
+        376
+      ],
+      "withChildren": [
+        261,
+        411
+      ],
+      "joint": [
+        216.5,
+        416.5
+      ],
+      "jointWithChildren": [
+        216.5,
+        516.5
+      ],
+      "note": "Filing together (a summary consent decree) costs $216.50 to $416.50, or up to $516.50 with minor children.",
+      "places": [
         {
-          "citation": "Clerk of the Superior Court, Maricopa County, Filing Fees",
-          "url": "https://www.clerkofcourt.maricopa.gov/services/filings/filing-fees"
+          "name": "Maricopa County",
+          "amount": 376,
+          "withChildren": 376,
+          "joint": 331.5,
+          "url": "https://www.clerkofcourt.maricopa.gov/home/showpublisheddocument/8221/639077061663900000"
+        },
+        {
+          "name": "Yavapai County",
+          "amount": 261,
+          "withChildren": 261,
+          "joint": 216.5,
+          "note": "The schedule also lists a $50 parent education fee, with no word on when it is paid",
+          "url": "https://courts.yavapaiaz.gov/Pay-Fines-Fees/Fee-Schedules"
+        },
+        {
+          "name": "Mohave County",
+          "amount": 361,
+          "withChildren": 411,
+          "joint": 416.5,
+          "note": "$516.50 filing together with minor children",
+          "url": "https://www.mohavecourts.az.gov/filing-fees"
+        },
+        {
+          "name": "Yuma County",
+          "amount": 351,
+          "withChildren": 391,
+          "url": "https://www.yumacountyaz.gov/Courts/Fees-and-Payments/Family-Law-Fees"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "text": "Petition for Dissolution of Marriage with Child(ren) $176.00 $15.00 $65.00 $5.00 $30.00 $40.00 $40.00 $5.00 $376.00 ... Petition for Dissolution of Marriage without Child(ren) $176.00 $15.00 $65.00 $5.00 $30.00 $40.00 $40.00 $5.00 $376.00 ... $131.50 $15.00 $65.00 $5.00 $30.00 $40.00 $40.00 $5.00 $331.50 ... Petition for Dissolution of Marriage $261.00 ... Summary Consent Petition $216.50 ... Parent Education Assessment $50.00 ... Petition for Dissolution (without children) A.R.S. 12-284C $361.00 ... Petition for Dissolution (with children) A.R.S. 12-284C $411.00 ... Summary Consent Dissolution (without children) A.R.S. 25-314.01 $416.50 ... Summary Consent Dissolution (with children) A.R.S. 25-314.01 $516.50 ... Petition for Dissolution of Marriage w/o Children $351.00 ... Petition for Dissolution of Marriage w Children $391.00 ... The filing fee for the summary consent decree is fifty percent of the combined filing fee for a petition and answer, together with any additional filing fees assessed by the county.",
+      "sources": [
+        {
+          "citation": "Clerk of the Superior Court, Maricopa County, Family Court Fees",
+          "url": "https://www.clerkofcourt.maricopa.gov/home/showpublisheddocument/8221/639077061663900000"
+        },
+        {
+          "citation": "Superior Court in Yavapai County, Fee Schedules",
+          "url": "https://courts.yavapaiaz.gov/Pay-Fines-Fees/Fee-Schedules"
+        },
+        {
+          "citation": "Superior Court in Mohave County, Filing Fees",
+          "url": "https://www.mohavecourts.az.gov/filing-fees"
+        },
+        {
+          "citation": "Clerk of the Superior Court, Yuma County, Family Law Fees",
+          "url": "https://www.yumacountyaz.gov/Courts/Fees-and-Payments/Family-Law-Fees"
+        },
+        {
+          "citation": "A.R.S. 25-314.01 (summary consent decree)",
+          "url": "https://www.azleg.gov/ars/25/00314-01.htm"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -43,32 +118,75 @@
   },
   "AR": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "$165, plus $2.50 for each summons the clerk issues",
+      "amount": 165,
+      "text": "For initiating ANY cause of action in Circuit Court (This applies to CIVIL, DOMESTIC, PROBATE cases, including appeals) $165.00 ... Drawing and issuing, sealing summons, subpoena $2.50 ... $165.00",
+      "sources": [
+        {
+          "citation": "Pulaski Circuit/County Clerk, Court Filings Fee Schedule (A.C.A. 21-6-402, 21-6-403, 21-6-413, 21-6-416), May 20, 2019",
+          "url": "https://media.ark.org/pulaskiclerk/061019_Fee_Schedule_-_Central.pdf"
+        },
+        {
+          "citation": "Washington County Circuit Clerk, Documents Filed, Fees, and Requirements",
+          "url": "https://www.washingtoncountyar.gov/government/departments-a-e/circuit-clerk/documents-filed-fees-and-requirements"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "60 days living in Arkansas before you file",
+      "text": "To file for a divorce in Arkansas, you must have lived in Arkansas for 60 days before filing and have grounds for divorce.",
+      "sources": [
+        {
+          "citation": "Pulaski Circuit/County Clerk, Central Receiving, Filing for Divorce",
+          "url": "https://pulaskiclerkar.gov/departments/central-receiving/"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     }
   },
   "CA": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$435–$450; joint petition from $870 for both spouses, from $435 for summary dissolution",
-      "text": "You’ll usually have to pay a filing fee of $435–$450. ... You must pay the filing fee of $870. ... Joint Petition for dissolution or legal separation (except for summary dissolution cases). This fee covers the appearance of both petitioners. ... $870* ... Joint Petition for summary dissolution of marriage or domestic partnership. ... $435* ... Fees marked with an asterisk will vary in the counties of Riverside, San Bernardino, and San Francisco because of a local surcharge for courthouse construction.",
+      "status": "set-locally",
+      "summary": "$435 in most counties, $450 in Riverside and San Francisco; $870 filed jointly in most counties",
+      "amount": [
+        435,
+        450
+      ],
+      "joint": 870,
+      "from": "2027-01-01",
+      "note": "These are the fees from January 1, 2027. The other spouse pays a fee to respond.",
+      "places": [
+        {
+          "name": "All other counties",
+          "amount": 435,
+          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012027.pdf"
+        },
+        {
+          "name": "Riverside County",
+          "amount": 450,
+          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012027.pdf"
+        },
+        {
+          "name": "San Francisco",
+          "amount": 450,
+          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012027.pdf"
+        }
+      ],
+      "text": "97 Petition or other first paper for dissolution of marriage or domestic partnership, legal separation, or nullity. GC 70670(b), 70602.5, 70602.6 $ 435* ... 98 Response or other first paper filed in response to petition for dissolution of marriage or domestic partnership, legal separation, or nullity ... 99 Joint Petition for dissolution or legal separation (except for summary dissolution cases). This fee covers the appearance of both petitioners. Even if a party later revokes the joint petition, no additional first appearance fees are required from petitioner or respondent. FC 2342.5(h), GC 70602.5, GC 70602.6 $870* ... * Fees marked with an asterisk will vary in the counties of Riverside, San Bernardino, and San Francisco because of a local surcharge for courthouse construction. ... In San Francisco the maximum surcharge allowed by statute is $50. ... you must pay a filing fee of $435–$450",
       "sources": [
+        {
+          "citation": "Judicial Council of California, Statewide Civil Fee Schedule, effective January 1, 2027, items 97 to 100 and Appendix",
+          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012027.pdf"
+        },
         {
           "citation": "California Courts Self-Help Guide, File divorce papers",
           "url": "https://selfhelp.courts.ca.gov/divorce/start-divorce/file"
-        },
-        {
-          "citation": "California Courts Self-Help Guide, File a joint petition",
-          "url": "https://selfhelp.courts.ca.gov/divorce/joint-petition"
-        },
-        {
-          "citation": "Judicial Council of California, Statewide Civil Fee Schedule, items 99 and 100",
-          "url": "https://courts.ca.gov/system/files/file/statewide-civil-fee-schedule-eff-01012026.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -87,6 +205,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$260",
+      "amount": 260,
       "text": "Divorce, Separation, Annulment (invalidity), or declaratory judgment | $260",
       "sources": [
         {
@@ -113,6 +232,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$360",
+      "amount": 360,
       "text": "for each civil cause in the Superior Court, three hundred sixty dollars, except (1) two hundred thirty dollars for entering each case in the Superior Court in which the sole claim for relief is damages and the amount, legal interest or property in demand is less than two thousand five hundred dollars; (2) one hundred seventy-five dollars for summary process and landlord and tenant actions; (3) there shall be no entry fee for making an application to the Superior Court for relief under section 46b-15 or 46b-16a, or for making an application to modify or extend an order issued pursuant to section 46b-15 or 46b-16a; (4) there shall be no entry fee for a civil action brought under section 53a-28a; and (5) there shall be no entry fee for a petition brought under subsection (f) of section 42a-9-518 and section 47-31a.",
       "sources": [
         {
@@ -138,15 +258,25 @@
   "DE": {
     "filingFee": {
       "status": "verified",
-      "summary": "$165 plus a $10 court security fee; $90 for each added matter such as property division",
-      "text": "Ancillary Matters i.e.: Property division, alimony, separation agreement {Cost Per Matter} 90.00 ... Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00",
+      "summary": "$175, made of $165 and a $10 court security fee; $90 for each added matter such as property division",
+      "amount": 175,
+      "sums": [
+        {
+          "total": 175,
+          "parts": [
+            165,
+            10
+          ]
+        }
+      ],
+      "text": "Civil Filing – Divorce* (subject to $10 Court Security Fee) 165.00 ... {Cost Per Matter} 90.00",
       "sources": [
         {
           "citation": "Family Court of Delaware, Schedule of Assessed Costs, effective 7/20/26",
           "url": "https://courts.delaware.gov/forms/download.aspx?id=116568"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -165,6 +295,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$80",
+      "amount": 80,
       "text": "Filing complaint or petition $80.00",
       "sources": [
         {
@@ -189,20 +320,68 @@
   },
   "FL": {
     "filingFee": {
-      "status": "verified",
-      "summary": "Up to $295, plus $4, $5, $55 and $37.50; $10 for a summons; up to $10.50 at final judgment",
-      "text": "The party instituting any civil action, suit, or proceeding in the circuit court under chapter 39, chapter 61, chapter 741, chapter 742, chapter 747, chapter 752, or chapter 753 shall pay to the clerk of that court a filing fee of up to $295 in all cases in which there are not more than five defendants ... An additional filing fee of $4 shall be paid to the clerk. ... The clerk of court shall collect a service charge of $10 for issuing an original, a certified copy, or an electronic certified copy of a summons ... When a party petitions for a dissolution of marriage, in addition to the filing charges in s. 28.241, the clerk shall collect and receive: ... A charge of $5. ... A charge of $55. ... A charge of $37.50. ... Upon receipt of a final judgment of dissolution of marriage for filing, and in addition to the filing charges in s. 28.241, the clerk may collect and receive a service charge of up to $10.50",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$408 or $409 in Miami-Dade, Palm Beach, Orange, Lee and Polk counties",
+      "amount": [
+        408,
+        409
+      ],
+      "note": "A summons and serving your spouse cost extra. A simplified divorce, filed together with no minor children, has the same fee in Miami-Dade and Polk.",
+      "places": [
         {
-          "citation": "Fla. Stat. 28.241(1)(a)1.b-c and (1)(d) (2026)",
-          "url": "https://www.flsenate.gov/Laws/Statutes/2026/28.241"
+          "name": "Miami-Dade County",
+          "amount": 409,
+          "url": "https://www.miamidadeclerk.gov/clerk/family-court.page"
         },
         {
-          "citation": "Fla. Stat. 28.101 (2026)",
-          "url": "https://www.flsenate.gov/Laws/Statutes/2026/28.101"
+          "name": "Palm Beach County",
+          "amount": 409,
+          "url": "https://www.mypalmbeachclerk.com/about-us/fees/court-services-fees/unified-family-court-fees"
+        },
+        {
+          "name": "Orange County",
+          "amount": 408,
+          "url": "https://www.myorangeclerk.com/Divisions/Family/Family-Law"
+        },
+        {
+          "name": "Lee County",
+          "amount": 408,
+          "url": "https://www.leeclerk.org/services/fees-costs"
+        },
+        {
+          "name": "Polk County",
+          "amount": 408,
+          "url": "https://www.polkclerkfl.gov/267/Fees"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "text": "Dissolution of marriage - $409 ... Petitions for Dissolution of Marriage $409.00 ... $408.00 Divorce - includes the final judgment recording fee (does not include summons) ... Dissolution of Marriage / Annulment $408.00 ... Dissolution of marriage, divorce (including simplified) $408.00 ... There can be no minor or dependent children born from the marriage nor can the wife be pregnant ... To file a petition for a simplified divorce, both parties must appear together in person",
+      "sources": [
+        {
+          "citation": "Miami-Dade Clerk, Family Court",
+          "url": "https://www.miamidadeclerk.gov/clerk/family-court.page"
+        },
+        {
+          "citation": "Miami-Dade Clerk, Simplified Divorces",
+          "url": "https://www.miamidadeclerk.gov/clerk/simplified-divorces.page"
+        },
+        {
+          "citation": "Palm Beach County Clerk, Unified Family Court Fees",
+          "url": "https://www.mypalmbeachclerk.com/about-us/fees/court-services-fees/unified-family-court-fees"
+        },
+        {
+          "citation": "Orange County Clerk of Courts, Family Law",
+          "url": "https://www.myorangeclerk.com/Divisions/Family/Family-Law"
+        },
+        {
+          "citation": "Lee County Clerk of Court, Fees and Costs",
+          "url": "https://www.leeclerk.org/services/fees-costs"
+        },
+        {
+          "citation": "Polk County Clerk of Courts, Fees",
+          "url": "https://www.polkclerkfl.gov/267/Fees"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -219,7 +398,46 @@
   },
   "GA": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$217 to $220 in Gwinnett, DeKalb and Chatham counties",
+      "amount": [
+        217,
+        220
+      ],
+      "note": "A sheriff fee to serve your spouse is extra.",
+      "places": [
+        {
+          "name": "Gwinnett County",
+          "amount": 220,
+          "url": "https://gwinnettcourts.com/superior/fees"
+        },
+        {
+          "name": "DeKalb County",
+          "amount": 217,
+          "url": "https://dksuperiorclerk.com/mt-content/uploads/2025/10/civil-filing-fees-10-10-2025.pdf"
+        },
+        {
+          "name": "Chatham County",
+          "amount": 218,
+          "url": "https://superiorcourtclerk.chathamcountyga.gov/Superior/CivilIntakeFees"
+        }
+      ],
+      "text": "Divorce: $220.00 ... Divorce/Annulment...$217.00 ... General Civil and Domestic (Plus Applicable Service Fee) $218.00",
+      "sources": [
+        {
+          "citation": "Gwinnett County Superior Court, Fees",
+          "url": "https://gwinnettcourts.com/superior/fees"
+        },
+        {
+          "citation": "DeKalb County Clerk of Superior Court, Civil/Family Filing Fees",
+          "url": "https://dksuperiorclerk.com/mt-content/uploads/2025/10/civil-filing-fees-10-10-2025.pdf"
+        },
+        {
+          "citation": "Chatham County Superior Court Clerk, Civil Division Fee Schedule",
+          "url": "https://superiorcourtclerk.chathamcountyga.gov/Superior/CivilIntakeFees"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -238,6 +456,8 @@
     "filingFee": {
       "status": "verified",
       "summary": "$215, or $265 if either party has minor children",
+      "amount": 215,
+      "withChildren": 265,
       "text": "TOTAL W/O MINOR CHILDREN $ 215.00 Parent Education Surcharge + 50.00 (if either party has minor children from this marriage or any other relationship) TOTAL W/ MINOR CHILDREN $ 265.00",
       "sources": [
         {
@@ -264,6 +484,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$207, with or without minor children",
+      "amount": 207,
       "text": "(Effective July 12, 2024) ... B. 1. Divorce ... a. with minor children b. without minor children ... 207.00",
       "sources": [
         {
@@ -288,7 +509,55 @@
   },
   "IL": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$339 to $388 in Cook, Lake, Will and Winnebago counties",
+      "amount": [
+        339,
+        388
+      ],
+      "places": [
+        {
+          "name": "Cook County",
+          "amount": 388,
+          "note": "From a clerk guide posted in December 2023",
+          "url": "https://www.cookcountyclerkofcourt.org/sites/g/files/ywwepo221/files/document/file/2023-12/NL_A%20Guide%20to%20the%20Domestic%20Relations%20Division.pdf"
+        },
+        {
+          "name": "Lake County",
+          "amount": 339,
+          "url": "https://www.lakecountycircuitclerk.org/DocumentCenter/View/736/Fee-schedule---Sept-2026---Simplified?bidId="
+        },
+        {
+          "name": "Will County",
+          "amount": 369,
+          "url": "https://www.circuitclerkofwillcounty.com/Portals/0/Fee%20Schedule%2009032026.pdf"
+        },
+        {
+          "name": "Winnebago County",
+          "amount": 342,
+          "url": "https://www.circuitclerk.wincoil.gov/assets/1/7/Civil_Filing_Fee_List_-_07202026_V1.pdf"
+        }
+      ],
+      "text": "The regular fee for filing all cases in the Division is $388.00. ... DISSOLUTION NO CHILDREN (DN) Base Schedule # New Case Filings (if applicable) Dissolution 1 $339.00 ... Dissolution Without Children $369.00 ... DN – Dissolution of Marriage – without children $342.00",
+      "sources": [
+        {
+          "citation": "Clerk of the Circuit Court of Cook County, Guide to the Domestic Relations Division",
+          "url": "https://www.cookcountyclerkofcourt.org/sites/g/files/ywwepo221/files/document/file/2023-12/NL_A%20Guide%20to%20the%20Domestic%20Relations%20Division.pdf"
+        },
+        {
+          "citation": "Lake County Circuit Clerk, Fee Schedule effective September 16, 2026",
+          "url": "https://www.lakecountycircuitclerk.org/DocumentCenter/View/736/Fee-schedule---Sept-2026---Simplified?bidId="
+        },
+        {
+          "citation": "Clerk of the Circuit Court of Will County, Fee Schedule effective July 12, 2026",
+          "url": "https://www.circuitclerkofwillcounty.com/Portals/0/Fee%20Schedule%2009032026.pdf"
+        },
+        {
+          "citation": "Winnebago County Circuit Clerk, Civil Filing Fee List",
+          "url": "https://www.circuitclerk.wincoil.gov/assets/1/7/Civil_Filing_Fee_List_-_07202026_V1.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -305,16 +574,77 @@
   },
   "IN": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$157, plus $20 in some counties; service of process is extra",
-      "text": "FILING FEES BY CASE TYPE COLLECTED BY THE CLERK (JULY 1, 2025) ... $157.00 Total Civil Filing Fee ... $ 185.00 Total Civil Filing Fees (with service of process fee) ... If the county has an approved plan from the Judicial Conference of Indiana, the clerk shall collect from the party filing a petition for legal separation, paternity, or dissolution of marriage a fee of $20.",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$157 in Hancock and Miami counties and $177 in Lake, Clark and Floyd counties",
+      "amount": [
+        157,
+        177
+      ],
+      "note": "Service by the sheriff is extra.",
+      "sums": [
         {
-          "citation": "Indiana State Board of Accounts, Filing Fees by Case Type Collected by the Clerk (July 1, 2025)",
-          "url": "https://www.in.gov/sboa/files/2025-Court-Costs-and-Fees-by-Case-Type.pdf"
+          "total": 177,
+          "parts": [
+            157,
+            20
+          ]
         }
       ],
-      "checkedOn": "2026-12-23"
+      "places": [
+        {
+          "name": "Lake County",
+          "amount": 177,
+          "url": "https://lakecountyin.gov/departments/clerk/court-costs-and-filing-fees/Clerk_Filing_Fees_-_Effective_March_10_2026.pdf"
+        },
+        {
+          "name": "Clark County",
+          "amount": 177,
+          "url": "https://secure.in.gov/counties/clarkcountyclerkofcourts/filing-fees-and-costs"
+        },
+        {
+          "name": "Floyd County",
+          "amount": 177,
+          "url": "https://secure.in.gov/counties/floyd/files/Pro-Se-Divorce-Packet-with-documents.pdf"
+        },
+        {
+          "name": "Hancock County",
+          "amount": 157,
+          "url": "https://hancockin.gov/197/Pro-Se-Divorce-Do-It-Yourself-Divorce"
+        },
+        {
+          "name": "Miami County",
+          "amount": 157,
+          "url": "https://www.miamicountyin.gov/328/Self-Filing-Divorce"
+        }
+      ],
+      "text": "DISSOLUTION CASES $177.00 Filing Fee including Alternative Dispute Resolution Fee ... Divorce without Children DN $177.00 ... The Divorce Case Filing Fee of $177.00 will be due at ... Fee for Certified Mail: $157 ... The cost of filing a Dissolution of Marriage is $157.00 (with service to the other party by certified mail), $185.00 (with service to the other party by Sheriff). ... Total Civil Fees $157.00 Total is $185 if office is collecting the sheriff's service of process fee of $28.",
+      "sources": [
+        {
+          "citation": "Lake County Clerk, Filing Fees by Case Type",
+          "url": "https://lakecountyin.gov/departments/clerk/court-costs-and-filing-fees/Clerk_Filing_Fees_-_Effective_March_10_2026.pdf"
+        },
+        {
+          "citation": "Clark County Clerk of Courts, Filing Fees and Costs",
+          "url": "https://secure.in.gov/counties/clarkcountyclerkofcourts/filing-fees-and-costs"
+        },
+        {
+          "citation": "Floyd County Pro Se Divorce Packet",
+          "url": "https://secure.in.gov/counties/floyd/files/Pro-Se-Divorce-Packet-with-documents.pdf"
+        },
+        {
+          "citation": "Hancock County, Pro Se Divorce",
+          "url": "https://hancockin.gov/197/Pro-Se-Divorce-Do-It-Yourself-Divorce"
+        },
+        {
+          "citation": "Miami County Clerk, Self Filing Divorce",
+          "url": "https://www.miamicountyin.gov/328/Self-Filing-Divorce"
+        },
+        {
+          "citation": "Indiana Trial Court Fee Manual, current through the 2026 legislative session (civil filing fees; IC 33-23-6-1 adds $20 in dissolution cases where the county has an approved plan)",
+          "url": "https://www.in.gov/courts/iocs/files/courtmgmt-pubs-trial-court-fee-manual.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "not-verified"
@@ -324,6 +654,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$285",
+      "amount": 285,
       "text": "Divorce - Dissolution of Marriage This fee includes the filing fee as well as the docketing of any dissolution decree $285",
       "sources": [
         {
@@ -348,20 +679,50 @@
   },
   "KS": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$173, plus up to $22 through June 30, 2030; up to $4 more in Johnson and Sedgwick counties",
-      "text": "no case shall be filed or docketed in the district court, whether original or appealed, without payment of a docket fee in the amount of $173 to the clerk of the district court. ... On and after July 1, 2026, through June 30, 2030, the supreme court may impose an additional charge, not to exceed $22 per docket fee, to fund the costs of non-judicial personnel. ... The clerks of the district courts in Sedgwick county and Johnson county may tax an additional fee in an amount determined by the trustees of the law library in each county for the benefit and account of the law library in each such county. Such additional library fee shall not be more than $4 in all cases. ... The fees provided for by subsection (b) shall be in addition to the docket fees established by law.",
+      "status": "set-locally",
+      "summary": "$195 in most counties and $197 in Sedgwick County",
+      "amount": [
+        195,
+        197
+      ],
+      "note": "Johnson County may add a law library fee of up to $4. Serving your spouse costs extra.",
+      "places": [
+        {
+          "name": "Sedgwick County",
+          "amount": 197,
+          "url": "https://forms.dc18.org/WIX_Forms/Self-Help_Center_Forms/Without_Children/FamilyLawProSeInstructionsforDivorcewithoutChildren-20240920.pdf"
+        },
+        {
+          "name": "Shawnee County",
+          "amount": 195,
+          "url": "https://kscourts.gov/KSCourts/media/KsCourts/eCourt/Updates/Odyssey-Case-Types-and-Fees.pdf"
+        },
+        {
+          "name": "Wyandotte County",
+          "amount": 195,
+          "url": "https://kscourts.gov/KSCourts/media/KsCourts/eCourt/Updates/Odyssey-Case-Types-and-Fees.pdf"
+        }
+      ],
+      "text": "The filing fee is $197.00. ... Family DM Marriage Dissolution/Divorce $195.00 ... a docket fee in the amount of $173 to the clerk of the district court. ... the supreme court may impose an additional charge, not to exceed $22 per docket fee ... Such additional library fee shall not be more than $4 in all cases.",
       "sources": [
+        {
+          "citation": "18th Judicial District, Instructions for Divorce without Minor Children (file dated 2024-09-20)",
+          "url": "https://forms.dc18.org/WIX_Forms/Self-Help_Center_Forms/Without_Children/FamilyLawProSeInstructionsforDivorcewithoutChildren-20240920.pdf"
+        },
+        {
+          "citation": "Kansas Judicial Branch, Odyssey Court Case Types with Fees",
+          "url": "https://kscourts.gov/KSCourts/media/KsCourts/eCourt/Updates/Odyssey-Case-Types-and-Fees.pdf"
+        },
         {
           "citation": "K.S.A. 60-2001(a)",
           "url": "https://ksrevisor.gov/statutes/chapters/ch60/060_020_0001.html"
         },
         {
-          "citation": "K.S.A. 20-3129(b), (d)",
+          "citation": "K.S.A. 20-3129 (law library fee in Johnson and Sedgwick, not more than $4)",
           "url": "https://ksrevisor.gov/statutes/chapters/ch20/020_031_0029.html"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -378,7 +739,8 @@
   },
   "KY": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The Kentucky divorce filing fee is not listed here. The Kentucky Supreme Court sets it by rule, and your circuit court clerk can tell you the amount."
     },
     "residency": {
       "status": "verified",
@@ -395,7 +757,67 @@
   },
   "LA": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$240 to $500 in East Baton Rouge, Jefferson, Orleans, St. Tammany and Lafayette parishes",
+      "amount": [
+        240,
+        500
+      ],
+      "note": "Outside Orleans Parish the amount is a deposit that includes serving your spouse, and more may be owed later.",
+      "places": [
+        {
+          "name": "East Baton Rouge Parish",
+          "amount": 240,
+          "note": "$150 without service",
+          "url": "https://www.ebrclerk.com/s/17_Advance-Cost-Fee-Schedule-lhzs.pdf"
+        },
+        {
+          "name": "Jefferson Parish",
+          "amount": 500,
+          "note": "$400 if your spouse accepts service",
+          "url": "https://jeffparishclerk.gov/fees/"
+        },
+        {
+          "name": "Orleans Parish",
+          "amount": 337.5,
+          "note": "Filing fee, not refunded",
+          "url": "https://www.orleanscivilclerk.com/memos/feeschedule2026-07-01.pdf"
+        },
+        {
+          "name": "St. Tammany Parish",
+          "amount": 250,
+          "url": "https://www.sttammanyclerk.org/wp-content/uploads/2026/07/Civil-Fees-2026.pdf"
+        },
+        {
+          "name": "Lafayette Parish",
+          "amount": 400,
+          "url": "https://www.lpclerk.com/fees"
+        }
+      ],
+      "text": "FAMILY - NEW FILINGS Deposit New suit, without service of process $150.00 New suit, with one service of process $240.00 ... Divorce (with acceptance of service; no rules, TROs, or restraining orders) $400.00 ... Divorce (with 1 service; no rules, TROs, or restraining orders) $500.00 ... Domestic Relations Petition (Divorce) - $337.50 ... Divorce (with acceptance of service) - No Rules, TRO's or Restraining Orders $ 250.00 With one service $ 250.00 ... ADVANCED DEPOSITS - $400.00 * ... The above Advance Cost includes one service.",
+      "sources": [
+        {
+          "citation": "East Baton Rouge Parish Clerk of Court, Advance Cost Fee Schedule",
+          "url": "https://www.ebrclerk.com/s/17_Advance-Cost-Fee-Schedule-lhzs.pdf"
+        },
+        {
+          "citation": "Jefferson Parish Clerk of Court, Fees",
+          "url": "https://jeffparishclerk.gov/fees/"
+        },
+        {
+          "citation": "Orleans Parish Civil District Court, Civil Filing Fee Schedule",
+          "url": "https://www.orleanscivilclerk.com/memos/feeschedule2026-07-01.pdf"
+        },
+        {
+          "citation": "St. Tammany Parish Clerk of Court, Civil Department Fees",
+          "url": "https://www.sttammanyclerk.org/wp-content/uploads/2026/07/Civil-Fees-2026.pdf"
+        },
+        {
+          "citation": "Lafayette Parish Clerk of Court, Fees",
+          "url": "https://www.lpclerk.com/fees"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -414,6 +836,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$120, plus $5 for the summons form",
+      "amount": 120,
       "text": "The Summons must be obtained from the clerk's office for a small fee. ... this includes $5 for the packet and summons ... with the required filing fee of $120.",
       "sources": [
         {
@@ -440,6 +863,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$165",
+      "amount": 165,
       "text": "DIVORCE $165",
       "sources": [
         {
@@ -465,15 +889,30 @@
   "MA": {
     "filingFee": {
       "status": "verified",
-      "summary": "$200 plus a $15 surcharge; $5 for each summons",
-      "text": "Each citation is an additional $15 and each summons is an additional $5. If there are publication costs, the petitioner/plaintiff must pay them. Even if there is no initial filing fee, you still have to pay other fees and costs for the action, such as citation, summons, or copy fees. If you’re entering a complaint, petition or other civil action that has an initial filing fee and a separate docket number, you must also pay the Register a $15 surcharge. ... Divorce, Complaint | $200 | $15",
-      "sources": [
+      "summary": "$215, also for a joint no-fault petition, counting a $15 surcharge",
+      "amount": 215,
+      "note": "Each summons is $5 more.",
+      "sums": [
         {
-          "citation": "Mass.gov, Probate and Family Court filing fees (columns: filing fee, surcharge)",
-          "url": "https://www.mass.gov/info-details/probate-and-family-court-filing-fees"
+          "total": 215,
+          "parts": [
+            200,
+            15
+          ]
         }
       ],
-      "checkedOn": "2026-12-23"
+      "text": "Each citation is an additional $15 and each summons is an additional $5. ... you must also pay the Register a $15 surcharge. ... Divorce filing fee $200 ... Divorce filing surcharge $15",
+      "sources": [
+        {
+          "citation": "Mass.gov, Probate and Family Court filing fees",
+          "url": "https://www.mass.gov/info-details/probate-and-family-court-filing-fees"
+        },
+        {
+          "citation": "Mass.gov, Get a no-fault 1A divorce",
+          "url": "https://www.mass.gov/info-details/get-a-no-fault-1a-divorce"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -491,15 +930,39 @@
   "MI": {
     "filingFee": {
       "status": "verified",
-      "summary": "$150 plus a required $25 e-filing fee; $80 more if custody or parenting time, $40 if only support",
-      "text": "Civil Filing Fee 600.2529(1)(a) Required $150 ... Electronic Filing System Fee for Civil Actions 600.1986(1)(a) Required $25 ... Custody and Parenting Time Fee ... 600.2529(1)(d)(i) Required $80 ... Support Fee ... 600.2529(1)(d)(ii) Required $40 ... This fee does not apply if Custody and Parenting Time Fee for custody or parenting time is paid. ... If the person filing an action under subsection (1)(d) is a public officer acting in his or her official capacity, if the order is submitted with the initial filing as a consent order, or other good cause is shown, the court shall order the fee under subsection (1)(d) waived or suspended.",
+      "summary": "$175, or $255 with minor children (custody or parenting time), with the required $25 e-filing fee",
+      "short": "$175, or $255 with custody or parenting time of minor children",
+      "amount": 175,
+      "withChildren": 255,
+      "note": "If the case decides support of the children but not custody or parenting time, the added charge is $40 instead of $80.",
+      "sums": [
+        {
+          "total": 175,
+          "parts": [
+            150,
+            25
+          ]
+        },
+        {
+          "total": 255,
+          "parts": [
+            175,
+            80
+          ]
+        }
+      ],
+      "text": "When filing a new civil action without a jury demand, the filer will pay $175. This includes a $150 filing fee plus a $25 electronic system transaction fee. ... $255.00 ... action in which custody or parenting time of minor children ... 600.2529(1)(d)(i) Required $80 ... support of minor children ... 600.2529(1)(d)(ii) Required11 $40",
       "sources": [
         {
-          "citation": "Michigan SCAO, Circuit Court Fee and Assessments Table (February 2025); MCL 600.2529(1)(a), (1)(d); MCL 600.1986(1)(a)",
+          "citation": "Wayne County Clerk, Civil Court Services",
+          "url": "https://www.waynecountymi.gov/Government/Elected-Officials/Clerk/Civil-Court-Services"
+        },
+        {
+          "citation": "Michigan SCAO, Circuit Court Fee and Assessments Table (February 2025)",
           "url": "https://www.courts.michigan.gov/490e52/siteassets/court-administration/resources/cfee.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -516,28 +979,74 @@
   },
   "MN": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$340 plus a $50 dissolution filing fee, plus a law library fee that is set locally",
-      "text": "the plaintiff, petitioner, or other moving party shall pay, when the first paper is filed for that party in said action, a fee of $310, except in marriage dissolution actions the fee is $340. ... The first paper filed for a party in all proceedings for dissolution of marriage, legal separation, or annulment or proceedings to establish child support obligations shall be accompanied by a filing fee of $50. The fee is in addition to any other prescribed by law or rule. ... In counties other than Hennepin and Ramsey, the court administrator shall collect in each civil suit, action or proceeding filed in the district, county or county municipal and conciliation courts of the county, in the manner in which other fees are collected, a law library fee ... The law library board of trustees shall, with the approval of the board of commissioners, set the amount of the law library fee ... In Hennepin and Ramsey Counties, the district administrator or a designee shall collect in each civil suit, action or proceeding filed in the district, municipal and conciliation courts of the district, in the manner in which other fees are collected, a law library fee",
+      "status": "set-locally",
+      "summary": "$402 in Hennepin County, $405 in Ramsey, Dakota, Anoka and Washington counties",
+      "amount": [
+        402,
+        405
+      ],
+      "note": "The fee is the same with or without minor children.",
+      "sums": [
+        {
+          "total": 402,
+          "parts": [
+            340,
+            50,
+            12
+          ]
+        },
+        {
+          "total": 405,
+          "parts": [
+            340,
+            50,
+            15
+          ]
+        }
+      ],
+      "places": [
+        {
+          "name": "Hennepin County",
+          "amount": 402,
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        },
+        {
+          "name": "Ramsey County",
+          "amount": 405,
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        },
+        {
+          "name": "Dakota County",
+          "amount": 405,
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        },
+        {
+          "name": "Anoka County",
+          "amount": 405,
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        },
+        {
+          "name": "Washington County",
+          "amount": 405,
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        }
+      ],
+      "text": "the following law library fees are to ... Anoka $15.00 $15.00 ... Dakota $15.00 $15.00 ... Hennepin $12.00 $12.00 ... Ramsey $15.00 $15.00 ... Washington $15.00 $15.00 ... except in marriage dissolution actions the fee is $340. ... shall be accompanied by a filing fee of $50. The fee is in addition to any other prescribed by law or rule.",
       "sources": [
+        {
+          "citation": "State Law Library, Notice of County Law Library Fees 11/1/2026",
+          "url": "https://mn.gov/law-library/assets/Current%20CLL%20Fees_tcm1041-253331.pdf"
+        },
         {
           "citation": "Minn. Stat. 357.021, subd. 2(1)",
           "url": "https://www.revisor.mn.gov/statutes/cite/357.021"
         },
         {
-          "citation": "Minn. Stat. 518.005, subd. 6",
+          "citation": "Minn. Stat. 518.005 (filing fee of $50)",
           "url": "https://www.revisor.mn.gov/statutes/cite/518.005"
-        },
-        {
-          "citation": "Minn. Stat. 134A.10",
-          "url": "https://www.revisor.mn.gov/statutes/cite/134A.10"
-        },
-        {
-          "citation": "Minn. Stat. 134A.09",
-          "url": "https://www.revisor.mn.gov/statutes/cite/134A.09"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -554,20 +1063,89 @@
   },
   "MS": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$85, $10, $40 and $5 clerk fees plus $2 and $.50 state fees; county and service costs extra",
-      "text": "(j) For each civil filing, to be deposited into the Civil Legal Assistance Fund ... $ 5.00 ... (2) The following fee shall be a total fee for all services performed by the clerk with respect to any civil case filed that includes, but is not limited to, divorce, ... which shall be payable upon filing and shall accrue to the chancery clerk at the time of filing. ... $ 85.00 (3) For every civil case filed: (a) An additional fee to be deposited to the credit of the Comprehensive Electronic Court Systems Fund established in Section 9-21-14 ... $ 10.00 (b) An additional fee to be deposited to the credit of the Judicial System Operation Fund established in Section 9-21-45 ... $ 40.00 (4) Cost of process shall be borne by the issuing party. ... A. STATE COURT EDUCATION ASSESSMENT ... 2. Imposed When: Any time a civil case is filed for $15.00 or more ... Two Dollars $ 2.00 ... B. STATE COURT CONSTITUENTS ASSESSMENT ... Fifty Cents $ .50 ... A. COUNTY LAW LIBRARY ASSESSMENT (optional) ... Up to $ 2.50",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$148 uncontested or joint, $158 contested, in DeSoto, Rankin, Jackson and Oktibbeha counties",
+      "amount": [
+        148,
+        158
+      ],
+      "joint": 148,
+      "note": "Jackson County also takes a separate $20 check in an uncontested divorce. Serving your spouse costs extra.",
+      "sums": [
         {
-          "citation": "Miss. Code 25-7-9, as amended by Senate Bill 2792 (2024)",
-          "url": "https://billstatus.ls.state.ms.us/documents/2024/html/SB/2700-2799/SB2792SG.htm"
+          "total": 148,
+          "parts": [
+            85,
+            57.5,
+            5.5
+          ]
         },
         {
-          "citation": "Mississippi Office of the State Auditor, Court Assessments Guide (July 2025)",
-          "url": "https://www.osa.ms.gov/sites/default/files/Resources/Local%20Governments/AssessmentGuide.pdf"
+          "total": 158,
+          "parts": [
+            148,
+            10
+          ]
         }
       ],
-      "checkedOn": "2026-12-23"
+      "places": [
+        {
+          "name": "DeSoto County",
+          "amount": [
+            148,
+            158
+          ],
+          "joint": 148,
+          "url": "https://www.desotocountyms.gov/DocumentCenter/View/4161/Desoto_Chancery_Court_Filing_Fees_2020"
+        },
+        {
+          "name": "Rankin County",
+          "amount": [
+            148,
+            158
+          ],
+          "joint": 148,
+          "url": "https://www.rankincounty.org/egov/apps/document/center.egov?view=item&id=778"
+        },
+        {
+          "name": "Jackson County",
+          "amount": [
+            148,
+            158
+          ],
+          "joint": 148,
+          "url": "https://www.co.jackson.ms.us/292/Chancery-Court-Fees"
+        },
+        {
+          "name": "Oktibbeha County",
+          "amount": [
+            148,
+            158
+          ],
+          "joint": 148,
+          "url": "https://www.oktibbeha.ms.gov/161/Chancery-Court-Filing-Fees"
+        }
+      ],
+      "text": "Divorce - Uncontested / Joint 85.00 57.50 5.50 148.00 Divorce - Contested / Fault 85.00 57.50 10.00 5.50 158.00 ... Divorce - Uncontested / Joint 85.00 57.50 5.50 148.00 Divorce - Contested / Fault 85.00 57.50 10.00 5.50 158.00 ... Uncontested $148.00 ... Contested $158.00 ... Uncontested Divorce Master's Fee (Separate Check) $20.00 ... Divorce - Uncontested/Joint $148.00 Divorce - Contested/Fault $158.00",
+      "sources": [
+        {
+          "citation": "DeSoto County Chancery Court Civil Case Filing Fees, effective January 1, 2020",
+          "url": "https://www.desotocountyms.gov/DocumentCenter/View/4161/Desoto_Chancery_Court_Filing_Fees_2020"
+        },
+        {
+          "citation": "Rankin County Chancery Court Civil Case Filing Fees, effective January 1, 2020 (scanned page)",
+          "url": "https://www.rankincounty.org/egov/apps/document/center.egov?view=item&id=778"
+        },
+        {
+          "citation": "Jackson County, Chancery Court Fees",
+          "url": "https://www.co.jackson.ms.us/292/Chancery-Court-Fees"
+        },
+        {
+          "citation": "Oktibbeha County, Chancery Court Filing Fees",
+          "url": "https://www.oktibbeha.ms.gov/161/Chancery-Court-Filing-Fees"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -584,7 +1162,50 @@
   },
   "MO": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$132.50 to $148.50 in St. Louis, Jackson and Greene counties",
+      "amount": [
+        132.5,
+        148.5
+      ],
+      "note": "This is a deposit toward court costs, and serving your spouse is extra.",
+      "places": [
+        {
+          "name": "St. Louis County",
+          "amount": 148.5,
+          "url": "https://www.stlcountycourts.com/sites/default/assets/pdfs/CCOPR101-WS---Schedule-of-Deposit-and-Fees.1.26.pdf"
+        },
+        {
+          "name": "Jackson County",
+          "amount": 144.5,
+          "url": "https://www.16thcircuit.org/Data/Sites/1/media/Civil_Records/new-documents/fees-and-filing-deposits-11.30.2026.pdf"
+        },
+        {
+          "name": "Greene County",
+          "amount": 132.5,
+          "url": "https://greenecounty31.squarespace.com/fees"
+        }
+      ],
+      "text": "Dissolution of Marriage ..........................................................................................................................$148.50 ... Dissolution of Marriage/Annulment $144.50 ... Dissolution of Marriage $132.50 ... an additional $10 will be added to the Service Fee, raising the fee to $46",
+      "sources": [
+        {
+          "citation": "21st Judicial Circuit, Schedule of Deposits and Fees",
+          "url": "https://www.stlcountycourts.com/sites/default/assets/pdfs/CCOPR101-WS---Schedule-of-Deposit-and-Fees.1.26.pdf"
+        },
+        {
+          "citation": "16th Judicial Circuit (Jackson County), Department of Civil Records, Fees and Filing Deposits, November 30, 2026",
+          "url": "https://www.16thcircuit.org/Data/Sites/1/media/Civil_Records/new-documents/fees-and-filing-deposits-11.30.2026.pdf"
+        },
+        {
+          "citation": "Greene County Circuit Clerk, Fees",
+          "url": "https://greenecounty31.squarespace.com/fees"
+        },
+        {
+          "citation": "16th Judicial Circuit, Civil Fees and Filing Deposits",
+          "url": "https://www.16thcircuit.org/civil_fees"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -602,15 +1223,39 @@
   "MT": {
     "filingFee": {
       "status": "verified",
-      "summary": "$200 to file; $50 for entry of judgment, charged to the prevailing party",
-      "text": "Dissolution of Marriage Commencement of Action - For filing Petition ... $200 ... Judgment - For entry of judgment from prevailing party $50",
+      "summary": "$200, also for a joint or summary dissolution",
+      "amount": 200,
+      "note": "A $50 fee for entry of judgment is charged to the winning side.",
+      "sums": [
+        {
+          "total": 200,
+          "parts": [
+            170,
+            10,
+            20
+          ]
+        }
+      ],
+      "text": "Dissolution of Marriage Commencement of Action - For filing Petition (include Summary and Joint Dissolution) $200 ... Judgment - For entry of judgment from prevailing party $50 ... for filing a petition for dissolution of marriage, $170 ... (a) a fee of $20 ... a $10 user surcharge at the commencement of each action, proceeding, or filing",
       "sources": [
         {
           "citation": "Montana Clerks of District Courts, Fee Schedule-Civil (updated May 2024)",
           "url": "https://courts.mt.gov/external/dcourt/docs/feeschedule.pdf"
+        },
+        {
+          "citation": "Mont. Code Ann. 25-1-201(1)(a) (2025)",
+          "url": "https://mca.legmt.gov/bills/mca/title_0250/chapter_0010/part_0020/section_0010/0250-0010-0020-0010.html"
+        },
+        {
+          "citation": "Mont. Code Ann. 25-1-202 (2025)",
+          "url": "https://mca.legmt.gov/bills/mca/title_0250/chapter_0010/part_0020/section_0020/0250-0010-0020-0020.html"
+        },
+        {
+          "citation": "Mont. Code Ann. 3-1-317",
+          "url": "https://mca.legmt.gov/bills/mca/title_0030/chapter_0010/part_0030/section_0170/0030-0010-0030-0170.html"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -629,6 +1274,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$200 in total",
+      "amount": 200,
       "text": "Effective 07-01-2026 ... Dissolution Fee ... Mediation Fee | 33-106.03 | 50.00 ... Child Abuse Prevention Fee | 33-106.03 | 25.00 ... Docket fee/County | 33-106 | 35.00 ... Case Management Systems Fee | 24-227 | 10.00 | 200.00",
       "sources": [
         {
@@ -654,15 +1300,55 @@
   "NV": {
     "filingFee": {
       "status": "set-locally",
-      "summary": "Different in every county",
-      "text": "The fee is different in every county.",
-      "sources": [
+      "summary": "$274 to $304 in Clark, Lyon, Nye and Elko counties",
+      "amount": [
+        274,
+        304
+      ],
+      "places": [
         {
-          "citation": "Nevada Self-Help Center, Filing for Divorce Together",
-          "url": "https://selfhelp.nvcourts.gov/self-help/divorce/filing-for-divorce-together"
+          "name": "Clark County",
+          "amount": 299,
+          "joint": 299,
+          "url": "https://www.clarkcountycourts.us/wp-content/uploads/2026/08/Rev.-8.28.26-EJDC-Filing-Fees.pdf"
+        },
+        {
+          "name": "Lyon County",
+          "amount": 274,
+          "url": "https://www.lyon-county.org/DocumentCenter/View/7505/District-Court-Fee-Schedule?bidId="
+        },
+        {
+          "name": "Nye County",
+          "amount": 274,
+          "url": "https://www.nyecountynv.gov/DocumentCenter/View/50527/District-Court-Fees-updated-March-25-2026-PDF"
+        },
+        {
+          "name": "Elko County",
+          "amount": 304,
+          "joint": 304,
+          "url": "https://cms2.revize.com/revize/elkocounty/departments/district_courts/2026/District%20Court%20Filing%20Fees%20for%202026.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "text": "Divorce Complaint or Joint Petition for Divorce ... $299.00 ... When filing for Divorce, Annulment, or Separate Maintenance.....................................$ 274.00 ... 274.00 ... COMPLAINT OR JOINT PETITION ... $304.00",
+      "sources": [
+        {
+          "citation": "Eighth Judicial District Court, Official Fees (linked as effective August 28, 2026)",
+          "url": "https://www.clarkcountycourts.us/wp-content/uploads/2026/08/Rev.-8.28.26-EJDC-Filing-Fees.pdf"
+        },
+        {
+          "citation": "Third Judicial District Court, Lyon County, Official Fee Schedule",
+          "url": "https://www.lyon-county.org/DocumentCenter/View/7505/District-Court-Fee-Schedule?bidId="
+        },
+        {
+          "citation": "Nye County District Court, Official Fees",
+          "url": "https://www.nyecountynv.gov/DocumentCenter/View/50527/District-Court-Fees-updated-March-25-2026-PDF"
+        },
+        {
+          "citation": "Fourth Judicial District Court (Elko County), Fee Schedule",
+          "url": "https://cms2.revize.com/revize/elkocounty/departments/district_courts/2026/District%20Court%20Filing%20Fees%20for%202026.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -679,23 +1365,108 @@
   },
   "NH": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "$280, or $282 with minor children",
+      "amount": 280,
+      "withChildren": 282,
+      "text": "including cross-petitions, and Registration of Foreign Decree ........................... $280.00 ... including cross petitions, and Registration of Foreign Decree ........................... $282.00 ... One of the following must apply to file for divorce in New Hampshire ... The cost of this program is $85.00 and must be paid to the program provider.",
+      "sources": [
+        {
+          "citation": "New Hampshire Circuit Court Filing Fees, Family Division (07/01/2025)",
+          "url": "https://www.courts.nh.gov/sites/g/files/ehbemt471/files/documents/2021-06/filing_fees.pdf"
+        },
+        {
+          "citation": "Court Service Center, How to File for Divorce without Minor Children (02/01/2026)",
+          "url": "https://www.courts.nh.gov/sites/g/files/ehbemt471/files/documents/2021-04/divorce-with-no-kids.pdf"
+        },
+        {
+          "citation": "New Hampshire Judicial Branch, Child Impact Program",
+          "url": "https://www.courts.nh.gov/our-courts/circuit-court/family-division/child-impact-program"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "Both live in New Hampshire, or the filer has for 1 year, or does and the spouse can be served there",
+      "text": "One of the following must apply to file for divorce in New Hampshire: 1. Both parties live in New Hampshire; 2. The petitioner (the spouse starting the divorce action) has lived in New Hampshire for one year; or 3. The petitioner lives in New Hampshire and their spouse can be served with divorce papers in New Hampshire.",
+      "sources": [
+        {
+          "citation": "Court Service Center, How to File for Divorce without Minor Children (02/01/2026)",
+          "url": "https://www.courts.nh.gov/sites/g/files/ehbemt471/files/documents/2021-04/divorce-with-no-kids.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     }
   },
   "NJ": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "$300, or usually $325 with minor children, which adds a $25 parents' class fee",
+      "short": "$300, or usually $325 with minor children",
+      "amount": 300,
+      "withChildren": 325,
+      "note": "The $25 is not charged if there is a domestic violence restraining order between the spouses, or the complaint asks to include a signed property settlement.",
+      "sums": [
+        {
+          "total": 325,
+          "parts": [
+            300,
+            25
+          ]
+        }
+      ],
+      "text": "$300.00 ... between the parties, attendance at the program and the program fee is not required to be submitted by either party. If there is no active restraining order at the time of filing and a request to incorporate a property settlement agreement is not contained in the body of the complaint, answer or other first pleading, that party must attend the Program and must include the $25.00 Parents' Education Registration Fee along with the filing fee. ... Superior Court, Law Division, Chancery Part Family",
+      "sources": [
+        {
+          "citation": "New Jersey Judiciary, Notice to the Bar, Judiciary Fee Schedule (February 2015), N.J. State Library copy",
+          "url": "https://dspace.njstatelib.org/server/api/core/bitstreams/4b72b3c8-505d-4d67-9f27-b8d7acd76d01/content"
+        },
+        {
+          "citation": "New Jersey Judiciary, Directive #11-19, Parents' Education Program (June 17, 2019), N.J. State Library copy",
+          "url": "https://dspace.njstatelib.org/server/api/core/bitstreams/d0a48e7b-1484-4609-9417-3c11b9b46900/content"
+        },
+        {
+          "citation": "New Jersey Judiciary, Rule 1:43 amendments of December 8, 2020 (Family Part: no change), N.J. State Library copy",
+          "url": "https://dspace.njstatelib.org/server/api/core/bitstreams/af12d1aa-a657-4228-ad27-c9ec9aec5f91/content"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "One spouse: 1 year in New Jersey; for adultery, no 1-year wait if one already lived there then",
+      "text": "no action for absolute divorce or dissolution of a civil union shall be commenced for any cause other than adultery, unless one of the parties has been for the 1 year next preceding the commencement of the action a bona fide resident of this State",
+      "sources": [
+        {
+          "citation": "N.J.S.A. 2A:34-10, as amended by P.L.2006, c.103, s.70 (N.J. State Law Library legislative history)",
+          "url": "https://repo.njstatelib.org/server/api/core/bitstreams/5606e37d-0306-43ca-8c9f-97a4f89778c4/content"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     }
   },
   "NM": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "$137, with or without minor children",
+      "amount": 137,
+      "text": "$137.00 ... Pay filing fee of $137 (Exact cash, cashier's check, or money order) ... Submit your originals, copies and filing fee of $137.00 to the Domestic Relations Clerks Office",
+      "sources": [
+        {
+          "citation": "Third Judicial District Court, Fees, Costs & Filing (NMSA 1978, 34-6-40 and 40-12-6)",
+          "url": "https://thirddistrict.nmcourts.gov/about-this-district/fees-costs-filing/"
+        },
+        {
+          "citation": "New Mexico Courts self-help packet, Dissolution of Marriage without Children",
+          "url": "https://selfrepresentation.nmcourts.gov/wp-content/uploads/sites/62/2025/09/Dissolution-of-Marriage-without-Children-1-1.pdf"
+        },
+        {
+          "citation": "Second Judicial District Court (Bernalillo County), Divorce Instructions",
+          "url": "https://seconddistrict.nmcourts.gov/wp-content/uploads/sites/21/2023/11/DivorceInstructions.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -713,15 +1484,25 @@
   "NY": {
     "filingFee": {
       "status": "verified",
-      "summary": "$190 index number fee plus smaller added state charges; later court fees are extra",
-      "text": "A county clerk is entitled, for the assignment of an index number to an action pending in a court of which he or she is clerk, to a fee of: (i) one hundred ninety dollars ... Such fees are payable in advance. ... an additional five dollars, to be paid monthly by the county clerk to the commissioner of education ... and an additional fifteen dollars, after deducting seventy-five cents, for deposit to the cultural education account.",
+      "summary": "$210 to the county clerk for an index number; later fees such as $95 and $30 are extra",
+      "short": "$210, plus later court fees",
+      "amount": 210,
+      "text": "The cost of obtaining an Index Number is $210.00. ... $ 210.00 ... Request for Judicial Intervention $ 95.00 ... File Note of Issue – Non-jury – §8020(a) $ 30.00 ... The index application must be completed and filed at the Monroe County Clerk's Office. The fee per number is $210.",
       "sources": [
         {
-          "citation": "N.Y. CPLR 8018(a)",
-          "url": "https://www.nysenate.gov/legislation/laws/CVP/8018"
+          "citation": "Erie County Clerk, Civil Actions",
+          "url": "https://www4.erie.gov/clerk/civil-actions"
+        },
+        {
+          "citation": "Erie County Clerk, Schedule of Fees",
+          "url": "https://www4.erie.gov/clerk/schedule-fees"
+        },
+        {
+          "citation": "Monroe County Clerk, Index Numbers (\"The fee per number is $210.\")",
+          "url": "https://www.monroecounty.gov/clerk-records"
         }
       ],
-      "checkedOn": "2026-12-27"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -738,7 +1519,8 @@
   },
   "NC": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The North Carolina divorce filing fee is not listed here. State law sets it, and the clerk of superior court in your county can tell you the amount."
     },
     "residency": {
       "status": "not-verified"
@@ -748,6 +1530,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$160",
+      "amount": 160,
       "text": "A clerk of the district court shall charge and collect the following fees in civil cases: ... For filing a petition for dissolution of marriage, annulment, or separation, one hundred sixty dollars.",
       "sources": [
         {
@@ -772,7 +1555,85 @@
   },
   "OH": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$275 to $375, up to $475 with minor children, in Franklin, Hamilton, Summit and Montgomery counties",
+      "amount": [
+        275,
+        375
+      ],
+      "withChildren": [
+        275,
+        475
+      ],
+      "joint": [
+        225,
+        370
+      ],
+      "jointWithChildren": [
+        225,
+        400
+      ],
+      "note": "Filing together (a dissolution) costs $225 to $370, or up to $400 with minor children. Franklin County takes its amount as a deposit.",
+      "places": [
+        {
+          "name": "Franklin County",
+          "amount": 275,
+          "withChildren": 275,
+          "joint": 225,
+          "url": "https://drj.fccourts.org/Administration/Local-Rules/Domestic-Court-Rules/2-Security-for-costs"
+        },
+        {
+          "name": "Hamilton County",
+          "amount": 325,
+          "joint": 325,
+          "note": "$375 filing together with minor children",
+          "url": "https://cms2.revize.com/revize/hamiltoncountyoh/Documents/Government/Courts/Court%20of%20Domestic%20Relations/Forms%20and%20Procedures/Section%201/1.5%20How%20to%20File%20a%20Complaint%20for%20Divorce%20with%20No%20Children%20and%2075%20pdf.pdf"
+        },
+        {
+          "name": "Summit County",
+          "amount": 370,
+          "withChildren": 420,
+          "joint": 370,
+          "note": "$400 filing together with minor children",
+          "url": "https://clerkweb.summitoh.net/domestic-relations-division"
+        },
+        {
+          "name": "Montgomery County",
+          "amount": 375,
+          "withChildren": 475,
+          "joint": 300,
+          "note": "$400 filing together with minor children",
+          "url": "https://montgomerycountyclerkoh.gov/FilingCostsFees.cshtml"
+        }
+      ],
+      "text": "In all actions for dissolution, with or without minor children, the party instituting the action shall deposit with the clerk the sum of $225.00 as security for costs. ... In all actions for divorce, with or without minor children, the party instituting the action shall deposit with the clerk the sum of $275.00 as security for costs. ... The filing fee is $325.00 and is payable by CASH, PERSONAL CHECK, CERTIFIED CHECK, MONEY ... The filing fee is $375.00 and is payable by CASH, PERSONAL CHECK, CERTIFIED CHECK, MONEY ... The costs to file one of the above titled actions is $420.00 with children and without children $370.00. ... The cost to file for Dissolution is $400.00 with children and without children $370.00. ... DIVORCE Complaint (with Children) $475.00 Complaint (without Children) $375.00 DISSOLUTION Petition for Dissolution (with Children) $400.00 Petition for Dissolution (without Children) $300.00",
+      "sources": [
+        {
+          "citation": "Franklin County Domestic Relations Court, Local Rule 2",
+          "url": "https://drj.fccourts.org/Administration/Local-Rules/Domestic-Court-Rules/2-Security-for-costs"
+        },
+        {
+          "citation": "Hamilton County Domestic Relations, How to File a Complaint for Divorce with No Children",
+          "url": "https://cms2.revize.com/revize/hamiltoncountyoh/Documents/Government/Courts/Court%20of%20Domestic%20Relations/Forms%20and%20Procedures/Section%201/1.5%20How%20to%20File%20a%20Complaint%20for%20Divorce%20with%20No%20Children%20and%2075%20pdf.pdf"
+        },
+        {
+          "citation": "Hamilton County Domestic Relations, How to file a Petition for Dissolution, No Children",
+          "url": "https://cms2.revize.com/revize/hamiltoncountyoh/Documents/Government/Courts/Court%20of%20Domestic%20Relations/Forms%20and%20Procedures/Section%202/2.2%20How%20to%20file%20a%20Petition%20for%20Dissolution%20pdf.pdf"
+        },
+        {
+          "citation": "Hamilton County Domestic Relations, How to file a Petition for Dissolution with Children",
+          "url": "https://cms2.revize.com/revize/hamiltoncountyoh/Documents/Government/Courts/Court%20of%20Domestic%20Relations/Forms%20and%20Procedures/Section%202/2.1%20How%20to%20file%20a%20Petition%20for%20Dissolution%20with%20Children%20pdf.pdf"
+        },
+        {
+          "citation": "Summit County Clerk of Courts, Domestic Relations Division",
+          "url": "https://clerkweb.summitoh.net/domestic-relations-division"
+        },
+        {
+          "citation": "Montgomery County Clerk of Courts, Filing Costs and Fees",
+          "url": "https://montgomerycountyclerkoh.gov/FilingCostsFees.cshtml"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -789,20 +1650,68 @@
   },
   "OK": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$183 flat fee plus $6, $25, $10, $2, $10 and $7; up to $10 more by county; other charges may apply",
-      "text": "In any civil case filed in a district court, the court clerk shall collect, at the time of filing, the following flat fees, none of which shall ever be refundable, and which shall be the only charge for court costs, except as is otherwise specifically provided for by law: 1. Actions for divorce, alimony without divorce, separate maintenance, custody or support ... $183.00 ... B. In addition to the amounts collected pursuant to paragraphs 1, 3, 7, 8, 9, 10 and 14 of subsection A of this section, the sum of Six Dollars ($6.00) shall be assessed and credited to the Law Library Fund. C. In addition to the amounts collected pursuant to subsections A and B of this section, the sum of Twenty-five Dollars ($25.00) shall be assessed ... D. In addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... E. In addition to the amounts collected pursuant to subsection A of this section, the sum of Two Dollars ($2.00) shall be assessed ... F. In addition to the amounts collected pursuant to paragraphs 1, 3, 8, 9, 10 and 14 of subsection A of this section, each county may assess, upon approval by the board of county commissioners, a sum not to exceed Ten Dollars ($10.00) per case ... G. Until November 1, 2027, in addition to the amounts collected pursuant to subsection A of this section, the sum of Ten Dollars ($10.00) shall be assessed ... court costs in the amount of Seven Dollars ($7.00) shall be taxed, collected, and paid as other court costs in all civil cases.",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$154.14 to $262.14 in Tulsa, Canadian, Payne and McCurtain counties",
+      "amount": [
+        154.14,
+        262.14
+      ],
+      "withChildren": [
+        252.14,
+        262.14
+      ],
+      "note": "With minor children it is $252.14 to $262.14. A summons and service of it cost extra.",
+      "places": [
         {
-          "citation": "28 O.S. 152(A)-(G)",
-          "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os28.pdf"
+          "name": "Tulsa County",
+          "amount": [
+            154.14,
+            252.14
+          ],
+          "withChildren": 252.14,
+          "note": "A range is listed without minor children",
+          "url": "https://courtclerk.tulsacounty.org/Home/Family"
         },
         {
-          "citation": "12 O.S. 1809(A)",
-          "url": "https://www.oklegislature.gov/OK_Statutes/CompleteTitles/os12.pdf"
+          "name": "Canadian County",
+          "amount": 255.89,
+          "withChildren": 255.89,
+          "url": "https://www.canadiancounty.org/1070/Divorce"
+        },
+        {
+          "name": "Payne County",
+          "amount": 252.14,
+          "withChildren": 252.14,
+          "url": "https://courtclerk.paynecounty.org/divorce/"
+        },
+        {
+          "name": "McCurtain County",
+          "amount": 262.14,
+          "withChildren": 262.14,
+          "note": "$252.14 without a lawyer",
+          "url": "https://mccurtain.okcounties.org/departments/court-clerk/divorce"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "text": "Divorce without Minor Children: $154.14 - $252.14 ... Divorce with Minor Children: $252.14 ... Summons: $10.00 ... Divorce with minor children - $255.89 ... Divorce without minor children - $255.89 ... Divorce with Minor Children - $252.14 ... Divorce without Minor Children - $252.14 ... Divorce with Minor Children: $262.14 filing fee ... Divorce without Minor Children: $262.14 filing fee ... Divorce - Pro Se: $252.14 filing fee",
+      "sources": [
+        {
+          "citation": "Tulsa County Court Clerk, Family Department",
+          "url": "https://courtclerk.tulsacounty.org/Home/Family"
+        },
+        {
+          "citation": "Canadian County Court Clerk, Divorce",
+          "url": "https://www.canadiancounty.org/1070/Divorce"
+        },
+        {
+          "citation": "Payne County Court Clerk, Divorce, Pro Se Fees",
+          "url": "https://courtclerk.paynecounty.org/divorce/"
+        },
+        {
+          "citation": "McCurtain County Court Clerk, Divorce",
+          "url": "https://mccurtain.okcounties.org/departments/court-clerk/divorce"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -821,6 +1730,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$301",
+      "amount": 301,
       "text": "Dissolution of marriage, annulment, or separation | First appearance by plaintiff, defendant, other party | ORS 21.155(1) | $301",
       "sources": [
         {
@@ -845,7 +1755,58 @@
   },
   "PA": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$195.25 to $334.73 in Philadelphia, Allegheny, Montgomery and Delaware counties",
+      "amount": [
+        195.25,
+        334.73
+      ],
+      "note": "These are for a complaint with no added claim; a custody claim costs more in some counties.",
+      "places": [
+        {
+          "name": "Philadelphia County",
+          "amount": 334.73,
+          "url": "https://www.courts.phila.gov/pdf/prothyfees.pdf"
+        },
+        {
+          "name": "Allegheny County",
+          "amount": 195.25,
+          "note": "$173.50 more with a custody claim",
+          "url": "https://www.alleghenycounty.us/Government/Court-Related/Civil-and-Family-Court-Records/Civil-and-Family-Court-Record-Fees/Family-Division-Fees"
+        },
+        {
+          "name": "Montgomery County",
+          "amount": 314.5,
+          "note": "$81.50 more with a custody claim",
+          "url": "https://assets.montgomerycountypa.gov/files/2026-06/Prothonotary%20-%20Jan%201%202026%20fee%20schedule%20with%20custody%20changes%20updated%20ADA.pdf"
+        },
+        {
+          "name": "Delaware County",
+          "amount": 291.25,
+          "note": "$359.65 with one custody claim",
+          "url": "https://www.delcopa.gov/sites/default/files/2026-04/civilfees_AOD.pdf"
+        }
+      ],
+      "text": "FAMILY COURT A. DIVORCE 1) Commencement of Action $334.73 ... Divorce Complaint ... $195.25 + $173.50 if there is a Custody count ... Complaint Divorce Demanda de divorcio $314.50 ... $81.50 ... Basic Divorce with no additional counts $291.25 ... Basic Divorce with 1 Custody Count $359.65",
+      "sources": [
+        {
+          "citation": "Philadelphia Office of Judicial Records Fee Schedule",
+          "url": "https://www.courts.phila.gov/pdf/prothyfees.pdf"
+        },
+        {
+          "citation": "Allegheny County Department of Court Records, Family Division Fees",
+          "url": "https://www.alleghenycounty.us/Government/Court-Related/Civil-and-Family-Court-Records/Civil-and-Family-Court-Record-Fees/Family-Division-Fees"
+        },
+        {
+          "citation": "Montgomery County Prothonotary Fee Schedule, effective January 1, 2026",
+          "url": "https://assets.montgomerycountypa.gov/files/2026-06/Prothonotary%20-%20Jan%201%202026%20fee%20schedule%20with%20custody%20changes%20updated%20ADA.pdf"
+        },
+        {
+          "citation": "Delaware County Office of Judicial Support, Civil Filing Fee Schedule",
+          "url": "https://www.delcopa.gov/sites/default/files/2026-04/civilfees_AOD.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -862,7 +1823,8 @@
   },
   "RI": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The Rhode Island divorce filing fee is not listed here. State law sets it, and the Family Court clerk can tell you the amount."
     },
     "residency": {
       "status": "not-verified"
@@ -872,6 +1834,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$150",
+      "amount": 150,
       "text": "$150 Filing Fee | Divorce, Annulment, and Separate Support and Maintenances Actions",
       "sources": [
         {
@@ -897,15 +1860,26 @@
   "SD": {
     "filingFee": {
       "status": "verified",
-      "summary": "$97: $50 filing fee, $40 court automation surcharge and $7 law library fee",
-      "text": "Guide to Filing Fees and Court Costs - Civil Filings Only Effective July 1, 2026 ... FILING FEE | COURT AUTOMATION SURCHARGE | LAW LIBRARY FEE | TOTAL COURT COSTS ... Divorce | $50.00 | $40.00 | $7.00 | $97.00",
+      "summary": "$97, made of a $50 filing fee, a $40 court automation surcharge and a $7 law library fee",
+      "amount": 97,
+      "sums": [
+        {
+          "total": 97,
+          "parts": [
+            50,
+            40,
+            7
+          ]
+        }
+      ],
+      "text": "Divorce $50.00 $40.00 $7.00 $97.00",
       "sources": [
         {
-          "citation": "South Dakota Unified Judicial System, Schedule of Court Costs, civil filings (effective July 1, 2026)",
+          "citation": "South Dakota Unified Judicial System, Schedule of Court Costs (rev. July 1, 2026)",
           "url": "https://ujs.sd.gov/media/pcyowtsx/2027-schedule-of-court-costs.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -922,16 +1896,48 @@
   },
   "TN": {
     "filingFee": {
-      "status": "verified",
-      "summary": "2027: $200, or $275 with minor children; 2026: $175 or $250; taxes and officer fees extra",
-      "text": "The filing fees and costs listed in this section do not include officer's fees ... These filing fees and costs also do not include state and local litigation taxes. ... The clerks of the circuit and chancery courts shall charge a standard filing fee as set forth below: ... As of January 1, 2026 | As of January 1, 2027 | As of January 1, 2028 ... Divorces involving minor children | $250 | $275 | $300 ... Divorces that do not involve minor children | $175 | $200 | $225",
+      "status": "set-locally",
+      "summary": "$200, or $275 with minor children, plus taxes; in Hamilton County $314.50 or $389.50 in all",
+      "amount": 314.5,
+      "withChildren": 389.5,
+      "from": "2027-01-01",
+      "note": "These are the fees from January 1, 2027. Serving your spouse costs extra.",
+      "sums": [
+        {
+          "total": 314.5,
+          "parts": [
+            200,
+            114.5
+          ]
+        },
+        {
+          "total": 389.5,
+          "parts": [
+            275,
+            114.5
+          ]
+        }
+      ],
+      "places": [
+        {
+          "name": "Hamilton County",
+          "amount": 314.5,
+          "withChildren": 389.5,
+          "url": "https://www.hamiltontn.gov/pdf/courts/circuit/CircuitCourtCost01012027.pdf"
+        }
+      ],
+      "text": "The clerks of the circuit and chancery courts shall charge a standard filing fee as set forth below: ... As of January 1, 2026 | As of January 1, 2027 | As of January 1, 2028 ... Divorces involving minor children | $250 | $275 | $300 ... Divorces that do not involve minor children | $175 | $200 | $225 ... These filing fees and costs also do not include state and local litigation taxes. ... Divorces involving minor children $275.00 $114.50 $389.50 Divorces that do not involve minor children $200.00 $114.50 $314.50",
       "sources": [
+        {
+          "citation": "Hamilton County Circuit Court Filing Fees, effective January 1, 2027",
+          "url": "https://www.hamiltontn.gov/pdf/courts/circuit/CircuitCourtCost01012027.pdf"
+        },
         {
           "citation": "Tenn. Public Chapter 486 (2025), amending Tenn. Code Ann. 8-21-401",
           "url": "https://publications.tnsosfiles.com/acts/114/pub/pc0486.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -948,24 +1954,59 @@
   },
   "TX": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$137 state fee plus $213 local fee; a domestic relations office fee may be added",
-      "text": "The clerk of a district court, statutory county court, statutory probate court, or county court shall collect: (1) a fee in the amount of $137 on the filing of any civil, probate, guardianship, or mental health case ... A person shall pay in a district court, statutory county court, or county court in addition to all other fees and court costs a local consolidated filing fee of: (1) $213 on filing any civil case except a probate, guardianship, or mental health case ... If an administering entity of a domestic relations office adopts an initial operations fee under Section 203.005 (a)(1), the clerk of the court shall: (1) collect the operations fee at the time the original suit, motion for modification, or motion for enforcement, as applicable, is filed ... If an administering entity of a domestic relations office adopts an initial child support service fee under Section 203.005 (a)(2), the clerk of the court shall: (1) collect the child support service fee at the time the original suit is filed",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$350 in Harris, Tarrant and Travis counties; $365 to $401 with minor children",
+      "amount": 350,
+      "withChildren": [
+        365,
+        401
+      ],
+      "note": "Serving your spouse costs extra.",
+      "places": [
         {
-          "citation": "Tex. Local Gov't Code 133.151(a)(1)",
-          "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.133.htm"
+          "name": "Harris County",
+          "amount": 350,
+          "withChildren": 365,
+          "url": "https://www.hcdistrictclerk.com/common/civil/pdf/Fee_Schedule_Civil_and_Family.pdf"
         },
         {
-          "citation": "Tex. Local Gov't Code 135.101(a)(1)",
-          "url": "https://tcss.legis.texas.gov/resources/LG/htm/LG.135.htm"
+          "name": "Tarrant County",
+          "amount": 350,
+          "withChildren": 401,
+          "url": "https://www.tarrantcountytx.gov/content/dam/main/district-clerk/Family_Filing_Fees.pdf"
         },
         {
-          "citation": "Tex. Fam. Code 110.006",
-          "url": "https://tcss.legis.texas.gov/resources/FA/htm/FA.110.htm"
+          "name": "Travis County",
+          "amount": 350,
+          "withChildren": 365,
+          "url": "https://www.traviscountytx.gov/images/district_clerk/Docs/Travis-County-District-Clerk-Filing-Fees-2026.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "sums": [
+        {
+          "total": 365,
+          "parts": [
+            350,
+            15
+          ]
+        }
+      ],
+      "text": "Divorce with Children $ 365.00 Divorce no Children $350.00 ... TOTAL FAMILY FILING FEE (W/O CHILDREN) $350.00 ... TOTAL FAMILY FILING FEE (W/CHILDREN) (includes FPF and DRO fees) $401.00 ... Base Filing Fee $350.00 ... Alternative Dispute Resolution (ADR) Fee $15.00",
+      "sources": [
+        {
+          "citation": "Harris County District Clerk, Civil and Family Filing and Service Fees",
+          "url": "https://www.hcdistrictclerk.com/common/civil/pdf/Fee_Schedule_Civil_and_Family.pdf"
+        },
+        {
+          "citation": "Tarrant County District Clerk, Family Filing Fees, effective January 1, 2026",
+          "url": "https://www.tarrantcountytx.gov/content/dam/main/district-clerk/Family_Filing_Fees.pdf"
+        },
+        {
+          "citation": "Travis County District Clerk, Filing Fees 2026",
+          "url": "https://www.traviscountytx.gov/images/district_clerk/Docs/Travis-County-District-Clerk-Filing-Fees-2026.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -984,6 +2025,7 @@
     "filingFee": {
       "status": "verified",
       "summary": "$350",
+      "amount": 350,
       "text": "Divorce or Separate Maintenance | Subsection (1)(b)(iv) | $350.00",
       "sources": [
         {
@@ -1008,7 +2050,8 @@
   },
   "VT": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "not-verified",
+      "reason": "The Vermont divorce filing fee is not listed here. State law sets it, and the court clerk in your county can tell you the amount."
     },
     "residency": {
       "status": "not-verified"
@@ -1017,15 +2060,59 @@
   "VA": {
     "filingFee": {
       "status": "set-locally",
-      "summary": "Depends on the case type and location",
-      "text": "There is not one uniform filing fee. Fees depend on case type and location.",
+      "summary": "$89 to $94 in Fairfax, Prince William and Arlington counties and the City of Alexandria",
+      "amount": [
+        89,
+        94
+      ],
+      "note": "A sheriff fee to serve your spouse is extra.",
+      "places": [
+        {
+          "name": "Fairfax County",
+          "amount": 94,
+          "note": "$5 more if filed on paper",
+          "url": "https://www.fairfaxcounty.gov/circuit/sites/circuit/files/Assets/Documents/PDF/fees-civil-and-filing-instructions.pdf"
+        },
+        {
+          "name": "Prince William County",
+          "amount": 89,
+          "url": "https://www.pwcva.gov/department/circuit-court/divorce"
+        },
+        {
+          "name": "Arlington County",
+          "amount": 94,
+          "url": "https://www.arlingtonva.us/Government/Departments/Courts/Circuit-Court/Divorce"
+        },
+        {
+          "name": "City of Alexandria",
+          "amount": 89,
+          "url": "https://www.alexandriava.gov/courts/clerk-of-the-circuit-court-divorce"
+        }
+      ],
+      "text": "Divorce $94.00 ... Paper Filing Fee (new cases) § 17.1-258.3 $5.00 ... $89.00 plus applicable Service fee by a Virginia Sheriff ... $94 Filing Fee - fee required to file a Divorce Complaint ... The filing fee for a divorce case is $89.00. ... There is not one uniform filing fee. Fees depend on case type and location.",
       "sources": [
+        {
+          "citation": "Fairfax Circuit Court, Civil Fee Schedule, October 1, 2026",
+          "url": "https://www.fairfaxcounty.gov/circuit/sites/circuit/files/Assets/Documents/PDF/fees-civil-and-filing-instructions.pdf"
+        },
+        {
+          "citation": "Prince William County Circuit Court Clerk, Divorce",
+          "url": "https://www.pwcva.gov/department/circuit-court/divorce"
+        },
+        {
+          "citation": "Arlington Circuit Court Clerk, Divorce",
+          "url": "https://www.arlingtonva.us/Government/Departments/Courts/Circuit-Court/Divorce"
+        },
+        {
+          "citation": "Alexandria Clerk of the Circuit Court, Divorce",
+          "url": "https://www.alexandriava.gov/courts/clerk-of-the-circuit-court-divorce"
+        },
         {
           "citation": "Virginia Judicial System Court Self-Help, Filing Fees & Waivers",
           "url": "https://selfhelp.vacourts.gov/page/14/filing-fees-waivers"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -1042,20 +2129,55 @@
   },
   "WA": {
     "filingFee": {
-      "status": "verified",
-      "summary": "$200, plus $40, $50 and $54 in added fees; two county surcharges of up to $20 each may apply",
-      "text": "(a) In addition to any other fee required by law, the party filing the first or initial document in any civil action, including, but not limited to an action for restitution, adoption, or change of name, and any party filing a counterclaim, cross-claim, or third-party claim in any such civil action, shall pay, at the time the document is filed, a fee of $200 ... (c) On all filing fees required to be collected under this section, except for fees required under subsection (2)(b), (d), and (h) of this section, a surcharge of $40 must be collected. ... (6) On filing fees required to be collected under subsection (2)(a), (b), (c), (e), (f), and (g) of this section, a surcharge of $50 must be collected ... (b) The party filing the first or initial petition for dissolution, legal separation, or declaration concerning the validity of marriage shall pay, at the time and in addition to the filing fee required under RCW 36.18.020 , a fee of $54. ... (15) A facilitator surcharge of up to $20 must be charged as authorized under RCW 26.12.240 . ... (28) A surcharge of up to $20 may be charged in dissolution and legal separation actions as authorized by RCW 26.12.260 .",
-      "sources": [
+      "status": "set-locally",
+      "summary": "$364 in King, Thurston and Cowlitz counties",
+      "amount": 364,
+      "note": "Other counties can add different local surcharges. Serving your spouse costs extra.",
+      "sums": [
         {
-          "citation": "RCW 36.18.020(2)(a), (5)(c), (6)",
-          "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=36.18.020"
-        },
-        {
-          "citation": "RCW 36.18.016(2)(b), (15), (28)",
-          "url": "https://app.leg.wa.gov/RCW/default.aspx?cite=36.18.016"
+          "total": 364,
+          "parts": [
+            200,
+            40,
+            50,
+            54,
+            20
+          ]
         }
       ],
-      "checkedOn": "2026-12-23"
+      "places": [
+        {
+          "name": "King County",
+          "amount": 364,
+          "url": "https://cdn.kingcounty.gov/-/media/king-county/depts/dja/fee-schedules/feeschedule_english.pdf?rev=c121caef473b4294a0d72a6247d363ac&hash=FA443F9D755C6462E4820DB1E682F7D1"
+        },
+        {
+          "name": "Thurston County",
+          "amount": 364,
+          "url": "https://www.thurstoncountywa.gov/media/34124"
+        },
+        {
+          "name": "Cowlitz County",
+          "amount": 364,
+          "url": "https://www.co.cowlitz.wa.us/DocumentCenter/View/25760/Guideline-Sheet---Dissolution-of-Marriage-w-Children"
+        }
+      ],
+      "text": "$364.00 Dissolution of Marriage ... Domestic Relations $364.00 ... file with the Clerk's Office with a $364.00 filing fee",
+      "sources": [
+        {
+          "citation": "King County Superior Court and Clerk's Fee Schedule, effective October 1, 2026",
+          "url": "https://cdn.kingcounty.gov/-/media/king-county/depts/dja/fee-schedules/feeschedule_english.pdf?rev=c121caef473b4294a0d72a6247d363ac&hash=FA443F9D755C6462E4820DB1E682F7D1"
+        },
+        {
+          "citation": "Thurston County Clerk, 2026 Fee Schedule",
+          "url": "https://www.thurstoncountywa.gov/media/34124"
+        },
+        {
+          "citation": "Cowlitz County Clerk, Divorce with children checklist (03/2026)",
+          "url": "https://www.co.cowlitz.wa.us/DocumentCenter/View/25760/Guideline-Sheet---Dissolution-of-Marriage-w-Children"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -1073,15 +2195,27 @@
   "WV": {
     "filingFee": {
       "status": "verified",
-      "summary": "$135; with minor children, $25 more per parent; service costs extra",
-      "text": "each parent must pay a $25 Parent Education Fee, unless fees have been waived ... If MINOR CHILDREN are involved in the divorce, ... You must pay the Parent Education Fee when you file your Petition, unless your fees have been waived. ... The following fees are due at the time you file your divorce. * Fee for filing Divorce Petition - $135. * Fee if your Petition is served on the Respondent by the Sheriff's Department - $30. * Fee if your Petition is served on the Respondent by certified mail/restricted delivery - $20.",
+      "summary": "$135, or $160 with minor children, which adds your $25 parent education fee",
+      "amount": 135,
+      "withChildren": 160,
+      "note": "Serving your spouse costs extra.",
+      "sums": [
+        {
+          "total": 160,
+          "parts": [
+            135,
+            25
+          ]
+        }
+      ],
+      "text": "each parent must pay a $25 Parent Education Fee, unless fees have been waived ... You must pay the Parent Education Fee when you file your Petition, unless your fees have been waived. ... Fee for filing Divorce Petition - $135. ... Fee if your Petition is served on the Respondent by the Sheriff's Department - $30.",
       "sources": [
         {
           "citation": "West Virginia Supreme Court of Appeals, Petitioner's Divorce Packet Instructions, SCA-FC-100",
           "url": "https://www.courtswv.gov/sites/default/pubfilesmnt/2026-02/SCA-FC-100.pdf"
         }
       ],
-      "checkedOn": "2026-12-23"
+      "checkedOn": "2027-01-01"
     },
     "residency": {
       "status": "verified",
@@ -1098,16 +2232,60 @@
   },
   "WI": {
     "filingFee": {
-      "status": "not-verified"
+      "status": "set-locally",
+      "summary": "$273, or $293 with minor children or a support request, in Waukesha and Calumet counties",
+      "amount": 273,
+      "withChildren": 293,
+      "note": "Milwaukee County adds a surcharge. Filing online adds $35 for each spouse.",
+      "places": [
+        {
+          "name": "Waukesha County",
+          "amount": 273,
+          "withChildren": 293,
+          "url": "https://www.waukeshacounty.gov/circuit-courts/information-pages/court-fees/"
+        },
+        {
+          "name": "Calumet County",
+          "amount": 273,
+          "withChildren": 293,
+          "url": "https://www.co.calumet.wi.us/130/Family-and-Paternity"
+        }
+      ],
+      "text": "$273.00 - Without children or request for maintenance (spousal support) ... $293.00 - With children or request for maintenance (spousal support) ... $273.00 ... $293.00 ... In Milwaukee, another $3.50 is added for the Milwaukee special prosecution clerks surcharge. ... Electronically filed cases are subject to a fee of $35 per case per party",
+      "sources": [
+        {
+          "citation": "Calumet County Clerk of Courts, Family and Paternity Division, Filing Fees",
+          "url": "https://www.co.calumet.wi.us/130/Family-and-Paternity"
+        },
+        {
+          "citation": "Waukesha County Circuit Courts, Court Fees, Family Fees",
+          "url": "https://www.waukeshacounty.gov/circuit-courts/information-pages/court-fees/"
+        },
+        {
+          "citation": "Wisconsin Circuit Court Fee Tables, e-filing fee and Milwaukee surcharge (copy posted by Washburn County, 2024 edition)",
+          "url": "https://co.washburn.wi.us/wp-content/uploads/2024/12/fees-compressed.pdf"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     },
     "residency": {
-      "status": "not-verified"
+      "status": "verified",
+      "summary": "One spouse: 6 months living in Wisconsin and 30 days in the county where you file",
+      "text": "To file for divorce in Waukesha County, at least one of the parties must: Be a resident of the State of Wisconsin for six months immediately before the date the action is filed, and Be a resident of Waukesha County for 30 days immediately before the date the action is filed.",
+      "sources": [
+        {
+          "citation": "Waukesha County Circuit Courts, Divorce/Legal Separation (Wis. Stat. 767.301)",
+          "url": "https://www.waukeshacounty.gov/circuit-courts/family-court/divorcelegal-separation/"
+        }
+      ],
+      "checkedOn": "2027-01-01"
     }
   },
   "WY": {
     "filingFee": {
       "status": "verified",
       "summary": "$160",
+      "amount": 160,
       "text": "an original filing fee of one hundred sixty dollars ($160.00), which shall be paid by the plaintiff.",
       "sources": [
         {

@@ -9,6 +9,7 @@ import { ArticleSchema } from "@/components/seo/article-schema";
 import { BankruptcyTiming } from "@/components/seo/bankruptcy-timing";
 import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { CostDrivers, PageFaq } from "@/components/seo/category-editorial";
+import { CountyFeeTable } from "@/components/seo/county-fee-table";
 import { FactGroupSection } from "@/components/seo/fact-group-section";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { RateCredit } from "@/components/seo/rate-credit";
@@ -30,6 +31,7 @@ import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { chapter7LawyerFee, hearingDeadline, leadFigures, pairDescription, pairTitle } from "@/lib/seo/pair-text";
 import { buildPairFaq } from "@/lib/seo/state-faq";
 import { costPair } from "@/lib/services/cost-pair-service";
+import { getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, matterFactGroups, payingLessGroup, type FactGroup } from "@/lib/services/official-facts-service";
 import { rankStatesByTraffic } from "@/lib/top-traffic";
 import { aOrAn, formatCurrency, proseState, titleCase } from "@/lib/utils/format";
@@ -74,20 +76,17 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 /** The matter's fact groups; bankruptcy says where the Chapter 13 lawyer's fee is missing and keeps the fee timing after the court fees. */
 function MatterSections({ groups, categorySlug, stateCode, where }: { groups: FactGroup[]; categorySlug: string; stateCode: string; where: string }) {
-  if (categorySlug === "divorce" && getFacts(stateCode, "divorce/filing-fee").length === 0) {
-    const unread = `We have not read ${where}'s divorce filing fee from an official page yet. The court clerk can tell it.`;
-    return (
+  if (categorySlug === "divorce") {
+    const fee = getDivorceFacts(stateCode).filingFee;
+    const conditions = (
       <>
-        {!groups.some((group) => group.id === "court-fees") && (
-          <Section id="court-fees" heading={`What the court charges in ${where}`}>
-            <p className="max-w-read text-base text-slate-700">{unread}</p>
-          </Section>
-        )}
-        {groups.map((group) => (
-          <FactGroupSection key={group.id} group={group} own note={group.id === "court-fees" ? unread : undefined} />
-        ))}
+        {fee.status !== "not-verified" && fee.note && <p className="mt-3 max-w-read text-base text-slate-700">{fee.note}</p>}
+        <CountyFeeTable fee={fee} />
       </>
     );
+    return groups.map((group) => (
+      <FactGroupSection key={group.id} group={group} own after={group.id === "court-fees" ? conditions : undefined} />
+    ));
   }
   if (categorySlug === "criminal-defense" && !groups.some((group) => group.id === "public-defender")) {
     return (
@@ -147,12 +146,13 @@ export default async function StateCategoryPage({ params }: PageProps) {
       {!byHours && "A personal injury lawyer takes a share of the settlement instead of billing hours. "}
       {!byHours && getFacts(stateInfo.code, "fees/contingency-limit").length > 0 && `The official rule on that share in ${where} is below. `}
       {!byHours && `We have no official figure for the usual share in ${where}. It is the percentage written in your fee agreement; enter it below.`}
+      {categoryInfo.slug === "divorce" && `${leadFigures(stateInfo.code, categoryInfo.slug).join(" ")} `}
       {byHours && pair.rate && (
         <>
           Lawyers in {where} charge {formatCurrency(pair.rate)} an hour on average (<RateCredit />).{" "}
         </>
       )}
-      {leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
+      {categoryInfo.slug !== "divorce" && leadFigures(stateInfo.code, categoryInfo.slug).join(" ")}
       {categoryInfo.slug === "bankruptcy" && (
         <>
           {" "}

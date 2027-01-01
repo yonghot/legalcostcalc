@@ -13,8 +13,13 @@ import { ArticleSchema } from "@/components/seo/article-schema";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { getFamilyDate } from "@/lib/content-dates";
+import { CiteThisPage } from "@/components/seo/cite-this-page";
+import { STATE_MAP } from "@/lib/constants/states";
+import { citationFor } from "@/lib/seo/citation";
+import { divorceFeeSpread, getDivorceFacts, type FeeExtreme } from "@/lib/services/divorce-court-facts-service";
 import { getFacts } from "@/lib/services/official-facts-service";
-import { PAGE_WIDTH } from "@/lib/utils/styles";
+import { formatFee, proseState } from "@/lib/utils/format";
+import { BUTTON_OUTLINE, PAGE_WIDTH } from "@/lib/utils/styles";
 
 export const revalidate = 604800; // 7 days
 
@@ -34,6 +39,15 @@ export async function generateMetadata(): Promise<Metadata> {
   });
 }
 
+const TITLE = "Divorce cost by state: court fees and rules";
+const PAGE_PATH = "/divorce-cost-by-state";
+
+// The sentences a state without a short figure needs: the condition on its fee, or why there is none.
+function feeNoteOf(stateCode: string): string | undefined {
+  const fee = getDivorceFacts(stateCode).filingFee;
+  return fee.status === "not-verified" ? fee.reason : fee.note;
+}
+
 export default function DivorceCostByStatePage() {
   const rows: DivorceHubRow[] = PAGE_INDEX.filter((p) => p.category.slug === "divorce")
     .sort((a, b) => a.state.name.localeCompare(b.state.name))
@@ -42,15 +56,18 @@ export default function DivorceCostByStatePage() {
       stateName: state.name,
       href: isIndexable(state.code, "divorce") ? path : `/${state.slug}`,
       filingFee: getFacts(state.code, "divorce/filing-fee"),
+      feeNote: feeNoteOf(state.code),
       residency: getFacts(state.code, "divorce/residency"),
       waiting: getFacts(state.code, "divorce/waiting-period"),
     }));
-  const read = (key: "filingFee" | "residency" | "waiting") => rows.filter((row) => row[key].length > 0).length;
+  const read = (key: "residency" | "waiting") => rows.filter((row) => row[key].length > 0).length;
+  const spread = divorceFeeSpread();
+  const extreme = ({ stateCode, amount }: FeeExtreme) => `${formatFee(amount)} (${proseState(STATE_MAP.get(stateCode)!.name)})`;
 
   return (
     <div className="pb-16">
       <ArticleSchema
-        headline="Divorce cost by state: court fees and rules"
+        headline={TITLE}
         description={DESCRIPTION}
         url={`${CANONICAL_ORIGIN}/divorce-cost-by-state`}
         dateModified={DATE_RECORD?.date ?? null}
@@ -61,7 +78,7 @@ export default function DivorceCostByStatePage() {
       <div className={PAGE_WIDTH}>
         <PageHeader
           breadcrumbs={BREADCRUMBS}
-          title="Divorce cost by state: court fees and rules"
+          title={TITLE}
           lead={
             <>
               A divorce costs the court&rsquo;s filing fee plus any lawyer&rsquo;s hours. The fees and rules are below;
@@ -81,11 +98,17 @@ export default function DivorceCostByStatePage() {
             </div>
           ))}
           <p className="mb-4 max-w-note text-sm text-slate-600">
-            Filing fees read for {read("filingFee")} of {rows.length}, residency rules for {read("residency")}, waiting
-            periods for {read("waiting")}. A filing fee entry covers only the charges its source states; service of papers
-            and county fees are not included unless it names them.
+            {spread.oneAmount} of {spread.places} places have one court filing fee for the whole state, from{" "}
+            {extreme(spread.low)} to {extreme(spread.high)}. For {spread.byCounty} it is listed county by county, with amounts for
+            one spouse filing up to {extreme(spread.countyHigh)}, and for {spread.none} no amount is listed. Residency rules are listed for {read("residency")} and waiting periods for{" "}
+            {read("waiting")}. A filing fee entry covers only the charges its source states; service of papers and county
+            fees are not included unless it names them.
           </p>
           <DivorceHubTable rows={rows} />
+          <a href={`${PAGE_PATH}/data.csv`} className={`mt-6 ${BUTTON_OUTLINE}`}>
+            Download this table (CSV)
+          </a>
+          <CiteThisPage citation={citationFor(TITLE, PAGE_PATH, DATE_RECORD?.date ?? null)} />
         </Section>
 
         <HubNextStep className="mt-16" />

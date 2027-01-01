@@ -11,7 +11,7 @@ export const FILING_FEE_SCOPE =
 
 export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
   if (fact.status === "not-verified") {
-    return <span className="text-sm text-slate-600">No official figure here yet</span>;
+    return <span className="text-sm text-slate-600">{fact.reason ?? "No official figure here yet"}</span>;
   }
   const quote = (
     <p className="break-words text-sm text-slate-600">&ldquo;{fact.text}&rdquo;</p>
@@ -19,9 +19,10 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
   return (
     <div className="space-y-1">
       {fact.status === "set-locally" && (
-        <p className="text-sm font-semibold text-slate-700">Set locally</p>
+        <p className="text-sm font-semibold text-slate-700">Differs by county</p>
       )}
       <p className="break-words text-sm text-slate-900">{fact.summary}</p>
+      {fact.note && <p className="break-words text-sm text-slate-900">{fact.note}</p>}
       {fact.text.length <= INLINE_QUOTE_LIMIT ? (
         quote
       ) : (

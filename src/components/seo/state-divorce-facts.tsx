@@ -1,3 +1,4 @@
+import { CountyFeeTable } from "@/components/seo/county-fee-table";
 import { DivorceFactCell, FILING_FEE_SCOPE } from "@/components/seo/divorce-fact-cell";
 import { Section } from "@/components/shared/section";
 import { proseState } from "@/lib/utils/format";
@@ -25,6 +26,7 @@ export function StateDivorceFacts({ stateName, facts }: { stateName: string; fac
           </dd>
         </div>
       </dl>
+      <CountyFeeTable fee={facts.filingFee} />
     </Section>
   );
 }

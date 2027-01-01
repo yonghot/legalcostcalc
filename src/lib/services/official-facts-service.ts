@@ -11,7 +11,9 @@ import {
   type FactKey,
   type OfficialFact,
 } from "@/lib/repositories/official-facts-repository";
+import { getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 import { datedAmount } from "@/lib/utils/dated-amount";
+import { formatFee } from "@/lib/utils/format";
 
 export type { FactKey, OfficialFact };
 
@@ -87,7 +89,6 @@ export function ownFactCount(stateCode: string, categorySlug: string): number {
 }
 
 const ADDABLE: Readonly<Record<string, readonly FactKey[]>> = {
-  divorce: ["divorce/filing-fee"],
   bankruptcy: ["bankruptcy/filing-fee-chapter-7", "bankruptcy/filing-fee-chapter-13"],
   immigration: ["immigration/uscis-fee-i130", "immigration/uscis-fee-i485", "immigration/uscis-fee-n400"],
 };
@@ -95,8 +96,23 @@ const ONE_AMOUNT = /^\$([\d,]+)(?=$| paper)/;
 const ONLINE_AMOUNT = /^\$[\d,]+ paper, (\$[\d,]+) online$/;
 const CHILD_ON_PAPER = /under 14 filing with a parent: (\$[\d,]+) paper/;
 
+/** A divorce fee is added only where the whole state has it; with and without minor children are two choices. */
+function divorceFees(stateCode: string): FilingFee[] {
+  const fee = getDivorceFacts(stateCode).filingFee;
+  const fact = getFacts(stateCode, "divorce/filing-fee")[0];
+  if (fee.status !== "verified" || typeof fee.amount !== "number" || !fact) return [];
+  const source = fact.sources[0]!;
+  const note = fee.summary === formatFee(fee.amount) ? undefined : fact.summary;
+  if (typeof fee.withChildren !== "number") return [{ id: "filing-fee", label: fact.label, amount: fee.amount, source, note }];
+  return [
+    { id: "filing-fee", label: `${fact.label}, no minor children`, amount: fee.amount, source, note },
+    { id: "filing-fee-children", label: `${fact.label}, with minor children`, amount: fee.withChildren, source, note },
+  ];
+}
+
 /** The government fees a calculation can add. More than one: the visitor says which filing it is. */
 export function filingFees(stateCode: string, categorySlug: string): FilingFee[] {
+  if (categorySlug === "divorce") return divorceFees(stateCode);
   return (ADDABLE[categorySlug] ?? []).flatMap((key) =>
     getFacts(stateCode, key).flatMap((fact) => {
       // A fee about to change is not one plain amount.

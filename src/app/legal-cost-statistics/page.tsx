@@ -7,6 +7,8 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { StatisticsTable } from "@/components/seo/statistics-table";
 import { DatasetSchema } from "@/components/seo/dataset-schema";
+import { CiteThisPage } from "@/components/seo/cite-this-page";
+import { citationFor } from "@/lib/seo/citation";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { buildStatistics } from "@/lib/seo/statistics";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -16,6 +18,7 @@ import { BUTTON_OUTLINE, PAGE_WIDTH, TEXT_LINK } from "@/lib/utils/styles";
 export const revalidate = 604800; // 7 days
 
 const PAGE_PATH = "/legal-cost-statistics";
+const TITLE = "Court fees and legal limits by state";
 const DATE_RECORD = getFamilyDate("page:legal-cost-statistics");
 const BREADCRUMBS = [
   { name: "Home", href: "/" },
@@ -51,7 +54,7 @@ export default function LegalCostStatisticsPage() {
       <div className={PAGE_WIDTH}>
         <PageHeader
           breadcrumbs={BREADCRUMBS}
-          title="Court fees and legal limits by state"
+          title={TITLE}
           lead="Each figure was read from a court, law or agency page and stands with its link and the day it was read. Open one figure to see the states."
           updated={DATE_RECORD}
           style="day"
@@ -77,9 +80,10 @@ export default function LegalCostStatisticsPage() {
               Download as JSON
             </a>{" "}
             <a href={`${PAGE_PATH}/data.csv`} className={BUTTON_OUTLINE}>
-              Download as CSV
+              Download these tables (CSV)
             </a>
           </div>
+          <CiteThisPage citation={citationFor(TITLE, PAGE_PATH, DATE_RECORD?.date ?? null)} />
         </Section>
 
         <HubNextStep className="mt-16" />

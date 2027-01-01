@@ -10,6 +10,15 @@ export interface SiteUpdate {
 
 export const SITE_UPDATES: readonly SiteUpdate[] = [
   {
+    id: "divorce-filing-fee-amounts",
+    date: "2027-01-01",
+    title: "Divorce pages now start with what it costs to file, as an amount or a range by county",
+    body:
+      "Many state pages said we had not read the divorce filing fee, or gave a sentence where an amount was expected. Each page now starts with the fee for the whole state, or, where counties differ, the range and the counties it comes from, with a small table of those counties. For Alabama, Alaska, Kentucky, North Carolina, Rhode Island and Vermont no amount is listed, and the page says who sets the fee and who can tell it. Some county figures are deposits, and the page says which. The table of all states can be downloaded as a CSV file.",
+    commits: [],
+    files: [{ path: "src/components/seo/county-fee-table.tsx", marker: "Filing fee by {unit.toLowerCase()}" }],
+  },
+  {
     id: "chapter-7-lawyer-fees",
     date: "2027-01-01",
     title: "Bankruptcy: what four courts have said about a Chapter 7 lawyer's fee",

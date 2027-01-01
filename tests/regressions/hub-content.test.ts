@@ -8,6 +8,7 @@ import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { PUBLISHER } from "@/lib/constants/publisher";
 import { STATES } from "@/lib/constants/states";
 import { CANONICAL_ORIGIN } from "@/lib/seo";
+import { filingFeeSentences } from "@/lib/services/divorce-court-facts-service";
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
 import { factsByState, getFacts, stateFactGroups } from "@/lib/services/official-facts-service";
 import { formatCurrency, proseState } from "@/lib/utils/format";
@@ -111,7 +112,10 @@ describe("a matter's table of states shows official figures or says it has none"
       }
     }
     const missing = STATES.filter((s) => getFacts(s.code, MATTER_TABLE_FACTS[category]![0]!).length === 0);
-    expect(text(html).includes("No official figure here yet")).toBe(missing.length > 0);
+    if (category !== "divorce") return void expect(text(html).includes("No official figure here yet")).toBe(missing.length > 0);
+    // A divorce fee with no amount says who sets it instead.
+    for (const { code, name } of missing) expect(text(html), name).toContain(filingFeeSentences(code)[0]!);
+    expect(text(html)).not.toContain("No official figure here yet");
   });
 
   it("immigration has federal forms, not a table of states", async () => {

@@ -1,4 +1,5 @@
 import { getLawyerRate } from "@/lib/services/lawyer-rate-service";
+import { statewideFee } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { lineAmount } from "@/components/seo/fact-group-section";
 import { formatCurrency, proseState } from "@/lib/utils/format";
@@ -36,7 +37,7 @@ const LEAD_FACTS: readonly [FactKey, string][] = [
 export function stateLeadFigures(stateCode: string): string[] {
   return LEAD_FACTS.flatMap(([key, label]) => {
     const facts = getFacts(stateCode, key);
-    const amount = facts.length === 1 ? lineAmount(facts[0]!) : null;
+    const amount = key === "divorce/filing-fee" ? statewideFee(stateCode) : facts.length === 1 ? lineAmount(facts[0]!) : null;
     return amount ? [`${label}: ${amount}.`] : [];
   }).slice(0, 2);
 }

@@ -17,6 +17,12 @@ export function joinList(items: readonly string[]): string {
   return `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 }
 
+/** "$215", "$132.50", or "$261 to $376". */
+export function formatFee(value: number | readonly [number, number]): string {
+  const one = (n: number) => `$${Number.isInteger(n) ? n : n.toFixed(2)}`;
+  return typeof value === "number" ? one(value) : `${one(value[0])} to ${one(value[1])}`;
+}
+
 export const proseState = (name: string): string => (name === "District of Columbia" ? `the ${name}` : name);
 
 /** Gives every "District of Columbia" in running prose its article, capitalized where it opens a sentence; "District of Columbia law" takes none. */

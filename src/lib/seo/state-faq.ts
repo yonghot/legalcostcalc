@@ -1,3 +1,4 @@
+import { filingFeeSentences } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { getLawyerRate, LAWYER_RATE_SOURCE } from "@/lib/services/lawyer-rate-service";
 import type { CategoryInfo, FaqLink } from "@/lib/types/category";
@@ -27,9 +28,14 @@ export function buildPairFaq(category: CategoryInfo, state: StateInfo): FaqEntry
   const entries: FaqEntry[] = [];
 
   const filing = FILING[category.slug];
-  const fees = (filing?.keys ?? [])
-    .flatMap((key) => getFacts(state.code, key))
-    .flatMap((fact) => (fact.amount ? [`${fact.place ? `${fact.label}, ${fact.place}` : fact.label}: ${datedAmount(fact)}.`] : []));
+  const fees =
+    category.slug === "divorce"
+      ? getFacts(state.code, "divorce/filing-fee").length > 0
+        ? filingFeeSentences(state.code)
+        : []
+      : (filing?.keys ?? [])
+          .flatMap((key) => getFacts(state.code, key))
+          .flatMap((fact) => (fact.amount ? [`${fact.place ? `${fact.label}, ${fact.place}` : fact.label}: ${datedAmount(fact)}.`] : []));
   if (filing && fees.length > 0) {
     entries.push({ question: `What does it cost to file ${filing.what} in ${where}?`, answer: fees.join(" ") });
   }

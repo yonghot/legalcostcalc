@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { ChevronDown } from "lucide-react";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
@@ -22,10 +23,12 @@ export function FactSources({ fact }: { fact: OfficialFact }) {
   );
 }
 
-export function FactDetail({ fact }: { fact: OfficialFact }) {
+export function FactDetail({ fact, note }: { fact: OfficialFact; note?: string }) {
   return (
     <>
       <span className="block max-w-read text-base text-slate-700">{fact.summary}</span>{" "}
+      {note && <span className="block max-w-read text-base text-slate-700">{note}</span>}
+      {note && " "}
       {fact.upcoming && (
         <span className="mt-1 block max-w-read text-base text-slate-900">
           <span className="font-semibold">From {formatDate(fact.upcoming.date, "day")}:</span> {fact.upcoming.change}
@@ -63,11 +66,11 @@ export function factRow(fact: OfficialFact, own = false): FeeScheduleRow {
 }
 
 /** Official figures under one heading, each with its source and the day it was read. `own` marks the state's own for the built-page scan. */
-export function FactGroupSection({ group, own = false, note }: { group: FactGroup; own?: boolean; note?: string }) {
+export function FactGroupSection({ group, own = false, after }: { group: FactGroup; own?: boolean; after?: ReactNode }) {
   return (
     <Section id={group.id} heading={group.heading}>
-      {note && <p className="mb-3 max-w-read text-base text-slate-700">{note}</p>}
       <FeeSchedule caption={group.heading} rows={group.facts.map((fact) => factRow(fact, own))} className="max-w-4xl" />
+      {after}
     </Section>
   );
 }

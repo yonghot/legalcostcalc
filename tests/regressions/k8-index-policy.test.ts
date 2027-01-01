@@ -106,11 +106,11 @@ describe("K8: shipped policy keeps traffic-earning and sourced pages, noindexes 
     expect(policyData.noindex).toEqual([]);
   });
 
-  it("counts: 294 pass the information-gain gate, 69 stay indexable, 225 become noindex,follow", () => {
-    expect(INDEXABLE_PAGES).toHaveLength(294);
+  it("counts: 297 pass the information-gain gate, 69 stay indexable, 228 become noindex,follow", () => {
+    expect(INDEXABLE_PAGES).toHaveLength(297);
     expect(INDEXED_PAGES).toHaveLength(69);
     const dropped = INDEXABLE_PAGES.filter((p) => !isIndexable(p.state.code, p.category.slug));
-    expect(dropped).toHaveLength(225);
+    expect(dropped).toHaveLength(228);
     expect(INDEXED_PAGES.map((p) => p.path).sort()).toEqual([...KEPT].sort());
   });
 

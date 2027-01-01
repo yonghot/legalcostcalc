@@ -146,7 +146,7 @@ describe("the other matters' pages", () => {
       }
     expect(titles.filter((title) => title.length > 60)).toEqual([]);
     expect(descriptions.filter((text) => text.length > 155 || text.length < 70)).toEqual([]);
-    expect(descriptions.filter((text) => /median|estimate|range|typical/i.test(text))).toEqual([]);
+    expect(descriptions.filter((text) => /\b(median|estimate|range|typical)/i.test(text))).toEqual([]);
     expect([new Set(titles).size, new Set(descriptions).size]).toEqual([408, 408]);
   });
 

@@ -11,6 +11,7 @@ export interface DivorceHubRow {
   stateName: string;
   href: string;
   filingFee: readonly OfficialFact[];
+  feeNote?: string;
   residency: readonly OfficialFact[];
   waiting: readonly OfficialFact[];
 }
@@ -61,10 +62,12 @@ export function DivorceHubTable({ rows }: { rows: DivorceHubRow[] }) {
             {COLUMNS.map(([key, label]) => (
               <td key={key} role="cell" className={TD}>
                 <span className="block text-sm font-semibold text-slate-700 md:hidden">{label}</span>{" "}
-                {row[key].length === 0 ? (
-                  <span className="text-sm text-slate-600">No official figure here yet</span>
+                {row[key].length > 0 ? (
+                  row[key].map((fact) => (
+                    <FactDetail key={fact.id + (fact.place ?? "")} fact={fact} note={key === "filingFee" ? row.feeNote : undefined} />
+                  ))
                 ) : (
-                  row[key].map((fact) => <FactDetail key={fact.id + (fact.place ?? "")} fact={fact} />)
+                  <span className="text-sm text-slate-600">{(key === "filingFee" && row.feeNote) || "No official figure here yet"}</span>
                 )}
               </td>
             ))}

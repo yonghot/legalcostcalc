@@ -1,10 +1,11 @@
 import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { STATE_MAP } from "@/lib/constants/states";
+import { filingFeeSentences, getDivorceFacts, statewideFee, type FeeValue } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
 import type { CategoryInfo } from "@/lib/types/category";
 import type { StateInfo } from "@/lib/types/state";
 import { datedAmount } from "@/lib/utils/dated-amount";
-import { aOrAn, formatCurrency, proseState } from "@/lib/utils/format";
+import { aOrAn, formatCurrency, formatFee, proseState } from "@/lib/utils/format";
 
 const MAX_TITLE = 60;
 const MAX_DESCRIPTION = 155;
@@ -75,13 +76,24 @@ function estateFigures(stateCode: string): string[] {
   ];
 }
 
-function divorceFigures(stateCode: string): string[] {
-  const fee = getFacts(stateCode, "divorce/filing-fee")[0];
-  const where = proseState(STATE_MAP.get(stateCode)!.name);
-  const first = fee
-    ? `Court filing fee: ${fee.amount ? `${datedAmount(fee)}.` : fee.summary}`
-    : `We have not read ${where}'s divorce filing fee from an official page yet. The court clerk can tell it.`;
-  return [first, ...shortFigures(stateCode, ["divorce/waiting-period"])];
+// The lead takes the fee alone; its conditions stand with the court fees further down.
+const divorceFigures = (stateCode: string): string[] => filingFeeSentences(stateCode).slice(0, 1);
+
+/** The fee for a search description: the statewide figure, or the county summary, or its range where that is too long. */
+function describedFee(stateCode: string, room: number): string[] {
+  const statewide = statewideFee(stateCode);
+  if (statewide) return [`Court filing fee: ${statewide}.`];
+  const fee = getDivorceFacts(stateCode).filingFee;
+  if (fee.status !== "set-locally" || fee.amount === undefined) return [];
+  const full = `Court filing fee: ${fee.summary}.`;
+  if (full.length <= room) return [full];
+  const read = fee.places!;
+  const unit = read.every((place) => place.name.endsWith(" Parish")) ? "parishes" : "counties";
+  const where = read.length === 1 ? read[0]!.name : `${read.length} ${unit} we read`;
+  const top = (value: FeeValue): number => (typeof value === "number" ? value : value[1]);
+  const children = fee.withChildren !== undefined && top(fee.withChildren) > top(fee.amount) ? top(fee.withChildren) : null;
+  const more = children === null ? "" : `, up to ${formatFee(children)} with minor children`;
+  return [`Court filing fee: ${formatFee(fee.amount)} in ${where}${more}.`];
 }
 
 function duiFigures(stateCode: string): string[] {
@@ -135,9 +147,9 @@ export function leadFigures(stateCode: string, categorySlug: string): string[] {
 }
 
 /** The figures a search description may quote: never a sentence that only says one is missing. */
-function describedFigures(stateCode: string, categorySlug: string): string[] {
+function describedFigures(stateCode: string, categorySlug: string, room: number): string[] {
   const figures = leadFigures(stateCode, categorySlug);
-  if (categorySlug === "divorce") return getFacts(stateCode, "divorce/filing-fee").length > 0 ? figures.slice(0, 1) : [];
+  if (categorySlug === "divorce") return describedFee(stateCode, room);
   if (categorySlug === "dui") return figures.slice(0, 1);
   if (categorySlug === "estate-planning") return figures.slice(1);
   return figures;
@@ -190,7 +202,7 @@ export function pairDescription(category: CategoryInfo, state: StateInfo): strin
   }
   const own = "Average hourly lawyer rate and official figures, with sources.";
   const lead = `What ${aOrAn(category.proseLabel)} ${category.proseLabel} costs in ${where}.`;
-  const figures = describedFigures(state.code, category.slug);
+  const figures = describedFigures(state.code, category.slug, MAX_DESCRIPTION - lead.length - 1);
   return fit(
     [
       ...(figures.length > 1 ? [`${lead} ${figures.join(" ")} ${own}`] : []),

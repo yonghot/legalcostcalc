@@ -125,7 +125,7 @@ export function CompareTool({ children }: { children?: ReactNode }) {
           hours={hours}
           onHoursChange={edit(setHours)}
           problem={pressed ? entryProblem(entries) : null}
-          fees={first?.fees ?? []}
+          fees={(first?.fees.length ?? 0) > 1 ? first!.fees : (second?.fees ?? [])}
           filing={filing}
           onFiling={edit(setFiling)}
           onCompare={handleCompare}

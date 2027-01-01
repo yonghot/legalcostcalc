@@ -1,5 +1,6 @@
 import stateFacts from "@/data/state-facts.json";
 import { findAllDivorceFacts, type DivorceFact } from "@/lib/repositories/divorce-court-facts-repository";
+import { formatFee } from "@/lib/utils/format";
 
 export interface OfficialFact {
   /** Two-letter code, or "US" for a federal figure that holds in every state. */
@@ -11,6 +12,8 @@ export interface OfficialFact {
   place?: string;
   /** One or two plain sentences, complete with every condition that changes the answer. */
   summary: string;
+  /** The fact as a sentence of its own, for a page's first lines. */
+  lead?: string;
   /** The figure alone, short enough for a table cell. */
   amount: string | null;
   exceptions: readonly string[];
@@ -25,7 +28,19 @@ export type FactKey = `${string}/${string}`;
 
 const DIVORCE_LABELS = { filingFee: "Court filing fee", residency: "Living in the state first" } as const;
 const DIVORCE_IDS = { filingFee: "filing-fee", residency: "residency" } as const;
-const PLAIN_AMOUNT = /^\$[\d,]+(?:–\$[\d,]+)?(?=$|[;,])/;
+// A county's own amount never stands alone: only a statewide fee or figures from two or more counties are short.
+function shortAmount(fact: Exclude<DivorceFact, { status: "not-verified" }>): string | null {
+  const { status, amount, withChildren, places } = fact;
+  if (amount === undefined) return null;
+  if (status === "set-locally") {
+    if ((places?.length ?? 0) < 2) return null;
+    const all = [amount, withChildren ?? []].flat();
+    const low = Math.min(...all);
+    const high = Math.max(...all);
+    return formatFee(low === high ? low : [low, high]);
+  }
+  return withChildren === undefined ? formatFee(amount) : `${formatFee(amount)} or ${formatFee(withChildren)}`;
+}
 
 function fromDivorceFact(state: string, kind: keyof typeof DIVORCE_IDS, fact: DivorceFact): OfficialFact[] {
   if (fact.status === "not-verified") return [];
@@ -36,7 +51,7 @@ function fromDivorceFact(state: string, kind: keyof typeof DIVORCE_IDS, fact: Di
       id: DIVORCE_IDS[kind],
       label: DIVORCE_LABELS[kind],
       summary: `${fact.summary.replace(/–/g, " to ")}${/[.)]$/.test(fact.summary) ? "" : "."}`,
-      amount: kind === "filingFee" ? (fact.summary.match(PLAIN_AMOUNT)?.[0].replace("–", " to ") ?? null) : null,
+      amount: kind === "filingFee" ? shortAmount(fact) : null,
       exceptions: [],
       upcoming: null,
       sources: fact.sources.map((source) => ({ label: source.citation, url: source.url })),

@@ -6,7 +6,7 @@ import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { STATES } from "@/lib/constants/states";
 import { isIndexable } from "@/lib/index-policy";
 import { STATE_ROW_FACTS, TABLE_LABELS } from "@/lib/seo/hub-figures";
-import { hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
+import { filingFeeSentences, hasPublishedDivorceFact } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { proseState } from "@/lib/utils/format";
 import { STANDALONE_LINK } from "@/lib/utils/styles";
@@ -80,6 +80,9 @@ export function categoryRows(categorySlug: string): FeeScheduleRow[] {
       const found = keys.map((key) => ({ key, facts: getFacts(state.code, key) }));
       const first = found[0]!.facts[0];
       const details = found.flatMap(({ key, facts }, index) => {
+        if (facts.length === 0 && key === "divorce/filing-fee") {
+          return [<span key={key} className="block">{filingFeeSentences(state.code).join(" ")}</span>];
+        }
         if (facts.length === 0) {
           return index === 0 ? [] : [<span key={key} className="block">{`${TABLE_LABELS[key]}: ${NOT_READ.toLowerCase()}`}</span>];
         }
@@ -102,7 +105,7 @@ export function categoryRows(categorySlug: string): FeeScheduleRow[] {
       return {
         name: state.name,
         href: isIndexable(state.code, categorySlug) ? `/${state.slug}/${categorySlug}-cost` : `/${state.slug}#${categorySlug}`,
-        amount: first ? lineAmount(first) : NOT_READ,
+        amount: first ? lineAmount(first) : categorySlug === "divorce" ? null : NOT_READ,
         detail: details.length > 0 ? details.map((line) => <Fragment key={line.key}>{line} </Fragment>) : undefined,
       };
     });

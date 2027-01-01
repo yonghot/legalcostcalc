@@ -83,7 +83,7 @@ describe("the short words of a table of states", () => {
 
   it("say on the page what holds for all of its lines", async () => {
     const dui = text(await renderPage(CategoryHubPage, { category: "dui" }));
-    expect(dui).toContain("a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more");
+    expect(dui).toContain("a first DUI on alcohol, with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more");
     expect(dui).toContain("commercial driving stops for at least 1 year, even if it happened in a personal car ( 49 CFR 383.51, Table 1 , read January 2, 2027)");
     expect(dui).toContain("test means a failed alcohol test, refusal a test not taken, and conviction what follows a conviction");
     const bankruptcy = text(await renderPage(CategoryHubPage, { category: "bankruptcy" }));

@@ -96,7 +96,7 @@ const TABLE_NOTES: Readonly<Record<string, readonly ReactNode[]>> = {
     "In some states the court can lower or waive the fee for a public defender, or order a person who can pay to repay more than the fee shown.",
   ],
   dui: [
-    "The figures are for a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more. Rules for drivers under 21 can differ.",
+    "The figures are for a first DUI on alcohol, with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more. Rules for drugs, for a lesser charge and for drivers under 21 can differ.",
     "In many states a judge can suspend jail time, or order probation or community service instead.",
     "In the license column, test means a failed alcohol test, refusal a test not taken, and conviction what follows a conviction.",
     <>

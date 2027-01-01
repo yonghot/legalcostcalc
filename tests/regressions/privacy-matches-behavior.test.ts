@@ -52,13 +52,15 @@ describe("K5/K2: the privacy policy describes the site as it runs", () => {
   });
 
   it("says that the chosen category goes to Google Analytics, and the calculator events send nothing else a visitor enters", async () => {
-    for (const file of ["calculator/cost-calculator", "calculator/settlement-estimator-form", "compare/compare-tool", "calculator/income-line-form"]) {
+    for (const file of ["calculator/cost-calculator", "calculator/settlement-estimator-form", "compare/compare-tool", "calculator/income-line-form", "calculator/small-estate-form"]) {
       const src = readFileSync(join(ROOT, "src/components", `${file}.tsx`), "utf8");
       const params = [...src.matchAll(/trackEvent\("(calc_input_start|calculator_complete)", ([^)]*)\)/g)].map((m) => [m[1], /^\{ calc_type: [^,]+ \}$/.test(m[2])]);
       expect(params, file).toEqual([["calc_input_start", true], ["calculator_complete", true]]);
     }
     expect(visible(await renderPage(PrivacyPage))).toContain("The category you choose is also sent to Google Analytics");
-    expect(visible(await renderPage(PrivacyPage))).toContain("What you enter in the Chapter 7 income check (state, household size and income) stays in your browser");
+    expect(visible(await renderPage(PrivacyPage))).toContain(
+      "What you enter in the Chapter 7 income check (state, household size and income) and in the small estate check (state, value of the estate, date of death and the yes or no answers) stays in your browser",
+    );
   });
 
   it("explains the visitor_country cookie", async () => {

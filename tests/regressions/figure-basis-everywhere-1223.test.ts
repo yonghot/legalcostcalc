@@ -7,6 +7,7 @@ import CategoryHubPage, { generateMetadata as categoryMetadata } from "@/app/cat
 import ComparePage from "@/app/compare/page";
 import DivorceByStatePage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import HomePage from "@/app/page";
 import SettlementPage from "@/app/settlement-estimator/page";
@@ -15,6 +16,7 @@ import StateHubPage, { generateMetadata as stateMetadata } from "@/app/[state]/p
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import UpdatesPage from "@/app/updates/page";
 import divorceFacts from "@/data/divorce-court-facts.json";
+import smallEstates from "@/data/small-estate.json";
 import facts from "@/data/state-facts.json";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
@@ -177,6 +179,7 @@ describe("a personal injury or closing figure says what it covers wherever it ap
       "/compare": ComparePage,
       "/divorce-cost-by-state": DivorceByStatePage,
       "/chapter-7-income-limits": IncomeLimitsPage,
+      "/small-estate-affidavit": SmallEstatePage,
       "/embed": EmbedIndexPage,
       "/how-legal-fees-work": GuidePage,
       "/legal-cost-statistics": StatisticsPage,
@@ -187,9 +190,14 @@ describe("a personal injury or closing figure says what it covers wherever it ap
     // The statistics and divorce tables hold official figures of every state and nothing worked out.
     const every = new Set([...amountsIn(facts), ...amountsIn(divorceFacts)]);
     const lines = new Set([10_275, 17_149, 17_150, ...STATES.flatMap((s) => [1, 2, 3, 4].map((n) => incomeLine(s.code, n)))].map((n) => formatCurrency(n)));
+    const own: Record<string, ReadonlySet<string>> = {
+      "/chapter-7-income-limits": lines,
+      "/small-estate-affidavit": new Set(amountsIn(smallEstates)),
+      "/legal-cost-statistics": every,
+      "/divorce-cost-by-state": every,
+    };
     for (const [path, Page] of Object.entries(pages)) {
-      const official = path === "/chapter-7-income-limits" ? lines : path === "/legal-cost-statistics" || path === "/divorce-cost-by-state" ? every : NONE;
-      problems.push(...report(path, otherPageProblems(await renderPage(Page), undefined, undefined, official)));
+      problems.push(...report(path, otherPageProblems(await renderPage(Page), undefined, undefined, own[path] ?? NONE)));
     }
     expect(problems).toEqual([]);
   });

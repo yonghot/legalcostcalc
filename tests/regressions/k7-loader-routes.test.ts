@@ -14,6 +14,7 @@ import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import AboutPage from "@/app/about/page";
@@ -40,6 +41,7 @@ const INCLUDE_ROUTES = [
   "/compare",
   "/divorce-cost-by-state",
   "/chapter-7-income-limits",
+  "/small-estate-affidavit",
   "/legal-cost-statistics",
   "/how-legal-fees-work",
   "/about",
@@ -91,6 +93,7 @@ const INCLUDED: Array<[string, () => ReactNode | Promise<ReactNode>]> = [
   ["/compare", () => createElement(CompareLayout, null, createElement(ComparePage))],
   ["/divorce-cost-by-state", () => DivorceHubPage()],
   ["/chapter-7-income-limits", () => IncomeLimitsPage()],
+  ["/small-estate-affidavit", () => SmallEstatePage()],
   ["/legal-cost-statistics", () => StatisticsPage()],
   ["/how-legal-fees-work", () => GuidePage()],
   ["/about", () => AboutPage()],

@@ -16,6 +16,7 @@ import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import AboutPage from "@/app/about/page";
@@ -82,6 +83,7 @@ const PAGES: Array<[string, string, Factory]> = [
   ["settlement-estimator", "/settlement-estimator", () => SettlementEstimatorPage()],
   ["divorce-cost-by-state", "/divorce-cost-by-state", () => DivorceHubPage()],
   ["chapter-7-income-limits", "/chapter-7-income-limits", () => IncomeLimitsPage()],
+  ["small-estate-affidavit", "/small-estate-affidavit", () => SmallEstatePage()],
   ["legal-cost-statistics", "/legal-cost-statistics", () => StatisticsPage()],
   ["compare", "/compare", () => createElement(CompareLayout, null, createElement(ComparePage))],
   ...STATE_HUBS.map((s): [string, string, Factory] => [s, `/${s}`, () => StateHubPage(params({ state: s }))]),
@@ -185,7 +187,7 @@ describe("scan-built-html: the real render of the fixed code passes", () => {
     expect(result.violations).toEqual([]);
     expect(result.ok).toBe(true);
     expect(result.stats).toMatchObject({
-      pagesWithLoader: 23,
+      pagesWithLoader: 24,
       templates: 5,
       templatesInSitemap: 3,
       templatesWithLoader: 3,

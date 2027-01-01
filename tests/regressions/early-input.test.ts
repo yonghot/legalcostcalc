@@ -16,8 +16,8 @@ const nameOf = (file: string) => file.split("/").at(-1)!.replace(".tsx", "");
 
 describe("what a visitor does before the script has loaded", () => {
   const typed = files.filter(({ file, src }) => /<(?:input|select|textarea)\b(?![^>]*\breadOnly\b)/.test(src) && !DRAWN_LATER.includes(nameOf(file)));
-  it("is looked for in the consent box, the case rows, the settlement and income fields, the state list, the contact form and the search", () => {
-    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "income-line-form", "settlement-estimator-form", "site-search", "state-jump"]);
+  it("is looked for in the consent box, the case rows, the settlement, income and estate fields, the state list, the contact form and the search", () => {
+    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "income-line-form", "settlement-estimator-form", "site-search", "small-estate-form", "state-jump"]);
   });
   it.each(typed)("what was typed, picked or ticked in $file is replayed", ({ src }) => {
     expect(src).toMatch(/useEarlyInput\(/);
@@ -51,10 +51,10 @@ describe("what a visitor does before the script has loaded", () => {
     expect(sameField(now, [now], [gone, kept])).toBeUndefined();
     expect(readFileSync(HOOK, "utf8")).toContain("if (path !== location.pathname) return;");
   });
-  it.each(files.filter(({ file }) => !DRAWN_LATER.includes(nameOf(file))).flatMap(({ file, src }) => [...src.matchAll(/<input\b(?:=>|[^>])*?type="(?:checkbox|radio)"(?:=>|[^>])*>/g)].map((m) => ({ file, tag: m[0] }))))(
+  it.each(files.filter(({ file }) => !DRAWN_LATER.includes(nameOf(file))).flatMap(({ file, src }) => [...src.matchAll(/<input\b(?:=>|[^>])*?type="(?:checkbox|radio)"(?:=>|[^>])*>/g)].map((m) => ({ file, tag: m[0], fixed: !src.includes("useId(") }))))(
     "the box in $file has an id or a name to be found by",
-    ({ tag }) => {
-      expect(tag).toMatch(/\s(?:id|name)="/);
+    ({ tag, fixed }) => {
+      expect(tag).toMatch(fixed ? /\s(?:id|name)=["{]/ : /\s(?:id|name)="/);
     },
   );
 });

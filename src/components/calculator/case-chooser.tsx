@@ -23,8 +23,8 @@ const MODES: readonly (readonly [CalcMode, string])[] = [
   ["quote", "A flat fee"],
 ];
 
-const CHOICE = "flex min-h-11 cursor-pointer items-center gap-2 text-base text-slate-900";
-const DOT = `size-5 shrink-0 accent-teal-700 ${FOCUS_RING}`;
+export const CHOICE = "flex min-h-11 cursor-pointer items-center gap-2 text-base text-slate-900";
+export const DOT = `size-5 shrink-0 accent-teal-700 ${FOCUS_RING}`;
 
 function Choices({ field, legend, children }: { field: string; legend: string; children: ReactNode }) {
   return (

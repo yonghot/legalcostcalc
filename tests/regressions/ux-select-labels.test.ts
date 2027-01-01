@@ -32,9 +32,12 @@ describe("UX P0-2d: the selects show labels, not raw values", () => {
     expect(triggerValue(html, "state")).toBe("Massachusetts");
   });
 
-  it("starts on hours, not on a quote", () => {
-    expect(html).toMatch(/id="mode-hours"[^>]*checked=""/);
-    expect(html).not.toMatch(/id="mode-quote"[^>]*checked=""/);
+  it("starts on a flat fee for a bankruptcy and on hours for a divorce", () => {
+    for (const [category, first, second] of [["bankruptcy", "quote", "hours"], ["divorce", "hours", "quote"]] as const) {
+      const start = renderToStaticMarkup(createElement(CostCalculator, { initialCategory: category, initialState: "MA" }));
+      expect(start).toMatch(new RegExp(`id="mode-${first}"[^>]*checked=""`));
+      expect(start).not.toMatch(new RegExp(`id="mode-${second}"[^>]*checked=""`));
+    }
   });
 
   it("no trigger shows a category slug or a state code", () => {

@@ -17,6 +17,7 @@ const SINGLE: Readonly<Record<string, string>> = {
   "/compare": "Two states or two legal matters side by side",
   "/divorce-cost-by-state": "Divorce filing fees and waiting periods by state",
   "/chapter-7-income-limits": "Chapter 7 income limits by state",
+  "/small-estate-affidavit": "Small estate affidavit by state",
   "/legal-cost-statistics": "Legal cost statistics",
   "/how-legal-fees-work": "How legal fees work",
   "/settlement-estimator": "What is left of an injury settlement",

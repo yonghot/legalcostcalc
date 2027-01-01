@@ -7,6 +7,7 @@ import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { HubLinks } from "@/components/seo/hub-links";
 import { stateRows } from "@/components/seo/hub-rows";
 import { RateCredit } from "@/components/seo/rate-credit";
+import { SmallEstateLink } from "@/components/seo/small-estate-link";
 import { StateDivorceFacts } from "@/components/seo/state-divorce-facts";
 import { AuthorByline } from "@/components/shared/author-byline";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
@@ -98,7 +99,11 @@ export default async function StateHubPage({ params }: PageProps) {
         )}
 
         {stateFactGroups(stateInfo.code, where).map((group) => (
-          <FactGroupSection key={group.id} group={group} />
+          <FactGroupSection
+            key={group.id}
+            group={group}
+            after={<SmallEstateLink group={group} stateCode={stateInfo.code} where={where} />}
+          />
         ))}
 
         <HubNextStep className="mt-16" />

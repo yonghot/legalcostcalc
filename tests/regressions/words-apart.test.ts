@@ -7,6 +7,7 @@ import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import EmbedIndexPage from "@/app/embed/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import HomePage from "@/app/page";
@@ -32,6 +33,7 @@ const PAGES: [string, unknown, Record<string, string>?][] = [
   ["/compare", Compare],
   ["/divorce-cost-by-state", DivorceHubPage],
   ["/chapter-7-income-limits", IncomeLimitsPage],
+  ["/small-estate-affidavit", SmallEstatePage],
   ["/embed", EmbedIndexPage],
   ["/how-legal-fees-work", GuidePage],
   ["/legal-cost-statistics", StatisticsPage],

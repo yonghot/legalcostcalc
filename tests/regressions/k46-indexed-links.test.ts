@@ -11,6 +11,7 @@ import ComparePage from "@/app/compare/page";
 import ContactPage from "@/app/contact/page";
 import DivorceByStatePage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import EmbedIndexPage from "@/app/embed/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
@@ -49,6 +50,7 @@ describe("no page links to a cost page the index policy leaves out", () => {
     ["/privacy", PrivacyPage],
     ["/search", SearchPage],
     ["/settlement-estimator", SettlementPage],
+    ["/small-estate-affidavit", SmallEstatePage],
     ["/terms", TermsPage],
     ["/updates", UpdatesPage],
     ["404", NotFound],

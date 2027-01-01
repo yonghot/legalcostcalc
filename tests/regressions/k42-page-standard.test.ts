@@ -11,6 +11,7 @@ import CompareLayout, { metadata as compareMetadata } from "@/app/compare/layout
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage, { generateMetadata as divorceMetadata } from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage, { metadata as incomeMetadata } from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage, { metadata as smallEstateMetadata } from "@/app/small-estate-affidavit/page";
 import EmbedPage, { metadata as embedMetadata } from "@/app/embed/page";
 import GuidePage, { metadata as guideMetadata } from "@/app/how-legal-fees-work/page";
 import StatisticsPage, { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
@@ -75,6 +76,12 @@ const SINGLE: Page[] = [
     meta: async () => incomeMetadata,
     date: getFamilyDate("page:chapter-7-income-limits")!.date,
   },
+  {
+    path: "/small-estate-affidavit",
+    render: () => renderPage(SmallEstatePage),
+    meta: async () => smallEstateMetadata,
+    date: getFamilyDate("page:small-estate-affidavit")!.date,
+  },
   { path: "/compare", render: compareHtml, meta: async () => compareMetadata, date: getFamilyDate("page:compare")!.date },
   { path: "/about", render: () => renderPage(AboutPage), meta: async () => aboutMetadata, date: getFamilyDate("page:about")!.date },
   {
@@ -98,7 +105,7 @@ const entity = (state: string, category: string): Page => ({
 // One state per matter type, spread over the alphabet.
 const ENTITIES = CATEGORIES.map((category, i) => entity(STATES[i * 6]!.slug, category.slug));
 
-const DATA_PAGES: Array<[path: string, page: Page]> = SINGLE.slice(0, 4).map((page) => [page.path, page]);
+const DATA_PAGES: Array<[path: string, page: Page]> = SINGLE.slice(0, 5).map((page) => [page.path, page]);
 
 // The charts drew modeled figures: no page shows, shares or describes one.
 describe("K42 S3: no page names a retired chart, and each shares the site's card", () => {

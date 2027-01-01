@@ -1,4 +1,4 @@
-import { IncomeLineLink } from "@/components/calculator/income-line-link";
+import { CheckLink } from "@/components/calculator/check-link";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
@@ -32,7 +32,7 @@ export function Chapter7Income({ stateCode, where }: { stateCode: string; where:
         className="mt-4 max-w-read"
       />
       <p className="mt-3 max-w-read text-base text-slate-700">
-        <IncomeLineLink stateCode={stateCode}>Compare an income with the line</IncomeLineLink>{" "}
+        <CheckLink check="income" stateCode={stateCode}>Compare an income with the line</CheckLink>{" "}
         and see what counts as income.
       </p>
       <p className="mt-3 max-w-note text-sm text-slate-600">

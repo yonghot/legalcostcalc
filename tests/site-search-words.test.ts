@@ -16,6 +16,10 @@ describe("the words people type lead to the page that answers them", () => {
     ["chapter 13", "/category/bankruptcy"],
     ["fee waiver", "/category/bankruptcy"],
     ["public defender", "/category/criminal-defense"],
+    ["small estate affidavit", "/small-estate-affidavit"],
+    ["small estate", "/small-estate-affidavit"],
+    ["probate", "/category/estate-planning"],
+    ["will", "/category/estate-planning"],
     ["small claims limit", "/legal-cost-statistics#small-claims-limit"],
   ])("%s", (query, first) => {
     expect(hrefs(query)[0]).toBe(first);
@@ -27,6 +31,8 @@ describe("the words people type lead to the page that answers them", () => {
     expect(hrefs("filing fee divorce california")[0]).toBe("/california/divorce-cost#court-fees");
     expect(hrefs("means test family of 5 texas")[0]).toBe("/chapter-7-income-limits#texas");
     expect(hrefs("income limit ohio").slice(0, 2)).toEqual(["/ohio/bankruptcy-cost#chapter-7-income", "/chapter-7-income-limits#ohio"]);
+    expect(hrefs("small estate affidavit texas")[0]).toBe("/small-estate-affidavit#texas");
+    expect(hrefs("small estate michigan").slice(0, 2)).toEqual(["/michigan/estate-planning-cost#small-estates", "/small-estate-affidavit#michigan"]);
     expect(hrefs("qualify for divorce in texas").filter((href) => href.includes("income-limits"))).toEqual([]);
   });
 

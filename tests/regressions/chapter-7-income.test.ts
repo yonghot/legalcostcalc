@@ -7,7 +7,7 @@ import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import { GET as getCsv } from "@/app/chapter-7-income-limits/data.csv/route";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { IncomeLineForm } from "@/components/calculator/income-line-form";
-import { IncomeLineLink } from "@/components/calculator/income-line-link";
+import { CheckLink } from "@/components/calculator/check-link";
 import { INCOME_LINE_STEP, INCOME_LINES_READ_ON, INCOME_LINES_SOURCE, incomeLine } from "@/lib/constants/chapter7-income";
 import { STATES } from "@/lib/constants/states";
 import { formatDate } from "@/lib/content-dates";
@@ -106,7 +106,7 @@ describe("what the form shows", () => {
 });
 
 describe("the link from a state's page", () => {
-  const press = (stateCode: string) => IncomeLineLink({ stateCode, children: "Compare" }).props.onClick();
+  const press = (stateCode: string) => CheckLink({ check: "income", stateCode, children: "Compare" }).props.onClick();
 
   it("opens the check with that state chosen", () => {
     remember("income|household", "2");

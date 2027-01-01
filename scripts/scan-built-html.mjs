@@ -16,6 +16,7 @@ export const LOADER_PAGES = [
   "compare",
   "divorce-cost-by-state",
   "chapter-7-income-limits",
+  "small-estate-affidavit",
   "legal-cost-statistics",
   "how-legal-fees-work",
   "about",

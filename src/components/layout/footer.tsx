@@ -85,6 +85,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link href="/small-estate-affidavit" className={footerLink}>
+                  Small Estate Affidavit
+                </Link>
+              </li>
+              <li>
                 <Link href="/how-legal-fees-work" className={footerLink}>
                   How Legal Fees Work
                 </Link>

@@ -15,6 +15,7 @@ import path from "node:path";
 import CategoryHubPage from "@/app/category/[category]/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import StateHubPage from "@/app/[state]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
@@ -80,7 +81,10 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     const income = await renderPage(IncomeLimitsPage as never);
     const lines = controlsIn(income.match(/id="by-state"[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
     expect(lines).toHaveLength(STATES.filter((s) => isIndexable(s.code, "bankruptcy")).length);
-    for (const tag of [...own, ...names, ...lines]) expect(classOf(tag), tag).toContain("min-h-11");
+    const estates = await renderPage(SmallEstatePage as never);
+    const states = [...estates.matchAll(/<th role="rowheader"[\s\S]*?<\/th>|<summary[\s\S]*?<\/summary>/g)].flatMap((m) => (m[0].startsWith("<summary") ? [m[0].match(/^<summary[^>]*>/)![0]] : controlsIn(m[0])));
+    expect(states).toHaveLength(2 * 51);
+    for (const tag of [...own, ...names, ...lines, ...states]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 
   it("hub chips, the copy-link button, clear-my-data and the continue banner reach 44px", () => {

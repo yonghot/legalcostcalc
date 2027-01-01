@@ -75,7 +75,8 @@ export default function PrivacyPage() {
                   settlement, contingency percentage, case-cost, and medical bill or lien figures are
                   processed entirely in your browser and are not transmitted to or stored on our
                   servers. What you enter in the Chapter 7 income check (state, household size and
-                  income) stays in your browser and is not sent to our servers.
+                  income) and in the small estate check (state, value of the estate, date of death
+                  and the yes or no answers) stays in your browser and is not sent to our servers.
                 </li>
                 <li>
                   <strong>Standard server logs.</strong> Our host (Vercel) processes technical

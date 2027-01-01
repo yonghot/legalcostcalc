@@ -77,6 +77,26 @@ const TOPICS: readonly Topic[] = [
     stateLabel: "Court fees and limits",
   },
   {
+    words: /small estate|affidavit/,
+    general: [{ label: "Small estate affidavit by state, with a check of the limit", href: "/small-estate-affidavit" }],
+    matters: ["estate-planning"],
+    matterSection: "#small-estates",
+    stateSection: "",
+    stateTable: "/small-estate-affidavit",
+    stateLabel: "Small estate limit and form",
+  },
+  {
+    words: /probate|\bwills\b|^will$|\ba will\b|\binherit/,
+    general: [
+      { label: "What probate costs in each state", href: "/category/estate-planning" },
+      { label: "Small estate affidavit by state, with a check of the limit", href: "/small-estate-affidavit" },
+    ],
+    matters: ["estate-planning"],
+    matterSection: "#probate-costs",
+    stateSection: "#home-and-estate",
+    stateLabel: "Probate fee and small estate limit",
+  },
+  {
     words: /public defender/,
     general: [{ label: "Criminal defense costs and public defender fees by state", href: "/category/criminal-defense" }],
     matters: ["criminal-defense"],

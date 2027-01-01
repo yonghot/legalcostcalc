@@ -12,6 +12,7 @@ import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import AboutPage from "@/app/about/page";
@@ -32,6 +33,7 @@ const PAGES: Array<{ name: string; html: () => Promise<string> | string }> = [
   { name: "compare", html: () => renderToStaticMarkup(createElement(CompareLayout, null, createElement(ComparePage))) },
   { name: "divorce hub", html: () => renderPage(DivorceHubPage as never) },
   { name: "chapter 7 income limits", html: () => renderPage(IncomeLimitsPage as never) },
+  { name: "small estate affidavit", html: () => renderPage(SmallEstatePage as never) },
   { name: "statistics", html: () => renderPage(StatisticsPage as never) },
   { name: "fees guide", html: () => renderPage(GuidePage as never) },
   { name: "about", html: () => renderPage(AboutPage as never) },

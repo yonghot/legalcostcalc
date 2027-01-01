@@ -1,11 +1,17 @@
 # PROGRESS.md — LegalCostCalc
 
-## 지금 상태 (2027-01-02 01:05, AppFarm 3)
-- **라이브**: `9c7cfec`, `dpl_31pGwZS6EwFUEmPHGdthGSMRdim1`(1/1 21:36). 최신 번호는 늘 `.claude/work/AppFarm1/live.json`. `feature/mvp-prototype`에 푸시하면 Vercel이 배포한다.
-- **다음 배포 (가지 `leader/legal-next-20270102`)**: 새 쪽 `/chapter-7-income-limits`(51곳의 챕터 7 소득 기준표, 내 소득과 비교하는 칸, CSV), 주별 파산 쪽의 "The income line for Chapter 7 in …" 절, 전 주 표 위에서 주를 고르면 그 줄로 가는 목록.
+## 지금 상태 (2027-01-02 04:55, AppFarm 3)
+- **라이브**: `05e4326`, `dpl_Fc1qwRZY52AmuraVEKdUogoAGuG2`(1/2 02:10). 최신 번호는 늘 `.claude/work/AppFarm1/live.json`. `feature/mvp-prototype`에 푸시하면 Vercel이 배포한다.
+- **다음 배포 (가지 `leader/legal-next-20270102`)에 든 것**
+  - 새 쪽 `/small-estate-affidavit`: 51곳의 소액 상속 한도, 기다리는 날, 수수료, 양식. 답을 내는 규칙은 `src/lib/utils/small-estate.ts`, 글은 `src/lib/small-estate-answer.ts`.
+  - 파산과 이혼 허브 첫 화면에 전국 답(법원 수수료 + 변호사 사무소가 올린 정액의 가운데 값). 값은 `src/data/posted-fees.json`에서 코드가 계산한다(`posted-fees-service.ts`).
+  - `/feed.xml`에 쪽마다 한 줄(`src/lib/pages-feed.ts`).
+  - 로드아일랜드 법원 수수료를 뺐다: 2026년 법이 바꿨는데 공식 원문을 이 PC에서 열 수 없다. 원문을 읽으면 되살린다.
+- **이 저장소는 공개다.** 정액 조사의 사무소 이름, 주소, 인용문은 커밋하지 않는다. 원본은 `.claude/work/AppFarm3/legal/postedfees/final.json`, 저장소에는 번호와 숫자만(`to-site.mjs`가 만들고 `check.mjs`가 대조한다).
+- **소액 상속 자료를 고칠 때**: `small-estate.json`을 손으로 고치지 말고 `.claude/work/AppFarm3/legal/small-estate/extra.mjs`를 고친 뒤 `to-site.mjs <저장소>`. 앨라배마 한도는 2027-04-01에 $51,175로 바뀐다(이미 들어 있다). 미시간과 콜로라도의 2027년 값은 1월 말에 다시 본다.
 - **소득 기준 값**: `src/lib/constants/chapter7-income.ts`. U.S. Trustee Program 표(2026-12-01 이후 접수분)와 시험이 한 칸씩 맞춘다(`tests/fixtures/chapter7-median-20261201.json`). 다음 표는 2027-04-01 무렵, 예비군 예외는 2027-12-19 무렵 끝난다.
 - **되돌리지 말 것**: 답으로 옮길 때 부드러운 스크롤을 쓰지 않는다(`src/lib/utils/reveal-answer.ts`). 늦게 시작한 부드러운 이동과 예비 이동이 겹쳐 답의 첫 줄을 지나친 것을 세 번 중 두 번 봤다.
-- **그다음 일**: 변호사 사무소가 공개한 정액 요금(`.claude/work/AppFarm3/legal/postedfees/`), 원문을 못 본 금액 126개(`.claude/work/AppFarm3/legal/recheck/`).
+- **그다음 일**: 음주 운전과 상속 허브를 같은 꼴로(정액 자료는 준비됨), 배포, 원문을 못 본 금액 13개(`.claude/work/AppFarm3/legal/recheck/`).
 
 ## 2026-12-26 — 방문 기록 모듈, 주소에 남지 않는 찾기 (배포 전, 가지 `next/contact-search-20261226`, AppFarm 3)
 

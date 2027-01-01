@@ -106,11 +106,11 @@ describe("K8: shipped policy keeps traffic-earning and sourced pages, noindexes 
     expect(policyData.noindex).toEqual([]);
   });
 
-  it("counts: 297 pass the information-gain gate, 69 stay indexable, 228 become noindex,follow", () => {
-    expect(INDEXABLE_PAGES).toHaveLength(297);
+  it("counts: 301 pass the information-gain gate, 69 stay indexable, 232 become noindex,follow", () => {
+    expect(INDEXABLE_PAGES).toHaveLength(301);
     expect(INDEXED_PAGES).toHaveLength(69);
     const dropped = INDEXABLE_PAGES.filter((p) => !isIndexable(p.state.code, p.category.slug));
-    expect(dropped).toHaveLength(228);
+    expect(dropped).toHaveLength(232);
     expect(INDEXED_PAGES.map((p) => p.path).sort()).toEqual([...KEPT].sort());
   });
 
@@ -132,8 +132,8 @@ describe("K8: shipped policy keeps traffic-earning and sourced pages, noindexes 
     const urls = sitemap().map((e) => e.url);
     expect(templatePaths(urls)).toEqual(KEPT);
     const nonTemplate = urls.filter((u) => !/^\/[a-z-]+\/[a-z-]+-cost$/.test(new URL(u).pathname));
-    expect(nonTemplate).toHaveLength(10 + STATES.length + CATEGORIES.length);
-    expect(urls).toHaveLength(10 + STATES.length + CATEGORIES.length + 69);
+    expect(nonTemplate).toHaveLength(11 + STATES.length + CATEGORIES.length);
+    expect(urls).toHaveLength(11 + STATES.length + CATEGORIES.length + 69);
   });
 
   it("robots meta is index for kept pages and noindex,follow for every other page, 408 pages", async () => {

@@ -12,11 +12,13 @@ import GuidePage from "@/app/how-legal-fees-work/page";
 import ComparePage from "@/app/compare/page";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import CategoryHubPage from "@/app/category/[category]/page";
 import StateHubPage from "@/app/[state]/page";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
 import { metadata } from "@/app/layout";
 import { metadata as aboutMetadata } from "@/app/about/page";
+import smallEstates from "@/data/small-estate.json";
 import { CATEGORIES } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
 
@@ -59,6 +61,7 @@ const withoutFactText = (content: string) =>
   FACT_TEXTS.reduce((rest, quoted) => rest.split(quoted).join(" "), content);
 const FACT_TEXTS = (facts as Array<{ label: string; summary: string; exceptions: string[] }>)
   .flatMap((fact) => [fact.summary, fact.label, ...fact.exceptions])
+  .concat(smallEstates.flatMap((rule) => [rule.counts, rule.houseText, rule.willText, rule.also, rule.goes, rule.fee].filter((words) => words !== null)))
   .map((quoted) => quoted.replace(/\s+/g, " "))
   .sort((a, b) => b.length - a.length);
 
@@ -71,6 +74,7 @@ describe("K3/K4: pages describe the figures as modeled estimates, never as recor
     ["/compare", async () => renderToStaticMarkup(createElement(ComparePage))],
     ["/divorce-cost-by-state", () => renderPage(DivorceCostByStatePage)],
     ["/chapter-7-income-limits", () => renderPage(IncomeLimitsPage)],
+    ["/small-estate-affidavit", () => renderPage(SmallEstatePage)],
     ["/category/divorce", () => renderPage(CategoryHubPage, { category: "divorce" })],
     ["/california", () => renderPage(StateHubPage, { state: "california" })],
   ];

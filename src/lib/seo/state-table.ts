@@ -59,6 +59,7 @@ export const TABLE_WORDS: Readonly<Record<string, string>> = {
   "SC/divorce/waiting-period": "1 year apart (no-fault)",
   "WV/divorce/waiting-period": "1 year apart, unless both admit differences",
   "GA/estate-planning/small-estate-limit": "No dollar limit: no will, no debts, heirs agree",
+  "NH/estate-planning/small-estate-limit": "No dollar limit: only some heirs",
 };
 
 const capital = (text: string | null): string | null => (text ? text.charAt(0).toUpperCase() + text.slice(1) : null);

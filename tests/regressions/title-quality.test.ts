@@ -8,6 +8,7 @@ import { generateMetadata as stateCategoryMetadata } from "@/app/[state]/[slug]/
 import { generateMetadata as categoryHubMetadata } from "@/app/category/[category]/page";
 import { generateMetadata as divorceHubMetadata } from "@/app/divorce-cost-by-state/page";
 import { metadata as incomeLimitsMetadata } from "@/app/chapter-7-income-limits/page";
+import { metadata as smallEstateMetadata } from "@/app/small-estate-affidavit/page";
 import { generateMetadata as statisticsMetadata } from "@/app/legal-cost-statistics/page";
 import { metadata as searchMetadata } from "@/app/search/page";
 import { metadata as aboutMetadata } from "@/app/about/page";
@@ -58,6 +59,7 @@ async function collect(): Promise<Entry[]> {
   }
   add("/divorce-cost-by-state", await divorceHubMetadata());
   add("/chapter-7-income-limits", incomeLimitsMetadata);
+  add("/small-estate-affidavit", smallEstateMetadata);
   add("/legal-cost-statistics", await statisticsMetadata());
   add("/search", searchMetadata);
   add("/about", aboutMetadata);
@@ -76,7 +78,7 @@ const brandCount = (title: string) => title.split(SITE_NAME).length - 1;
 describe("K17: every page title fits without truncation or a doubled brand", () => {
   it("enumerates every route family (home, 51 hubs, 8 category hubs, 408 matter pages, static pages)", async () => {
     const entries = await collect();
-    expect(entries.length).toBe(1 + 51 + 51 * 8 + 8 + 12);
+    expect(entries.length).toBe(1 + 51 + 51 * 8 + 8 + 13);
   });
 
   it("no resolved title is longer than 60 characters", async () => {

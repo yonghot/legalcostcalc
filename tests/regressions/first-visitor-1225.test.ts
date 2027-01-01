@@ -128,7 +128,7 @@ describe("divorce: the court filing fee and the residency rule are found from wh
     const html = await renderPage(CategoryPage, { category: "divorce" });
     const at = html.indexOf(COURT_FACTS);
     expect(at).toBeGreaterThan(-1);
-    expect(at).toBeLessThan(html.indexOf("<table"));
+    expect(at).toBeLessThan(html.indexOf('id="by-state"'));
     expect(await renderPage(CategoryPage, { category: "dui" })).not.toContain(COURT_FACTS);
   });
 

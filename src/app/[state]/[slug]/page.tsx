@@ -15,6 +15,7 @@ import { FactGroupSection } from "@/components/seo/fact-group-section";
 import { HubLinksBar } from "@/components/seo/hub-links-bar";
 import { RateCredit } from "@/components/seo/rate-credit";
 import { RelatedLinks } from "@/components/seo/related-links";
+import { SmallEstateLink } from "@/components/seo/small-estate-link";
 import { SoftwareApplicationSchema } from "@/components/seo/software-application-schema";
 import { AffiliateSection } from "@/components/shared/affiliate-section";
 import { AuthorByline } from "@/components/shared/author-byline";
@@ -97,7 +98,11 @@ function MatterSections({ groups, categorySlug, stateCode, where }: { groups: Fa
       </>
     );
   }
-  if (categorySlug !== "bankruptcy") return groups.map((group) => <FactGroupSection key={group.id} group={group} own />);
+  if (categorySlug !== "bankruptcy") {
+    return groups.map((group) => (
+      <FactGroupSection key={group.id} group={group} own after={<SmallEstateLink group={group} stateCode={stateCode} where={where} />} />
+    ));
+  }
 
   const first = new Set(["court-fees", "chapter-7-lawyer-fee", "lawyer-fee"]);
   const lawyerFee = groups.find((group) => group.id === "lawyer-fee");

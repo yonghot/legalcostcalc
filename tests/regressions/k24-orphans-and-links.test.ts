@@ -13,6 +13,7 @@ import CompareLayout from "@/app/compare/layout";
 import ComparePage from "@/app/compare/page";
 import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
+import SmallEstatePage from "@/app/small-estate-affidavit/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import GuidePage from "@/app/how-legal-fees-work/page";
 import AboutPage from "@/app/about/page";
@@ -229,6 +230,7 @@ describe("K24: no listed page lacks an inbound content link", () => {
     addFrom("/compare", renderToStaticMarkup(createElement(CompareLayout, null, createElement(ComparePage))));
     addFrom("/divorce-cost-by-state", await renderPage(DivorceHubPage as never));
     addFrom("/chapter-7-income-limits", await renderPage(IncomeLimitsPage as never));
+    addFrom("/small-estate-affidavit", await renderPage(SmallEstatePage as never));
     addFrom("/legal-cost-statistics", await renderPage(StatisticsPage as never));
     addFrom("/how-legal-fees-work", await renderPage(GuidePage as never));
     addFrom("/about", await renderPage(AboutPage as never));

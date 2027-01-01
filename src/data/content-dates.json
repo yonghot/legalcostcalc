@@ -59,6 +59,10 @@
     "date": "2027-01-01",
     "basis": "content-changed"
   },
+  "page:small-estate-affidavit": {
+    "date": "2027-01-02",
+    "basis": "content-changed"
+  },
   "page:legal-cost-statistics": {
     "date": "2027-01-01",
     "basis": "content-changed"

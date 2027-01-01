@@ -10,6 +10,8 @@ import { buildPairFaq } from "@/lib/seo/state-faq";
 
 const ADVICE = [/you should/i, /we recommend/i, /you need to/i, /you must file/i, /best (attorney|lawyer|choice)/i, /guaranteed/i, /will win/i];
 
+const HEADINGS: Record<string, string> = { "personal-injury": "What moves the cost", bankruptcy: "What raises the price" };
+
 describe("cost formation notes", () => {
   it("every matter has its own, shared with no other", () => {
     const notes = CATEGORIES.map((c) => (c.costFormationNotes ?? []).join(" "));
@@ -20,7 +22,7 @@ describe("cost formation notes", () => {
   it("stand under one heading that says what they are about", () => {
     for (const categoryInfo of CATEGORIES) {
       const html = renderToStaticMarkup(createElement(CostDrivers, { categoryInfo }));
-      expect(html).toContain(categoryInfo.slug === "personal-injury" ? "What moves the cost" : "What moves the hours");
+      expect(html).toContain(HEADINGS[categoryInfo.slug] ?? "What moves the hours");
     }
   });
 });

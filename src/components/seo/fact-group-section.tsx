@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import type { FactGroup, OfficialFact } from "@/lib/services/official-facts-service";
 import { datedAmount } from "@/lib/utils/dated-amount";
 import { FOCUS_RING } from "@/lib/utils/styles";
@@ -18,7 +18,7 @@ export function FactSources({ fact }: { fact: OfficialFact }) {
   return (
     <span className="mt-1 block text-sm text-slate-600 [overflow-wrap:anywhere]">
       Source: <FactSourceLinks sources={fact.sources.map(({ label, url }) => ({ citation: label, url }))} />. Read{" "}
-      {formatDate(fact.checkedOn, "day")}.
+      {dayText(fact.checkedOn)}.
     </span>
   );
 }
@@ -31,7 +31,7 @@ export function FactDetail({ fact, note }: { fact: OfficialFact; note?: string }
       {note && " "}
       {fact.upcoming && (
         <span className="mt-1 block max-w-read text-base text-slate-900">
-          <span className="font-semibold">From {formatDate(fact.upcoming.date, "day")}:</span> {fact.upcoming.change}
+          <span className="font-semibold">From {dayText(fact.upcoming.date)}:</span> {fact.upcoming.change}
         </span>
       )}
       {fact.exceptions.length > 0 && (

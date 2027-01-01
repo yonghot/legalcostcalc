@@ -1,6 +1,6 @@
 import { ChevronDown } from "lucide-react";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import { FOCUS_RING } from "@/lib/utils/styles";
 import type { DivorceFact } from "@/lib/services/divorce-court-facts-service";
 
@@ -37,7 +37,7 @@ export function DivorceFactCell({ fact }: { fact: DivorceFact }) {
         </details>
       )}
       <p className="break-words text-sm text-slate-600">
-        <FactSourceLinks sources={fact.sources} />. Checked {formatDate(fact.checkedOn, "day")}.
+        <FactSourceLinks sources={fact.sources} />. Checked {dayText(fact.checkedOn)}.
       </p>
     </div>
   );

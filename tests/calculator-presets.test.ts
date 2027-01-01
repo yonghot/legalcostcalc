@@ -66,7 +66,7 @@ describe("the arithmetic on screen", () => {
       const shown = panel("bankruptcy", "TX", { mode: "quote", quote: String(posted.middle), hours: "", filing });
       expect(shown).toContain(money(posted.middle + court));
       expect(shown).toContain(`Of the ${posted.firms} ${posted.name} we read, `);
-      expect(shown).toContain(`Prices of ${posted.firms} firms in ${posted.states} states, not of Texas alone, read ${posted.read}. Firms that post prices may not be typical.`);
+      expect(shown).toContain(`Prices of ${posted.firms} firms in ${posted.states} states, not of Texas alone, read ${posted.read}. Firms that post prices may not be typical.`.replace(/\s/g, " "));
       expect(shown).not.toMatch(/equals about|Average lawyer rate/);
     }
   });

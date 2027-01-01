@@ -20,7 +20,7 @@ import {
   INCOME_LINES_READ_ON,
   INCOME_LINES_SOURCE,
 } from "@/lib/constants/chapter7-income";
-import { familyYear, formatDate, getFamilyDate, latestContentYear } from "@/lib/content-dates";
+import { dayText, familyYear, getFamilyDate, latestContentYear } from "@/lib/content-dates";
 import type { NextStep } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { citationFor } from "@/lib/seo/citation";
@@ -90,8 +90,8 @@ export const metadata: Metadata = buildMeta({
 });
 
 export default function ChapterSevenIncomeLimitsPage() {
-  const from = formatDate(INCOME_LINES_FROM, "day");
-  const read = `Read ${formatDate(INCOME_LINES_READ_ON, "day")}: `;
+  const from = dayText(INCOME_LINES_FROM);
+  const read = `Read ${dayText(INCOME_LINES_READ_ON)}: `;
 
   return (
     <div className="pb-16">
@@ -121,8 +121,7 @@ export default function ChapterSevenIncomeLimitsPage() {
         <Section id="by-state" heading="The income line in each state">
           <StateJump className="mb-4" />
           <p className="max-w-read text-base text-slate-700">
-            Median family income a year, for cases filed from <span className="whitespace-nowrap">{from}</span>. For a household
-            over four, add{" "}
+            Median family income a year, for cases filed from {from}. For a household over four, add{" "}
             {formatCurrency(INCOME_LINE_STEP)}{" "}
             for each person more. What counts is the state a person lives in and the table in force on the day the case is filed;
             in 2026 new ones took effect on April&nbsp;1 and December&nbsp;1.

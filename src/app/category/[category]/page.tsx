@@ -24,7 +24,7 @@ import { PageMeta } from "@/components/shared/page-meta";
 import { Section } from "@/components/shared/section";
 import { CATEGORIES, CATEGORY_MAP } from "@/lib/constants/categories";
 import { STATES } from "@/lib/constants/states";
-import { categoryHubDateKeys, latestFamily } from "@/lib/content-dates";
+import { categoryHubDateKeys, dayText, latestFamily } from "@/lib/content-dates";
 import { isIndexable } from "@/lib/index-policy";
 import { DIVORCE_COURT_FACTS } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -61,6 +61,8 @@ const LEAD: Readonly<Record<string, string>> = {
   "personal-injury": "A personal injury lawyer takes a share of the settlement instead of billing hours.",
 };
 
+const NOTES_READ = dayText("2027-01-02");
+
 const CDL_RULE = {
   citation: "49 CFR 383.51, Table 1",
   url: "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/pdf/CFR-2025-title49-vol5-sec383-51.pdf",
@@ -85,7 +87,7 @@ const TABLE_NOTES: Readonly<Record<string, readonly ReactNode[]>> = {
     <>
       Federal law can cap home equity gained in the 1,215 days before filing at $214,000, even where the table shows a higher figure
       or no dollar cap. Equity carried over from an earlier home in the same state, bought before those days, does not count (
-      <FactSourceLinks sources={HOME_CAP} />, read January 2, 2027).
+      <FactSourceLinks sources={HOME_CAP} />, read {NOTES_READ}).
     </>,
     "Some states let a filer use the federal list instead, and a move in the 730 days before filing can change which state's rules apply. Whether a couple filing together can double a figure differs by state.",
   ],
@@ -99,7 +101,7 @@ const TABLE_NOTES: Readonly<Record<string, readonly ReactNode[]>> = {
     "In the license column, test means a failed alcohol test, refusal a test not taken, and conviction what follows a conviction.",
     <>
       Commercial license: after a first conviction or a refused test, commercial driving stops for at least 1 year, even if it
-      happened in a personal car (<FactSourceLinks sources={[CDL_RULE]} />, read January 2, 2027).
+      happened in a personal car (<FactSourceLinks sources={[CDL_RULE]} />, read {NOTES_READ}).
     </>,
   ],
   "estate-planning": ["The limits are the latest ones; for an earlier death a lower one can apply."],

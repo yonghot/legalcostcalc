@@ -1,7 +1,7 @@
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
 import { Section } from "@/components/shared/section";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import { FAMILY_SIZES, waiverIncomeLine, waiverIncomePlace, waiverIncomeStep } from "@/lib/constants/chapter7-waiver";
 import { bankruptcyCourtFees } from "@/lib/seo/pair-text";
 
@@ -64,8 +64,8 @@ export function BankruptcyTiming({ stateCode }: { stateCode: string }) {
           </p>
         </div>
         <p className="mt-3 max-w-note text-sm text-slate-600">
-          {`From the United States Courts, read ${formatDate(READ_ON, "day")}: `}
-          <FactSourceLinks sources={SOURCES} />. Chapter 7 lawyer fees, read {formatDate(UNPAID_FEES.readOn, "day")}:{" "}
+          {`From the United States Courts, read ${dayText(READ_ON)}: `}
+          <FactSourceLinks sources={SOURCES} />. Chapter 7 lawyer fees, read {dayText(UNPAID_FEES.readOn)}:{" "}
           <FactSourceLinks sources={[UNPAID_FEES.source]} />.
         </p>
       </Section>
@@ -125,11 +125,11 @@ export function BankruptcyTiming({ stateCode }: { stateCode: string }) {
             </div>
           </dl>
           <p>
-            {`The lines come from the 2026 federal poverty guidelines and change with them. The 2027 guidelines were not out on ${formatDate(WAIVER_READ_ON, "day")}. New ones come out early each year, so check the current United States Courts table before filing.`}
+            {`The lines come from the 2026 federal poverty guidelines and change with them. The 2027 guidelines were not out on ${dayText(WAIVER_READ_ON)}. New ones come out early each year, so check the current United States Courts table before filing.`}
           </p>
         </div>
         <p className="mt-3 max-w-note text-sm text-slate-600">
-          {`From the United States Courts and federal law, read ${formatDate(WAIVER_READ_ON, "day")}: `}
+          {`From the United States Courts and federal law, read ${dayText(WAIVER_READ_ON)}: `}
           <FactSourceLinks sources={WAIVER_SOURCES} />.
         </p>
       </Section>

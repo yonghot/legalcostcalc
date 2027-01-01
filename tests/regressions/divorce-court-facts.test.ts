@@ -10,7 +10,7 @@ import StateCategoryPage, { generateMetadata as pairMetadata } from "@/app/[stat
 import { DivorceFactCell } from "@/components/seo/divorce-fact-cell";
 import { STATES } from "@/lib/constants/states";
 import facts from "@/data/divorce-court-facts.json";
-import { getFamilyDate, formatDate } from "@/lib/content-dates";
+import { dayText, formatDate, getFamilyDate } from "@/lib/content-dates";
 import dateEvidence from "../../docs/verification/content-dates.json";
 import { divorceFactCounts } from "@/lib/services/divorce-court-facts-service";
 import { filingFees, getFacts } from "@/lib/services/official-facts-service";
@@ -481,7 +481,7 @@ describe("divorce court facts: cell", () => {
       expect(html.indexOf(esc(f.summary))).toBeGreaterThan(-1);
       expect(html.indexOf(esc(f.summary))).toBeLessThan(html.indexOf(`“${esc(f.text)}”`));
       for (const s of f.sources) expect(html).toContain(`href="${esc(s.url)}"`);
-      expect(html).toContain(`Checked ${formatDate(f.checkedOn, "day")}`);
+      expect(html).toContain(`Checked ${dayText(f.checkedOn)}`);
     }
   });
 
@@ -508,7 +508,7 @@ describe("/divorce-cost-by-state: table cells equal the data", () => {
         if (facts.length === 0) expect(decoded(cell), `${state.code} ${key}`).toContain(reason ?? "No official figure here yet");
         for (const fact of facts) {
           for (const source of fact.sources) expect(cell).toContain(`href="${esc(source.url)}"`);
-          expect(cell).toContain(formatDate(fact.checkedOn, "day"));
+          expect(cell).toContain(dayText(fact.checkedOn));
         }
       });
     }
@@ -580,7 +580,7 @@ describe("state overview pages", () => {
         expect(dds[i]).toContain(esc(f.summary!));
         expect(dds[i]).toContain(esc(f.text!));
         for (const s of f.sources!) expect(dds[i]).toContain(`href="${esc(s.url)}"`);
-        expect(dds[i]).toContain(`Checked ${formatDate(f.checkedOn!, "day")}`);
+        expect(dds[i]).toContain(`Checked ${dayText(f.checkedOn!)}`);
       }
     });
   });

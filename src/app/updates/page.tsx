@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { buildMeta } from "@/lib/seo";
-import { formatDate } from "@/lib/content-dates";
+import { dayText, formatDate } from "@/lib/content-dates";
 import { WebPageSchema } from "@/components/seo/web-page-schema";
 import { NEWEST_UPDATE_DATE, SITE_UPDATES } from "@/lib/site-updates";
 import { FOCUS_RING } from "@/lib/utils/styles";
@@ -29,7 +29,7 @@ export default function UpdatesPage() {
         <h1 className="pt-4 sm:pt-6 text-3xl font-semibold text-slate-900 sm:text-4xl">Site updates</h1>
         <p className="mt-3 leading-relaxed text-slate-700">
           Changes that became visible on this site, with the day each went live. Last updated{" "}
-          {formatDate(NEWEST_UPDATE_DATE, "day")}. A feed of this list is available as{" "}
+          {dayText(NEWEST_UPDATE_DATE)}. A feed of this list is available as{" "}
           <a href="/updates/feed.xml" className="text-teal-700 underline">
             Atom
           </a>

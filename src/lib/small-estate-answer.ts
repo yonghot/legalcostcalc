@@ -1,6 +1,6 @@
 import { money } from "@/lib/calculator-answer";
 import { STATE_MAP } from "@/lib/constants/states";
-import { formatDate } from "@/lib/content-dates";
+import { dayText as day } from "@/lib/content-dates";
 import type { SmallEstateChoice } from "@/lib/types/small-estate";
 import { proseState } from "@/lib/utils/format";
 import type { EstateCheck, EstateEntries } from "@/lib/utils/small-estate";
@@ -17,7 +17,6 @@ export interface EstateAnswer {
 }
 
 /** In one piece at the end of a line. */
-const day = (iso: string) => formatDate(iso, "day").replaceAll(" ", "\u00a0");
 const daysText = (days: number) => `${days} ${days === 1 ? "day" : "days"}`;
 
 export const limitLine = (rule: SmallEstateChoice): string =>

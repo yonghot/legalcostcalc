@@ -13,7 +13,7 @@ import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
 import { money } from "@/lib/calculator-answer";
 import { STATE_MAP } from "@/lib/constants/states";
-import { familyYear, formatDate, getFamilyDate, latestContentYear } from "@/lib/content-dates";
+import { dayText, familyYear, getFamilyDate, latestContentYear } from "@/lib/content-dates";
 import type { NextStep } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
 import { citationFor } from "@/lib/seo/citation";
@@ -74,7 +74,7 @@ export const metadata: Metadata = buildMeta({
 
 export default function SmallEstateAffidavitPage() {
   const { lowest, highest, unlimited, usualWait, longestWait, noWait, kinds, unconfirmed, house, lowerBefore } = smallEstateSpread();
-  const read = formatDate(SMALL_ESTATES_READ_ON, "day");
+  const read = dayText(SMALL_ESTATES_READ_ON);
 
   return (
     <div className="pb-16">

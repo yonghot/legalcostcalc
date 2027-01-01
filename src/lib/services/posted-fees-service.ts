@@ -1,5 +1,5 @@
 import survey from "@/data/posted-fees.json";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import type { PostedFees, PostedKind } from "@/lib/types/posted-fees";
 
 interface Price {
@@ -24,10 +24,10 @@ const PRICES: readonly Price[] = survey.prices;
 /** "January 1 and 2, 2027": the days the prices were read. */
 export function readDays(): string {
   const [first, last] = [survey.readOn[0]!, survey.readOn[survey.readOn.length - 1]!];
-  if (first === last) return formatDate(first, "day");
+  if (first === last) return dayText(first);
   const word = survey.readOn.length === 2 ? "and" : "to";
-  if (first.slice(0, 7) !== last.slice(0, 7)) return `${formatDate(first, "day")} ${word} ${formatDate(last, "day")}`;
-  return formatDate(first, "day").replace(",", ` ${word} ${Number(last.slice(8))},`);
+  if (first.slice(0, 7) !== last.slice(0, 7)) return `${dayText(first)} ${word} ${dayText(last)}`;
+  return dayText(first).replace(",", `\u00a0${word}\u00a0${Number(last.slice(8))},`);
 }
 
 export const surveyYear = (): number => Number(survey.readOn[0]!.slice(0, 4));

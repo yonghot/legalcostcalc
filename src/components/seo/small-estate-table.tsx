@@ -3,7 +3,7 @@ import { ChevronDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { STATE_MAP } from "@/lib/constants/states";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import { isIndexable } from "@/lib/index-policy";
 import { SMALL_ESTATES, SMALL_ESTATES_READ_ON } from "@/lib/services/small-estate-service";
 import type { SmallEstateRule } from "@/lib/types/small-estate";
@@ -54,7 +54,7 @@ function Details({ rule }: { rule: SmallEstateRule }) {
       "Sources",
       <>
         <FactSourceLinks sources={rule.sources.map(({ name, url }) => ({ citation: name, url }))} />
-        {rule.checkedOn === SMALL_ESTATES_READ_ON ? "." : `. Read ${formatDate(rule.checkedOn, "day")}.`}
+        {rule.checkedOn === SMALL_ESTATES_READ_ON ? "." : `. Read ${dayText(rule.checkedOn)}.`}
       </>,
     ],
   ];

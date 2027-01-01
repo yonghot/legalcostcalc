@@ -13,7 +13,7 @@ import { RateCredit } from "@/components/seo/rate-credit";
 import { Section } from "@/components/shared/section";
 import { NextSteps } from "@/components/calculator/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
-import { formatDate, getFamilyDate } from "@/lib/content-dates";
+import { dayText, getFamilyDate } from "@/lib/content-dates";
 import type { NextStep } from "@/lib/next-steps";
 import { guideFactGroup } from "@/lib/services/official-facts-service";
 import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
@@ -245,7 +245,7 @@ export default function HowLegalFeesWorkPage() {
             ))}
           </ul>
           <p className="mt-4 max-w-note text-sm text-slate-600">
-            {`Content last updated ${formatDate(GUIDE_UPDATED, "day")}. Fee rules, rates, and statutory dollar/percentage thresholds change — always confirm the current requirement with the official source before relying on it.`}
+            {`Content last updated ${dayText(GUIDE_UPDATED)}. Fee rules, rates, and statutory dollar/percentage thresholds change — always confirm the current requirement with the official source before relying on it.`}
           </p>
         </Section>
 

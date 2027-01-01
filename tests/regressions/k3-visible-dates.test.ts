@@ -5,6 +5,8 @@ import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join } from "node:path";
 import { renderPage } from "./helpers/render";
 import StateCategoryPage from "@/app/[state]/[slug]/page";
+import StateHubPage from "@/app/[state]/page";
+import CategoryPage from "@/app/category/[category]/page";
 import HomePage from "@/app/page";
 import StatisticsPage from "@/app/legal-cost-statistics/page";
 import PrivacyPage from "@/app/privacy/page";
@@ -103,6 +105,25 @@ describe("K3: no page prints the retired global date", () => {
     expect(html).toContain("Content last updated");
     expect(html).toContain(formatDate(record("guide").date, "day"));
     expect(html).not.toMatch(/\b20\d\d-\d\d-\d\d\b/);
+  });
+});
+
+describe("K64: the day something was read stays on one line", () => {
+  const READ_ON = /\b(?:[Rr]ead|Checked|read every price twice,)\s+((?:January|December)\s\d{1,2}(?:\s(?:and|to)\s\d{1,2})?,\s\d{4})/g;
+
+  it.each([
+    ["a state's page", () => renderPage(StateHubPage, { state: "texas" } as never), 10],
+    ["a cost page", () => renderPage(StateCategoryPage, { state: "missouri", slug: "dui-cost" } as never), 5],
+    ["bankruptcy in a state", () => renderPage(StateCategoryPage, { state: "texas", slug: "bankruptcy-cost" } as never), 8],
+    ["a matter's page", () => renderPage(CategoryPage, { category: "dui" } as never), 3],
+    ["divorce cost by state", () => renderPage(DivorceHubPage), 100],
+    ["chapter 7 income limits", () => renderPage(IncomeLimitsPage), 1],
+    ["small estate affidavit", () => renderPage(SmallEstatePage), 1],
+  ])("%s", async (_name, render, least) => {
+    const words = (await render()).replace(/<script[\s\S]*?<\/script>|<!--[\s\S]*?-->/g, "").replace(/<[^>]+>/g, " ");
+    const days = [...words.matchAll(READ_ON)].map((m) => m[1]!);
+    expect(days.length).toBeGreaterThanOrEqual(least);
+    expect(days.filter((day) => day.includes(" "))).toEqual([]);
   });
 });
 

@@ -55,6 +55,9 @@ export function formatDate(isoDate: string, style: "month" | "day" = "month"): s
   });
 }
 
+/** A day inside a sentence: it never breaks over two lines. */
+export const dayText = (isoDate: string): string => formatDate(isoDate, "day").replaceAll(" ", "\u00a0");
+
 export function dateLabel(record: FamilyDate, style: "month" | "day" = "month"): string {
   const when = formatDate(record.date, style);
   return record.basis === "sources-rechecked" ? `Sources checked ${when}` : `Updated ${when}`;

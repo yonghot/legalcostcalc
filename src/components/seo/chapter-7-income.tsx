@@ -11,7 +11,7 @@ import {
   INCOME_LINES_SOURCE,
   incomeLine,
 } from "@/lib/constants/chapter7-income";
-import { formatDate } from "@/lib/content-dates";
+import { dayText } from "@/lib/content-dates";
 import { formatCurrency } from "@/lib/utils/format";
 import { peopleText } from "@/lib/utils/income-line";
 
@@ -23,7 +23,7 @@ export function Chapter7Income({ stateCode, where }: { stateCode: string; where:
         them, living expenses come off before anything is decided. The fee waiver above has a lower line of its own.
       </p>
       <FeeSchedule
-        caption={`Median family income a year in ${where}, for cases filed from ${formatDate(INCOME_LINES_FROM, "day")}`}
+        caption={`Median family income a year in ${where}, for cases filed from ${dayText(INCOME_LINES_FROM)}`}
         showCaption
         rows={[
           ...[1, 2, 3, 4].map((people) => ({ name: peopleText(people), amount: formatCurrency(incomeLine(stateCode, people)) })),
@@ -36,7 +36,7 @@ export function Chapter7Income({ stateCode, where }: { stateCode: string; where:
         and see what counts as income.
       </p>
       <p className="mt-3 max-w-note text-sm text-slate-600">
-        Read {formatDate(INCOME_LINES_READ_ON, "day")}: <FactSourceLinks sources={[INCOME_LINES_SOURCE, INCOME_FORM_SOURCE, CHAPTER_7_BASICS_SOURCE]} />.
+        Read {dayText(INCOME_LINES_READ_ON)}: <FactSourceLinks sources={[INCOME_LINES_SOURCE, INCOME_FORM_SOURCE, CHAPTER_7_BASICS_SOURCE]} />.
       </p>
     </Section>
   );

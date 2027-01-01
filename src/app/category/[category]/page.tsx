@@ -161,8 +161,8 @@ export default async function CategoryHubPage({ params }: PageProps) {
           lead={
             LEAD[slug] ?? (
               <>
-                This page shows official figures from courts and government. The lawyer&apos;s hours, and other bills such as
-                experts or insurance, come on top. Across the country lawyers charge {formatCurrency(NATIONAL_LAWYER_RATE)} an hour on average (<RateCredit />), an
+                This page shows official figures from courts and government. The lawyer&apos;s hours and any other bills
+                come on top. Across the country lawyers charge {formatCurrency(NATIONAL_LAWYER_RATE)} an hour on average (<RateCredit />), an
                 average over all kinds of legal work; each state has its own.
               </>
             )

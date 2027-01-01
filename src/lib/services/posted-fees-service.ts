@@ -35,13 +35,13 @@ export const surveyYear = (): number => Number(survey.readOn[0]!.slice(0, 4));
 const NAME: Readonly<Record<PostedKind, string>> = {
   ch7: "posted Chapter 7 fees",
   ch13: "posted Chapter 13 fees",
-  "divorce-uncontested": "posted fees for a divorce both spouses agree on",
-  "divorce-uncontested-kids": "posted fees for a divorce both spouses agree on, with minor children",
+  "divorce-uncontested": "posted fees for an agreed divorce without minor children",
+  "divorce-uncontested-kids": "posted fees for an agreed divorce with minor children",
   "dui-first": "posted fees for a first DUI",
   will: "posted fees for a will",
-  "will-package": "posted fees for a will with powers of attorney and health care papers",
+  "will-package": "posted fees for one person's will with powers of attorney and health care papers",
   "will-package-couple": "posted fees for a couple's wills with powers of attorney and health care papers",
-  trust: "posted fees for a living trust package",
+  trust: "posted fees for one person's living trust package",
   "trust-couple": "posted fees for a couple's living trust package",
 };
 

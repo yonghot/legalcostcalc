@@ -64,7 +64,7 @@ export function priceRaisedBy(slug: string): string | undefined {
   }
   if (slug === "dui") {
     const { firms, trialExtra, trialIncluded, trialNotSaid, licenseHearing } = duiTerms();
-    return `A trial: of the ${firms} firms, ${trialExtra} ask extra for one, ${trialIncluded} have it in the price and ${trialNotSaid} do not say. ${licenseHearing} of them name the license hearing as part of the price.`;
+    return `A trial: of the ${firms} firms, ${trialExtra} ask extra for one, ${trialIncluded} have it in the price and ${trialNotSaid} do not say. Of all ${firms}, ${licenseHearing} name the license hearing as part of the price.`;
   }
   if (slug === "estate-planning") {
     return `A second person: for wills with powers of attorney and health care papers, ${moreForTwo(willCoupleStep())}. For a living trust, ${moreForTwo(trustCoupleStep())}.`;
@@ -114,7 +114,7 @@ export function categoryDescription(categorySlug: string): string {
     return `Chapter 7 with a lawyer: about ${formatCurrency(chapter7Cost().total)}. Chapter 13: about ${formatCurrency(chapter13Cost().total)}. Court fee plus the middle posted fee, with all 50 states and DC listed.`;
   }
   if (categorySlug === "divorce") {
-    return `About ${formatCurrency(agreedDivorceCost().total)} with a lawyer if you both agree: court fee plus the middle posted fee. Court fees and waiting periods, with all 50 states and DC listed.`;
+    return `About ${formatCurrency(agreedDivorceCost().total)} with a lawyer if you both agree and have no minor children. Court fees and waiting periods, with all 50 states and DC listed.`;
   }
   if (categorySlug === "dui") {
     const { firms, middle } = postedFees("dui-first")!;

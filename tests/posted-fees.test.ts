@@ -159,7 +159,7 @@ describe("the hubs that show them", () => {
         expect(text, kind).toContain(`${firms} firms in ${states} states`);
       }
       expect(text).toContain("Firms that post their prices may not be typical of all firms.");
-      expect(text).toContain(`read ${postedFees("ch7")!.read}`);
+      expect(text).toContain(`read ${postedFees("ch7")!.read.replace(/\s/g, " ")}`);
       expect(text).not.toMatch(/national average|\btypical (?:cost|price|fee)\b/i);
     }
   });

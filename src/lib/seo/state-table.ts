@@ -27,7 +27,8 @@ function divorceFee(stateCode: string): string | null {
   if (words) return words;
   const children = fee.withChildren === undefined ? "" : `; ${formatFee(fee.withChildren)} with minor children`;
   const joint = jointFee(stateCode);
-  const together = joint ? `; ${joint} filing together` : "";
+  const jointChildren = fee.jointWithChildren === undefined ? "" : ` (${formatFee(fee.jointWithChildren)} with minor children)`;
+  const together = joint ? `; ${joint} filing together${jointChildren}` : "";
   const only = fee.places?.length === 1 ? ` (${fee.places[0]!.name})` : "";
   return `${formatFee(fee.amount)}${children}${together}${only}`;
 }

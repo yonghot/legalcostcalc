@@ -9,7 +9,7 @@ import { stateTable } from "@/lib/seo/state-table";
 import { TABLE_WORDS } from "@/lib/seo/table-words";
 import { getDivorceFacts } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, matterFactGroups, type FactKey } from "@/lib/services/official-facts-service";
-import { smallEstateSpread } from "@/lib/services/small-estate-service";
+import { SMALL_ESTATES, smallEstateSpread } from "@/lib/services/small-estate-service";
 
 const numbers = (text: string): number[] => (text.match(/\d[\d,]*(?:\.\d+)?|\.\d+/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
 const SPELLED = ["zero", "one", "two|second", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -17,9 +17,10 @@ const spelled = (text: string): number[] => SPELLED.flatMap((word, n) => (new Re
 const text = (html: string) =>
   html.replace(/<script[\s\S]*?<\/script>/g, " ").replace(/<[^>]+>/g, " ").replace(/&#x27;/g, "'").replace(/\s+/g, " ");
 
-/** The one line that joins two entries. */
+/** The lines that join two entries. */
 const SECOND_ENTRY: Readonly<Record<string, FactKey>> = {
   "OK/criminal-defense/public-defender-fee": "criminal-defense/appointed-counsel-repayment",
+  "PA/dui/first-offense-penalty": "dui/first-offense-fine",
 };
 
 describe("the short words of a table of states", () => {
@@ -55,6 +56,26 @@ describe("the short words of a table of states", () => {
     expect(cells.filter(([, license]) => !/\b(?:test|refusal|conviction)\b/.test(license))).toEqual([]);
   });
 
+  it("give a deadline with the day it counts from", () => {
+    const deadlines = STATES.flatMap(({ code }) =>
+      getFacts(code, "dui/license-suspension").flatMap(({ summary, exceptions }) =>
+        [summary, ...exceptions].flatMap((said) => said.split(/(?<=[.;])\s/)).filter((said) => /\b\d+ (?:\w+ )?days?\b/.test(said) && /hearing|contest|review/i.test(said)).map((said) => [code, said] as const),
+      ),
+    );
+    expect(deadlines.length).toBeGreaterThan(15);
+    const open = deadlines.filter(([, said]) => !/days? (?:of|from|after|following)\b|within those \d+ days|while that permit lasts/.test(said));
+    expect(open.map(([code]) => code)).toEqual(["CO"]);
+  });
+
+  it("count a small estate's wait from the death", () => {
+    const waits = SMALL_ESTATES.flatMap(({ state, wait }) => {
+      const [fact] = getFacts(state, "estate-planning/small-estate-limit");
+      return wait && fact?.summary.includes(`${wait} days`) ? [[state, fact.summary] as const] : [];
+    });
+    expect(waits.length).toBeGreaterThan(15);
+    expect(waits.filter(([, said]) => !/\b(?:death|died|dies)\b/.test(said))).toEqual([]);
+  });
+
   it("carry into a state page's first lines, where a bare amount would mislead just as much", () => {
     expect(leadFigures("TX", "estate-planning").join(" ")).toContain("$75,000 (only without a will)");
     expect(leadFigures("MD", "real-estate").join(" ")).toContain("0.5% state, plus any local tax");
@@ -88,6 +109,7 @@ describe("a divorce line", () => {
 
   it("names the joint fee where there is one, and the county where only one was read", () => {
     expect(fee("California")).toContain("$870 filing together");
+    expect(fee("Arizona")).toContain("$216.50 to $416.50 filing together ($216.50 to $516.50 with minor children)");
     expect(fee("Tennessee")).toMatch(/\(Hamilton County\)$/);
     const alone = STATES.filter(({ code }) => getDivorceFacts(code).filingFee.status !== "not-verified" && "places" in getDivorceFacts(code).filingFee);
     expect(alone.length).toBeGreaterThan(5);

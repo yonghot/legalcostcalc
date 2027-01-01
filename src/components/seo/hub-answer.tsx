@@ -66,7 +66,7 @@ function DivorceAnswer() {
   return (
     <>
       <Way name="You both agree, with a lawyer" before="about" figure={formatCurrency(agreed.total)} rows={parts(agreed, "Court fee: middle of the state fees we read")}>
-        {`The middle half of these firms ask ${middleHalf(agreed.posted)}, or ${middleHalf(children)} with minor children. One spouse alone pays the court ${formatCurrency(court.low)} to ${formatCurrency(court.high)} to file. Filing together can cost more: ${jointFee("CA")} in most California counties.`}
+        {`Without minor children: the middle half of these firms ask ${middleHalf(agreed.posted)}. With minor children, the middle half of ${children.firms} firms ask ${middleHalf(children)}. When one spouse files alone, the court's filing fee is ${formatCurrency(court.low)} to ${formatCurrency(court.high)}. Filing together can cost more: ${jointFee("CA")} in most California counties.`}
       </Way>
       <Way name="You do not agree" figure={formatCurrency(NATIONAL_LAWYER_RATE)} after="an hour">
         Each lawyer bills the hours the dispute takes, and the court&apos;s fee comes on top. This is the average over all kinds
@@ -143,7 +143,7 @@ const ANSWERS: Readonly<Record<string, () => ReactNode>> = {
 };
 
 const ALSO: Readonly<Record<string, string>> = {
-  bankruptcy: "Two courses that the law requires cost extra. ",
+  bankruptcy: "Two courses that the law requires, credit counseling before filing and debtor education after it, cost extra. ",
   divorce: "Without a lawyer, the court's fee is left, plus other charges such as serving the papers. ",
 };
 

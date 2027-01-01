@@ -280,7 +280,7 @@ export function SmallEstateForm({ rules }: { rules: readonly SmallEstateChoice[]
           <YesNo
             box="house"
             legend="Did the person own a house or land?"
-            hint="Leave out one that goes straight to a co-owner or a named beneficiary."
+            hint="Leave out one that goes straight to a co-owner or a named beneficiary. Where a state's rules do not say how they treat one, the answer says so."
             value={house}
             message={message("house")}
             onPick={edit(setHouse)}

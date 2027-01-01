@@ -47,7 +47,7 @@ export default function EmbedIndexPage() {
             { name: "Embed", href: "/embed" },
           ]}
           title="Embed the Legal Cost Calculator"
-          lead="The calculator multiplies the visitor's hours by the state's average lawyer rate and adds the filing fee. For personal injury it works out what is left of a settlement."
+          lead="The calculator multiplies the visitor's hours by the state's average lawyer rate and adds the filing fee where it is one amount. For personal injury it works out what is left of a settlement."
         />
         <UpdatedBadge record={DATE_RECORD} style="day" className="mt-3" />
 

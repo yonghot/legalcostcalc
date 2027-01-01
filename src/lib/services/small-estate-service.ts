@@ -34,7 +34,10 @@ export interface SmallEstateSpread {
   longestWait: { days: number; names: string[] };
   noWait: string[];
   kinds: { holder: number; filed: number; court: number };
-  house: { passes: string[]; barred: string[] };
+  /** Closed only by a house that does not go to someone else by itself. */
+  house: { passes: string[]; barred: string[]; ownedAlone: string[] };
+  /** An earlier death had a lower limit, and the line in the table does not name a year. */
+  lowerBefore: string[];
 }
 
 export function smallEstateSpread(): SmallEstateSpread {
@@ -54,6 +57,11 @@ export function smallEstateSpread(): SmallEstateSpread {
     longestWait: { days: longest, names: named((rule) => rule.wait === longest) },
     noWait: named((rule) => rule.wait === 0),
     kinds: { holder: kind("holder"), filed: kind("filed"), court: kind("court") },
-    house: { passes: house("passes"), barred: house("barred") },
+    house: {
+      passes: house("passes"),
+      barred: house("barred"),
+      ownedAlone: named((rule) => rule.house === "barred" && /\balone\b|passes on its own/.test(rule.houseText ?? "")),
+    },
+    lowerBefore: named((rule) => rule.periods.length > 1 && !/death in/.test(rule.limitText)),
   };
 }

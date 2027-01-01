@@ -18,6 +18,7 @@ import { estateAnswer, estateCaption, limitLine } from "@/lib/small-estate-answe
 import type { SmallEstateChoice } from "@/lib/types/small-estate";
 import { shouldFireCalculatorComplete } from "@/lib/utils/calc-funnel";
 import { formatCurrency } from "@/lib/utils/format";
+import { focusBox } from "@/lib/utils/focus-box";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 import { readTypedNumber } from "@/lib/utils/settlement-estimator";
 import { checkEstate, isDeathDate, localDay, MAX_ESTATE, type EstateCheck } from "@/lib/utils/small-estate";
@@ -94,7 +95,8 @@ function EstatePanel({ rule, check, kind }: { rule: SmallEstateChoice; check: Es
         </a>
       )}
       <p className="mt-3 max-w-note text-sm text-slate-600">
-        The holder of the property, the clerk or the court decides and can ask for more. Sources are{" "}
+        The holder of the property, the clerk or the court decides and can ask for more. In many states this route is closed once
+        an executor or administrator has been appointed or asked for. Sources are{" "}
         <a href="#by-state" className={TEXT_LINK}>
           in the table below
         </a>
@@ -180,7 +182,7 @@ export function SmallEstateForm({ rules }: { rules: readonly SmallEstateChoice[]
   const stop = (reason: "missing" | "invalid", box: Box, text: string) => {
     calcBlocked(reason, box);
     setProblem({ box, text });
-    document.getElementById(BOX_ID[box])?.focus();
+    focusBox(BOX_ID[box]);
   };
 
   function press() {

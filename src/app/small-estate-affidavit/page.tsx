@@ -73,7 +73,7 @@ export const metadata: Metadata = buildMeta({
 });
 
 export default function SmallEstateAffidavitPage() {
-  const { lowest, highest, unlimited, usualWait, longestWait, noWait, kinds, unconfirmed, house } = smallEstateSpread();
+  const { lowest, highest, unlimited, usualWait, longestWait, noWait, kinds, unconfirmed, house, lowerBefore } = smallEstateSpread();
   const read = formatDate(SMALL_ESTATES_READ_ON, "day");
 
   return (
@@ -107,6 +107,7 @@ export default function SmallEstateAffidavitPage() {
             <p>
               {`In ${kinds.holder} places the form goes straight to the bank or whoever else holds the property. In ${kinds.filed} it is filed with a court or a clerk, and in ${kinds.court} a judge or clerk decides a short case. States count different things, so the same estate can be over the limit in one and under it in another.`}
             </p>
+            <p>{`The table has the latest limits. For an earlier death a lower one can apply, as in ${joinList(lowerBefore)}; the check above goes by the date.`}</p>
             <p>{`For ${joinList(unconfirmed)} no official page with the limit would open, so their lines give none.`}</p>
           </div>
           <div className="mt-4">
@@ -122,7 +123,7 @@ export default function SmallEstateAffidavitPage() {
         <Section id="house" heading="If there is a house or land">
           <div className={PROSE}>
             <p>{`A house can go this way in ${joinList(house.passes)}, in some of them only on conditions that the line above lists.`}</p>
-            <p>{`In ${joinList(house.barred)}, owning one closes the route for the bank account and belongings too.`}</p>
+            <p>{`In ${joinList(house.barred)}, owning one closes the route for the bank account and belongings too. In ${joinList(house.ownedAlone)} that holds only for one that does not pass straight to a co-owner.`}</p>
             <p>
               In most other states the house needs its own route, sometimes a second short form, and the rest of the estate can still
               use this one.

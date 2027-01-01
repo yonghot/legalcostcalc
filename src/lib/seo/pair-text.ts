@@ -1,5 +1,6 @@
 import { MATTER_TABLE_FACTS } from "@/lib/constants/fact-groups";
 import { STATE_MAP } from "@/lib/constants/states";
+import { TABLE_WORDS } from "@/lib/seo/table-words";
 import { filingFeeSentences, getDivorceFacts, statewideFee, type FeeValue } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey, type OfficialFact } from "@/lib/services/official-facts-service";
 import { postedFees } from "@/lib/services/posted-fees-service";
@@ -24,7 +25,9 @@ export function chapter13LawyerFee(stateCode: string): string | null {
   const facts = getFacts(stateCode, "bankruptcy/chapter-13-lawyer-fee").filter((fact) => fact.amount);
   if (facts.length === 0) return null;
   const range = (amounts: string[]): string => {
-    const sorted = amounts.map((amount) => Number(amount.replace(/[$,]/g, ""))).sort((a, b) => a - b);
+    const sorted = amounts
+      .flatMap((amount) => [...amount.matchAll(/\$([\d,]+)/g)].map(([, digits]) => Number(digits!.replace(/,/g, ""))))
+      .sort((a, b) => a - b);
     const low = formatCurrency(sorted[0]!);
     const high = formatCurrency(sorted[sorted.length - 1]!);
     return low === high ? low : `${low} to ${high}`;
@@ -37,6 +40,7 @@ export function chapter13LawyerFee(stateCode: string): string | null {
 }
 
 const SHORT_AMOUNT = 24;
+const SHORT_WORDS = 64;
 
 const sentences = (text: string): string[] => text.split(/(?<=[.)])\s+(?=[A-Z0-9])/);
 
@@ -45,8 +49,10 @@ const shortFigures = (stateCode: string, keys: readonly FactKey[]): string[] =>
     const facts: readonly OfficialFact[] = getFacts(stateCode, key);
     const amounts = new Set(facts.map((fact) => fact.amount));
     const fact = facts[0];
-    if (!fact?.amount || amounts.size > 1 || fact.amount.length > SHORT_AMOUNT) return [];
-    return [`${fact.label}: ${datedAmount(fact)}.`];
+    if (!fact?.amount || amounts.size > 1) return [];
+    const words = TABLE_WORDS[`${stateCode}/${key}`];
+    if ((words ?? fact.amount).length > (words ? SHORT_WORDS : SHORT_AMOUNT)) return [];
+    return [`${fact.label}: ${words ?? datedAmount(fact)}.`];
   });
 
 /** What a court in the state has said about a Chapter 7 lawyer's fee. */

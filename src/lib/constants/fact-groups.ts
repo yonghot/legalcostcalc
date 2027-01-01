@@ -5,6 +5,8 @@ export interface FactGroupInfo {
   id: string;
   /** {state} is replaced by the state's name. */
   heading: string;
+  /** Takes the place of the heading where this is the only fact found. */
+  only?: { id: string; heading: string };
   facts: readonly FactKey[];
 }
 
@@ -55,10 +57,11 @@ export const MATTER_FACT_GROUPS: Readonly<Record<string, readonly FactGroupInfo[
   bankruptcy: [
     { id: "court-fees", heading: "What the court charges", facts: ["bankruptcy/filing-fee-chapter-7", "bankruptcy/filing-fee-chapter-13"] },
     { id: "chapter-7-lawyer-fee", heading: "What the court says about a Chapter 7 lawyer's fee in {state}", facts: ["bankruptcy/chapter-7-lawyer-fee"] },
-    { id: "lawyer-fee", heading: "What the court lets a Chapter 13 lawyer charge in {state}", facts: ["bankruptcy/chapter-13-lawyer-fee"] },
+    { id: "lawyer-fee", heading: "What the court says about a Chapter 13 lawyer's fee in {state}", facts: ["bankruptcy/chapter-13-lawyer-fee"] },
     {
       id: "keep",
       heading: "What a person filing in {state} can keep",
+      only: { id: "homestead-exemption", heading: "The home equity a person filing in {state} can keep" },
       facts: ["bankruptcy/homestead-exemption", "bankruptcy/vehicle-exemption", "bankruptcy/federal-exemptions"],
     },
     { id: "who-can-file", heading: "Who can file Chapter 13", facts: ["bankruptcy/chapter-13-eligibility"] },

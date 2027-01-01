@@ -53,7 +53,7 @@ const RELATED: NextStep[] = [
     id: "calculator",
     href: "/",
     title: "Work out a cost for your state and matter",
-    hint: "Your hours times your state's average rate, plus the court's filing fee.",
+    hint: "Your hours times your state's average rate, or a flat fee.",
   },
   {
     id: "example_page",
@@ -83,7 +83,8 @@ const IN_CONTEXT_LINKS: Record<string, ReactNode> = {
       <Link href="/" className={TEXT_LINK}>
         legal cost calculator
       </Link>{" "}
-      multiplies the hours you enter by the state&apos;s average hourly rate and adds the court&apos;s filing fee.
+      multiplies your hours by the state&apos;s average hourly rate, or takes a flat fee, and adds the court&apos;s filing fee where
+      it is one plain amount.
     </p>
   ),
   "hourly-billing": (

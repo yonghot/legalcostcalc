@@ -44,12 +44,12 @@ export function getFacts(stateCode: string, key: FactKey): readonly OfficialFact
 
 function fill(groups: readonly FactGroupInfo[], stateCode: string, stateName: string): FactGroup[] {
   return groups
-    .map(({ id, heading, facts }) => {
+    .map(({ id, heading, only, facts }) => {
       const found = facts.flatMap((key) => getFacts(stateCode, key));
       const ids = new Set(found.map((fact) => fact.id));
       return {
         id,
-        heading: heading.replace("{state}", stateName),
+        heading: (only && ids.size === 1 && ids.has(only.id) ? only.heading : heading).replace("{state}", stateName),
         facts: found.filter((fact) => !ids.has(SAID_BY[fact.id] ?? "")),
       };
     })

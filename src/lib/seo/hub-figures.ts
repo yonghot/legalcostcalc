@@ -6,7 +6,7 @@ import { statewideFee } from "@/lib/services/divorce-court-facts-service";
 import { getFacts, type FactKey } from "@/lib/services/official-facts-service";
 import { lineAmount } from "@/components/seo/fact-group-section";
 import { STATES } from "@/lib/constants/states";
-import { tableFigure } from "@/lib/seo/state-table";
+import { tableFigure } from "@/lib/seo/table-words";
 import { formatCurrency, proseState } from "@/lib/utils/format";
 
 /** The figure on a matter's row of a state page, only where no other block of that page shows it. */
@@ -34,7 +34,7 @@ export const hubMetaTitle = (slug: string, displayName: string): { title: string
 /** The most the law of each place lets a court fine for a plain first offense, as the table gives it. */
 export function firstDuiFines() {
   const tops = STATES.flatMap(({ code }) => {
-    const words = tableFigure(code, "dui/first-offense-penalty")?.split(" plus ")[0] ?? "";
+    const words = tableFigure(code, "dui/first-offense-penalty")?.split(/;| plus /)[0] ?? "";
     const amounts = [...words.matchAll(/\$([\d,]+)/g)].map(([, amount]) => Number(amount!.replace(/,/g, "")));
     return amounts.length > 0 ? [Math.max(...amounts)] : [];
   }).sort((a, b) => a - b);
@@ -55,7 +55,7 @@ const moreForTwo = ({ firms, same, least, middle, most }: PriceStep): string =>
 export function priceRaisedBy(slug: string): string | undefined {
   if (slug === "bankruptcy") {
     const { firms, same, least, most } = coupleStep();
-    return `Filing as a couple: ${same} of the ${firms} firms that post both prices ask the same as for one person, and the others ask ${formatCurrency(least)} to ${formatCurrency(most)} more.`;
+    return `Chapter 7 as a couple: ${same} of the ${firms} firms that post both prices ask the same as for one person, and the others ask ${formatCurrency(least)} to ${formatCurrency(most)} more.`;
   }
   if (slug === "divorce") {
     const { firms, same, least, middle, most } = childrenStep();
@@ -64,7 +64,7 @@ export function priceRaisedBy(slug: string): string | undefined {
   }
   if (slug === "dui") {
     const { firms, trialExtra, trialIncluded, trialNotSaid, licenseHearing } = duiTerms();
-    return `A trial: of the ${firms} firms, ${trialExtra} ask extra for one, ${trialIncluded} have it in the price and ${trialNotSaid} do not say. The hearing about the license is in the price at ${licenseHearing}.`;
+    return `A trial: of the ${firms} firms, ${trialExtra} ask extra for one, ${trialIncluded} have it in the price and ${trialNotSaid} do not say. ${licenseHearing} of them name the license hearing as part of the price.`;
   }
   if (slug === "estate-planning") {
     return `A second person: for wills with powers of attorney and health care papers, ${moreForTwo(willCoupleStep())}. For a living trust, ${moreForTwo(trustCoupleStep())}.`;

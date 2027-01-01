@@ -106,19 +106,27 @@ function MatterSections({ groups, categorySlug, stateCode, where }: { groups: Fa
 
   const first = new Set(["court-fees", "chapter-7-lawyer-fee", "lawyer-fee"]);
   const lawyerFee = groups.find((group) => group.id === "lawyer-fee");
+  const homeOnly = (group: FactGroup) => group.id === "keep" && group.facts.every((fact) => fact.id === "homestead-exemption");
   return (
     <>
       {groups.filter((group) => group.id === "court-fees" || group.id === "chapter-7-lawyer-fee").map((group) => <FactGroupSection key={group.id} group={group} own />)}
       {lawyerFee ? (
         <FactGroupSection group={lawyerFee} own />
       ) : (
-        <Section id="lawyer-fee" heading={`What the court lets a Chapter 13 lawyer charge in ${where}`}>
+        <Section id="lawyer-fee" heading={`What the court says about a Chapter 13 lawyer's fee in ${where}`}>
           <p className="max-w-read text-base text-slate-700">We have no court figure for this fee in {where} yet.</p>
         </Section>
       )}
       <BankruptcyTiming stateCode={stateCode} />
       <Chapter7Income stateCode={stateCode} where={where} />
-      {groups.filter((group) => !first.has(group.id)).map((group) => <FactGroupSection key={group.id} group={group} own />)}
+      {groups.filter((group) => !first.has(group.id)).map((group) => (
+        <FactGroupSection
+          key={group.id}
+          group={group}
+          own
+          after={homeOnly(group) && <p className="mt-3 max-w-read text-base text-slate-700">{`We have no figure here for a car or other property in ${where}.`}</p>}
+        />
+      ))}
     </>
   );
 }

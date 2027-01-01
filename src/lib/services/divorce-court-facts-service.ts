@@ -84,6 +84,11 @@ export function divorceFeeSpread() {
   };
 }
 
+export function jointFee(stateCode: string): string | null {
+  const { filingFee } = getDivorceFacts(stateCode);
+  return filingFee.status === "not-verified" || filingFee.joint === undefined ? null : formatFee(filingFee.joint);
+}
+
 /** What courts charge one spouse to file, over the places read; a fee that differs by county counts as the middle of its counties. */
 export function courtFeeRange(): { places: number; low: number; middle: number; high: number } {
   const fees = findAllDivorceFacts().flatMap(([, { filingFee }]) => {

@@ -7,6 +7,7 @@ import { BreadcrumbSchema } from "@/components/seo/breadcrumb-schema";
 import { CostDrivers } from "@/components/seo/category-editorial";
 import { Chapter7LawyerFees } from "@/components/seo/chapter-7-lawyer-fees";
 import { FactGroupSection } from "@/components/seo/fact-group-section";
+import { FactSourceLinks } from "@/components/seo/fact-source-links";
 import { HubNextStep } from "@/components/seo/guide-and-compare-line";
 import { HubAnswer } from "@/components/seo/hub-answer";
 import { PayLess } from "@/components/seo/pay-less";
@@ -58,6 +59,19 @@ const LEAD: Readonly<Record<string, string>> = {
   "estate-planning":
     "Many lawyers ask one flat fee for writing a will or a living trust. Probate, the court process after a death, is a separate cost.",
   "personal-injury": "A personal injury lawyer takes a share of the settlement instead of billing hours.",
+};
+
+/** What the short lines of the table leave out for all states alike. */
+const TABLE_NOTE: Readonly<Record<string, string>> = {
+  bankruptcy: "The Chapter 13 fee is what a court accepts without a detailed application; a lawyer can apply for more.",
+  "criminal-defense": "In some states the court can lower or waive the fee for a public defender.",
+  dui: "The figures are for a first offense with no injury and no child in the car; 0.15+ stands for an alcohol reading of 0.15 or more. Rules for drivers under 21 can differ.",
+  "estate-planning": "The limits are the latest ones; for an earlier death a lower one can apply.",
+};
+
+const CDL_RULE = {
+  citation: "49 CFR 383.51, Table 1",
+  url: "https://www.govinfo.gov/content/pkg/CFR-2025-title49-vol5/pdf/CFR-2025-title49-vol5-sec383-51.pdf",
 };
 
 export async function generateStaticParams() {
@@ -159,7 +173,14 @@ export default async function CategoryHubPage({ params }: PageProps) {
               All {STATES.length - 1}{" "}
               states and the District of Columbia are listed. Each state&apos;s page gives the conditions, the official source and the
               day it was read.{table.rows.some(({ cells }) => cells.some(Boolean) && !cells.every(Boolean)) && " A dash means no official figure here yet."}
+              {TABLE_NOTE[slug] && ` ${TABLE_NOTE[slug]}`}
             </p>
+            {slug === "dui" && (
+              <p className="mb-3 max-w-read text-base text-slate-700">
+                Commercial license: after a first conviction or a refused test, commercial driving stops for at least 1 year, even
+                if it happened in a personal car (<FactSourceLinks sources={[CDL_RULE]} />, read January 2, 2027).
+              </p>
+            )}
             <StateFigures caption={`${displayName} figures by state`} table={table} />
           </Section>
         )}

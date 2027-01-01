@@ -78,7 +78,7 @@ export default function HomePage() {
       <OrganizationSchema />
       <SoftwareApplicationSchema
         name="LegalCostCalc — Legal Cost Calculator"
-        description="Free calculator for all 50 US states and DC: hours times the state's average lawyer rate, plus the court's filing fee."
+        description="Free calculator for all 50 US states and DC: hours times the state's average lawyer rate, or a flat fee, plus the court's filing fee where it is one amount."
         url="https://legalcostcalc.co/"
         dateModified={dateModified}
       />

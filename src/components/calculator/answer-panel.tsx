@@ -84,7 +84,7 @@ export function AnswerPanel({ answer, kind, namePlace = false, postedHref }: Ans
             {example ? `The middle half of these firms ask ${money(posted.low)} to ${money(posted.high)}.` : amongPosted(quote, posted)}
           </p>
           <p className="mt-2 text-sm text-slate-600">
-            {`Prices of ${posted.firms} firms in ${posted.states} states, read ${posted.read}. Firms that post prices may not be typical.`}{" "}
+            {`Prices of ${posted.firms} firms in ${posted.states} states, not of ${state} alone, read ${posted.read}. Firms that post prices may not be typical.`}{" "}
             {postedHref && (
               <Link href={postedHref} className={TEXT_LINK}>
                 See them all

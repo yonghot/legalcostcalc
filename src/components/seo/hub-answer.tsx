@@ -2,7 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { RateCredit } from "@/components/seo/rate-credit";
 import { FeeSchedule, type FeeScheduleRow } from "@/components/shared/fee-schedule";
-import { courtFeeRange } from "@/lib/services/divorce-court-facts-service";
+import { courtFeeRange, jointFee } from "@/lib/services/divorce-court-facts-service";
 import { NATIONAL_LAWYER_RATE } from "@/lib/services/lawyer-rate-service";
 import { agreedDivorceCost, chapter13Cost, chapter7Cost, type NationalCost } from "@/lib/services/national-cost-service";
 import { postedFees, readDays, trustHolds } from "@/lib/services/posted-fees-service";
@@ -66,8 +66,7 @@ function DivorceAnswer() {
   return (
     <>
       <Way name="You both agree, with a lawyer" before="about" figure={formatCurrency(agreed.total)} rows={parts(agreed, "Court fee, the middle")}>
-        The middle half of these firms ask {middleHalf(agreed.posted)}, or {middleHalf(children)}{" "}
-        with minor children. The court&apos;s fee runs from {formatCurrency(court.low)} to {formatCurrency(court.high)}.
+        {`The middle half of these firms ask ${middleHalf(agreed.posted)}, or ${middleHalf(children)} with minor children. One spouse alone pays the court ${formatCurrency(court.low)} to ${formatCurrency(court.high)} to file. Filing together can cost more: ${jointFee("CA")} in most California counties.`}
       </Way>
       <Way name="You do not agree" figure={formatCurrency(NATIONAL_LAWYER_RATE)} after="an hour">
         Each lawyer bills the hours the dispute takes, and the court&apos;s fee comes on top. This is the average over all kinds
@@ -90,7 +89,7 @@ function DuiAnswer() {
         (<RateCredit />).
       </Way>
       <Way name="The fine for a first conviction" before="up to" figure={formatCurrency(fines.middle)}>
-        {`The most the law allows in ${fines.atMiddle} of the ${fines.read} places we read (${fines.read - 1} states and D.C.), with no injury and no high alcohol reading. Elsewhere it is ${formatCurrency(fines.low)} to ${formatCurrency(fines.high)}. Court costs, classes, license fees and an ignition interlock can come on top.`}
+        {`The most the law allows in ${fines.atMiddle} of the ${fines.read} places we read (${fines.read - 1} states and D.C.), with no injury and no high alcohol reading. Elsewhere it is ${formatCurrency(fines.low)} to ${formatCurrency(fines.high)}. Surcharges, added state fines, court costs, classes, license fees and an ignition interlock can come on top.`}
       </Way>
     </>
   );
@@ -145,7 +144,7 @@ const ANSWERS: Readonly<Record<string, () => ReactNode>> = {
 
 const ALSO: Readonly<Record<string, string>> = {
   bankruptcy: "Two courses that the law requires cost extra. ",
-  divorce: "Without a lawyer, the court's fee and small charges such as serving the papers are left. ",
+  divorce: "Without a lawyer, the court's fee is left, plus other charges such as serving the papers. ",
 };
 
 /** What the matter costs across the country: the court's fee and what law firms post. Null where no fees were read. */

@@ -40,7 +40,8 @@ describe("hubs list every row and link only the pages the index policy keeps", (
 
   it.each(CATEGORIES.map((c) => c.slug).filter((slug) => slug !== "immigration"))("/category/%s", async (category) => {
     const html = await renderPage(CategoryHubPage, { category });
-    const rows = bodyRows(html, ">Alabama<");
+    const slugs = new Set(STATES.map((s) => s.slug));
+    const rows = [...html.matchAll(/<(tr|li) id="([a-z-]+)"[\s\S]*?<\/\1>/g)].filter((m) => slugs.has(m[2]!)).map((m) => m[0]);
     expect(rows).toHaveLength(51);
     const expected = PAGE_INDEX.filter((p) => p.category.slug === category && isIndexable(p.state.code, category)).map((p) => p.path);
     expect(expected.length).toBeGreaterThan(0);

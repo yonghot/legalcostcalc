@@ -61,7 +61,7 @@ describe.each(TOOLS)("%s: one button, and it always answers", (_name, render, la
     // A line above the answer may fold away with the press, so nothing is measured before the next render.
     const reveal = readFileSync("src/lib/utils/reveal-answer.ts", "utf8");
     expect(reveal.indexOf("setTimeout(")).toBeLessThan(reveal.indexOf("getBoundingClientRect()"));
-    expect(reveal).toContain('scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" })');
+    expect(reveal).toContain('scrollIntoView({ behavior: "instant", block: "start" })');
     if (file === "calculator/cost-calculator") {
       expect(code).toMatch(/<div ref=\{resultRef\} data-visit-section="answer" className="[^"]*scroll-mt-20/);
       return;

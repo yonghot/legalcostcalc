@@ -8,6 +8,7 @@ import { FOCUS_RING } from "@/lib/utils/styles";
 
 const SIZES = [1, 2, 3, 4] as const;
 const HEAD = "py-3 align-bottom text-sm font-semibold text-slate-700";
+const NAME = "inline-flex min-h-11 items-center md:min-h-6";
 
 /** On phones each state is a block: its name, then the four amounts under their own labels. */
 export function IncomeLineTable({ caption }: { caption: string }) {
@@ -33,12 +34,16 @@ export function IncomeLineTable({ caption }: { caption: string }) {
               className="grid scroll-mt-20 grid-cols-2 gap-x-2 gap-y-1 py-3 min-[360px]:grid-cols-[4.25rem_repeat(3,minmax(0,1fr))] md:table-row"
             >
               <th role="rowheader" scope="row" className="col-span-full text-left text-base font-semibold md:table-cell md:py-2 md:pr-3">
-                <Link
-                  href={isIndexable(state.code, "bankruptcy") ? `/${state.slug}/bankruptcy-cost#chapter-7-income` : `/${state.slug}`}
-                  className={`inline-flex min-h-11 items-center rounded-sm text-teal-700 underline-offset-2 hover:underline md:min-h-6 ${FOCUS_RING}`}
-                >
-                  {state.name}
-                </Link>
+                {isIndexable(state.code, "bankruptcy") ? (
+                  <Link
+                    href={`/${state.slug}/bankruptcy-cost#chapter-7-income`}
+                    className={`${NAME} rounded-sm text-teal-700 underline-offset-2 hover:underline ${FOCUS_RING}`}
+                  >
+                    {state.name}
+                  </Link>
+                ) : (
+                  <span className={NAME}>{state.name}</span>
+                )}
               </th>
               {SIZES.map((people) => (
                 <td key={people} role="cell" className="text-base tabular-nums tracking-tight text-slate-900 md:table-cell md:tracking-normal md:py-2 md:pl-4 md:text-right">

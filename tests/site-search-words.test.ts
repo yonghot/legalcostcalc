@@ -11,6 +11,9 @@ describe("the words people type lead to the page that answers them", () => {
     ["filing fee", "/divorce-cost-by-state"],
     ["means test", "/chapter-7-income-limits"],
     ["income limit", "/chapter-7-income-limits"],
+    ["chapter 7 income limit", "/chapter-7-income-limits"],
+    ["chapter 7", "/category/bankruptcy"],
+    ["chapter 13", "/category/bankruptcy"],
     ["fee waiver", "/category/bankruptcy"],
     ["public defender", "/category/criminal-defense"],
     ["small claims limit", "/legal-cost-statistics#small-claims-limit"],
@@ -22,6 +25,9 @@ describe("the words people type lead to the page that answers them", () => {
     expect(hrefs("small claims limit texas")[0]).toBe("/texas#going-to-court");
     expect(hrefs("public defender in ohio").every((href) => /^\/ohio\b/.test(href))).toBe(true);
     expect(hrefs("filing fee divorce california")[0]).toBe("/california/divorce-cost#court-fees");
+    expect(hrefs("means test family of 5 texas")[0]).toBe("/chapter-7-income-limits#texas");
+    expect(hrefs("income limit ohio").slice(0, 2)).toEqual(["/ohio/bankruptcy-cost#chapter-7-income", "/chapter-7-income-limits#ohio"]);
+    expect(hrefs("qualify for divorce in texas").filter((href) => href.includes("income-limits"))).toEqual([]);
   });
 
   it("never lists a page twice and never links a matter page outside the index", () => {

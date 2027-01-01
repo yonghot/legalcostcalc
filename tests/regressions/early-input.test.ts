@@ -16,8 +16,8 @@ const nameOf = (file: string) => file.split("/").at(-1)!.replace(".tsx", "");
 
 describe("what a visitor does before the script has loaded", () => {
   const typed = files.filter(({ file, src }) => /<(?:input|select|textarea)\b(?![^>]*\breadOnly\b)/.test(src) && !DRAWN_LATER.includes(nameOf(file)));
-  it("is looked for in the consent box, the case rows, the settlement fields, the contact form and the search", () => {
-    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "settlement-estimator-form", "site-search"]);
+  it("is looked for in the consent box, the case rows, the settlement and income fields, the state list, the contact form and the search", () => {
+    expect(typed.map(({ file }) => nameOf(file)).sort()).toEqual(["TermsGate", "case-chooser", "contact-form", "income-line-form", "settlement-estimator-form", "site-search", "state-jump"]);
   });
   it.each(typed)("what was typed, picked or ticked in $file is replayed", ({ src }) => {
     expect(src).toMatch(/useEarlyInput\(/);

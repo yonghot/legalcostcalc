@@ -68,10 +68,16 @@ function IncomePanel({ check, example = false, pending = false }: { check: Incom
       <p className="mt-3 max-w-note text-base text-slate-700">
         {check.over ? (
           <>
-            This alone does not rule out Chapter 7. A second form takes off expenses, and what is left decides.{" "}
+            This alone does not rule out Chapter 7. For most people, a second form takes off expenses to see how much is left
+            for debts. See{" "}
             <a href="#over-the-line" className={TEXT_LINK}>
-              How that works
+              how that works
+            </a>{" "}
+            and{" "}
+            <a href="#exceptions" className={TEXT_LINK}>
+              who is not tested
             </a>
+            .
           </>
         ) : (
           "At or under the line, the court's form marks no presumption of abuse and asks for no second form about expenses. A court can still question a case for other reasons."
@@ -198,7 +204,8 @@ export function IncomeLineForm() {
           <div data-visit-field="monthly_income" className="space-y-1">
             <Label htmlFor={BOX_ID.monthly_income} className="text-base font-semibold text-slate-900">Average income a month, before taxes</Label>
             <p id="income-monthly-hint" className="text-sm text-slate-600">
-              Add up the last six full months and divide by six. Count a spouse you live with. Leave out Social Security.
+              Add up the last six full months and divide by six. Count a spouse you live with. From a business, count the profit.
+              Leave out Social Security and VA disability pay.
             </p>
             <div className="flex h-11 items-center rounded-md border border-slate-300 bg-white focus-within:border-teal-600 focus-within:ring-1 focus-within:ring-teal-600">
               <span className="select-none pl-3 text-base text-slate-600">$</span>

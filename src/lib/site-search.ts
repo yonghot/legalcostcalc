@@ -20,6 +20,8 @@ interface Topic {
   matterSection: string;
   /** The section of a state's own page. */
   stateSection: string;
+  /** A page with a row for every state, for a figure the state's own page does not show. */
+  stateTable?: string;
   stateLabel: string;
 }
 
@@ -60,6 +62,18 @@ const TOPICS: readonly Topic[] = [
     matters: ["bankruptcy"],
     matterSection: "#chapter-7-income",
     stateSection: "",
+    stateTable: "/chapter-7-income-limits",
+    stateLabel: "Chapter 7 income limits",
+  },
+  {
+    words: /chapter (?:7|13)\b/,
+    general: [
+      { label: "Bankruptcy court fees and exemptions by state", href: "/category/bankruptcy" },
+      { label: "Chapter 7 income limits by state, with a calculator", href: "/chapter-7-income-limits" },
+    ],
+    matters: ["bankruptcy"],
+    matterSection: "",
+    stateSection: "",
     stateLabel: "Court fees and limits",
   },
   {
@@ -89,6 +103,7 @@ function topicResults(
   return TOPICS.filter((topic) => topic.words.test(q)).flatMap((topic) => {
     if (states.length === 0) return named.size > 0 ? [] : topic.general;
     const matters = named.size > 0 ? topic.matters.filter((slug) => named.has(slug)) : topic.matters;
+    if (topic.stateTable && matters.length === 0) return [];
     return states.flatMap((state) => [
       ...matters.flatMap((slug) => {
         if (!pages.some(([code, matter]) => code === state.code && matter === slug)) return [];
@@ -96,7 +111,10 @@ function topicResults(
         const href = `/${state.slug}/${slug}-cost${topic.matterSection}`;
         return [{ label: `${displayName} Cost in ${proseState(state.name)}`, href }];
       }),
-      { label: `${topic.stateLabel} in ${proseState(state.name)}`, href: `/${state.slug}${topic.stateSection}` },
+      {
+        label: `${topic.stateLabel} in ${proseState(state.name)}`,
+        href: topic.stateTable ? `${topic.stateTable}#${state.slug}` : `/${state.slug}${topic.stateSection}`,
+      },
     ]);
   });
 }

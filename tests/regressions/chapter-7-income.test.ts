@@ -12,6 +12,7 @@ import { INCOME_LINE_STEP, INCOME_LINES_READ_ON, INCOME_LINES_SOURCE, incomeLine
 import { STATES } from "@/lib/constants/states";
 import { formatDate } from "@/lib/content-dates";
 import { forgetKept, remember } from "@/lib/hooks/use-kept";
+import { isIndexable } from "@/lib/index-policy";
 import { compareIncome } from "@/lib/utils/income-line";
 import { readTypedNumber } from "@/lib/utils/settlement-estimator";
 
@@ -132,6 +133,16 @@ describe("/chapter-7-income-limits", () => {
     }
     expect(html).toContain(`href="${INCOME_LINES_SOURCE.url}"`);
     expect(text(html)).toContain(`Read ${formatDate(INCOME_LINES_READ_ON, "day")}`);
+  });
+
+  it("links a state's name only to a page that shows its line", async () => {
+    const html = await renderPage(IncomeLimitsPage as never);
+    const linked = STATES.filter((s) => isIndexable(s.code, "bankruptcy"));
+    expect(linked.length).toBeGreaterThan(20);
+    for (const { slug } of STATES) {
+      const hrefs = html.match(new RegExp(`<tr id="${slug}"[\\s\\S]*?</tr>`))![0].match(/href="[^"]*"/g) ?? [];
+      expect(hrefs, slug).toEqual(linked.some((s) => s.slug === slug) ? [`href="/${slug}/bankruptcy-cost#chapter-7-income"`] : []);
+    }
   });
 
   it("downloads the same figures as a CSV file", async () => {

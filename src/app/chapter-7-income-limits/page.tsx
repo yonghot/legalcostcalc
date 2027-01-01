@@ -12,7 +12,14 @@ import { DisclaimerNote } from "@/components/shared/disclaimer";
 import { FeeSchedule } from "@/components/shared/fee-schedule";
 import { PageHeader } from "@/components/shared/page-header";
 import { Section } from "@/components/shared/section";
-import { INCOME_LINE_STEP, INCOME_LINES_FROM, INCOME_LINES_READ_ON, INCOME_LINES_SOURCE } from "@/lib/constants/chapter7-income";
+import {
+  CHAPTER_7_BASICS_SOURCE,
+  INCOME_FORM_SOURCE,
+  INCOME_LINE_STEP,
+  INCOME_LINES_FROM,
+  INCOME_LINES_READ_ON,
+  INCOME_LINES_SOURCE,
+} from "@/lib/constants/chapter7-income";
 import { familyYear, formatDate, getFamilyDate, latestContentYear } from "@/lib/content-dates";
 import type { NextStep } from "@/lib/next-steps";
 import { buildMeta, CANONICAL_ORIGIN } from "@/lib/seo";
@@ -27,7 +34,7 @@ const DATE_KEY = "page:chapter-7-income-limits";
 const DATE_RECORD = getFamilyDate(DATE_KEY);
 const TITLE = "Chapter 7 income limits by state";
 const DESCRIPTION =
-  "The income line for Chapter 7 bankruptcy in each state, for households of one to four and more, and a calculator that compares your income with it.";
+  "The income line of the Chapter 7 means test in each state, by household size, and a calculator that compares your income with it.";
 const BREADCRUMBS = [
   { name: "Home", href: "/" },
   { name: TITLE, href: PAGE_PATH },
@@ -35,16 +42,15 @@ const BREADCRUMBS = [
 
 const LAW = "https://www.govinfo.gov/content/pkg/USCODE-2023-title11/html/USCODE-2023-title11";
 const COURTS = "https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics";
-const FORM = { citation: "Official Form 122A-1", url: "https://www.uscourts.gov/sites/default/files/form_b122a-1.pdf" };
 const ABUSE_LAW = { citation: "11 U.S.C. 707(b)", url: `${LAW}-chap7-subchapI-sec707.htm` };
-const CHAPTER_7_BASICS = { citation: "United States Courts, Chapter 7 basics", url: `${COURTS}/chapter-7-bankruptcy-basics` };
+const PRIORITY_LAW = { citation: "11 U.S.C. 507(a)", url: `${LAW}-chap5-subchapI-sec507.htm` };
 const TRUSTEE_NOTES = {
   citation: "U.S. Trustee Program, line-by-line notes on the form",
   url: "https://www.justice.gov/ust/ust-regions-r08/file/means_test_issues_nash.pdf/dl",
 };
 const TABLE_DATES = { citation: "U.S. Trustee Program, means testing", url: "https://www.justice.gov/ust/means-testing" };
 const COUNTED_IN = [
-  FORM,
+  INCOME_FORM_SOURCE,
   { citation: "11 U.S.C. 101(10A)", url: `${LAW}-chap1-sec101.htm` },
   TRUSTEE_NOTES,
   {
@@ -102,7 +108,7 @@ export default function ChapterSevenIncomeLimitsPage() {
         <PageHeader
           breadcrumbs={BREADCRUMBS}
           title={TITLE}
-          lead="Chapter 7 has no flat income limit. The court's form first compares a household's income with a line for its state and size. At or under the line, this test ends there. Over it, expenses come off before anything is decided."
+          lead="Chapter 7 has no flat income limit. The court's means test first compares a household's income with a line for its state and size. At or under the line, the test ends there. Over it, expenses come off before anything is decided."
           updated={DATE_RECORD}
           style="day"
           byline={<AuthorByline lastUpdated={null} />}
@@ -126,7 +132,7 @@ export default function ChapterSevenIncomeLimitsPage() {
           </div>
           <p className={SOURCE_LINE}>
             {read}
-            <FactSourceLinks sources={[INCOME_LINES_SOURCE, TABLE_DATES]} />. The first also has lines for Puerto Rico, Guam, the
+            <FactSourceLinks sources={[INCOME_LINES_SOURCE, INCOME_FORM_SOURCE, TABLE_DATES]} />. The first also has lines for Puerto Rico, Guam, the
             Virgin Islands and the Northern Mariana Islands.
           </p>
           <a href={`${PAGE_PATH}/data.csv`} className={`mt-6 ${BUTTON_OUTLINE}`}>
@@ -145,10 +151,11 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div>
                 <dt className={TERM}>Counted</dt>
                 <dd className="mt-1">
-                  Pay, tips, bonuses and overtime before any deductions. Pensions, alimony, child support and interest. The profit
-                  of a business or a rental after its running costs. Money that other people regularly give for the
-                  household&apos;s expenses. The U.S. Trustee Program, which checks these forms, counts unemployment benefits too,
-                  though the form lets a person list them apart as a benefit under the Social Security Act.
+                  Income from every source. Pay, tips, bonuses and overtime count before any deductions, and a business or a
+                  rental counts at its profit, after running costs. Pensions, alimony, child support, interest, dividends,
+                  royalties and private disability pay count too, and so does money that other people regularly give for the
+                  household&apos;s expenses. The U.S. Trustee Program, which checks these forms, counts unemployment benefits as
+                  well, though the form lets a person list them apart as a benefit under the Social Security Act.
                 </dd>
               </div>
               <div>
@@ -161,8 +168,9 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div>
                 <dt className={TERM}>A spouse</dt>
                 <dd className="mt-1">
-                  A spouse&apos;s income counts when the two live together, even if only one of them files. It stays out when they are
-                  legally separated or live apart for reasons other than getting past this test.
+                  A spouse&apos;s income counts when the two live together, even if only one of them files. Over the line, the
+                  second form then takes off some costs of the spouse who is not filing, such as that spouse&apos;s taxes. The
+                  income stays out when they are legally separated or live apart for reasons other than getting past this test.
                 </dd>
               </div>
               <div id="household" className="scroll-mt-20">
@@ -185,8 +193,9 @@ export default function ChapterSevenIncomeLimitsPage() {
         <Section id="over-the-line" heading="If the income is over the line">
           <div className={PROSE}>
             <p>
-              A second form, 122A-2, takes off living expenses, many of them at amounts the IRS sets, and payments on secured debts
-              such as a mortgage or a car loan. What is left each month is added up over five years. If that is too much, the
+              A second form, 122A-2, takes off living expenses, many of them at amounts the IRS sets, payments on secured debts such
+              as a mortgage or a car loan, and debts the law puts first, such as unpaid child support and recent income taxes. What
+              is left each month is added up over five years. If that is too much, the
               law presumes abuse, its word for a case the court can dismiss:
             </p>
             <FeeSchedule
@@ -205,7 +214,7 @@ export default function ChapterSevenIncomeLimitsPage() {
           </div>
           <p className={SOURCE_LINE}>
             {read}
-            <FactSourceLinks sources={[CHAPTER_7_BASICS, ABUSE_LAW]} />.
+            <FactSourceLinks sources={[CHAPTER_7_BASICS_SOURCE, INCOME_FORM_SOURCE, ABUSE_LAW, PRIORITY_LAW]} />.
           </p>
         </Section>
 
@@ -222,17 +231,18 @@ export default function ChapterSevenIncomeLimitsPage() {
               <div>
                 <dt className={TERM}>Military service</dt>
                 <dd className="mt-1">
-                  Veterans with a disability rated at 30% or more, or discharged because of one, are not tested if their debts arose
-                  mainly during active duty. Nor are reservists and National Guard members called to active duty for 90 days or
-                  more, during that time and for 540 days after it; that exception runs until December 2027 unless Congress extends
-                  it.
+                  Veterans with a disability rated at 30% or more, or discharged because of a disability from their service, are not
+                  tested if their debts arose mainly during active duty or homeland defense duty. Nor are reservists and National
+                  Guard members called to either for 90 days or more, during that time and for 540 days after it; that exception
+                  runs until December 2027 unless Congress extends it.
                 </dd>
               </div>
               <div>
-                <dt className={TERM}>Under the line</dt>
+                <dt className={TERM}>After the test</dt>
                 <dd className="mt-1">
-                  The judge or the U.S. trustee (in Alabama and North Carolina, the bankruptcy administrator) can still ask whether
-                  a case is an abuse, for bad faith or because of the person&apos;s finances as a whole. Creditors cannot.
+                  Even when abuse is not presumed, a court can dismiss a case for bad faith or because of the person&apos;s finances
+                  as a whole. At or under the line, only the judge or the U.S. trustee (in Alabama and North Carolina, the
+                  bankruptcy administrator) can raise that. Over it, creditors can too.
                 </dd>
               </div>
               <div>
@@ -246,7 +256,7 @@ export default function ChapterSevenIncomeLimitsPage() {
           </div>
           <p className={SOURCE_LINE}>
             {read}
-            <FactSourceLinks sources={[ABUSE_LAW, TRUSTEE_NOTES, CHAPTER_7_BASICS, ...CHAPTER_13]} />.
+            <FactSourceLinks sources={[ABUSE_LAW, TRUSTEE_NOTES, CHAPTER_7_BASICS_SOURCE, ...CHAPTER_13]} />.
           </p>
         </Section>
 

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import type { ChangeEvent, ReactElement } from "react";
+import { createElement, type ChangeEvent, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { renderPage } from "./helpers/render";
 import CategoryHubPage from "@/app/category/[category]/page";
 import DivorceCostByStatePage from "@/app/divorce-cost-by-state/page";
@@ -26,7 +27,7 @@ describe("the list above a table of all states", () => {
     for (const [slug, name] of choices) {
       const targets = [...html.matchAll(new RegExp(`\\sid="${slug}"`, "g"))];
       expect(targets, `${path}#${slug}`).toHaveLength(1);
-      expect(html.slice(targets[0]!.index).match(/<a [^>]*>([^<]+)<\/a>/)![1], `${path}#${slug}`).toBe(name);
+      expect(html.slice(targets[0]!.index).match(/>([^<]+)</)![1], `${path}#${slug}`).toBe(name);
     }
     expect(html.indexOf('id="state-jump"')).toBeLessThan(html.indexOf('id="alabama"'));
   });
@@ -36,11 +37,13 @@ describe("the list above a table of all states", () => {
   });
 
   it("puts the state in the address, and scrolls again when it is there already", () => {
+    const drawn: unknown[] = [];
+    renderToStaticMarkup(createElement(() => void drawn.push(StateJump({}))));
     const scrollIntoView = vi.fn();
     const location = { hash: "" };
     vi.stubGlobal("window", { location });
     vi.stubGlobal("document", { getElementById: (id: string) => (id === "texas" ? { scrollIntoView } : null) });
-    const list = (StateJump({}) as ReactElement<{ children: ReactElement<{ onChange: (e: ChangeEvent<HTMLSelectElement>) => void }>[] }>).props.children[1]!;
+    const list = (drawn[0] as ReactElement<{ children: ReactElement<{ onChange: (e: ChangeEvent<HTMLSelectElement>) => void }>[] }>).props.children[1]!;
     const choose = (value: string) => list.props.onChange({ target: { value } } as ChangeEvent<HTMLSelectElement>);
     choose("texas");
     expect(location.hash).toBe("texas");

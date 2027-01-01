@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { revealAnswer } from "@/lib/utils/reveal-answer";
 
-const page = { scrollY: 0, innerHeight: 740, wide: false, top: 900, moves: [] as (string | undefined)[] };
+const page = { wide: false, top: 900, moves: [] as (string | undefined)[] };
 const el = {
   getBoundingClientRect: () => ({ top: page.top }),
   scrollIntoView: (o: ScrollIntoViewOptions) => void page.moves.push(o.behavior),
@@ -9,35 +9,21 @@ const el = {
 
 beforeEach(() => {
   vi.useFakeTimers();
-  Object.assign(page, { scrollY: 0, wide: false, top: 900, moves: [] });
-  vi.stubGlobal("window", {
-    get scrollY() {
-      return page.scrollY;
-    },
-    innerHeight: page.innerHeight,
-    matchMedia: (q: string) => ({ matches: q.includes("min-width") && page.wide }),
-  });
+  Object.assign(page, { wide: false, top: 900, moves: [] });
+  vi.stubGlobal("window", { innerHeight: 740, matchMedia: () => ({ matches: page.wide }) });
 });
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
 });
 
-describe("K51-a: the answer comes into view even when a smooth scroll never starts", () => {
-  it("jumps when nothing has moved 0.4 seconds later", () => {
+describe("the answer comes into view on a busy device too", () => {
+  it("in one move, after the render that may fold a line away, and the page is left alone after that", () => {
     revealAnswer({ current: el });
-    vi.advanceTimersByTime(499);
-    expect(page.moves).toEqual(["smooth"]);
-    vi.advanceTimersByTime(1);
-    expect(page.moves).toEqual(["smooth", "instant"]);
-  });
-
-  it("leaves a scroll that has started alone", () => {
-    revealAnswer({ current: el });
-    vi.advanceTimersByTime(100);
-    page.scrollY = 12;
-    vi.advanceTimersByTime(1000);
-    expect(page.moves).toEqual(["smooth"]);
+    vi.advanceTimersByTime(99);
+    expect(page.moves).toEqual([]);
+    vi.advanceTimersByTime(2000);
+    expect(page.moves).toEqual(["instant"]);
   });
 
   it("does not move at all when the answer already stands beside the form", () => {

@@ -6,6 +6,15 @@ export const INCOME_LINES_SOURCE = {
   url: "https://www.justice.gov/ust/eo/bapcpa/20261201/bci_data/median_income_table.htm",
 };
 
+export const INCOME_FORM_SOURCE = {
+  citation: "Official Form 122A-1",
+  url: "https://www.uscourts.gov/sites/default/files/form_b122a-1.pdf",
+};
+export const CHAPTER_7_BASICS_SOURCE = {
+  citation: "United States Courts, Chapter 7 basics",
+  url: "https://www.uscourts.gov/court-programs/bankruptcy/bankruptcy-basics/chapter-7-bankruptcy-basics",
+};
+
 /** Added to the line for four, for each person more. */
 export const INCOME_LINE_STEP = 11_100;
 

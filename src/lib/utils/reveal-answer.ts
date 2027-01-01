@@ -8,12 +8,7 @@ export function revealAnswer(answer: RefObject<HTMLElement | null>): void {
     if (!el) return;
     const { top } = el.getBoundingClientRect();
     if (window.matchMedia("(min-width: 1024px)").matches && top >= 0 && top + 200 <= window.innerHeight) return;
-    const calm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const from = window.scrollY;
-    el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-    // A busy device starts a smooth scroll seconds late, or never.
-    setTimeout(() => {
-      if (window.scrollY === from) el.scrollIntoView({ behavior: "instant", block: "start" });
-    }, 400);
+    // Never smooth: a busy device starts a smooth scroll seconds late, and with a second call as a fallback both can run and pass the answer.
+    el.scrollIntoView({ behavior: "instant", block: "start" });
   }, 100);
 }

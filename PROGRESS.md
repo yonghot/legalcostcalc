@@ -1,10 +1,11 @@
 # PROGRESS.md — LegalCostCalc
 
-## 지금 상태 (2026-12-26 21:25, AppFarm 3)
-- **라이브**: `40ae700`, `dpl_4T1Eq3DuxU4Lf6mXcmLmJE6fukgb`(12/26 20:00). 되돌릴 번호 `dpl_Gr1CWn8RgyvTmGYZibKZkqCm415X`(72b95bd). `feature/mvp-prototype`에 푸시하면 Vercel이 배포한다.
-- **라이브에 없는 것**: 1단계 가지 `fix/official-figures-only-20261226`(`630bcf7`, 만드는 중). 우리가 셈한 변호사 비용 1,224줄을 없애고, 방문자가 넣는 시간 × 그 주 요율 + 법원 공식 비용으로 바꾼다. 파산 쪽 먼저.
-- **어디까지**: 일감 A1·C1 끝, A2·B1·C2는 고치기 끝(자기 시험을 돌리던 중), B2·B3은 시작 안 함. 이어 가는 법은 `.claude/work/AppFarm3/STATE.md`의 "legal 1단계".
-- **날짜가 정해진 일**: 1/4~8 캘리포니아·오리건 법원 수수료표, 1월 첫 주 Clio 요율(`.claude/work/AppFarm1/JANUARY-2027.md`).
+## 지금 상태 (2027-01-02 01:05, AppFarm 3)
+- **라이브**: `9c7cfec`, `dpl_31pGwZS6EwFUEmPHGdthGSMRdim1`(1/1 21:36). 최신 번호는 늘 `.claude/work/AppFarm1/live.json`. `feature/mvp-prototype`에 푸시하면 Vercel이 배포한다.
+- **다음 배포 (가지 `leader/legal-next-20270102`)**: 새 쪽 `/chapter-7-income-limits`(51곳의 챕터 7 소득 기준표, 내 소득과 비교하는 칸, CSV), 주별 파산 쪽의 "The income line for Chapter 7 in …" 절, 전 주 표 위에서 주를 고르면 그 줄로 가는 목록.
+- **소득 기준 값**: `src/lib/constants/chapter7-income.ts`. U.S. Trustee Program 표(2026-12-01 이후 접수분)와 시험이 한 칸씩 맞춘다(`tests/fixtures/chapter7-median-20261201.json`). 다음 표는 2027-04-01 무렵, 예비군 예외는 2027-12-19 무렵 끝난다.
+- **되돌리지 말 것**: 답으로 옮길 때 부드러운 스크롤을 쓰지 않는다(`src/lib/utils/reveal-answer.ts`). 늦게 시작한 부드러운 이동과 예비 이동이 겹쳐 답의 첫 줄을 지나친 것을 세 번 중 두 번 봤다.
+- **그다음 일**: 변호사 사무소가 공개한 정액 요금(`.claude/work/AppFarm3/legal/postedfees/`), 원문을 못 본 금액 126개(`.claude/work/AppFarm3/legal/recheck/`).
 
 ## 2026-12-26 — 방문 기록 모듈, 주소에 남지 않는 찾기 (배포 전, 가지 `next/contact-search-20261226`, AppFarm 3)
 

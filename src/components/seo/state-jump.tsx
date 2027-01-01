@@ -1,7 +1,9 @@
 "use client";
 
+import { useRef } from "react";
 import { trackEvent } from "@/lib/analytics";
 import { STATES } from "@/lib/constants/states";
+import { useEarlyInput } from "@/lib/hooks/use-early-input";
 import { FOCUS_RING } from "@/lib/utils/styles";
 
 const BY_NAME = [...STATES].sort((a, b) => a.name.localeCompare(b.name));
@@ -14,8 +16,10 @@ function goTo(slug: string) {
 
 /** Above a table of all states: the list goes to the state's own line, and Back returns here. */
 export function StateJump({ className }: { className?: string }) {
+  const box = useRef<HTMLDivElement>(null);
+  useEarlyInput(box);
   return (
-    <div className={className}>
+    <div ref={box} className={className}>
       <label htmlFor="state-jump" className="block text-base font-semibold text-slate-900">
         Go to your state
       </label>

@@ -17,6 +17,8 @@ import DivorceHubPage from "@/app/divorce-cost-by-state/page";
 import IncomeLimitsPage from "@/app/chapter-7-income-limits/page";
 import StateHubPage from "@/app/[state]/page";
 import { CATEGORIES } from "@/lib/constants/categories";
+import { STATES } from "@/lib/constants/states";
+import { isIndexable } from "@/lib/index-policy";
 
 function classOf(tag: string): string {
   return tag.match(/\bclass="([^"]*)"/)?.[1] ?? "";
@@ -77,7 +79,7 @@ describe("UX P1-2 / P1-4: 44px tap targets in site chrome and hub links that lea
     expect(names).toHaveLength(51);
     const income = await renderPage(IncomeLimitsPage as never);
     const lines = controlsIn(income.match(/id="by-state"[\s\S]*?<\/tbody>/)![0]).filter((t) => /^<a\b/.test(t) && /href="\//.test(t));
-    expect(lines).toHaveLength(51);
+    expect(lines).toHaveLength(STATES.filter((s) => isIndexable(s.code, "bankruptcy")).length);
     for (const tag of [...own, ...names, ...lines]) expect(classOf(tag), tag).toContain("min-h-11");
   });
 

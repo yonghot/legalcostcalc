@@ -132,8 +132,8 @@ describe("K8: shipped policy keeps traffic-earning and sourced pages, noindexes 
     const urls = sitemap().map((e) => e.url);
     expect(templatePaths(urls)).toEqual(KEPT);
     const nonTemplate = urls.filter((u) => !/^\/[a-z-]+\/[a-z-]+-cost$/.test(new URL(u).pathname));
-    expect(nonTemplate).toHaveLength(9 + STATES.length + CATEGORIES.length);
-    expect(urls).toHaveLength(9 + STATES.length + CATEGORIES.length + 69);
+    expect(nonTemplate).toHaveLength(10 + STATES.length + CATEGORIES.length);
+    expect(urls).toHaveLength(10 + STATES.length + CATEGORIES.length + 69);
   });
 
   it("robots meta is index for kept pages and noindex,follow for every other page, 408 pages", async () => {

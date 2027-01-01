@@ -69,7 +69,7 @@ describe("a bankruptcy page", () => {
       if (fee) expect(text, slug).toContain(chapter13Lead(code)!);
     }
     expect(chapter13LawyerFee("FL")).toBe("$5,000");
-    expect(chapter13LawyerFee("CA")).toBe("$5,000 to $12,300 before January 1, 2027; $5,200 to $12,700 from then");
+    expect(chapter13LawyerFee("CA")).toBe("$5,200 to $12,700");
   });
 
   it("says once, under its own heading, that a Chapter 13 lawyer's fee is missing", () => {

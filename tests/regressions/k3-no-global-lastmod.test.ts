@@ -165,7 +165,7 @@ describe("K3: title and description year come from the record, not the clock", (
     const after = await sample();
     expect(after).toEqual(before);
     expect(before.state).toContain("How Much Does a Divorce Cost in California?");
-    expect(before.generic).toContain("2026");
+    expect(before.generic).toContain(getFamilyDate("page:divorce-cost-by-state")!.date.slice(0, 4));
   });
 
   it("fitTitle needs an explicit year", () => {

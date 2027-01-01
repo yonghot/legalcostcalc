@@ -42,7 +42,7 @@ export function stateRows(stateCode: string, stateName: string): FeeScheduleRow[
       const named = fact ? ROW_FIGURE[fact.id] : undefined;
       let detail: ReactNode = fact ? (
         <>
-          <span className="block font-medium">{fact.label}</span> <FactDetail fact={fact} />
+          {(!named || fact.place) && <span className="block font-medium">{fact.label}</span>} <FactDetail fact={fact} />
         </>
       ) : undefined;
       if (category.slug === "divorce" && hasPublishedDivorceFact(stateCode)) {

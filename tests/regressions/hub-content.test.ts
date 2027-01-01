@@ -88,6 +88,15 @@ describe("a state page holds its own rate, once, and every official figure with 
   });
 });
 
+describe("the rows of a state page", () => {
+  it("whose name says which figure it is do not name it a second time", async () => {
+    const missouri = text(await renderPage(StateHubPage, { state: "missouri" }));
+    expect(missouri).toContain("DUI / DWI: first-offense penalty First DWI, reading under .15");
+    expect(missouri).toContain("Bankruptcy: Chapter 7 court fee $338 $338 in every bankruptcy court");
+    expect(missouri).not.toContain("First DWI penalty First DWI");
+  });
+});
+
 describe("a matter's table of states shows official figures or says it has none", () => {
   const tabled = CATEGORIES.filter((c) => (MATTER_TABLE_FACTS[c.slug] ?? []).length > 0).map((c) => c.slug);
 

@@ -83,7 +83,7 @@ function EstatePanel({ rule, check, kind }: { rule: SmallEstateChoice; check: Es
       )}
       <dl className="mt-4 divide-y divide-teal-100 border-y border-teal-100 text-base text-slate-900">
         {answer.rows.map((row) => (
-          <div key={row.name} className="grid grid-cols-[6.5rem_minmax(0,1fr)] gap-3 py-2">
+          <div key={row.name} className="gap-3 py-2 min-[360px]:grid min-[360px]:grid-cols-[6.5rem_minmax(0,1fr)]">
             <dt className="text-sm leading-6 text-slate-600">{row.name}</dt>
             <dd className="min-w-0">{row.text}</dd>
           </div>

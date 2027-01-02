@@ -33,7 +33,7 @@ export function StateFigures({ caption, table: { columns, rows } }: { caption: s
                 </Link>
               </th>
               {cells.map((cell, index) => (
-                <td key={columns[index]} role="cell" className="min-w-0 text-base tabular-nums text-slate-900 md:table-cell md:py-2 md:pl-4 md:align-top">
+                <td key={columns[index]} role="cell" className="min-w-0 even:last:col-span-full text-base tabular-nums text-slate-900 md:table-cell md:py-2 md:pl-4 md:align-top">
                   <span className="block text-sm text-slate-600 md:hidden">{columns[index]}</span>{" "}
                   {cell ? rangeText(cell) : "—"}
                 </td>

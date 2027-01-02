@@ -45,6 +45,17 @@ const nextConfig: NextConfig = {
   experimental: {
     cpus: 4,
   },
+  // The project's own vercel.app address serves every page with 200; crawlers read it as a copy of the site.
+  async redirects() {
+    return [
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "legalcostcalc.vercel.app" }],
+        destination: "https://legalcostcalc.co/:path*",
+        permanent: true,
+      },
+    ];
+  },
   // Next classifies a route file named favicon.ico as static metadata, so the generated icon is served by rewrite.
   async rewrites() {
     return [{ source: "/favicon.ico", destination: "/icon" }];
